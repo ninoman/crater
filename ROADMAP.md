@@ -417,8 +417,8 @@ Design: decisions §23.
 
 **Goal:** a set of releases you pick, and what their buyers have in common, ranked by how many of the releases agree. Lives in a Stack tab in the sidebar, on release pages and your own profile. Design: decisions §32, and the [Stacks doc](https://claude.ai/artifact/SQ2SuhM3SZSi5YZApkxaRx) for the mockups and every state.
 
-1. [ ] Offline check, the go/no-go: in `tests/eval/`, use tags as ground truth. For each tag with at least 4 releases, hold one out, stack the rest, and compare recall@30 of Common ground picks with the best single-release Also bought and with For you. The combining scorer goes in `scoring/stackPicks.ts` (pure, synthetic-data test). Go on only if stacks win.
-2. [ ] Lately in the scorer: purchases of the last year faded as in `scoring/fresh.ts`, counting only buyers whose read reaches that year.
+1. [x] Offline check, the go/no-go: in `tests/eval/`, use tags as ground truth. For each tag with at least 4 releases, hold one out, stack the rest, and compare recall@30 of Common ground picks with the best single-release Also bought and with For you. The combining scorer goes in `scoring/stackPicks.ts` (pure, synthetic-data test). Go on only if stacks win.
+2. [x] Lately in the scorer: purchases of the last year faded as in `scoring/fresh.ts`, counting only buyers whose read reaches that year.
 3. [ ] Schema bump: a `stacks` table (`++id, &tagId, updatedAt`), in `TABLES_ADDED`. Repo with tests: create, add and remove releases, mute, mode, rename, delete; a tag's row goes with the tag; rows whose tag is gone are dropped after a tag import.
 4. [ ] Messages and worker: get a stack's picks, the stack edits from step 3, read a stack's unread releases, and a pushed `stackPicks` event to tabs showing the Stack tab, throttled to a few a minute.
 5. [ ] Capped reading in the scanner: up to 5 unread releases per run, top 100 ranked buyers each at BACKGROUND, quick reads with no full-scan follow-up, at most 3 stacks reading at once. Not tied to a tab.

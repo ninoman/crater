@@ -1295,3 +1295,9 @@ Decided 2026-11-28, not built. Roadmap: *Stacks*. The [Stacks doc](https://claud
 ### First, an offline check
 
 Before any UI: in `tests/eval/`, hold out one release of each tag with 4 or more, stack the rest, and compare recall@30 against the best single Also bought and against For you. Build the rest only if stacks win.
+
+*Built 2026-11-28:* `scoring/stackPicks.ts` (`commonGround`, `lately`), `scoreAlsoBought` in `background/recommend/alsoBought.ts` (Also bought's scoring with a limit), and `pnpm eval:stacks [<backup>] [--tags <tags.json>]` (`tests/eval/stacksPipeline.ts`). One held-out release per tag, picked with a fixed seed. Your own lists are dropped from the buyer index first, so they can't leak the answer. "Best single" is the best of the stack's releases, picked after the fact, so it's an upper bound no user gets.
+
+- **Both full backups so far (2026-10-29, 2026-11-05) have no tags**, so the real check is still to run. As a stand-in, the 2026-11-05 backup with each seller account (label, else band) on 4 or more of your releases treated as a tag: 14 groups, mean stack 4.1 releases. Recall@30: Common ground **0.57**, best single 0.57, mean single 0.28, For you 0.14, Lately 0.07. Common ground matches the best single release without knowing which one it is, and does twice as well as a typical one. Sellers favour single Also bought (one label's buyers overlap), so tags should do no worse.
+- **The synthetic backup has no structure** (random fans, lift ≈ 1), so nothing passes `isConfident` and Common ground is empty there. It only checks the wiring.
+- **Lately counts quick-read buyers as not reaching the year in the eval**, since the anchor isn't to hand there; the worker should use `readReachesYear` with the via purchase.

@@ -64,37 +64,15 @@ export async function computeAlsoBought(
   db: CraterDb,
   releaseKey: ItemKey,
   meFanId: number | null,
-  {
-    followingBoost = true,
-    ignoreCompilations = true,
-    hideHeard = false,
-    inCart,
-    albumBuyers = true,
-  }: AlsoBoughtOptions = {},
+  options: AlsoBoughtOptions = {},
 ): Promise<AlsoBoughtResult> {
-  const [data, followed] = await Promise.all([
-    gatherAlsoBought(db, releaseKey, meFanId, albumBuyers),
-    loadFollowedReleases(db, followingBoost),
-  ]);
-  const excluded = exclusions(data.mine, data.hidden, {
-    inCart,
-    release: data.matchKey,
-    heard: hideHeard ? data.heard : undefined,
-  });
-  // A comp's buyers count for less on its track pages (§17), in the share's trials as in its votes.
-  const n = data.supporters.reduce((sum, s) => sum + s.weight, 0);
-  const basis = { supporters: n, population: data.population };
-
-  const boosts = crateMateBoosts(data.crateMateSupporters, data.bestCrateMateScore);
-  const candidates = coOwnership(
-    data.supporters.map((s) => s.matchIds),
-    excluded.ids,
+  const { data, followed, excluded, scored } = await scoreAlsoBought(
+    db,
+    releaseKey,
+    meFanId,
+    ALSO_BOUGHT_LIMIT,
+    options,
   );
-  const scored = await scoreTop(db, candidates, data.supporters, basis, boosts, {
-    followed,
-    ignoreCompilations,
-    excluded,
-  });
   const wait = warmup(
     { read: data.supporters.length, allScanned: data.allScanned, listed: data.listed },
     scored.filter(isConfident).length,
@@ -123,6 +101,54 @@ export async function computeAlsoBought(
   return { releaseKey, rows, warmup: wait };
 }
 
+export interface ScoredRelease {
+  data: AlsoBoughtData;
+  followed: ReadonlyMap<number, string>;
+  excluded: Exclusions;
+  /** The co-owned picks, best first, at most `limit`. */
+  scored: Scored[];
+}
+
+/** Gathers and scores one release's co-owned picks, keeping the top `limit` (Stacks keeps more, §32). */
+export async function scoreAlsoBought(
+  db: CraterDb,
+  releaseKey: ItemKey,
+  meFanId: number | null,
+  limit: number,
+  {
+    followingBoost = true,
+    ignoreCompilations = true,
+    hideHeard = false,
+    inCart,
+    albumBuyers = true,
+  }: AlsoBoughtOptions = {},
+): Promise<ScoredRelease> {
+  const [data, followed] = await Promise.all([
+    gatherAlsoBought(db, releaseKey, meFanId, albumBuyers),
+    loadFollowedReleases(db, followingBoost),
+  ]);
+  const excluded = exclusions(data.mine, data.hidden, {
+    inCart,
+    release: data.matchKey,
+    heard: hideHeard ? data.heard : undefined,
+  });
+  // A comp's buyers count for less on its track pages (§17), in the share's trials as in its votes.
+  const n = data.supporters.reduce((sum, s) => sum + s.weight, 0);
+  const basis = { supporters: n, population: data.population };
+
+  const boosts = crateMateBoosts(data.crateMateSupporters, data.bestCrateMateScore);
+  const candidates = coOwnership(
+    data.supporters.map((s) => s.matchIds),
+    excluded.ids,
+  );
+  const scored = await scoreTop(db, candidates, data.supporters, basis, boosts, limit, {
+    followed,
+    ignoreCompilations,
+    excluded,
+  });
+  return { data, followed, excluded, scored };
+}
+
 /**
  * Scores candidates in falling co order, fetching owner counts and weighing votes a chunk at a
  * time, and stops once no remaining candidate can reach the top list (decisions §6). Within a chunk, only
@@ -137,6 +163,7 @@ async function scoreTop(
   supporters: readonly SupporterList[],
   basis: Basis,
   boosts: ReadonlyMap<number, CrateMateBoost>,
+  limit: number,
   {
     followed,
     ignoreCompilations,
@@ -153,12 +180,12 @@ async function scoreTop(
   let top: Scored[] = [];
   for (let start = 0; start < candidates.length; start += CHUNK) {
     const first = candidates[start];
-    if (!first || !couldEnter(top, ALSO_BOUGHT_LIMIT, first.co * factor, maxShare)) break;
+    if (!first || !couldEnter(top, limit, first.co * factor, maxShare)) break;
     const chunk = await allowedSellers(
       db,
       candidates
         .slice(start, start + CHUNK)
-        .filter((c) => couldEnter(top, ALSO_BOUGHT_LIMIT, c.co * factor, boostOf(c.id).share)),
+        .filter((c) => couldEnter(top, limit, c.co * factor, boostOf(c.id).share)),
       excluded,
     );
     const ids = chunk.map((c) => c.id);
@@ -176,7 +203,7 @@ async function scoreTop(
       ),
     );
     const adjusted = boostFollowed(discountCompilations(scored, compilations), followed);
-    top = rankScored([...top, ...adjusted], ALSO_BOUGHT_LIMIT);
+    top = rankScored([...top, ...adjusted], limit);
   }
   return top;
 }
