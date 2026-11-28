@@ -30,7 +30,10 @@ beforeEach(() => {
     },
   );
   vi.stubGlobal('chrome', {
-    storage: { local: { get: async () => ({}), set: async () => {} } },
+    storage: {
+      local: { get: async () => ({}), set: async () => {} },
+      onChanged: { addListener: () => {}, removeListener: () => {} },
+    },
     runtime: {
       sendMessage: async (message: { type: string }) => ({
         ok: false,

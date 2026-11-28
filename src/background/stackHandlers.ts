@@ -13,10 +13,10 @@ import {
   removeStackItem,
   renameStack,
   STALE_STACK_MS,
+  stackContents,
   setStackMode,
   setStackMuted,
   type StackRecord,
-  stackContents,
   touchStackOpened,
 } from '../db';
 import type { MessageHandlers } from '../shared/messages';
@@ -51,7 +51,8 @@ export interface StackDeps {
 export function stackHandlers(db: CraterDb, deps: StackDeps): StackHandlers {
   const summary = async (row: StackRecord): Promise<StackSummary | null> => {
     const contents = await stackContents(db, row);
-    if (!contents) return null;
+    const found = contents && (await stackReleases(db, row));
+    if (!contents || !found) return null;
     const base = {
       id: row.id,
       name: contents.name,
@@ -59,6 +60,7 @@ export function stackHandlers(db: CraterDb, deps: StackDeps): StackHandlers {
       mode: row.mode,
       openedAt: row.openedAt,
       updatedAt: row.updatedAt,
+      status: await deps.readStatus(row.id, found.releases),
     };
     return row.kind === 'own'
       ? { ...base, kind: 'own', stale: deps.now() - row.openedAt >= STALE_STACK_MS }

@@ -14,6 +14,7 @@ export type AlsoBoughtRowProps = { row: RowData } & Pick<
   | 'onHide'
   | 'wishlist'
   | 'cart'
+  | 'moreItems'
 >;
 
 export function AlsoBoughtRow({ row, ...controls }: AlsoBoughtRowProps) {

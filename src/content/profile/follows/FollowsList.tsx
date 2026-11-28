@@ -1,3 +1,4 @@
+import { useRowStackMenu } from '../../../hooks/stacksContext';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { RowActions } from '../../../hooks/rowActions';
 import { type ListPlayer, useListPlayer } from '../../../hooks/useListPlayer';
@@ -193,6 +194,7 @@ interface FollowsRowProps {
 }
 
 function FollowsRow({ row, accounts, now, onMute, player, actions }: FollowsRowProps) {
+  const stackMenu = useRowStackMenu();
   const [primary] = accounts;
   return (
     <ReleaseRow
@@ -204,7 +206,7 @@ function FollowsRow({ row, accounts, now, onMute, player, actions }: FollowsRowP
         ),
       }}
       reason={formatFollowsReason(row, now)}
-      {...rowControls(row, player, actions, 'docked')}
+      {...rowControls(row, player, actions, 'docked', stackMenu)}
       extraActions={
         primary && (
           <Tooltip

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Button } from './Button';
 import { CartButton, type CartButtonProps } from './CartButton';
 import { HeardBadge } from './HeardBadge';
-import { HeardIcon, CloseIcon } from './icons';
+import { HeardIcon, CloseIcon, MoreIcon } from './icons';
 import { Menu, type MenuItem } from './Menu';
 import { PlayableCover } from './PlayableCover';
 import { Row } from './Row';
@@ -43,6 +43,10 @@ export interface ReleaseRowProps {
   onHide: (scope: HideScope) => void;
   /** The heart, and the tag picker it opened, if any. Left out, the row has no heart. */
   wishlist?: Pick<WishlistButtonProps, 'heart' | 'onToggle'> & { tagPicker: ReactNode };
+  /** Shown with the badges, e.g. the covers of the releases a stack pick came from. */
+  sources?: ReactNode;
+  /** More actions in a ⋯ menu, e.g. *Add to stack*. Empty or left out, there's no menu. */
+  moreItems?: readonly MenuItem[];
   /** Adds the digital release to your cart, or takes it out. Left out, the row has none. */
   cart?: Pick<CartButtonProps, 'line' | 'onToggle'>;
 }
@@ -63,6 +67,8 @@ export function ReleaseRow({
   onHide,
   wishlist,
   cart,
+  moreItems = [],
+  sources,
 }: ReleaseRowProps) {
   const name = `${release.artist} – ${release.title}`;
   return (
@@ -89,7 +95,14 @@ export function ReleaseRow({
         reason,
         ...(status ? [status] : []),
       ]}
-      badges={heard && <HeardBadge />}
+      badges={
+        (heard || sources) && (
+          <>
+            {sources}
+            {heard && <HeardBadge />}
+          </>
+        )
+      }
       actions={
         <>
           {wishlist && (
@@ -111,6 +124,17 @@ export function ReleaseRow({
               <HeardIcon />
             </Button>
           </Tooltip>
+          {moreItems.length > 0 && (
+            <Menu
+              hint="More"
+              items={moreItems}
+              trigger={
+                <Button variant="ghost" icon aria-label={`More for ${name}`}>
+                  <MoreIcon />
+                </Button>
+              }
+            />
+          )}
           <Menu
             title="Hide from recommendations"
             hint="Hide from recommendations"

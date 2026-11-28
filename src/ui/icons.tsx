@@ -52,6 +52,15 @@ export const CloseIcon = () => (
   </Icon>
 );
 
+/** Three dots: more actions. */
+export const MoreIcon = () => (
+  <Icon>
+    <circle cx="3.5" cy="8" r="1" fill="currentColor" />
+    <circle cx="8" cy="8" r="1" fill="currentColor" />
+    <circle cx="12.5" cy="8" r="1" fill="currentColor" />
+  </Icon>
+);
+
 /** A cart; a tick inside once the release is in it. */
 export const CartIcon = ({ filled = false }: { filled?: boolean }) => (
   <Icon>

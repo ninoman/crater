@@ -67,6 +67,8 @@
   --dh-shadow-tooltip: 0 2px 8px rgba(0, 0, 0, 0.18);
 
   --dh-cover-sm: 44px;
+
+  --dh-mini-cover: 16px;
   --dh-play-icon-lg: 32px;
   --dh-avatar-sm: 32px;
   --dh-progress-height: 4px;

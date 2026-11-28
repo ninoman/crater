@@ -17,6 +17,7 @@ export { InlineProgress, type InlineProgressProps } from './InlineProgress';
 export {
   ExternalIcon,
   CloseIcon,
+  MoreIcon,
   PauseIcon,
   PlayIcon,
   ReorderIcon,
@@ -24,6 +25,8 @@ export {
 } from './icons';
 export { CartButton, type CartButtonProps, type CartLine } from './CartButton';
 export { WishlistButton, type WishlistButtonProps, type WishlistHeart } from './WishlistButton';
+export { MiniCovers } from './MiniCovers';
+export { TextField, type TextFieldProps } from './TextField';
 export { Menu, type MenuItem, type MenuProps } from './Menu';
 export { NowPlaying, type NowPlayingProps } from './NowPlaying';
 export {

@@ -1,0 +1,24 @@
+.dh-text-field {
+  display: inline-flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.dh-text-field__input {
+  flex: 1;
+  min-width: 0;
+  height: var(--dh-field-height);
+  padding: 0 var(--dh-space-2);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius-sm);
+  background: var(--dh-color-bg);
+  font: inherit;
+  font-size: var(--dh-text-sm);
+  color: var(--dh-color-text);
+}
+
+.dh-text-field__input:focus-visible {
+  border-color: var(--dh-color-accent);
+  outline: 2px solid var(--dh-color-focus);
+  outline-offset: 1px;
+}

@@ -119,6 +119,8 @@ describe('stack handlers', () => {
     await upsertCollectionItems(db, [item('a1', 'Basic Channel')]);
     const made = await h.createStack({ itemKeys: ['a1', 'a2'] }, sender);
     expect(made).toMatchObject({ kind: 'own', name: 'Basic Channel', releases: 2, stale: false });
+    // The picker's read status comes with each summary.
+    expect(made.status).toMatchObject({ ready: 1, reading: 0 });
     expect(await h.renameStack({ stackId: made.id, name: 'Dub' }, sender)).toBe(true);
     expect(await h.addStackItem({ stackId: made.id, itemKey: 'a3' }, sender)).toBe(true);
     expect(await h.removeStackItem({ stackId: made.id, itemKey: 'a1' }, sender)).toBe(true);
@@ -180,6 +182,14 @@ describe('stack handlers', () => {
     expect(muted?.rows.map((r) => r.matchKey)).toEqual(['a3']);
     // Two picks are fewer than THIN_AGREEMENTS, so both releases count little.
     expect(muted?.releases.every((r) => r.thin)).toBe(true);
+    expect(muted?.everythingFiltered).toBe(false);
+    expect(muted?.releases.some((r) => r.noBuyers)).toBe(false);
+
+    // With every pick muted there are no rows, but there would be: everything is filtered.
+    await h.setStackMuted({ stackId: made.id, matchKey: 'a3', muted: true }, sender);
+    const none = await h.getStackPicks({ stackId: made.id }, sender);
+    expect(none?.rows).toEqual([]);
+    expect(none?.everythingFiltered).toBe(true);
   });
 
   it('Lately counts buyers from their read status and purchase of the stack release', async () => {

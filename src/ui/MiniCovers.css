@@ -1,0 +1,10 @@
+.dh-mini-covers {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.dh-mini-covers .dh-cover {
+  width: var(--dh-mini-cover);
+  height: var(--dh-mini-cover);
+}

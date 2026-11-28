@@ -9,6 +9,7 @@ import { mountProfile } from './profile/mountProfile';
 import { ReleaseSidebar } from './release/ReleaseSidebar';
 import { ReleaseTagPrompts } from './release/ReleaseTagPrompts';
 import sidebarCss from './release/ReleaseSidebar.css?inline';
+import stackCss from './stack/Stack.css?inline';
 import { reportCart } from './reportCart';
 import { reportPage } from './reportPage';
 import { pageTagsStyles } from './shared/tagStyles';
@@ -36,7 +37,7 @@ function mountPage(tagging: boolean): void {
         <TaggingProvider value={tagging}>
           <ReleaseSidebar />
         </TaggingProvider>,
-        sidebarCss + pageTagsStyles,
+        sidebarCss + stackCss + pageTagsStyles,
         pageTheme(document),
       );
       // Apart from the sidebar, which renders nothing inside while collapsed.

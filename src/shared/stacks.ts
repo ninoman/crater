@@ -15,6 +15,8 @@ export type StackSummary = {
   mode: StackMode;
   openedAt: number;
   updatedAt: number;
+  /** How far its read has got, for the picker's "reading 40%" / "queued behind 2". */
+  status: StackReadStatus;
 } & (
   | {
       kind: 'own';
@@ -36,6 +38,8 @@ export interface StackReleaseView {
   thin: boolean;
   /** Left out of the scoring: a large tag stack scores only releases already read. */
   skipped: boolean;
+  /** Read, and Bandcamp lists no buyers: left out of M. */
+  noBuyers: boolean;
 }
 
 /** A pick: the release-row shape with "via N of M · K buyers" and the agreeing releases' covers. */
@@ -60,4 +64,6 @@ export interface StackPicksResult {
   /** Lately only: "from 6 of 312 buyers". */
   lately: { countingBuyers: number; totalBuyers: number } | null;
   status: StackReadStatus;
+  /** No rows, but some would show if what you own, hid or have in your cart weren't left out. */
+  everythingFiltered: boolean;
 }

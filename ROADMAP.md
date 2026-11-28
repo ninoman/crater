@@ -422,10 +422,10 @@ Design: decisions §23.
 3. [x] Schema bump: a `stacks` table (`++id, &tagId, updatedAt`), in `TABLES_ADDED`. Repo with tests: create, add and remove releases, mute, mode, rename, delete; a tag's row goes with the tag; rows whose tag is gone are dropped after a tag import.
 4. [x] Messages and worker: get a stack's picks, the stack edits from step 3, read a stack's unread releases, and a pushed `stackPicks` event to tabs showing the Stack tab, throttled to a few a minute.
 5. [x] Capped reading in the scanner: up to 5 unread releases per run, top 100 ranked buyers each at BACKGROUND, quick reads with no full-scan follow-up, at most 3 stacks reading at once. Not tied to a tab.
-6. [ ] Stack tab in the release sidebar: picker (your stacks, then tag stacks), Add to stack, the release row with status marks, Common ground / Lately, scan header, rows with "via N of M · K buyers", and every state.
-7. [ ] Sidebar on your own profile: Stack tab only, collapsed by default with its own open state, overlaying the grid. Add to stack in the collection and wishlist bulk bar; Open as stack on the tag filter.
-8. [ ] Row menu on every release row: Add to stack, Not for this stack.
-9. [ ] Ready callout on the collapsed sidebar, like the comeback nudge.
+6. [x] Stack tab in the release sidebar: picker (your stacks, then tag stacks), Add to stack, the release row with status marks, Common ground / Lately, scan header, rows with "via N of M · K buyers", and every state.
+7. [x] Sidebar on your own profile: Stack tab only, collapsed by default with its own open state, overlaying the grid. Add to stack in the collection and wishlist bulk bar; Open as stack on the tag filter.
+8. [x] Row menu on every release row: Add to stack, Not for this stack.
+9. [x] Ready callout on the collapsed sidebar, like the comeback nudge.
 
 **Done when:** a stack of 5 releases you own shows picks at once with "via N of M" on each row; adding an unread release reads it within the caps while you browse; a tag stack grows when you tag another release; muting a pick hides it in that stack only; stacks survive a full backup and restore.
 

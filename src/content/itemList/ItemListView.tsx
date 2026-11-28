@@ -3,6 +3,8 @@ import { type ItemKey, MAX_REORDER_ITEMS } from '../../bandcamp';
 import { notifyFollowingChanged } from '../../hooks/followingChanges';
 import { useCollectionReorder } from '../../hooks/useCollectionReorder';
 import { useListItems } from '../../hooks/useListItems';
+import { isBoolean, PROFILE_SIDEBAR_KEY, useSharedValue } from '../../hooks/useSharedValue';
+import { useStacks } from '../../hooks/useStacks';
 import { useSyncReload } from '../../hooks/useSyncReload';
 import { useTags } from '../../hooks/useTags';
 import type { Tag } from '../../shared/following';
@@ -61,6 +63,12 @@ export function ItemListView({ list, open, showBandcampList }: ItemListViewProps
   const tags = tagsQuery.view.state === 'ready' ? tagsQuery.view.data : NO_TAGS;
   const sync = useSyncReload(open, list.countOf);
   const stillSyncing = sync.state === 'ready' && syncingStep(sync.status, list.step);
+
+  const stacks = useStacks();
+  // The profile's Stack sidebar is another shadow root: it follows this key.
+  const [, setStackOpen] = useSharedValue(PROFILE_SIDEBAR_KEY, false, isBoolean);
+  const showStack = () => setStackOpen(true);
+  const stackError = (error: unknown) => setError(`Couldn't update the stack: ${String(error)}`);
 
   const [rawFilter, setFilter] = useState(NO_FILTER);
   const filter = useMemo(
@@ -156,6 +164,7 @@ export function ItemListView({ list, open, showBandcampList }: ItemListViewProps
               onChange={setFilter}
               modeLabel="Show releases with"
               searchLabel="Search artists, titles and labels"
+              onOpenAsStack={(tagId) => stacks.openTag(tagId).then(showStack, stackError)}
             />
             {stillSyncing && (
               <p className="dh-tag-bar__note" aria-live="polite">
@@ -232,6 +241,7 @@ export function ItemListView({ list, open, showBandcampList }: ItemListViewProps
               tags={tags}
               commonIds={common}
               onClear={() => setSelected(new Set())}
+              onAddToStack={() => stacks.add(picked).then(showStack, stackError)}
               {...itemTagHandlers(mutations, picked, common, setError)}
             />
           )}

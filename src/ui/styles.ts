@@ -21,12 +21,14 @@ import infoHint from './InfoHint.css?inline';
 import inlineProgress from './InlineProgress.css?inline';
 import loadMore from './LoadMore.css?inline';
 import menu from './Menu.css?inline';
+import miniCovers from './MiniCovers.css?inline';
 import notice from './Notice.css?inline';
 import nowPlaying from './NowPlaying.css?inline';
 import panel from './Panel.css?inline';
 import playQueueBar from './PlayQueueBar.css?inline';
 import playableCover from './PlayableCover.css?inline';
 import progress from './Progress.css?inline';
+import textField from './TextField.css?inline';
 import releaseRow from './ReleaseRow.css?inline';
 import row from './Row.css?inline';
 import searchField from './SearchField.css?inline';
@@ -80,6 +82,8 @@ export const uiStyles = [
   tagPicker,
   segmented,
   select,
+  textField,
+  miniCovers,
   skeleton,
   working,
   sectionHeading,

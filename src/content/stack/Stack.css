@@ -1,0 +1,69 @@
+/* The Stack tab (decisions §32), in the release sidebar and on your profile. */
+
+.dh-stack-picker,
+.dh-stack-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-2);
+  padding: var(--dh-space-2) var(--dh-space-4) 0;
+}
+
+.dh-stack-picker .dh-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.dh-stack-picker .dh-select__control {
+  flex: 1;
+  min-width: 0;
+}
+
+.dh-sidebar .dh-disclosure {
+  padding: var(--dh-space-2) var(--dh-space-4) 0;
+}
+
+.dh-stack-releases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dh-space-2);
+  margin: 0;
+  padding: var(--dh-space-2) 0 0;
+  list-style: none;
+}
+
+.dh-stack-releases__item {
+  display: grid;
+  grid-template-columns: var(--dh-cover-sm) auto;
+  grid-template-rows: auto auto;
+  column-gap: 2px;
+  align-items: start;
+}
+
+.dh-stack-releases__cover {
+  display: block;
+  border-radius: var(--dh-radius-sm);
+}
+
+.dh-stack-releases__cover:focus-visible,
+.dh-stack-releases__mark:focus-visible {
+  outline: 2px solid var(--dh-color-focus);
+  outline-offset: 1px;
+}
+
+.dh-stack-releases__mark {
+  grid-column: 1 / -1;
+  max-width: var(--dh-cover-sm);
+  font-size: var(--dh-text-xs);
+  line-height: 1.2;
+  color: var(--dh-color-muted);
+}
+
+.dh-stack-releases__item--ready .dh-stack-releases__mark {
+  color: var(--dh-color-success);
+}
+
+.dh-stack-actions {
+  display: flex;
+  gap: var(--dh-space-2);
+}

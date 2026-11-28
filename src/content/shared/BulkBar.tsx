@@ -9,6 +9,8 @@ export interface BulkBarProps extends TagHandlers {
   /** Tags every selected row has. */
   commonIds: readonly number[];
   onClear: () => void;
+  /** Adds the selected releases to the active stack, or starts one. Left out, there's none. */
+  onAddToStack?: () => void;
 }
 
 /** "N selected · Tag… · Clear", floating while any row is checked. */
@@ -20,6 +22,7 @@ export function BulkBar({
   onToggle,
   onCreate,
   onClear,
+  onAddToStack,
 }: BulkBarProps) {
   return (
     <section className="dh-bulk-bar" aria-label={label}>
@@ -36,6 +39,16 @@ export function BulkBar({
         onCreate={onCreate}
         triggerLabel="Tag…"
       />
+      {onAddToStack && (
+        <>
+          <span className="dh-bulk-bar__dot" aria-hidden="true">
+            ·
+          </span>
+          <Button variant="ghost" onClick={onAddToStack}>
+            Add to stack
+          </Button>
+        </>
+      )}
       <span className="dh-bulk-bar__dot" aria-hidden="true">
         ·
       </span>

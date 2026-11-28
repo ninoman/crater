@@ -36,3 +36,20 @@
   outline: 2px solid var(--dh-color-focus);
   outline-offset: -2px;
 }
+
+.dh-menu__item[data-disabled] {
+  color: var(--dh-color-subtle);
+  cursor: default;
+}
+
+.dh-menu__item--sub::after {
+  content: '›';
+  float: right;
+  margin-left: var(--dh-space-2);
+}
+
+.dh-menu__hint {
+  display: block;
+  font-size: var(--dh-text-xs);
+  color: var(--dh-color-muted);
+}

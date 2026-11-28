@@ -3,10 +3,16 @@ import type { ReactNode } from 'react';
 import { usePortalContainer } from './portal';
 import { Tooltip } from './Tooltip';
 
-export interface MenuItem {
-  label: string;
-  onSelect: () => void;
-}
+export type MenuItem =
+  | {
+      label: string;
+      onSelect: () => void;
+      /** Shown but not pickable; `hint` says why, under the label. */
+      disabled?: boolean;
+      hint?: string;
+    }
+  /** Opens a sub-menu of more items, e.g. "Add to another stack…". */
+  | { label: string; items: readonly MenuItem[] };
 
 export interface MenuProps {
   /** One focusable element that opens it, e.g. an icon Button. */
@@ -31,13 +37,42 @@ export function Menu({ trigger, title, hint, items }: MenuProps) {
       <RadixMenu.Portal container={container}>
         <RadixMenu.Content className="dh-menu" align="end" sideOffset={4} collisionPadding={8}>
           {title && <RadixMenu.Label className="dh-menu__title">{title}</RadixMenu.Label>}
-          {items.map((item) => (
-            <RadixMenu.Item key={item.label} className="dh-menu__item" onSelect={item.onSelect}>
-              {item.label}
-            </RadixMenu.Item>
-          ))}
+          <MenuItems items={items} container={container} />
         </RadixMenu.Content>
       </RadixMenu.Portal>
     </RadixMenu.Root>
+  );
+}
+
+function MenuItems({
+  items,
+  container,
+}: {
+  items: readonly MenuItem[];
+  container: ReturnType<typeof usePortalContainer>;
+}) {
+  return items.map((item) =>
+    'items' in item ? (
+      <RadixMenu.Sub key={item.label}>
+        <RadixMenu.SubTrigger className="dh-menu__item dh-menu__item--sub">
+          {item.label}
+        </RadixMenu.SubTrigger>
+        <RadixMenu.Portal container={container}>
+          <RadixMenu.SubContent className="dh-menu" sideOffset={4} collisionPadding={8}>
+            <MenuItems items={item.items} container={container} />
+          </RadixMenu.SubContent>
+        </RadixMenu.Portal>
+      </RadixMenu.Sub>
+    ) : (
+      <RadixMenu.Item
+        key={item.label}
+        className="dh-menu__item"
+        disabled={item.disabled}
+        onSelect={item.onSelect}
+      >
+        {item.label}
+        {item.hint && <span className="dh-menu__hint">{item.hint}</span>}
+      </RadixMenu.Item>
+    ),
   );
 }

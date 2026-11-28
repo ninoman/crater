@@ -111,6 +111,7 @@ export async function computeStackPicks(
   const result = recent ?? commonGround(stack, leftOut, STACK_PICKS_LIMIT);
 
   const counted = stack.filter((r) => r.buyers.length > 0).map((r) => r.id);
+  const buyerless = new Set(stack.filter((r) => r.buyers.length === 0).map((r) => r.id));
   const thin = new Set(thinReleases(result, counted));
   const idOf = new Map(scored.map((s) => [s.itemKey, s.stack.id]));
   const coverOf = new Map(scored.map((s) => [s.stack.id, cover(items.get(s.itemKey))]));
@@ -126,6 +127,7 @@ export async function computeStackPicks(
       read: status.releases[itemKey] ?? 'unread',
       thin: id !== undefined && thin.has(id),
       skipped: id === undefined,
+      noBuyers: id !== undefined && buyerless.has(id) && status.releases[itemKey] === 'ready',
     };
   });
 
@@ -141,8 +143,17 @@ export async function computeStackPicks(
     rows: await toRows(db, result.picks, { followed, heard, coverOf }),
     lately: recent && { countingBuyers: recent.countingBuyers, totalBuyers: recent.totalBuyers },
     status,
+    // Only worth a second pass when there's nothing to show.
+    everythingFiltered:
+      result.picks.length === 0 &&
+      (recent
+        ? lately(stack, NOTHING_LEFT_OUT, ctx.now, ctx.latelyHalfLifeMonths * MONTH_MS, 1)
+        : commonGround(stack, NOTHING_LEFT_OUT, 1)
+      ).picks.length > 0,
   };
 }
+
+const NOTHING_LEFT_OUT = { excluded: new Set<number>(), muted: new Set<number>() };
 
 function cover(item: ItemRecord | undefined): string | null {
   return item?.artId == null ? null : artUrl(item.artId);

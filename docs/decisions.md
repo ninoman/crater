@@ -1251,7 +1251,7 @@ Decided and built 2026-11-18. Code: `shared/settings.ts` (`tagging`, `asksForTag
 
 ## 32. Stacks
 
-Decided 2026-11-28, not built. Roadmap: *Stacks*. The [Stacks doc](https://claude.ai/artifact/SQ2SuhM3SZSi5YZApkxaRx) has the mockups, the user flow and every state.
+Decided 2026-11-28, built 2026-11-28. Roadmap: *Stacks*. The [Stacks doc](https://claude.ai/artifact/SQ2SuhM3SZSi5YZApkxaRx) has the mockups, the user flow and every state.
 
 ### What it is
 
@@ -1304,3 +1304,16 @@ Before any UI: in `tests/eval/`, hold out one release of each tag with 4 or more
 - **Lately reach** (2026-11-28): the worker and the eval both use `readReachesYear`, anchored on the buyer's purchase of that stack release (`getStackBuyers` in `db/repo/stackBuyers.ts`); unknown purchase times count as read from the top, as the scanner reads them.
 
 *Worker built 2026-11-28* (`background/recommend/stackPicks.ts`, `stackHandlers.ts`, `stacks.ts`): messages `getStackPicks`, `listStacks`, `createStack`, `addStackItem`, `removeStackItem`, `renameStack`, `deleteStack`, `setStackMuted`, `setStackMode`, `markStackOpened`, `openTagStack`, `readStack`; event `stackPicks`, pushed to release pages and your profile when a stack job finishes, at most once per stack per 20 s. Rows show 30 picks. A tag stack over 25 releases scores only releases whose list is ready. A read release agreeing with fewer than 3 picks is marked thin ("counts little"). *Include wishlisted* isn't built yet: wishlisted picks are always left out.
+
+*UI built 2026-11-28* (`content/stack/`, hooks `useStacks`, `useStack`, `useStackReady`, `stacksContext`). Where it differs from the design or needed the worker:
+
+- **Worker additions:** `StackSummary.status` (the picker's ready / reading 40% / waiting for budget / queued behind N, from the scanner's read status), `StackReleaseView.noBuyers` (read, no listed buyers) and `StackPicksResult.everythingFiltered` (no rows, but the scorer finds some with nothing left out), so the tab can tell "nothing in common" from "everything filtered".
+- **Reading starts from the UI:** adding a release to an own stack, or creating one, sends `readStack` right after. Tag stacks read only on *Read these*.
+- **Active stack** is `activeStack` in `chrome.storage.local`, the profile sidebar's open state `profileSidebarOpen`, both followed through `storage.onChanged` (`useSharedValue`) so the profile's bulk bar (another shadow root) can open the sidebar. With a tag stack active, *Add to stack* starts a new own stack: tag stacks grow with their tag.
+- **Picker:** a native select with *Your stacks* and *From tags* groups, then *New stack* (on a release page it starts a stack of that release; on the profile it clears the active stack) and a ⋯ menu with Rename (inline field) and Delete (confirm dialog), own stacks only.
+- **Header** says "Built from 6 releases · updated 2 min ago": Common ground's result carries no buyer total, so the "312 buyers" of the mockup shows only in Lately ("from 6 of 312 buyers"). "updated" counts from when the tab got the picks.
+- **No *Include wishlisted*** button on "everything filtered", since the worker doesn't take it yet.
+- **Row menu:** a ⋯ menu on every release row (Also bought, For you, New from follows, the Stack tab) with *Add to <active>*, *Add to another stack…* (a sub-menu of your own stacks and *New stack*) and *Not for this stack*. Rows get them through `StacksProvider`, one `listStacks` per mounted UI. Seller known = the row has a band or label hide scope (both come from stored ids). Without one, Add shows disabled with "Open the release on Bandcamp to add it" as a hint line under it rather than a tooltip, since a disabled menu item can't take focus.
+- **Re-sort** follows Also bought: pushes re-sort the rows until one plays; then a Re-sort button applies the new order. Scrolling the panel doesn't hold the order in the Stack tab.
+- **Ready callout:** stacks seen reading are kept in `stacksReading` (storage); when one of them is listed as done (nothing reading, queued or held by the budget) and has picks, the collapsed sidebar, on release pages and the profile, shows "<name> is ready · N picks" with Open and Not now. It takes the place of the §30 nudge while it shows. A stack that finishes while it's open in the Stack tab gets no callout.
+
