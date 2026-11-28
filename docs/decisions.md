@@ -1248,3 +1248,50 @@ Decided and built 2026-11-18. Code: `shared/settings.ts` (`tagging`, `asksForTag
 - **The following, wishlist and collection tabs stay Bandcamp's own.** Without tags, our takeovers (§8, §14, §24) add too little to be worth replacing Bandcamp's lists: full-list search, crate mate rank on follows and drag to reorder (§29) go with them.
 - **Read once per page.** Content scripts read the setting when the page loads, like page badges (§15), so a change applies on reload. A heart re-reads it each time. The popup's Data tab follows saves live.
 - **Still recorded while off:** follows and hearts are saved as before (§21), so nothing is missing when tags come back.
+
+## 32. Stacks
+
+Decided 2026-11-28, not built. Roadmap: *Stacks*. The [Stacks doc](https://claude.ai/artifact/SQ2SuhM3SZSi5YZApkxaRx) has the mockups, the user flow and every state.
+
+### What it is
+
+- **A stack is a set of releases you pick.** Crater shows what their buyers have in common, ranked by how many of the releases agree. It is Also bought for a mood, a scene or a set.
+- **One home: a Stack tab in the sidebar**, next to Also bought and Crate mates who own this. No For you sub-tab, no stack page, no list page.
+- **The sidebar also shows on your own profile**, with the Stack tab only, collapsed by default and with its own open state. `sidebarOpen` covers every release page, so sharing it would collapse those too. Open, it overlays the right edge of the grid; Bandcamp's grid layout is left alone.
+- **One active stack at a time**, held across pages in `chrome.storage.local`, picked from a select: your stacks (newest first, with ready / reading 40% / waiting for budget / queued behind 2), then tag stacks.
+
+### Saved stacks and tag stacks: one table
+
+- `stacks` (`++id, &tagId, updatedAt`): `{ id, mode, muted, openedAt, updatedAt }` and either `{ kind: 'own', name, items }` or `{ kind: 'tag', tagId }`.
+- **Own stacks** save themselves once a 2nd release is added. Name: the first release's artist, editable. Unopened for 30 days, they sink in the picker.
+- **Every tag is a stack, linked, not copied.** The row stores only mode, mutes and `openedAt`; releases and name come from the tag, so it grows with it. The row is made on first open, and deleted with its tag. A tag import matches tags by name, so rows whose `tagId` is gone are dropped after one. With tags off (§31) the tag group is hidden, and so are the bulk bar and tag filter entries, since the collection and wishlist go back to Bandcamp's own tabs.
+- In the full backup as a new table in `TABLES_ADDED`; older backups have none. Tag files don't carry stacks.
+
+### Ranking
+
+- **Each release is scored as Also bought scores it** (§6, §12, §17): whose buys count, Wilson share, lift, damped omnivores, crate mate boost, keeping the top ~200 instead of 30.
+- **A release agrees with a pick** when the pick passes `isConfident` there (at least 2 co-owners, cautious lift ≥ 2), so staples don't agree everywhere.
+- **Common ground sorts by agreements, then by average strength**, each release's scores divided by its own top score so a 5,000-buyer release and a 30-buyer one have an equal say. Why not average × agreeing/M, the first draft: with Wilson shares a pick 2 of 3 releases point to beat one all 3 point to (worked example in the doc). Sorting by agreement makes the row's "via 3 of 5" exactly what the order means.
+- **Over 10 releases**, a pick needs a quarter of the releases to agree, and sorts by that share ("via 14 of your warehouse releases").
+- Releases with no listed buyers are left out of M. "K buyers" on a row counts distinct fans, so one crowd that bought everything doesn't look like broad agreement.
+- **Lately** ranks the buyers' purchases of the last year, faded as Fresh does (§11, `scoring/fresh.ts`), from `fanMatches.matchTimes`. It counts only buyers whose read reaches that year: full reads, and quick reads anchored within it. A quick read covers 100 items before purchase + 90 days (§12), so older buyers have no recent buys in it; reading their newest items instead was considered and not chosen. With few buyers counting, the switch stays on and its state says "from 6 of 312 buyers". *Anything goes* was dropped.
+- **Left out:** the stack's own releases, what you own, hid or have in your cart; wishlisted by default, with *Include wishlisted* on the empty state. Muted picks only in their stack.
+- **Tracks** count their album's buyers, as the sidebar's switch does by default. No per-stack switch.
+
+### Reading
+
+- **Per unread release:** the buyer list in full (1–6 requests), then the top 100 ranked buyers at BACKGROUND, quick reads only, with no full-scan follow-up. About 200 requests, 5 minutes.
+- **Per stack, up to 5 unread releases a run**; more wait behind *Read these*. **At most 3 stacks read at once**; others show "Queued behind N stacks". Tag stacks read nothing until *Read these*.
+- **Not tied to a tab:** stack jobs aren't dropped when a tab closes (§5), so a stack keeps reading after you leave. The page you're on stays at FOREGROUND, ahead of them.
+- Uncapped, 25 unread releases at 500 buyers with full scans would be ~275,000 requests, about 9 days of budget. Capped, 3 stacks reading is ~3,000 requests, about 10% of a day.
+- The numbers (5, 100, 3, 30 days) are reasoned, not measured. Revisit after the offline check.
+
+### Ready and refine
+
+- **Ready signal:** a comeback-style callout on the collapsed sidebar (§30), "Late night dub is ready · 24 picks". A browser notification is later.
+- **Refine loop:** every release row's menu gets *Add to stack* and *Not for this stack*. Muting hides a pick in that stack only; Hide still hides it everywhere.
+- **Custom domains** work like any release: the scanner reads them through `tralbum_details` and `tralbumcollectors` (§5). That needs the selling account, as the heart does (§28), so *Add to stack* is disabled only when no seller is known (no stored `bandId` for the item, its album or its track), with "Open the release on Bandcamp to add it" in a tooltip.
+
+### First, an offline check
+
+Before any UI: in `tests/eval/`, hold out one release of each tag with 4 or more, stack the rest, and compare recall@30 against the best single Also bought and against For you. Build the rest only if stacks win.
