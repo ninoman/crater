@@ -172,3 +172,17 @@ export async function dropOrphanTagStacks(db: CraterDb): Promise<void> {
   );
   await db.stacks.bulkDelete(orphans.map((row) => row.id));
 }
+
+/** A stack's name and releases: its own, or its tag's. Null for a tag stack whose tag is gone. */
+export async function stackContents(
+  db: CraterDb,
+  row: StackRecord,
+): Promise<{ name: string; items: ItemKey[] } | null> {
+  if (row.kind === 'own') return { name: row.name, items: row.items };
+  return db.transaction('r', [db.tags, db.itemTags], async () => {
+    const tag = await db.tags.get(row.tagId);
+    if (!tag) return null;
+    const items = await db.itemTags.where('tagIds').equals(row.tagId).primaryKeys();
+    return { name: tag.name, items };
+  });
+}

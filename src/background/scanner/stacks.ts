@@ -11,7 +11,7 @@ import {
   type CraterDb,
   type QueueJob,
 } from '../../db';
-import type { StackReadStatus, StackRelease } from '../../shared/scan';
+import type { StackReadStatus, StackRelease, StackReleaseRead } from '../../shared/scan';
 import type { StepEvent } from './context';
 import { supportersAreFresh } from './freshness';
 import { BACKGROUND } from './priority';
@@ -57,15 +57,13 @@ function stacksOf(jobs: QueueJob[]): Set<number> {
   return new Set(jobs.flatMap((job) => (job.stack === undefined ? [] : [job.stack])));
 }
 
-type ReleaseRead = 'ready' | 'reading' | 'unread' | 'unreadable';
-
 async function releaseRead(
   db: CraterDb,
   release: StackRelease,
   listedAt: Map<ItemKey, number>,
   readingFans: ReadonlySet<ItemKey | null>,
   now: number,
-): Promise<ReleaseRead> {
+): Promise<StackReleaseRead> {
   const { itemKey, url } = release;
   if (readingFans.has(itemKey) || (await getQueuedJob(db, 'release', itemKey))) return 'reading';
   const fetchedAt = listedAt.get(itemKey);
@@ -173,12 +171,15 @@ export async function stackReadStatus(
     jobs.flatMap((job) => (job.kind === 'fan' && job.stack === stackId ? [job.via] : [])),
   );
   const counts = { ready: 0, reading: 0, unread: 0 };
+  const reads: Record<ItemKey, StackReleaseRead> = {};
   for (const release of releases) {
     const read = await releaseRead(db, release, listedAt, readingFans, now);
+    reads[release.itemKey] = read;
     counts[read === 'unreadable' ? 'unread' : read] += 1;
   }
   const place = waiting.findIndex((entry) => entry.stackId === stackId);
   return {
+    releases: reads,
     ...counts,
     ahead: place === -1 ? 0 : stacksOf(jobs).size + place,
     waitingForBudget: budgetSpent && (counts.reading > 0 || place !== -1),

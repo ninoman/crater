@@ -5,19 +5,13 @@
 
 import { type ItemKey, keyFromNumber, keyToNumber } from '../../src/bandcamp';
 import { scoreAlsoBought } from '../../src/background/recommend/alsoBought';
-import {
-  collectionFullyRead,
-  collectionRead,
-  type CraterDb,
-  fanRows,
-  getReleaseBuyers,
-} from '../../src/db';
+import { toStackBuyer } from '../../src/background/recommend/stackPicks';
+import { type CraterDb, fanRows, getStackBuyers } from '../../src/db';
 import { MONTH_MS } from '../../src/scoring/lately';
 import {
   commonGround,
   lately,
   STACK_RELEASE_LIMIT,
-  type StackBuyer,
   type StackRelease,
 } from '../../src/scoring/stackPicks';
 import { DEFAULT_SETTINGS } from '../../src/shared/settings';
@@ -135,16 +129,7 @@ async function scoreRelease(db: CraterDb, releaseKey: ItemKey): Promise<StackRel
   const { scored } = await scoreAlsoBought(db, releaseKey, null, STACK_RELEASE_LIMIT, {
     followingBoost: false,
   });
-  const fanIds = await getReleaseBuyers(db, releaseKey, [], null);
-  const [fans, lists] = await Promise.all([db.fans.bulkGet(fanIds), db.fanMatches.bulkGet(fanIds)]);
-  const buyers = fanIds.flatMap((fanId, i): StackBuyer[] => {
-    const fan = fans[i];
-    const list = lists[i];
-    if (!fan || !list || !collectionRead(fan.status)) return [];
-    const size = Math.max(list.matchIds.length, fan.collectionSize ?? fan.scannedItems);
-    // shortcut: quick reads count as not reaching the year (no anchor here), fine while Lately is a side number.
-    const readsYear = collectionFullyRead(fan.status);
-    return [{ fanId, matchIds: list.matchIds, times: list.matchTimes, size, readsYear }];
-  });
+  const now = Date.now();
+  const buyers = (await getStackBuyers(db, releaseKey, null)).map((b) => toStackBuyer(b, now));
   return { id: keyToNumber(releaseKey), scored, buyers };
 }

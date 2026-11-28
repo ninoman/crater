@@ -8,6 +8,7 @@ import {
   readReachesYear,
   type StackBuyer,
   type StackRelease,
+  thinReleases,
 } from './stackPicks';
 
 const DAY = 86_400_000;
@@ -204,5 +205,22 @@ describe('readReachesYear', () => {
     expect(readReachesYear('quick', null, NOW)).toBe(true);
     expect(readReachesYear('quick', yearAgo - QUICK_READ_REACH_MS, NOW)).toBe(true);
     expect(readReachesYear('quick', yearAgo - QUICK_READ_REACH_MS - DAY, NOW)).toBe(false);
+  });
+});
+
+describe('via and thinReleases', () => {
+  it('names the agreeing releases, and marks a release that agrees with too few picks', () => {
+    const releases = [
+      release(1, [pick(X, 5), pick(Y, 4), pick(Z, 3)]),
+      release(2, [pick(X, 5), pick(Y, 4), pick(Z, 3)]),
+      release(3, [pick(X, 5)]),
+    ];
+    const result = commonGround(releases, NONE, 30);
+    expect(result.picks.map((p) => [p.id, p.via])).toEqual([
+      [X, [1, 2, 3]],
+      [Y, [1, 2]],
+      [Z, [1, 2]],
+    ]);
+    expect(thinReleases(result, [1, 2, 3])).toEqual([3]);
   });
 });

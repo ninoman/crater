@@ -29,6 +29,8 @@ import {
 } from './scanner';
 import { cartHandlers } from './cartHandlers';
 import { itemListHandlers } from './itemListHandlers';
+import { stackHandlers } from './stackHandlers';
+import { stackDeps } from './stacks';
 
 export const handlers: MessageHandlers = {
   ping: () => ({ version: chrome.runtime.getManifest().version }),
@@ -75,4 +77,5 @@ export const handlers: MessageHandlers = {
     return null;
   },
   ...followsHandlers(db),
+  ...stackHandlers(db, stackDeps),
 };

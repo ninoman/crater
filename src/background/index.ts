@@ -17,13 +17,16 @@ import {
   closeReleaseTab,
   ensureScannerAlarm,
   kickScanner,
+  onStackRead,
   queueFollowReleases,
   SCANNER_ALARM,
   seedFromSync,
 } from './scanner';
 import { chromeScannerStore } from './scanner/state';
+import { stackPush } from './stacks';
 
 listenForMessages(handlers);
+onStackRead((stackId) => stackPush.schedule(stackId));
 // A sync may bring new follows, whose releases are then read (decisions §23).
 onSynced(async (result) => {
   await seedFromSync(result);

@@ -167,12 +167,18 @@ describe('a stack read', () => {
     expect((await db.queue.toArray()).map((job) => [job.target, job.stack])).toEqual(
       ['a2', 'a3', 'a4', 'a5', 'a6'].map((key) => [key, 1]),
     );
-    expect(await status(1, [...releases, unknownSeller])).toEqual({
+    expect(await status(1, [...releases, unknownSeller])).toMatchObject({
       ready: 1,
       reading: 5,
       unread: 2,
       ahead: 0,
       waitingForBudget: false,
+    });
+    expect((await status(1, [...releases, unknownSeller])).releases).toMatchObject({
+      a1: 'ready',
+      a2: 'reading',
+      a7: 'unread',
+      a8: 'unreadable',
     });
 
     expect(await drainQueue(deps())).toBe('idle');
@@ -203,7 +209,7 @@ describe('a stack read', () => {
     }
 
     expect((await db.queue.toArray()).map((job) => job.target)).toEqual(['a1', 'a2', 'a3']);
-    expect(await status(4, stacks[3] ?? [])).toEqual({
+    expect(await status(4, stacks[3] ?? [])).toMatchObject({
       ready: 0,
       reading: 0,
       unread: 1,

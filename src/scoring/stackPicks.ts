@@ -47,6 +47,8 @@ export interface StackPick {
   agreeing: number;
   /** agreeing / M. */
   share: number;
+  /** Ids of the agreeing releases, in stack order: the row's source covers. */
+  via: number[];
   /** Common ground: mean of the agreeing releases' scores, each over its release's top. Lately: Σ faded votes. */
   strength: number;
   /** Distinct buyers of the stack's releases who own it: "K buyers". */
@@ -95,14 +97,14 @@ export function commonGround(
 ): StackPicksResult {
   const counted = releases.filter((r) => r.buyers.length > 0);
   const dropped = droppedIds(releases, leftOut);
-  const sums = new Map<number, { agreeing: number; strength: number }>();
+  const sums = new Map<number, { via: number[]; strength: number }>();
   for (const release of counted) {
     const top = release.scored[0]?.score ?? 0;
     if (top <= 0) continue;
     for (const pick of release.scored) {
       if (!isConfident(pick) || dropped.has(pick.id)) continue;
-      const sum = sums.get(pick.id) ?? { agreeing: 0, strength: 0 };
-      sum.agreeing++;
+      const sum = sums.get(pick.id) ?? { via: [], strength: 0 };
+      sum.via.push(release.id);
       sum.strength += pick.score / top;
       sums.set(pick.id, sum);
     }
@@ -110,8 +112,13 @@ export function commonGround(
   const m = counted.length;
   const floor = minAgreeing(m);
   const ranked = [...sums]
-    .filter(([, sum]) => sum.agreeing >= floor)
-    .map(([id, sum]) => ({ id, agreeing: sum.agreeing, strength: sum.strength / sum.agreeing }))
+    .filter(([, sum]) => sum.via.length >= floor)
+    .map(([id, { via, strength }]) => ({
+      id,
+      via,
+      agreeing: via.length,
+      strength: strength / via.length,
+    }))
     .sort(byAgreement)
     .slice(0, limit);
   const buyers = distinctBuyers(counted);
@@ -160,9 +167,18 @@ export function lately(
   const ranked = [...picks]
     .filter(([, e]) => e.buyers >= MIN_CO_OWNERS)
     .map(([id, e]) => {
-      let agreeing = 0;
-      for (const n of e.perRelease.values()) if (n >= MIN_CO_OWNERS) agreeing++;
-      return { id, agreeing, strength: e.strength, buyers: e.buyers, share: m ? agreeing / m : 0 };
+      const via = counted
+        .map((r) => r.id)
+        .filter((r) => (e.perRelease.get(r) ?? 0) >= MIN_CO_OWNERS);
+      const agreeing = via.length;
+      return {
+        id,
+        via,
+        agreeing,
+        strength: e.strength,
+        buyers: e.buyers,
+        share: m ? agreeing / m : 0,
+      };
     })
     .filter((p) => p.agreeing >= floor)
     .sort(byAgreement)
@@ -170,6 +186,19 @@ export function lately(
   let countingBuyers = 0;
   for (const { buyer } of all.values()) if (buyer.readsYear) countingBuyers++;
   return { releases: m, picks: ranked, countingBuyers, totalBuyers: all.size };
+}
+
+/** A release agreeing with fewer picks than this is marked "counts little" (§32). */
+export const THIN_AGREEMENTS = 3;
+
+/** Ids of the counted releases that agree with fewer than THIN_AGREEMENTS of the picks. */
+export function thinReleases(result: StackPicksResult, releaseIds: readonly number[]): number[] {
+  if (result.releases === 0) return [];
+  const agreements = new Map<number, number>();
+  for (const pick of result.picks) {
+    for (const id of pick.via) agreements.set(id, (agreements.get(id) ?? 0) + 1);
+  }
+  return releaseIds.filter((id) => (agreements.get(id) ?? 0) < THIN_AGREEMENTS);
 }
 
 function droppedIds(releases: readonly StackRelease[], leftOut: StackLeftOut): Set<number> {

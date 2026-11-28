@@ -21,6 +21,7 @@ export * from './pageBadges';
 export * from './queue';
 export * from './releaseSupporters';
 export * from './sellers';
+export * from './stackBuyers';
 export * from './stacks';
 export * from './supporterRank';
 export * from './tags';

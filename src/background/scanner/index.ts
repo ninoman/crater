@@ -76,6 +76,13 @@ async function reportProgress(job: QueueJob, event: StepEvent): Promise<void> {
   }
 }
 
+let stackRead: (stackId: number) => void = () => undefined;
+
+/** Called when a stack's job finishes, so its picks can be re-scored as its buyers come in. */
+export function onStackRead(listener: (stackId: number) => void): void {
+  stackRead = listener;
+}
+
 const deps: SchedulerDeps = {
   db,
   fetchJson,
@@ -99,6 +106,7 @@ const deps: SchedulerDeps = {
       );
     }
     await onStackStep(db, chromeStackLine, job, event, Date.now());
+    if (job.stack !== undefined && event === 'finished') stackRead(job.stack);
     await reportProgress(job, event);
   },
   logError,
