@@ -20,6 +20,13 @@ import { candidatesByK, dropFanMatches, SEED, withHoldout } from './pipeline';
 import { seededRandom } from './splits';
 
 export const MIN_TAG_RELEASES = 4;
+/** Purchases closer than this belong to one buying session. */
+export const SESSION_GAP_MS = 3 * 24 * 60 * 60 * 1000;
+/** A bigger session (a sale-day haul, an import) is too mixed to stand in for a stack. */
+export const MAX_SESSION_RELEASES = 25;
+
+/** Where the groups that stand in for stacks come from. */
+export type GroupSource = 'tags' | 'purchase-sessions';
 export const AT = 30;
 /** Fold fans count down from here, apart from the deep-cuts eval's. */
 const HOLDOUT_FAN_ID = -2_000_000_000;
@@ -27,8 +34,8 @@ const HOLDOUT_FAN_ID = -2_000_000_000;
 export type StackMethod = 'commonGround' | 'lately' | 'bestSingle' | 'meanSingle' | 'forYou';
 
 export interface StacksEval {
-  /** Tags with at least MIN_TAG_RELEASES releases: one held-out release each. */
-  tags: number;
+  /** Groups with at least MIN_TAG_RELEASES releases: one held-out release each. */
+  groups: number;
   /** Mean recall@AT of the held-out release, per method. */
   recall: Record<StackMethod, number>;
   /** Mean stack size M (releases with read buyers) after the hold-out. */
@@ -38,13 +45,18 @@ export interface StacksEval {
 export async function runStacksEval(
   db: CraterDb,
   log: (message: string) => void = () => undefined,
+  source: GroupSource = 'tags',
 ): Promise<StacksEval> {
   const me = await db.me.get('self');
   if (!me) throw new Error('The backup has no signed-in fan (the "me" table is empty).');
   const mine = await fanRows(db, me.fanId);
-  const tags = await taggedReleases(db, mine);
+  const tags = source === 'tags' ? await taggedReleases(db, mine) : purchaseSessions(mine);
   if (tags.length === 0) {
-    throw new Error(`No tag is on ${MIN_TAG_RELEASES} or more of your releases.`);
+    throw new Error(
+      source === 'tags'
+        ? `No tag is on ${MIN_TAG_RELEASES} or more of your releases.`
+        : `No buying session has ${MIN_TAG_RELEASES} or more releases.`,
+    );
   }
   // You must not count as a buyer of your own releases, or your collection would leak the answer.
   await dropFanMatches(db, me.fanId);
@@ -73,7 +85,7 @@ export async function runStacksEval(
   let fanId = HOLDOUT_FAN_ID;
 
   for (const [i, ids] of tags.entries()) {
-    log(`Tag ${i + 1}/${tags.length} (${ids.length} releases)`);
+    log(`Group ${i + 1}/${tags.length} (${ids.length} releases)`);
     const heldOut = ids[Math.floor(next() * ids.length)] as number;
     const stack = await Promise.all(ids.filter((id) => id !== heldOut).map(releaseOf));
     const excluded = new Set([...owned].filter((id) => id !== heldOut));
@@ -103,7 +115,7 @@ export async function runStacksEval(
   const recall = Object.fromEntries(
     Object.entries(sums).map(([method, sum]) => [method, sum / tags.length]),
   ) as Record<StackMethod, number>;
-  return { tags: tags.length, recall, meanReleases: releasesSum / tags.length };
+  return { groups: tags.length, recall, meanReleases: releasesSum / tags.length };
 }
 
 /** Each tag's releases as distinct match ids among your own lists, for tags on enough of them. */
@@ -120,6 +132,30 @@ async function taggedReleases(
   }
   return [...byTag.values()]
     .filter((ids) => ids.size >= MIN_TAG_RELEASES)
+    .map((ids) => [...ids].sort((a, b) => a - b));
+}
+
+/**
+ * Your collection split into buying sessions: purchases less than SESSION_GAP_MS apart, as
+ * distinct match ids. Sessions of MIN_TAG_RELEASES to MAX_SESSION_RELEASES releases count;
+ * undated purchases are left out.
+ */
+export function purchaseSessions(
+  mine: readonly { matchKey: ItemKey; source: string; addedAt: number | null }[],
+): number[][] {
+  const dated = mine
+    .filter((row) => row.source === 'collection' && row.addedAt !== null)
+    .sort((a, b) => (a.addedAt as number) - (b.addedAt as number));
+  const sessions: Set<number>[] = [];
+  let last = Number.NEGATIVE_INFINITY;
+  for (const row of dated) {
+    const at = row.addedAt as number;
+    if (at - last > SESSION_GAP_MS || sessions.length === 0) sessions.push(new Set());
+    sessions.at(-1)?.add(keyToNumber(row.matchKey));
+    last = at;
+  }
+  return sessions
+    .filter((ids) => ids.size >= MIN_TAG_RELEASES && ids.size <= MAX_SESSION_RELEASES)
     .map((ids) => [...ids].sort((a, b) => a - b));
 }
 
