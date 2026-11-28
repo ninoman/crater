@@ -1,0 +1,42 @@
+// The Stacks go/no-go on your own backup (ROADMAP "Stacks" step 1, decisions §32).
+// Usage: pnpm eval:stacks [<backup.json[.gz]>] [--tags <crater-tags.json>]
+// Tags are the ground truth. A full backup carries them; if yours has none, pass a tags file
+// (popup → Data → Export tags). With no backup it runs on the synthetic one.
+// Prints aggregate numbers only. Keep backups out of git: see .gitignore (backups/).
+
+import './env';
+import { readFileSync } from 'node:fs';
+import { CraterDb, importTags, parseTagBackup } from '../../src/db';
+import { loadBackup } from './pipeline';
+import { AT, runStacksEval, type StackMethod } from './stacksPipeline';
+import { syntheticBackup } from './syntheticBackup';
+
+const LABELS: Record<StackMethod, string> = {
+  commonGround: 'Stack, Common ground',
+  lately: 'Stack, Lately',
+  bestSingle: 'Best single-release Also bought',
+  meanSingle: 'Mean single-release Also bought',
+  forYou: 'For you',
+};
+
+const args = process.argv.slice(2);
+const tagsAt = args.indexOf('--tags');
+const tagsPath = tagsAt === -1 ? undefined : args[tagsAt + 1];
+const path = args.find((arg, i) => !arg.startsWith('--') && i !== tagsAt + 1);
+
+const db = new CraterDb(`eval-${crypto.randomUUID()}`);
+await db.open();
+console.error(path ? `Loading ${path} ...` : 'No backup given: using the synthetic one.');
+await loadBackup(db, path ? new Blob([readFileSync(path)]) : await syntheticBackup());
+if (tagsPath) {
+  const backup = parseTagBackup(JSON.parse(readFileSync(tagsPath, 'utf8')));
+  if (!backup) throw new Error(`${tagsPath} isn't a Crater tags file.`);
+  const me = await db.me.get('self');
+  console.error('Tags imported:', await importTags(db, backup, me?.fanId ?? null));
+}
+const result = await runStacksEval(db, (message) => console.error(message));
+console.log(`${result.tags} tags, mean stack size ${result.meanReleases.toFixed(1)} releases`);
+for (const [method, label] of Object.entries(LABELS)) {
+  const recall = result.recall[method as StackMethod];
+  console.log(`${label.padEnd(34)} recall@${AT} ${recall.toFixed(3)}`);
+}
