@@ -15,6 +15,13 @@ export const FAN_PAGE_DOM = {
   activeTabClass: 'active',
   /** Sticky bar holding the tabs and search; content shown for a tab goes right after it. */
   tabBar: '.grid-tabs-anchor',
+  /**
+   * Bandcamp's "not seeing a purchase?" link, pinned over the right end of the tab row; our extra
+   * tabs run into it (me-fan-page.html).
+   */
+  missingPurchasesLink: '.missing-purchases-link',
+  /** The "gifts given · hidden items" links under the tab bar, on your own profile. */
+  ownerLinks: '#owner-controls .hidden-links',
   /** Bandcamp's tab contents and their search and visibility controls. */
   tabContents: ['.grid', '.owner-controls'],
   /** Bandcamp's wishlist tab; `active` while open, like every grid (me-fan-page.html). */
