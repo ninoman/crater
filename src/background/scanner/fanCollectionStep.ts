@@ -82,6 +82,8 @@ export async function quickStep(ctx: StepContext, job: FanJob): Promise<StepResu
     return FINISHED;
   }
   await markQuickRead(ctx.db, fanId, page.items.length, ctx.now);
+  // A stack's fans stop at the quick read (decisions §32).
+  if (job.stack !== undefined) return FINISHED;
   // Read from the top already, the full scan carries on from here instead of starting over.
   const cursor: FullCursor =
     fromTop && after !== null

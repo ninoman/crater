@@ -265,6 +265,8 @@ interface JobBase {
   /** Failed runs so far, for errors that aren't Bandcamp's fault (see scanner/outcome.ts). */
   attempts: number;
   nextAttemptAt: number;
+  /** The stack whose read queued it (decisions §32): capped, and kept when a tab closes. */
+  stack?: number;
 }
 
 /** Fetches a release page, then pages its supporters. One request per run. */

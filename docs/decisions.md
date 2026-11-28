@@ -1285,6 +1285,7 @@ Decided 2026-11-28, not built. Roadmap: *Stacks*. The [Stacks doc](https://claud
 - **Not tied to a tab:** stack jobs aren't dropped when a tab closes (§5), so a stack keeps reading after you leave. The page you're on stays at FOREGROUND, ahead of them.
 - Uncapped, 25 unread releases at 500 buyers with full scans would be ~275,000 requests, about 9 days of budget. Capped, 3 stacks reading is ~3,000 requests, about 10% of a day.
 - The numbers (5, 100, 3, 30 days) are reasoned, not measured. Revisit after the offline check.
+- **As built** (2026-11-28, `scanner/stacks.ts`, `readStack` in `scanner/index.ts`): stack jobs carry the stack's id (`stack`, not indexed). A stack's release list queues no fans until it's all in; then its top 100 by pass 0 are queued, and their scans end at the quick read. Waiting stacks are kept in `chrome.storage.local` (`stackLine`). A release with a list read in the last 7 days counts as ready; a release already queued for other reasons counts as reading and isn't marked. A stack release you open keeps its mark: it runs at FOREGROUND but is still read the stack's way.
 
 ### Ready and refine
 
