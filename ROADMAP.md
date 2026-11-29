@@ -415,7 +415,7 @@ Design: decisions §23.
 
 ## Stacks (not MVP)
 
-**Goal:** a set of releases you pick, and what their buyers have in common, ranked by how many of the releases agree. Lives in a Stack tab in the sidebar, on release pages and your own profile. Design: decisions §32, and the [Stacks doc](https://claude.ai/artifact/SQ2SuhM3SZSi5YZApkxaRx) for the mockups and every state.
+**Goal:** a set of releases you pick, and what their buyers have in common, ranked by how many of the releases agree. Lives in a Stack tab in the sidebar, on release pages and your own profile. Design: decisions §33, and the [Stacks doc](https://claude.ai/artifact/SQ2SuhM3SZSi5YZApkxaRx) for the mockups and every state.
 
 1. [x] Offline check, the go/no-go: in `tests/eval/`, use tags as ground truth. For each tag with at least 4 releases, hold one out, stack the rest, and compare recall@30 of Common ground picks with the best single-release Also bought and with For you. The combining scorer goes in `scoring/stackPicks.ts` (pure, synthetic-data test). Go on only if stacks win.
 2. [x] Lately in the scorer: purchases of the last year faded as in `scoring/fresh.ts`, counting only buyers whose read reaches that year.
@@ -428,6 +428,15 @@ Design: decisions §23.
 9. [x] Ready callout on the collapsed sidebar, like the comeback nudge.
 
 **Done when:** a stack of 5 releases you own shows picks at once with "via N of M" on each row; adding an unread release reads it within the caps while you browse; a tag stack grows when you tag another release; muting a pick hides it in that stack only; stacks survive a full backup and restore.
+
+---
+
+## Start previews past the intro (not MVP)
+
+**Goal:** a setting that starts recommendation previews a set percent into each track. Design: decisions §32.
+
+1. [x] `previewStartPercent` setting under *Previews*; wishlist and collection always play from the start.
+2. [x] Heard's half-a-track rule counts against the part that played.
 
 ---
 

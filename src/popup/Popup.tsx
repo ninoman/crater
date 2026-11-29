@@ -50,11 +50,7 @@ function StatusTab({ connected }: { connected: boolean }) {
 }
 
 function SettingsTab() {
-  return (
-    <>
-      <SettingsPanel />
-    </>
-  );
+  return <SettingsPanel />;
 }
 
 // Occasional, file-level jobs kept apart from everyday settings, with Clear away from them.

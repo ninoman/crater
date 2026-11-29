@@ -1,5 +1,6 @@
 import { defineManifest } from '@crxjs/vite-plugin';
 import pkg from '../package.json' with { type: 'json' };
+import { DEV_KEY } from './devKey';
 import { BANDCAMP_MATCHES } from './shared/bandcampHosts';
 
 export type Browser = 'chrome' | 'firefox';
@@ -25,7 +26,8 @@ const chrome = {
   background: { service_worker: WORKER, type: 'module' },
 };
 
-export const manifestFor = (browser: Browser) =>
+// devKey pins the Chrome ID for unpacked dev builds (CRATER_DEV_KEY=1); release builds never set it.
+export const manifestFor = (browser: Browser, devKey = false) =>
   defineManifest({
     manifest_version: 3,
     name: 'Crater – Music discovery for Bandcamp',
@@ -59,4 +61,5 @@ export const manifestFor = (browser: Browser) =>
       },
     },
     ...(browser === 'firefox' ? firefox : chrome),
+    ...(devKey && browser === 'chrome' ? { key: DEV_KEY } : {}),
   });
