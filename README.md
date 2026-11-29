@@ -93,8 +93,11 @@ Stack: TypeScript, Vite + CRXJS, React, Dexie (IndexedDB), Vitest, Biome.
 pnpm install
 pnpm dev      # build in watch mode, then load dist/ unpacked
 pnpm test
-pnpm build
+pnpm build       # release build
+pnpm build:dev   # one-off build for the test browser (scripts/test-browser.sh)
 ```
+
+Dev builds carry a fixed extension ID; see [docs/releasing.md](docs/releasing.md#dev-extension-id).
 
 - [ROADMAP.md](ROADMAP.md): the build plan and what's done
 - [docs/decisions.md](docs/decisions.md): findings and design decisions

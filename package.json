@@ -6,7 +6,8 @@
   "type": "module",
   "packageManager": "pnpm@10.33.2",
   "scripts": {
-    "dev": "vite",
+    "dev": "CRATER_DEV_KEY=1 vite",
+    "build:dev": "tsc --noEmit && CRATER_DEV_KEY=1 vite build",
     "build": "tsc --noEmit && vite build",
     "build:firefox": "tsc --noEmit && BROWSER=firefox vite build",
     "lint:firefox": "web-ext lint --source-dir dist-firefox",

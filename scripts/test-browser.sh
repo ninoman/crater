@@ -11,7 +11,10 @@ port="${CRATER_DEBUG_PORT:-9222}"
 chrome="$(ls -d "$HOME"/Library/Caches/ms-playwright/chromium-*/chrome-mac*/"Google Chrome for Testing.app" 2>/dev/null | sort -V | tail -1)"
 
 [[ -n "$chrome" ]] || { echo "Chrome for Testing not found; run: npx playwright install chromium" >&2; exit 1; }
-[[ -f "$root/dist/manifest.json" ]] || { echo "No dist/manifest.json; run pnpm dev or pnpm build first" >&2; exit 1; }
+[[ -f "$root/dist/manifest.json" ]] || { echo "No dist/manifest.json; run pnpm dev or pnpm build:dev first" >&2; exit 1; }
+# Without the dev key Chrome derives the ID from the folder, so each worktree gets an empty database.
+grep -q '"key"' "$root/dist/manifest.json" || { echo "dist/ has no dev key; rebuild with pnpm dev or pnpm build:dev" >&2; exit 1; }
+echo "Crater dev extension ID: gdjifgkhimjnmlpbbinaheklhhdmmdla (see src/devKey.ts)"
 
 exec "$chrome/Contents/MacOS/Google Chrome for Testing" \
   --user-data-dir="$profile" \
