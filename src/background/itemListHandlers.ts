@@ -6,7 +6,9 @@ import {
   type FetchJson,
   type FetchText,
   isBandcampUrl,
+  hideCollectionItem,
   keyToNumber,
+  parseItemKey,
   saveCollectionOrder,
   setWishlisted,
   setWishlistedFromFanPage,
@@ -19,6 +21,7 @@ import {
   getMe,
   getPurchaseLists,
   listOwnedItems,
+  markHiddenFromCollection,
   markUnwishlisted,
   markWishlisted,
   ownedItemKeys,
@@ -39,6 +42,7 @@ export type ItemListHandlers = Pick<
   MessageHandlers,
   | 'listItems'
   | 'reorderCollection'
+  | 'hideFromCollection'
   | 'getItemTags'
   | 'assignItemTag'
   | 'markWishlisted'
@@ -106,6 +110,22 @@ export function itemListHandlers(
         { username: me.username, fanId: me.fanId, itemIds: entries.map((entry) => entry.itemId) },
       );
       if (result.status === 'done') await putCollectionOrder(db, me.fanId, entries);
+      return result;
+    },
+    hideFromCollection: async ({ itemKey }) => {
+      const me = await getMe(db);
+      if (!me) return { status: 'signed-out' };
+      // The entry id the sync stored; for albums and tracks it's the release's own id anyway.
+      const stored = await getCollectionOrder(db, me.fanId);
+      const itemId =
+        stored?.find((entry) => entry.itemKey === itemKey)?.itemId ??
+        parseItemKey(itemKey).tralbumId;
+      await ensureSessionOrigin();
+      const result = await hideCollectionItem(
+        { fetchText, fetchJson },
+        { username: me.username, fanId: me.fanId, itemKey, itemId },
+      );
+      if (result.status === 'done') await markHiddenFromCollection(db, me.fanId, itemKey);
       return result;
     },
     getItemTags: async ({ itemKey }) => {

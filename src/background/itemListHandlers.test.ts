@@ -108,6 +108,56 @@ describe('reorderCollection', () => {
   });
 });
 
+describe('hideFromCollection', () => {
+  const OWNED: CollectionItem[] = [
+    { ...ITEM, itemKey: 'a10' },
+    { ...ITEM, itemKey: 't20' },
+  ];
+
+  beforeEach(async () => {
+    await saveViewer(db, { fanId: ME, username: 'randoom_taker' });
+    await upsertCollectionItems(db, OWNED);
+    await putOwnership(db, ME, OWNED, 'collection');
+    fetchText.mockResolvedValue(fixtureText('me-fan-page.html'));
+  });
+
+  const listed = async () =>
+    (await h.listItems({ source: 'collection' }, sender)).map((item) => item.itemKey);
+
+  it('hides the entry on Bandcamp by its stored id, then drops it here', async () => {
+    await putCollectionOrder(db, ME, [
+      { itemId: 10, itemKey: 'a10' },
+      { itemId: 77, itemKey: 't20' },
+    ]);
+    fetchJson.mockResolvedValue({ ok: true });
+
+    expect(await h.hideFromCollection({ itemKey: 't20' }, sender)).toEqual({ status: 'done' });
+
+    expect(JSON.parse(fetchJson.mock.calls[0]?.[0].init.body as string)).toMatchObject({
+      fan_id: ME,
+      item_type: 'track',
+      item_id: 77,
+      action: 'hide',
+    });
+    expect(await listed()).toEqual(['a10']);
+  });
+
+  it('falls back to the release id before a sync stored the order', async () => {
+    fetchJson.mockResolvedValue({ ok: true });
+    await h.hideFromCollection({ itemKey: 'a10' }, sender);
+    expect(JSON.parse(fetchJson.mock.calls[0]?.[0].init.body as string).item_id).toBe(10);
+  });
+
+  it('keeps the release when Bandcamp gave no session', async () => {
+    fetchText.mockResolvedValue(fixtureText('fan-page.html'));
+
+    expect(await h.hideFromCollection({ itemKey: 'a10' }, sender)).toEqual({
+      status: 'signed-out',
+    });
+    expect((await listed()).sort()).toEqual(['a10', 't20']);
+  });
+});
+
 describe('item list handlers', () => {
   it('answers nothing before Crater has seen you', async () => {
     expect(await h.listItems({ source: 'wishlist' }, sender)).toEqual([]);

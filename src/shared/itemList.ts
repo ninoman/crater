@@ -32,6 +32,12 @@ export type CollectionReorderResult =
   /** No sync has read the whole collection yet, so its order isn't known. */
   | { status: 'not-synced' };
 
+/** How hiding a release from your collection went (decisions §32). */
+export type CollectionHideResult =
+  | { status: 'done' }
+  /** Bandcamp gave no session to post with. */
+  | { status: 'signed-out' };
+
 /** Whether two reads of the same item would render the same card. */
 export function sameListedItem(a: ListedItem, b: ListedItem): boolean {
   return (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { type ItemKey, MAX_REORDER_ITEMS } from '../../bandcamp';
 import { notifyFollowingChanged } from '../../hooks/followingChanges';
+import { useCollectionHide } from '../../hooks/useCollectionHide';
 import { useCollectionReorder } from '../../hooks/useCollectionReorder';
 import { useListItems } from '../../hooks/useListItems';
 import { useSyncReload } from '../../hooks/useSyncReload';
@@ -55,9 +56,18 @@ export function ItemListView({ list, open, showBandcampList }: ItemListViewProps
   const mutations = useMemo(() => ({ create, assign, assignItems }), [create, assign, assignItems]);
   const loaded = view.state === 'ready' ? view.data : NO_ITEMS;
   const [error, setError] = useState<string | null>(null);
-  // Only the collection has an order of its own on Bandcamp; the wishlist is newest first.
-  const reordering = useCollectionReorder(loaded, setError);
+  // Only the collection has an order of its own on Bandcamp, and hides; the wishlist is newest first.
+  const hiding = useCollectionHide(loaded, setError);
+  const reordering = useCollectionReorder(hiding.items, setError);
   const items = source === 'collection' ? reordering.items : loaded;
+  const { hide } = hiding;
+  const onHide = useCallback(
+    (item: ListedItem) => {
+      setError(null);
+      hide(item);
+    },
+    [hide],
+  );
   const tags = tagsQuery.view.state === 'ready' ? tagsQuery.view.data : NO_TAGS;
   const sync = useSyncReload(open, list.countOf);
   const stillSyncing = sync.state === 'ready' && syncingStep(sync.status, list.step);
@@ -210,6 +220,7 @@ export function ItemListView({ list, open, showBandcampList }: ItemListViewProps
                 selected={selected.has(item.itemKey)}
                 previewing={previewing === item.itemKey}
                 sortable={slot}
+                onHide={source === 'collection' ? onHide : undefined}
                 onSelect={onSelect}
                 onPreview={onPreview}
                 onError={setError}

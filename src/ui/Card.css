@@ -52,6 +52,12 @@
   margin-top: var(--dh-space-1);
 }
 
+.dh-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--dh-space-1);
+}
+
 /* The gap a dragged card leaves, styled like jQuery UI's placeholder on Bandcamp's own grid. */
 .dh-card--placeholder > :not(.dh-card__media),
 .dh-card--placeholder .dh-card__media > * {

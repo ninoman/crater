@@ -38,6 +38,8 @@ export interface CardProps {
   meta?: ReactNode[];
   /** Small tags after the meta lines. */
   badges?: ReactNode;
+  /** Small buttons at the card's foot, e.g. hide. */
+  actions?: ReactNode;
 }
 
 /** One item in a CardGrid: big artwork with its text underneath, like Bandcamp's own grids. */
@@ -50,6 +52,7 @@ export function Card({
   title,
   meta = [],
   badges,
+  actions,
 }: CardProps) {
   return (
     <li
@@ -73,6 +76,7 @@ export function Card({
         </TruncatedText>
       ))}
       {badges && <span className="dh-card__badges">{badges}</span>}
+      {actions && <div className="dh-card__actions">{actions}</div>}
     </li>
   );
 }

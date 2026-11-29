@@ -29,6 +29,8 @@ export const rawCollectionItem = z.object({
   added: z.string().nullish(),
   /** This item's position in the list, usable as older_than_token for the next page. */
   token: z.string().nullish(),
+  /** Set (1) on an entry you hid from your collection; null in every fixture (decisions §32). */
+  hidden: z.unknown().optional(),
 });
 export type RawCollectionItem = z.infer<typeof rawCollectionItem>;
 
@@ -223,6 +225,9 @@ export const rawReorderResponse = z.looseObject({
   error: z.unknown().optional(),
   crumb: z.string().optional(),
 });
+
+/** `hide_unhide_item`'s answer: `ok: true`, or an expired crumb's `{error: "invalid_crumb", crumb}`. */
+export const rawHideItemResponse = rawReorderResponse.extend({ ok: z.boolean().optional() });
 
 /** The cart as a page carries it (`data-cart`) and as `cart/cb` hands it back on a resync. */
 export const rawCart = z.looseObject({

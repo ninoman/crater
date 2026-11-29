@@ -72,14 +72,18 @@ describe('injectProfileTabs', () => {
   });
 
   it('moves "not seeing a purchase?" out of the tab row, next to "gifts given"', () => {
-    document.querySelector('.grid-tabs-anchor')?.insertAdjacentHTML(
-      'afterbegin',
-      `<div class="missing-purchases-wrapper tabs"><a class="missing-purchases-link">not seeing a purchase?</a></div>`,
-    );
-    document.querySelector('.grid-tabs-anchor')?.insertAdjacentHTML(
-      'beforeend',
-      `<div id="owner-controls"><div class="hidden-links"><a class="show-gifts">gifts given</a></div></div>`,
-    );
+    document
+      .querySelector('.grid-tabs-anchor')
+      ?.insertAdjacentHTML(
+        'afterbegin',
+        `<div class="missing-purchases-wrapper tabs"><a class="missing-purchases-link">not seeing a purchase?</a></div>`,
+      );
+    document
+      .querySelector('.grid-tabs-anchor')
+      ?.insertAdjacentHTML(
+        'beforeend',
+        `<div id="owner-controls"><div class="hidden-links"><a class="show-gifts">gifts given</a></div></div>`,
+      );
     injectProfileTabs(document, SPECS);
     expect(document.querySelector('.hidden-links')?.firstElementChild?.className).toBe(
       'missing-purchases-link',

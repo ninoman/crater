@@ -68,4 +68,5 @@ export {
   parseReorderCrumb,
   saveCollectionOrder,
 } from './collectionReorder';
+export { type CollectionHide, hideCollectionItem, parseHideCrumb } from './collectionHide';
 export type * from './types';

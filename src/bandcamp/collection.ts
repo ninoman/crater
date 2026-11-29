@@ -55,9 +55,11 @@ export function toCollectionItems(raws: RawCollectionItem[]): CollectionItem[] {
 /** Parses a collection_items or wishlist_items response. */
 export function parseCollectionPage(json: unknown, source = 'collection_items'): CollectionPage {
   const data = assertNotApiError(validate(rawCollectionResponse, json, source), source);
+  // Bandcamp's own grid leaves out entries you hid, and so do we (decisions §32).
+  const shown = data.items.filter((raw) => !raw.hidden);
   return {
-    items: toCollectionItems(data.items),
-    order: data.items.map(toOrderEntry),
+    items: toCollectionItems(shown),
+    order: shown.map(toOrderEntry),
     moreAvailable: data.more_available,
     // last_token points at the 20th item whatever `count` was, so with bigger batches it would
     // re-fetch most of the page. Continue from the last item's own token instead.

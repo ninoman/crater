@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import type { ItemKey } from '../../bandcamp';
 import type { ListedItem, ListSource } from '../../shared/itemList';
-import { Card, Checkbox, PlayableCover, type SortableSlot, type TagOption } from '../../ui';
+import { Button, Card, Checkbox, PlayableCover, type SortableSlot, type TagOption } from '../../ui';
 import { itemTagHandlers, type TagMutations } from '../shared/tagActions';
 import { TagEditor } from '../shared/TagEditor';
 import { cardMeta } from './itemCardText';
@@ -15,6 +15,8 @@ export interface ItemCardProps {
   previewing: boolean;
   /** Its drag handle and state in a sortable grid; null when the list can't be reordered. */
   sortable?: SortableSlot | null;
+  /** Hides it from your collection on Bandcamp; left out on the wishlist. */
+  onHide?: (item: ListedItem) => void;
   onSelect: (itemKey: ItemKey, selected: boolean) => void;
   onPreview: (itemKey: ItemKey, open: boolean) => void;
   onError: (message: string) => void;
@@ -32,6 +34,7 @@ export const ItemCard = memo(function ItemCard({
   selected,
   previewing,
   sortable = null,
+  onHide,
   onSelect,
   onPreview,
   onError,
@@ -67,6 +70,17 @@ export const ItemCard = memo(function ItemCard({
       }
       meta={cardMeta(item, source)}
       badges={<TagEditor tags={tags} assignedIds={item.tagIds} name={name} {...handlers} />}
+      actions={
+        onHide && (
+          <Button
+            variant="ghost"
+            aria-label={`Hide ${name} from your collection`}
+            onClick={() => onHide(item)}
+          >
+            hide
+          </Button>
+        )
+      }
     />
   );
 });

@@ -22,6 +22,8 @@ let status: SyncStatus;
 let stored: Record<string, unknown>;
 const assigned: unknown[] = [];
 const reorders: unknown[] = [];
+const hides: unknown[] = [];
+let hideAnswer: unknown;
 
 function wish(n: number, tagIds: number[], extra: Partial<ListedItem> = {}): ListedItem {
   return {
@@ -63,6 +65,9 @@ function answer(message: { type: string; payload: Record<string, unknown> }): un
     case 'reorderCollection':
       reorders.push(message.payload);
       return { status: 'done' };
+    case 'hideFromCollection':
+      hides.push(message.payload);
+      return hideAnswer;
     default:
       throw new Error(`not faked: ${message.type}`);
   }
@@ -76,6 +81,8 @@ beforeEach(() => {
   stored = {};
   assigned.length = 0;
   reorders.length = 0;
+  hides.length = 0;
+  hideAnswer = { status: 'done' };
   vi.stubGlobal('chrome', {
     storage: {
       local: {
@@ -436,6 +443,42 @@ describe('the collection tab', () => {
 
     expect(colCards(doc)).toHaveLength(1);
     expect(handles(doc)).toHaveLength(0);
+  });
+
+  const hideButtons = (doc: Document) => [
+    ...(collectionRoot(doc)?.querySelectorAll<HTMLButtonElement>('.dh-card__actions button') ?? []),
+  ];
+
+  it('hides a release from your collection, and puts it back when Bandcamp refuses', async () => {
+    collection = [wish(2, []), wish(1, [])];
+    const doc = fanPage();
+    await act(async () => mountItemList(doc, COLLECTION));
+    await settle();
+
+    const [first] = hideButtons(doc);
+    expect(first?.getAttribute('aria-label')).toBe('Hide Artist 2 – Title 2 from your collection');
+    hideAnswer = { status: 'signed-out' };
+    await act(async () => first?.click());
+    await settle();
+
+    expect(hides).toEqual([{ itemKey: 'a2' }]);
+    expect(order(doc)).toEqual(['Title 2', 'Title 1']);
+    expect(collectionRoot(doc)?.textContent).toContain('Check you’re logged in');
+
+    hideAnswer = { status: 'done' };
+    collection = [wish(1, [])];
+    await act(async () => hideButtons(doc)[0]?.click());
+    await settle();
+
+    expect(order(doc)).toEqual(['Title 1']);
+  });
+
+  it('has no hide on wishlist cards', async () => {
+    const doc = fanPage();
+    await openTab(doc);
+
+    expect(cards(doc)).toHaveLength(3);
+    expect(root(doc)?.querySelector('.dh-card__actions')).toBeNull();
   });
 
   it('says the collection is empty once synced', async () => {

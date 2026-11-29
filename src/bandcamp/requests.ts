@@ -129,7 +129,7 @@ export type WishlistEndpoint = 'collect_item_cb' | 'uncollect_item_cb';
  * not the extension's.
  */
 export const SESSION_POST_REGEX =
-  '^https://bandcamp\\.com/(collect_item_cb|uncollect_item_cb|cart/cb|collection_reorder_cb)$';
+  '^https://bandcamp\\.com/(collect_item_cb|uncollect_item_cb|cart/cb|collection_reorder_cb|api/collectionowner/1/hide_unhide_item)$';
 export const SESSION_POST_ORIGIN = 'https://bandcamp.com';
 
 /**
@@ -199,6 +199,34 @@ export function collectionReorderRequest(fields: {
         'X-Requested-With': 'XMLHttpRequest',
       },
       body: body.toString(),
+      credentials: 'include',
+    },
+  };
+}
+
+/**
+ * Hides an entry from your collection, as its "hide album" link on your fan page does. Bandcamp's
+ * `Crumb.ajax` sends JSON with the crumb inside the body.
+ */
+export function hideCollectionItemRequest(fields: {
+  fanId: number;
+  itemType: 'album' | 'track';
+  itemId: number;
+  crumb: string;
+}): BandcampRequest {
+  return {
+    url: 'https://bandcamp.com/api/collectionowner/1/hide_unhide_item',
+    init: {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      body: JSON.stringify({
+        fan_id: fields.fanId,
+        item_type: fields.itemType,
+        item_id: fields.itemId,
+        action: 'hide',
+        collection_index: null,
+        crumb: fields.crumb,
+      }),
       credentials: 'include',
     },
   };

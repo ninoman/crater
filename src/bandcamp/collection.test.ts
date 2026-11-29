@@ -76,6 +76,18 @@ describe('parseCollectionPage', () => {
     ]);
   });
 
+  it('leaves out entries you hid, but still pages past them', () => {
+    const json = fixtureJson('collection_items-subscription.json') as {
+      items: Record<string, unknown>[];
+    };
+    const [first, ...rest] = json.items;
+    const page = parseCollectionPage({ ...json, items: [...rest, { ...first, hidden: 1 }] });
+
+    expect(page.items.map((item) => item.itemKey)).toEqual(['a2828211009']);
+    expect(page.order.map((entry) => entry.itemId)).toEqual([2828211009, 5741628]);
+    expect(page.nextToken).toBe(first?.token);
+  });
+
   it('returns an empty page for an unknown fan', () => {
     const page = parseCollectionPage(fixtureJson('collection_items-unknown-fan.json'));
 
