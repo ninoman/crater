@@ -7,7 +7,10 @@ import { type Browser, manifestFor } from './src/manifest.ts';
 const browser: Browser = process.env.BROWSER === 'firefox' ? 'firefox' : 'chrome';
 
 export default defineConfig({
-  plugins: [react(), crx({ manifest: manifestFor(browser), browser })],
+  plugins: [
+    react(),
+    crx({ manifest: manifestFor(browser, process.env.CRATER_DEV_KEY === '1'), browser }),
+  ],
   build: {
     target: ['chrome120', 'firefox142'],
     outDir: browser === 'firefox' ? 'dist-firefox' : 'dist',
