@@ -36,9 +36,11 @@ const WIDTH_VAR = '--crater-tabs-width';
  * is centred at the tab list's width, as the tab list is.
  */
 function pageCss(): string {
-  const { grids, tabList, tabContents } = FAN_PAGE_DOM;
+  const { grids, tabList, tabContents, ownerLinks, missingPurchasesLink } = FAN_PAGE_DOM;
   const hidden = tabContents.map((selector) => `${grids}.${OPEN_CLASS} ${selector}`).join(',\n');
+  // Undo Bandcamp's pinning so the moved link flows with its new neighbours.
   return `${hidden} { display: none !important; }
+${grids} ${ownerLinks} ${missingPurchasesLink} { position: static; display: inline; }
 ${tabList} .${TAB_CLASS} a { color: inherit; text-decoration: none; }
 .${SLOT_CLASS} { width: var(${WIDTH_VAR}, auto); margin: 0 auto; }`;
 }
@@ -68,6 +70,13 @@ function createTab(doc: Document, { id, label }: ProfileTabSpec<string>): HTMLLI
     if (event.target instanceof Node && !link.contains(event.target)) link.click();
   });
   return item;
+}
+
+/** Our tabs fill the row Bandcamp pins "not seeing a purchase?" over, so it joins "gifts given". */
+function moveMissingPurchasesLink(grids: Element): void {
+  const link = grids.querySelector(FAN_PAGE_DOM.missingPurchasesLink);
+  const row = grids.querySelector(FAN_PAGE_DOM.ownerLinks);
+  if (link && row) row.prepend(link);
 }
 
 function findTabBar(doc: Document): { grids: Element; list: Element; bar: Element } | null {
@@ -101,6 +110,7 @@ export function injectProfileTabs<Route extends string>(
   const ids = specs.flatMap(routesOf);
   const tabs = specs.map((spec) => ({ routes: routesOf(spec), item: createTab(doc, spec) }));
   list.append(...tabs.map((tab) => tab.item));
+  moveMissingPurchasesLink(grids);
   const contentSlot = doc.createElement('div');
   contentSlot.className = SLOT_CLASS;
   bar.after(contentSlot);
