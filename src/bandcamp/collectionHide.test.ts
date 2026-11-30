@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fixtureText } from '../../tests/fixtures';
 import type { FetchJson } from './collection';
-import { hideCollectionItem, parseHideCrumb } from './collectionHide';
+import { hideCollectionItem } from './collectionHide';
 import { BandcampApiError } from './errors';
+import { parseOwnerCrumb } from './ownerPost';
 import type { FetchText } from './release';
 import { SESSION_POST_REGEX, type BandcampRequest } from './requests';
 
@@ -30,13 +31,15 @@ const HIDE = {
   hidden: true,
 };
 
-describe('parseHideCrumb', () => {
+const ENDPOINT = 'api/collectionowner/1/hide_unhide_item';
+
+describe('parseOwnerCrumb', () => {
   it('reads the hide crumb from your own fan page', () => {
-    expect(parseHideCrumb(ME_PAGE)).toBe(CRUMB);
+    expect(parseOwnerCrumb(ME_PAGE, ENDPOINT)).toBe(CRUMB);
   });
 
   it('has none on a page fetched logged out', () => {
-    expect(parseHideCrumb(LOGGED_OUT)).toBeNull();
+    expect(parseOwnerCrumb(LOGGED_OUT, ENDPOINT)).toBeNull();
   });
 });
 

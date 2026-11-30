@@ -33,9 +33,8 @@ import {
   markWishlisted,
   ownedItemKeys,
   putCollectionOrder,
-  putOwnerList,
   reorderEntries,
-  withNote,
+  putNote,
   type CraterDb,
   type OwnedRow,
 } from '../db';
@@ -84,6 +83,17 @@ function entryCards(entries: readonly CollectionOrderEntry[]): Map<ItemKey, Entr
     }
   }
   return cards;
+}
+
+/** The entry id the sync stored; for albums and tracks it's the release's own id anyway. */
+async function entryItemId(db: CraterDb, fanId: number, itemKey: ItemKey): Promise<number> {
+  const stored = [
+    ...((await getCollectionOrder(db, fanId)) ?? []),
+    ...(await getOwnerList(db, fanId, 'hidden')),
+  ];
+  return (
+    stored.find((entry) => entry.itemKey === itemKey)?.itemId ?? parseItemKey(itemKey).tralbumId
+  );
 }
 
 /** A list's rows and the entries their cards come from (decisions §34). */
@@ -158,14 +168,7 @@ export function itemListHandlers(
     setCollectionHidden: async ({ itemKey, hidden }) => {
       const me = await getMe(db);
       if (!me) return { status: 'signed-out' };
-      // The entry id the sync stored; for albums and tracks it's the release's own id anyway.
-      const stored = [
-        ...((await getCollectionOrder(db, me.fanId)) ?? []),
-        ...(await getOwnerList(db, me.fanId, 'hidden')),
-      ];
-      const itemId =
-        stored.find((entry) => entry.itemKey === itemKey)?.itemId ??
-        parseItemKey(itemKey).tralbumId;
+      const itemId = await entryItemId(db, me.fanId, itemKey);
       await ensureSessionOrigin();
       const result = await hideCollectionItem(
         { fetchText, fetchJson },
@@ -177,11 +180,7 @@ export function itemListHandlers(
     editCollectionNote: async ({ itemKey, note }) => {
       const me = await getMe(db);
       if (!me) return { status: 'signed-out' };
-      const stored = await getCollectionOrder(db, me.fanId);
-      const hidden = await getOwnerList(db, me.fanId, 'hidden');
-      const entry = [...(stored ?? []), ...hidden].find(
-        (candidate) => candidate.itemKey === itemKey,
-      );
+      const itemId = await entryItemId(db, me.fanId, itemKey);
       await ensureSessionOrigin();
       const result = await editCollectionItem(
         { fetchText, fetchJson },
@@ -189,14 +188,11 @@ export function itemListHandlers(
           username: me.username,
           fanId: me.fanId,
           itemKey,
-          itemId: entry?.itemId ?? parseItemKey(itemKey).tralbumId,
+          itemId,
           ...note,
         },
       );
-      if (result.status === 'done') {
-        if (stored) await putCollectionOrder(db, me.fanId, withNote(stored, itemKey, note));
-        await putOwnerList(db, me.fanId, 'hidden', withNote(hidden, itemKey, note));
-      }
+      if (result.status === 'done') await putNote(db, me.fanId, itemKey, note);
       return result;
     },
     getCollectors: async ({ itemKey }) => {

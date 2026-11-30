@@ -132,10 +132,14 @@ export async function pruneItemData(db: CraterDb, fanId: number): Promise<void> 
     [...ownershipTables(db), db.itemTags, db.collectionOrder],
     async () => {
       // Gifts you gave aren't yours, but their tags stay while they're in your gifts list (§34).
-      const gifts = await getOwnerList(db, fanId, 'giftsGiven');
+      // Hidden releases keep theirs too, even when the hidden list failed to sync this time.
+      const ownerLists = [
+        ...(await getOwnerList(db, fanId, 'giftsGiven')),
+        ...(await getOwnerList(db, fanId, 'hidden')),
+      ];
       const listed = new Set([
         ...(await fanRows(db, fanId)).map((row) => row.itemKey),
-        ...gifts.flatMap((entry) => (entry.itemKey === null ? [] : [entry.itemKey])),
+        ...ownerLists.flatMap((entry) => (entry.itemKey === null ? [] : [entry.itemKey])),
       ]);
       await db.itemTags.filter((row) => !listed.has(row.itemKey)).delete();
     },

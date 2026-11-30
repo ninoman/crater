@@ -1,11 +1,13 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { EntryCard } from '../../bandcamp';
 import { CraterDb } from '../schema';
 import {
   getCollectionOrder,
   getOwnerList,
   moveHiddenEntries,
   putCollectionOrder,
+  putNote,
   putOwnerList,
 } from './collectionOrder';
 
@@ -62,5 +64,32 @@ describe('moveHiddenEntries', () => {
 
     expect(keys(await getCollectionOrder(db, ME))).toEqual(['a3', 'a1', 'a2', null]);
     expect(await getOwnerList(db, ME, 'hidden')).toEqual([]);
+  });
+});
+
+describe('putNote', () => {
+  const card: EntryCard = {
+    why: null,
+    featuredTrack: null,
+    favoriteIsCustom: false,
+    tracks: [],
+    downloadUrl: null,
+    isPrivate: false,
+    gift: null,
+  };
+
+  it('keeps a hide that finished while the note was posting', async () => {
+    await putCollectionOrder(db, ME, [
+      { itemId: 1, itemKey: 'a1', card },
+      { itemId: 2, itemKey: 'a2', card },
+    ]);
+    await moveHiddenEntries(db, ME, 'a1', true);
+
+    await putNote(db, ME, 'a2', { why: 'deep', favoriteTrackId: null });
+
+    expect(keys(await getOwnerList(db, ME, 'hidden'))).toEqual(['a1']);
+    const order = await getCollectionOrder(db, ME);
+    expect(keys(order)).toEqual(['a2']);
+    expect(order?.[0]?.card?.why).toBe('deep');
   });
 });

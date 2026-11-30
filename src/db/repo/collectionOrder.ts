@@ -2,6 +2,8 @@
 // lists beside it (decisions §34).
 
 import type { CollectionOrderEntry, ItemKey, OwnerList } from '../../bandcamp';
+import type { CollectionNote } from '../../shared/itemList';
+import { withNote } from '../collectionOrder';
 import type { CollectionOrderRecord, CraterDb } from '../schema';
 
 /** Null before a sync has read the whole collection once. */
@@ -54,6 +56,27 @@ export async function moveHiddenEntries(
     const left = from.filter((entry) => entry.itemKey !== itemKey);
     const [entries, hiddenEntries] = hidden ? [left, [...moved, ...to]] : [[...moved, ...to], left];
     await db.collectionOrder.put({ ...record, entries, hidden: hiddenEntries });
+  });
+}
+
+/**
+ * Saves `note` on the release's card in the collection and hidden lists. Reads them fresh, so a
+ * hide or sync that finished while the note was posting is kept.
+ */
+export async function putNote(
+  db: CraterDb,
+  fanId: number,
+  itemKey: ItemKey,
+  note: CollectionNote,
+): Promise<void> {
+  await db.transaction('rw', db.collectionOrder, async () => {
+    const record = await db.collectionOrder.get(fanId);
+    if (!record) return;
+    await db.collectionOrder.put({
+      ...record,
+      entries: withNote(record.entries, itemKey, note),
+      ...(record.hidden && { hidden: withNote(record.hidden, itemKey, note) }),
+    });
   });
 }
 

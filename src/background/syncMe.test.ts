@@ -302,6 +302,22 @@ describe('syncMe', () => {
     expect(await getItemTags(db, FAN, 'a10')).toEqual([created.tag.id]);
   });
 
+  it('keeps tags on hidden releases when the hidden list fails to sync', async () => {
+    const full = fakeBandcamp({ collection: [1], wishlist: [], hidden: [3] });
+    await syncMe(deps(full.fetchJson), me, 'full');
+    const created = await createTag(db, 'dub');
+    if (!created.ok) throw new Error(created.reason);
+    await assignItemTag(db, created.tag.id, ['a3'], 'add');
+
+    const failing: SyncDeps['fetchJson'] = async (request) => {
+      if (request.url.endsWith('hidden_items')) throw new Error('network');
+      return full.fetchJson(request);
+    };
+    await syncMe(deps(failing), me, 'full');
+
+    expect(await db.itemTags.get('a3')).toMatchObject({ tagIds: [created.tag.id] });
+  });
+
   it('moves a bought wishlist item to the collection', async () => {
     await syncMe(deps(fakeBandcamp({ collection: [], wishlist: [10] }).fetchJson), me, 'full');
 
