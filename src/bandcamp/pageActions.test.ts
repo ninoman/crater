@@ -36,6 +36,22 @@ describe('WISHLIST_ACTION', () => {
   it('says nothing until Bandcamp renders the heart', () => {
     expect(WISHLIST_ACTION.isOn(section('fan'))).toBeNull();
   });
+
+  it('presses "Wishlist" while off and "In Wishlist" while on, where Bandcamp listens', () => {
+    const release = section('release');
+    const clicked: string[] = [];
+    release.addEventListener('click', (event) => clicked.push((event.target as Element).id));
+    expect(WISHLIST_ACTION.press(release)).toBe(true);
+    WISHLIST_ACTION.button(release)?.classList.replace('wishlist', 'wishlisted');
+    expect(WISHLIST_ACTION.press(release)).toBe(true);
+    expect(clicked).toEqual(['wishlist-msg', '']);
+  });
+
+  it('presses nothing on an item you own', () => {
+    const release = section('release');
+    WISHLIST_ACTION.button(release)?.setAttribute('class', 'purchased');
+    expect(WISHLIST_ACTION.press(release)).toBe(false);
+  });
 });
 
 describe('FOLLOW_ACTION', () => {
@@ -54,6 +70,15 @@ describe('FOLLOW_ACTION', () => {
 
   it('counts a mailing-list sign-up as following', () => {
     expect(FOLLOW_ACTION.isOn(section('band-subscribed'))).toBe(true);
+  });
+
+  it('presses the follow button, but not the placeholder', () => {
+    const release = section('release');
+    let clicks = 0;
+    FOLLOW_ACTION.button(release)?.addEventListener('click', () => clicks++);
+    expect(FOLLOW_ACTION.press(release)).toBe(true);
+    expect(clicks).toBe(1);
+    expect(FOLLOW_ACTION.press(section('band-placeholder'))).toBe(false);
   });
 
   it('reads nothing from the placeholder', () => {

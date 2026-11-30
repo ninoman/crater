@@ -62,6 +62,22 @@ export const CartIcon = ({ filled = false }: { filled?: boolean }) => (
   </Icon>
 );
 
+/** A record: a release, in labels that say what something is on. */
+export const DiscIcon = () => (
+  <Icon>
+    <circle cx="8" cy="8" r="6" />
+    <circle cx="8" cy="8" r="1.5" />
+  </Icon>
+);
+
+/** A person: an artist or label account. */
+export const PersonIcon = () => (
+  <Icon>
+    <circle cx="8" cy="5.5" r="2.5" />
+    <path d="M3 13.5a5 5 0 0 1 10 0" />
+  </Icon>
+);
+
 export const InfoIcon = () => (
   <Icon>
     <circle cx="8" cy="8" r="6" />

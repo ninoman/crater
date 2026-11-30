@@ -127,7 +127,7 @@ describe('item list handlers', () => {
     expect(row).toMatchObject({ itemKey: 'a1', title: 'Promises', addedAt: 1000 });
     expect(row?.coverUrl).toBe('https://f4.bcbits.com/img/a123_7.jpg');
     expect(row?.tagIds).toEqual([created.tag.id]);
-    expect(await h.getItemTags({ itemKey: 'a1' }, sender)).toEqual([created.tag.id]);
+    expect((await h.getItemTags({ itemKey: 'a1' }, sender))?.tagIds).toEqual([created.tag.id]);
   });
 
   it('records hearts and un-hearts made on a release page once it knows you', async () => {
@@ -136,7 +136,7 @@ describe('item list handlers', () => {
 
     await saveViewer(db, { fanId: ME, username: 'me' });
     expect(await h.markWishlisted({ release }, sender)).toBe(true);
-    expect(await h.getItemTags({ itemKey: 'a2' }, sender)).toEqual([]);
+    expect((await h.getItemTags({ itemKey: 'a2' }, sender))?.tagIds).toEqual([]);
 
     await h.markUnwishlisted({ itemKey: 'a2' }, sender);
     expect(await h.getItemTags({ itemKey: 'a2' }, sender)).toBeNull();
@@ -185,7 +185,7 @@ describe('item list handlers', () => {
 
       expect(await h.markCardWishlisted({ card }, sender)).toBe(true);
 
-      expect(await h.getItemTags({ itemKey: 't5' }, sender)).toEqual([]);
+      expect((await h.getItemTags({ itemKey: 't5' }, sender))?.tagIds).toEqual([]);
       const row = (await h.listItems({ source: 'wishlist' }, sender)).find(
         (item) => item.itemKey === 't5',
       );
@@ -217,7 +217,7 @@ describe('item list handlers', () => {
       expect(await h.setWishlisted({ url, release, wishlisted: true }, sender)).toEqual({
         status: 'done',
       });
-      expect(await h.getItemTags({ itemKey: 'a2' }, sender)).toEqual([]);
+      expect((await h.getItemTags({ itemKey: 'a2' }, sender))?.tagIds).toEqual([]);
 
       await h.setWishlisted({ url, release, wishlisted: false }, sender);
       expect(await h.getItemTags({ itemKey: 'a2' }, sender)).toBeNull();
@@ -252,7 +252,7 @@ describe('item list handlers', () => {
           'https://bandcamp.com/me',
         ]);
         expect(crumb(fetchJson.mock.calls[0]?.[0]).get('band_id')).toBe('99');
-        expect(await h.getItemTags({ itemKey: 'a3' }, sender)).toEqual([]);
+        expect((await h.getItemTags({ itemKey: 'a3' }, sender))?.tagIds).toEqual([]);
       });
 
       it('refuses, sending nothing, when the seller is unknown', async () => {

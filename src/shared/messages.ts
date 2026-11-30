@@ -33,7 +33,7 @@ import type { ReleaseCrateMatesResult } from './releaseCrateMates';
 import type { ScannerStatus, ScanProgress } from './scan';
 import type { SyncStatus } from './sync';
 import type { CrateMatesResult, CrateMateStanding } from './crateMates';
-import type { CollectionReorderResult, ListedItem, ListSource } from './itemList';
+import type { CollectionReorderResult, ItemTags, ListedItem, ListSource } from './itemList';
 import type { CrateMatesLatestResult } from './crateMatesLatest';
 import type { FollowsDigestResult, FollowsDigestVisit } from './followsDigest';
 
@@ -133,8 +133,8 @@ export interface MessageMap {
    * then here. `itemKeys` is the releases in their new order.
    */
   reorderCollection: { request: { itemKeys: ItemKey[] }; response: CollectionReorderResult };
-  /** The tag ids on an item in your wishlist, or null when it isn't in your wishlist. */
-  getItemTags: { request: { itemKey: ItemKey }; response: number[] | null };
+  /** Your tags on an item you own or wishlisted, or null when it's in neither list. */
+  getItemTags: { request: { itemKey: ItemKey }; response: ItemTags | null };
   /** Adds a tag to, or removes it from, many wishlist items at once. Answers with how many changed. */
   assignItemTag: {
     request: { tagId: number; itemKeys: ItemKey[]; action: TagAction };

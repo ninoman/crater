@@ -3,6 +3,7 @@
 // sync rewriting `ownership` keeps them.
 
 import type { ItemKey } from '../../bandcamp';
+import type { ItemTags } from '../../shared/itemList';
 import type { CraterDb, ItemRecord, ItemTagsRecord, OwnershipRecord } from '../schema';
 import { orderRanks } from '../collectionOrder';
 import { getCollectionOrder } from './collectionOrder';
@@ -57,16 +58,16 @@ function inOrder(rows: OwnedRow[], ranks: Map<ItemKey, number>): OwnedRow[] {
   return rows.sort((a, b) => rank(a) - rank(b));
 }
 
-/** The tag ids on an item in your wishlist, or null when it isn't in your wishlist. */
+/** Your tags on an item you own or wishlisted, or null when it's in neither list. */
 export async function getItemTags(
   db: CraterDb,
   fanId: number,
   itemKey: ItemKey,
-): Promise<number[] | null> {
+): Promise<ItemTags | null> {
   return db.transaction('r', [...ownershipTables(db), db.itemTags], async () => {
     const [row] = await fanRowsFor(db, fanId, [itemKey]);
-    if (row?.source !== 'wishlist') return null;
-    return (await db.itemTags.get(itemKey))?.tagIds ?? [];
+    if (!row) return null;
+    return { source: row.source, tagIds: (await db.itemTags.get(itemKey))?.tagIds ?? [] };
   });
 }
 

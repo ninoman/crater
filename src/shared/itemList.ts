@@ -6,6 +6,12 @@ import type { ItemKey } from '../bandcamp';
 /** The two lists the profile page takes over. */
 export type ListSource = 'wishlist' | 'collection';
 
+/** Your tags on a release, and which of your lists it's in. */
+export interface ItemTags {
+  source: ListSource;
+  tagIds: number[];
+}
+
 /** A release in your wishlist or collection, with what you added to it. */
 export interface ListedItem {
   itemKey: ItemKey;

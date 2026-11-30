@@ -17,6 +17,8 @@ export { InlineProgress, type InlineProgressProps } from './InlineProgress';
 export {
   ExternalIcon,
   CloseIcon,
+  DiscIcon,
+  PersonIcon,
   PauseIcon,
   PlayIcon,
   ReorderIcon,

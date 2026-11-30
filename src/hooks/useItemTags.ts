@@ -1,11 +1,12 @@
 import type { ItemKey } from '../bandcamp';
+import type { ItemTags } from '../shared/itemList';
 import { sendMessage } from '../shared/messages';
 import { type QueryView, useFollowingQuery } from './useFollowingQuery';
 
-/** Tag ids on a release, or null when it isn't in your wishlist. */
-export type ItemTagsView = QueryView<number[] | null>;
+/** Your tags on a release, or null when it's in neither your wishlist nor your collection. */
+export type ItemTagsView = QueryView<ItemTags | null>;
 
-/** The tags on one wishlisted release, for the chips on its own page. */
+/** The tags on one release you own or wishlisted, for the chips on its own page. */
 export function useItemTags(itemKey: ItemKey): ItemTagsView {
   return useFollowingQuery(`item:${itemKey}`, () => sendMessage('getItemTags', { itemKey }));
 }

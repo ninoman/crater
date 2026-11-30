@@ -101,14 +101,14 @@ describe('markWishlisted / markUnwishlisted', () => {
       item: { itemKey: 'a5' },
       addedAt: 500,
     });
-    expect(await getItemTags(db, ME, 'a5')).toEqual([]);
+    expect((await getItemTags(db, ME, 'a5'))?.tagIds).toEqual([]);
   });
 
   it('leaves an owned item owned and a wishlisted one its date', async () => {
     await markWishlisted(db, ME, { itemKey: 'a4', albumKey: null }, 500);
     await markWishlisted(db, ME, { itemKey: 'a1', albumKey: null }, 500);
 
-    expect(await getItemTags(db, ME, 'a4')).toBeNull();
+    expect((await getItemTags(db, ME, 'a4'))?.source).toBe('collection');
     expect(
       (await listOwnedItems(db, ME, 'wishlist')).find((row) => row.item.itemKey === 'a1')?.addedAt,
     ).toBe(100);
@@ -122,7 +122,7 @@ describe('markWishlisted / markUnwishlisted', () => {
     expect(await getItemTags(db, ME, 'a1')).toBeNull();
 
     await markWishlisted(db, ME, { itemKey: 'a1', albumKey: null }, 500);
-    expect(await getItemTags(db, ME, 'a1')).toEqual([dub]);
+    expect((await getItemTags(db, ME, 'a1'))?.tagIds).toEqual([dub]);
   });
 
   it('never removes an owned item', async () => {
@@ -133,13 +133,13 @@ describe('markWishlisted / markUnwishlisted', () => {
 });
 
 describe('getItemTags', () => {
-  it('answers tags for a wishlisted item and null for anything else', async () => {
+  it('answers tags and the list for an item you own or wishlisted, and null for anything else', async () => {
     const dub = await tagId('dub');
-    await assignItemTag(db, dub, ['a1'], 'add');
+    await assignItemTag(db, dub, ['a1', 'a4'], 'add');
 
-    expect(await getItemTags(db, ME, 'a1')).toEqual([dub]);
-    expect(await getItemTags(db, ME, 'a2')).toEqual([]);
-    expect(await getItemTags(db, ME, 'a4')).toBeNull();
+    expect(await getItemTags(db, ME, 'a1')).toEqual({ source: 'wishlist', tagIds: [dub] });
+    expect(await getItemTags(db, ME, 'a2')).toEqual({ source: 'wishlist', tagIds: [] });
+    expect(await getItemTags(db, ME, 'a4')).toEqual({ source: 'collection', tagIds: [dub] });
     expect(await getItemTags(db, ME, 'a99')).toBeNull();
   });
 });
@@ -151,8 +151,8 @@ describe('assignItemTag', () => {
     expect(await assignItemTag(db, dub, ['a1', 'a2'], 'add')).toBe(2);
     expect(await assignItemTag(db, dub, ['a1', 'a2'], 'add')).toBe(0);
     expect(await assignItemTag(db, dub, ['a1', 't3'], 'remove')).toBe(1);
-    expect(await getItemTags(db, ME, 'a1')).toEqual([]);
-    expect(await getItemTags(db, ME, 'a2')).toEqual([dub]);
+    expect((await getItemTags(db, ME, 'a1'))?.tagIds).toEqual([]);
+    expect((await getItemTags(db, ME, 'a2'))?.tagIds).toEqual([dub]);
   });
 
   it('adds nothing for a tag that does not exist', async () => {
@@ -167,7 +167,7 @@ describe('item tags and the rest', () => {
     await upsertCollectionItems(db, [item('a1', 100)]);
     await putOwnership(db, ME, [item('a1', 100)], 'wishlist');
 
-    expect(await getItemTags(db, ME, 'a1')).toEqual([dub]);
+    expect((await getItemTags(db, ME, 'a1'))?.tagIds).toEqual([dub]);
   });
 
   it('are taken off by deleting the tag', async () => {
@@ -178,8 +178,8 @@ describe('item tags and the rest', () => {
 
     await deleteTag(db, dub);
 
-    expect(await getItemTags(db, ME, 'a1')).toEqual([techno]);
-    expect(await getItemTags(db, ME, 'a2')).toEqual([]);
+    expect((await getItemTags(db, ME, 'a1'))?.tagIds).toEqual([techno]);
+    expect((await getItemTags(db, ME, 'a2'))?.tagIds).toEqual([]);
   });
 
   it('finds which keys are in either list', async () => {
@@ -212,7 +212,7 @@ describe('tag backup with items', () => {
 
     expect(summary).toEqual({ tagsCreated: 1, assigned: 2, skipped: 1 });
     const [tag] = await db.tags.toArray();
-    expect(await getItemTags(db, ME, 'a1')).toEqual([tag?.id]);
+    expect((await getItemTags(db, ME, 'a1'))?.tagIds).toEqual([tag?.id]);
   });
 
   it('skips every item when nobody is logged in', async () => {
