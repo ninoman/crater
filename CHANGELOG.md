@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.0](https://github.com/ninoman/crater/compare/v0.22.0...v0.23.0) (2026-11-30)
+
+
+### Features
+
+* **release:** tag the release and its artist from the sidebar ([#88](https://github.com/ninoman/crater/issues/88)) ([9f9c4fe](https://github.com/ninoman/crater/commit/9f9c4fe6cb4b122aeae022629dfacef6a9d62f65))
+
 ## [0.22.0](https://github.com/ninoman/crater/compare/v0.21.1...v0.22.0) (2026-11-30)
 
 
