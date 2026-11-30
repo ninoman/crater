@@ -67,7 +67,9 @@ interface ItemPromptPickerProps extends ReturnType<typeof useTagPrompt> {
 }
 
 function ItemPromptPicker({ view, close, itemKey, name }: ItemPromptPickerProps) {
-  const own = useItemTags(itemKey);
+  const item = useItemTags(itemKey);
+  const own: QueryView<number[] | null> =
+    item.state === 'ready' ? { state: 'ready', data: item.data?.tagIds ?? null } : item;
   const itemKeys: ItemKey[] = [itemKey];
   return (
     <PromptPicker

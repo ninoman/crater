@@ -1053,7 +1053,7 @@ Decided and built 2026-10-24. Roadmap: *Wishlist and collection tools*. Code: `s
 - **The collection tab's DOM differs a little, and `me-fan-page.html` already shows it** (no new fixture; the page is the logged-in capture, and a fresh one would need a login). `#collection-grid` is `active` when the page loads, so the takeover happens at once, not on a click. `#collection-items` holds the first 20 items already rendered in `ol.collection-grid.editable`, then a second, empty `ol.collection-grid`, then `.expand-container`. All are direct children, so the same rule hides them (`FAN_PAGE_DOM.itemsNativeList`, `itemsExpand`), and our slot goes before the first `ol`. Bandcamp's own search box is hidden while ours stands in (see *No sort*).
 - **Same fallbacks as the wishlist:** Bandcamp's list comes back while the worker is unreachable or while our list is empty and the sync hasn't finished, failed, or hasn't seen you log in.
 - **Big collections:** 120 cards at a time with "Show more", filters over the whole list. A heavy user's collection is thousands of rows over the message bus (about 400 bytes each); not measured on a real account yet.
-- **Tags apply to collection items too**, the same pool (§14). `getItemTags` still answers only for wishlisted items, so a release page shows tags only while it is in your wishlist: a gap.
+- **Tags apply to collection items too**, the same pool (§14). Since §33, `getItemTags` answers for owned items as well, so a release page shows their tags.
 - **Tags, notes and ratings now survive a purchase.** Before, the wishlist sync dropped the tags of anything that left the wishlist (§14). A full sync now prunes at its end (`pruneItemData`), after both lists: tags and notes of items in neither list go, prices of items off the wishlist go. A bought item keeps its tags and note. A hidden wishlist leaves its rows, so it keeps them as before.
 
 ### No sort (removed 2026-10-24)
@@ -1410,3 +1410,13 @@ Before any UI: in `tests/eval/`, hold out one release of each tag with 4 or more
 - **Row menu:** a ⋯ menu on every release row (Also bought, For you, New from follows, the Stack tab) with *Add to <active>*, *Add to another stack…* (a sub-menu of your own stacks and *New stack*) and *Not for this stack*. Rows get them through `StacksProvider`, one `listStacks` per mounted UI. Seller known = the row has a band or label hide scope (both come from stored ids). Without one, Add shows disabled with "Open the release on Bandcamp to add it" as a hint line under it rather than a tooltip, since a disabled menu item can't take focus.
 - **Re-sort** follows Also bought: pushes re-sort the rows until one plays; then a Re-sort button applies the new order. Scrolling the panel doesn't hold the order in the Stack tab.
 - **Ready callout:** stacks seen reading are kept in `stacksReading` (storage); when one of them is listed as done (nothing reading, queued or held by the budget) and has picks, the collapsed sidebar, on release pages and the profile, shows "<name> is ready · N picks" with Open and Not now. It takes the place of the §30 nudge while it shows. A stack that finishes while it's open in the Stack tab gets no callout.
+
+## 37. Tags in the release sidebar
+
+Decided and built 2026-11-30. Code: `content/release/ReleasePageTags.tsx`, `PageAction.press` in `bandcamp/pageActions.ts`. Tested on the `page-actions.html` fixture (jsdom); **not yet tried on a live page**, so whether Bandcamp's handlers answer a scripted click is unconfirmed.
+
+- **Two rows, each named for what it tags:** "Track" or "Album" (from the item key), then "Artist" for the selling account. They replace "You follow …" and "In your wishlist", which looked alike stacked.
+- **Only what can hold tags gets "+ tag"** (§14): a release you own or wishlisted, an account you follow. Otherwise the row says "Wishlist or buy to tag" or "Follow to tag". Tags on anything else would be pruned by the next sync and shown nowhere.
+- **`getItemTags` answers `{ source, tagIds }`** for owned items too, so the row knows to show *Owned* instead of the heart and cart.
+- **Heart and Follow press Bandcamp's own buttons** (`#wishlist-msg` / `#wishlisted-msg .action`, the follow button). Its handlers send the request, and §21's watchers save it and open the picker by Bandcamp's heart. No new requests, and the page's controls and ours can't disagree. Following shows only a *Following* badge: no unfollow from the sidebar.
+- **Cart** reuses §28's `setInCart`, starting from the page's own `data-cart`, so a release already in it shows filled.

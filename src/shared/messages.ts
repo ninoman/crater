@@ -38,6 +38,7 @@ import type {
   CollectionPostResult,
   CollectionReorderResult,
   Collectors,
+  ItemTags,
   ListedItem,
   ListSource,
 } from './itemList';
@@ -156,8 +157,8 @@ export interface MessageMap {
   };
   /** Who else has a release, for "appears in N other collections"; null when signed out. */
   getCollectors: { request: { itemKey: ItemKey }; response: Collectors | null };
-  /** The tag ids on an item in your wishlist, or null when it isn't in your wishlist. */
-  getItemTags: { request: { itemKey: ItemKey }; response: number[] | null };
+  /** Your tags on an item you own or wishlisted, or null when it's in neither list. */
+  getItemTags: { request: { itemKey: ItemKey }; response: ItemTags | null };
   /** Adds a tag to, or removes it from, many wishlist items at once. Answers with how many changed. */
   assignItemTag: {
     request: { tagId: number; itemKeys: ItemKey[]; action: TagAction };

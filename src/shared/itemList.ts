@@ -9,6 +9,12 @@ import type { Collectors, EntryCard, ItemKey } from '../bandcamp';
  */
 export type ListSource = 'wishlist' | 'collection' | 'hidden' | 'giftsGiven';
 
+/** Your tags on a release, and which of your lists it's in. */
+export interface ItemTags {
+  source: ListSource;
+  tagIds: number[];
+}
+
 /** A release in your wishlist or collection, with what you added to it. */
 export interface ListedItem {
   itemKey: ItemKey;

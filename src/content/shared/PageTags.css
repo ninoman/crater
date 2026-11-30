@@ -6,7 +6,7 @@
   margin: var(--dh-space-2) 0 0;
 }
 
-/* Tells a release's tags apart from its artist's, which sit right above. */
+/* Says what the tags are on, e.g. "You follow …". */
 .dh-page-tags__label {
   font-size: var(--dh-text-xs);
   color: var(--dh-color-muted);

@@ -287,7 +287,7 @@ describe('syncMe', () => {
 
     await syncMe(deps(fakeBandcamp({ collection: [], wishlist: [11] }).fetchJson), me, 'full');
 
-    expect(await getItemTags(db, FAN, 'a11')).toEqual([created.tag.id]);
+    expect((await getItemTags(db, FAN, 'a11'))?.tagIds).toEqual([created.tag.id]);
     expect(await db.itemTags.get('a10')).toBeUndefined();
   });
 
@@ -299,7 +299,7 @@ describe('syncMe', () => {
 
     await syncMe(deps(fakeBandcamp({ collection: [], wishlist: 'hidden' }).fetchJson), me, 'full');
 
-    expect(await getItemTags(db, FAN, 'a10')).toEqual([created.tag.id]);
+    expect((await getItemTags(db, FAN, 'a10'))?.tagIds).toEqual([created.tag.id]);
   });
 
   it('keeps tags on hidden releases when the hidden list fails to sync', async () => {

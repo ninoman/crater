@@ -12,7 +12,6 @@ import { useStoredFlag } from '../../hooks/useStoredFlag';
 import { useTimePassed } from '../../hooks/useTimePassed';
 import { useWorkerStatus, type WorkerStatus } from '../../hooks/useWorkerStatus';
 import { Button, EmptyState, Panel, StatusDot, Tabs } from '../../ui';
-import { FollowedAccountTags } from '../shared/FollowedAccountTags';
 import { useTagging } from '../shared/tagging';
 import { StackReadyNudge } from '../stack/StackReadyNudge';
 import { StackTab } from '../stack/StackTab';
@@ -20,10 +19,10 @@ import { AlsoBoughtList } from './AlsoBoughtList';
 import { ComebackNudge } from './ComebackNudge';
 import { shouldShowComebackNudge } from './comebackNudgeRule';
 import { ReleaseCrateMatesList } from './ReleaseCrateMatesList';
+import { ReleasePageTags } from './ReleasePageTags';
 import { ReorderButton } from './ReorderButton';
 import { ScanHeader } from './ScanHeader';
 import { useCurrentRelease } from './useCurrentRelease';
-import { WishlistItemTags } from './WishlistItemTags';
 
 /** The sidebar checks the queue's health less often than the popup does. */
 const SCANNER_POLL_MS = 5000;
@@ -107,14 +106,7 @@ function ReleaseRecommendations({
       }
     >
       {tagging && (
-        <>
-          <FollowedAccountTags
-            kind="band"
-            id={item.bandId}
-            name={readBandHeader(document)?.name ?? item.artist}
-          />
-          <WishlistItemTags itemKey={item.itemKey} name={`${item.artist} – ${item.title}`} />
-        </>
+        <ReleasePageTags item={item} accountName={readBandHeader(document)?.name ?? item.artist} />
       )}
       <ScanHeader progress={progress} notices={notices} />
       <StacksProvider value={stacks}>

@@ -23,7 +23,7 @@ function answer(message: { type: string; payload: Record<string, unknown> }): un
     case 'getFollowTags':
       return followed ? [] : null;
     case 'getItemTags':
-      return wishlisted ? [] : null;
+      return wishlisted ? { source: 'wishlist', tagIds: [] } : null;
     case 'markFollowed':
       followed = true;
       return null;

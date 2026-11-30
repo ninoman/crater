@@ -8,6 +8,14 @@ import { PAGE_ACTIONS_DOM as DOM } from './pageActionsDom';
 export interface PageAction {
   button: (doc: ParentNode) => Element | null;
   isOn: (doc: ParentNode) => boolean | null;
+  /** Clicks it, as you would, so Bandcamp sends the request. False when it isn't there. */
+  press: (doc: ParentNode) => boolean;
+}
+
+function click(element: Element | null): boolean {
+  if (!(element instanceof HTMLElement)) return false;
+  element.click();
+  return true;
 }
 
 /** The heart on a release page. */
@@ -19,6 +27,11 @@ export const WISHLIST_ACTION: PageAction = {
     if (heart?.classList.contains(DOM.heartOff)) return false;
     // Not rendered yet, or neither: you own it.
     return null;
+  },
+  press: (doc) => {
+    const on = WISHLIST_ACTION.isOn(doc);
+    if (on === null) return false;
+    return click(doc.querySelector(`${DOM.heart} ${on ? DOM.heartRemove : DOM.heartAdd}`));
   },
 };
 
@@ -33,6 +46,7 @@ export const FOLLOW_ACTION: PageAction = {
     // Bandcamp's first render into a fake follow.
     return button.id ? false : null;
   },
+  press: (doc) => FOLLOW_ACTION.isOn(doc) !== null && click(FOLLOW_ACTION.button(doc)),
 };
 
 /** What a state change means. Changes from or to "not there" mean nothing. */

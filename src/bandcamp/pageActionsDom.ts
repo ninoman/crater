@@ -7,6 +7,9 @@ export const PAGE_ACTIONS_DOM = {
   /** Classes Bandcamp swaps on the heart: optimistic, and reverted if the request fails. */
   heartOn: 'wishlisted',
   heartOff: 'wishlist',
+  /** What Bandcamp's click handlers sit on: "Wishlist" while off, "In Wishlist" while on. */
+  heartAdd: '#wishlist-msg',
+  heartRemove: '#wishlisted-msg .action',
   /**
    * Holds the follow button on band, release and fan pages. Bandcamp re-renders the button
    * inside it (after a mailing-list sign-up, say), so watch this, not the button.

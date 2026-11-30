@@ -15,8 +15,11 @@ export interface CartLines {
 /** Lines start out of the cart: lists leave out what's already in it. */
 const OUT: CartLine = { inCart: false, status: 'idle' };
 
-export function useCartLines(): CartLines {
-  const [lines, setLines] = useState<ReadonlyMap<ItemKey, CartLine>>(new Map());
+/** `inCart`: what's in your cart already, where the page says so (a release page's own cart). */
+export function useCartLines(inCart: readonly ItemKey[] = []): CartLines {
+  const [lines, setLines] = useState<ReadonlyMap<ItemKey, CartLine>>(
+    () => new Map(inCart.map((key) => [key, { inCart: true, status: 'idle' }])),
+  );
 
   const setLine = useCallback((key: ItemKey, line: CartLine) => {
     setLines((current) => new Map(current).set(key, line));

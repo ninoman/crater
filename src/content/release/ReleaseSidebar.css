@@ -62,9 +62,32 @@
   color: var(--dh-color-muted);
 }
 
-.dh-sidebar .dh-page-tags {
-  margin: 0;
+/* One row per thing a tag can go on: a noun saying what, its tags, then what would change it. */
+.dh-release-tags {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--dh-space-1) var(--dh-space-2);
   padding: var(--dh-space-2) var(--dh-space-4) 0;
+}
+
+.dh-release-tags__label,
+.dh-release-tags__hint {
+  font-size: var(--dh-text-xs);
+  color: var(--dh-color-muted);
+}
+
+.dh-release-tags__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dh-space-1);
+}
+
+.dh-release-tags__actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--dh-space-1);
 }
 
 /* The panel body has no padding of its own, so the list's toolbar gets the rows' inset. */
