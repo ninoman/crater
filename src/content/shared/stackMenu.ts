@@ -7,6 +7,12 @@ import type { MenuItem } from '../../ui';
 
 export const NO_SELLER_HINT = 'Open the release on Bandcamp to add it';
 
+const newStackItem = (create: () => void): MenuItem => ({
+  label: 'New stack…',
+  onSelect: create,
+  create: true,
+});
+
 export interface StackMenuInput {
   matchKey: ItemKey;
   hide: HideScopes;
@@ -43,7 +49,7 @@ export function stackMenuItems({
         label: addItems.length > 0 ? 'Add to another stack…' : 'Add to stack…',
         items: [
           ...others.map((stack) => ({ label: stack.name, onSelect: () => add(stack.id) })),
-          { label: 'New stack', onSelect: create },
+          newStackItem(create),
         ],
       }
     : { label: 'Add to stack', onSelect: () => undefined, ...noSeller };
@@ -54,7 +60,7 @@ export function stackMenuItems({
   ];
 }
 
-/** The bulk bar's *Add to stack* menu: the active stack first, then New stack, then the rest. */
+/** The bulk bar's *Add to stack* menu: the active stack first, then the rest, then New stack. */
 export function bulkStackItems(
   stacks: readonly StackSummary[],
   active: StackSummary | null,
@@ -67,7 +73,7 @@ export function bulkStackItems(
     ...(current
       ? [{ label: current.name, hint: 'Current stack', onSelect: () => add(current.id) }]
       : []),
-    { label: 'New stack', onSelect: create },
     ...others.map((stack) => ({ label: stack.name, onSelect: () => add(stack.id) })),
+    newStackItem(create),
   ];
 }

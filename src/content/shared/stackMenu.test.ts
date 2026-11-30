@@ -2,7 +2,7 @@
 import { expect, it, vi } from 'vitest';
 import type { MenuItem } from '../../ui';
 import { summary } from '../stack/stackFixtures';
-import { NO_SELLER_HINT, stackMenuItems } from './stackMenu';
+import { bulkStackItems, NO_SELLER_HINT, stackMenuItems } from './stackMenu';
 
 const band = { kind: 'band', bandId: 1, name: 'B' } as const;
 const dub = summary({ id: 1, name: 'Dub' });
@@ -31,7 +31,7 @@ it('adds to the active stack or another, and mutes in it', () => {
   const another = list[1];
   if (!another || !('items' in another)) throw new Error('no sub-menu');
   // Tag stacks grow with their tag, so they're not on offer.
-  expect(labels(another.items)).toEqual(['Techno', 'New stack']);
+  expect(labels(another.items)).toEqual(['Techno', 'New stack…']);
   const first = list[0];
   if (first && 'onSelect' in first) first.onSelect();
   expect(add).toHaveBeenCalledWith(1);
@@ -47,4 +47,11 @@ it('disables Add with a hint when no seller is known', () => {
   expect(labels(items({ hide: { band: null, label: null }, active: null }))).toEqual([
     'Add to stack',
   ]);
+});
+
+it('lists the current stack first and New stack last, as an action', () => {
+  const create = vi.fn();
+  const list = bulkStackItems([dub, techno, tag], dub, vi.fn(), create);
+  expect(labels(list)).toEqual(['Dub', 'Techno', 'New stack…']);
+  expect(list.at(-1)).toMatchObject({ create: true, onSelect: create });
 });

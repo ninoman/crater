@@ -55,6 +55,22 @@
   margin-left: var(--dh-space-2);
 }
 
+.dh-menu__separator {
+  height: 1px;
+  margin: var(--dh-space-1) calc(-1 * var(--dh-space-1));
+  background: var(--dh-color-border);
+}
+
+/* An action, not an entry: quieter, with a plus that isn't part of its name. */
+.dh-menu__item--create {
+  color: var(--dh-color-muted);
+}
+
+.dh-menu__item--create::before {
+  content: '+';
+  margin-right: var(--dh-space-1);
+}
+
 .dh-menu__hint {
   display: block;
   white-space: normal;

@@ -268,7 +268,11 @@ describe('the wishlist tab', () => {
       trigger?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
     const items = [...(root(doc)?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
-    await act(async () => items.find((item) => item.textContent === 'New stack')?.click());
+    // New stack is an action below a divider, not one of the stacks.
+    expect(
+      root(doc)?.querySelector('[role="separator"] + .dh-menu__item--create')?.textContent,
+    ).toBe('New stack…');
+    await act(async () => items.find((item) => item.textContent === 'New stack…')?.click());
     expect(stackEdits).toEqual([{ type: 'createStack', payload: { itemKeys: ['a3'] } }]);
     expect(stored).toMatchObject({ activeStack: 5, profileSidebarOpen: true });
   });
