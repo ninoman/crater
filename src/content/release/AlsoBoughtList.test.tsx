@@ -94,6 +94,14 @@ describe('AlsoBoughtList', () => {
     expect(container.querySelector('.dh-skeleton')).toBeNull();
   });
 
+  it("doesn't hold early picks back once the supporters target is read", () => {
+    const rows = [row('a3', { kind: 'co-owned', owners: 2, crateMates: 0 })];
+    render({ releaseKey: 'a1', warmup: { ...warmup, read: 20 }, rows }, listed);
+
+    expect(container.querySelector('ul')?.getAttribute('aria-label')).toBe('Early picks');
+    expect(container.querySelector('.dh-skeleton')).toBeNull();
+  });
+
   it("doesn't hold early picks back while the scanner is stopped", () => {
     const rows = [row('a3', { kind: 'co-owned', owners: 2, crateMates: 0 })];
     const notListed: ScanProgressView = {

@@ -2,7 +2,8 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
 import { cx } from './cx';
 
 interface ButtonLook {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  /** `link` and `quiet` are plain text, like Bandcamp's small card links: accent and muted. */
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'link' | 'quiet';
   /** Square button for a single icon or glyph. Needs an aria-label. */
   icon?: boolean;
 }

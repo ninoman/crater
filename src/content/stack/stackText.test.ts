@@ -1,4 +1,4 @@
-// What the Stack tab says, and which state it's in (decisions §33).
+// What the Stack tab says, and which state it's in (decisions §36).
 import { describe, expect, it } from 'vitest';
 import { pick, picks, release, status } from './stackFixtures';
 import {

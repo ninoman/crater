@@ -111,7 +111,7 @@ export interface ScoredRelease {
   scored: Scored[];
 }
 
-/** Gathers and scores one release's co-owned picks, keeping the top `limit` (Stacks keeps more, §33). */
+/** Gathers and scores one release's co-owned picks, keeping the top `limit` (Stacks keeps more, §36). */
 export async function scoreAlsoBought(
   db: CraterDb,
   releaseKey: ItemKey,

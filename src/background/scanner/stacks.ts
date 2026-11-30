@@ -1,5 +1,5 @@
 // Reading a stack's releases in the background, within caps, so stacks can't eat the budget
-// (decisions §33). The jobs carry the stack's id, so no stacks table is needed here.
+// (decisions §36). The jobs carry the stack's id, so no stacks table is needed here.
 
 import { isBandcampUrl, type ItemKey } from '../../bandcamp';
 import {
@@ -20,7 +20,7 @@ import { needsFanScan, supportersAreFresh } from './freshness';
 import { supporterOrder } from './passZero';
 import { BACKGROUND } from './priority';
 
-// Reasoned, not measured (decisions §33).
+// Reasoned, not measured (decisions §36).
 /** Unread releases a stack queues per call; more wait for the next. */
 export const STACK_RELEASES = 5;
 /** Top-ranked supporters of each stack release that get a quick read. */
@@ -85,7 +85,7 @@ async function releaseRead(
 }
 
 /**
- * A stack's list (decisions §33): only its top-ranked supporters are read, quick reads only, so
+ * A stack's list (decisions §36): only its top-ranked supporters are read, quick reads only, so
  * a stack can't eat the budget. Returns how many still need a read.
  */
 export async function queueStackFans(

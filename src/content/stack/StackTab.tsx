@@ -50,7 +50,7 @@ export interface StackTabProps {
   notices: readonly NoticeItem[];
 }
 
-/** The Stack tab (decisions §33): the picker, then the active stack's releases and picks. */
+/** The Stack tab (decisions §36): the picker, then the active stack's releases and picks. */
 export function StackTab({ stacks, release, visible, notices }: StackTabProps) {
   const tagging = useTagging();
   const { view, activeId } = stacks;

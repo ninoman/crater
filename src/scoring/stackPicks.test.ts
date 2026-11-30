@@ -46,7 +46,7 @@ const Z = 112;
 const W = 113;
 
 describe('commonGround', () => {
-  it('ranks a pick all 3 releases agree on above a stronger one only 2 agree on (§33)', () => {
+  it('ranks a pick all 3 releases agree on above a stronger one only 2 agree on (§36)', () => {
     const releases = [
       release(1, [pick(Z, 10), pick(X, 5), pick(W, 4, 1.5)]),
       release(2, [pick(Z, 10), pick(X, 5), pick(W, 4, 1.5)]),

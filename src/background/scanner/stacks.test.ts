@@ -26,7 +26,7 @@ import {
 } from './stacks';
 import { INITIAL_SCANNER_STATE, type ScannerState, type ScannerStore } from './state';
 
-// Stack reads (decisions §33), end to end on a fake bandcamp.com. Releases sit on a custom
+// Stack reads (decisions §36), end to end on a fake bandcamp.com. Releases sit on a custom
 // domain, so they're read through the API (decisions §5), as most stack releases from a label
 // shop would be.
 

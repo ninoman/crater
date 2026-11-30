@@ -1,4 +1,4 @@
-// Message handlers for stacks (decisions §33). Edits route to the stacks repo; picks to
+// Message handlers for stacks (decisions §36). Edits route to the stacks repo; picks to
 // recommend/stackPicks; reading to the scanner, injected so tests can stand in for it.
 
 import {

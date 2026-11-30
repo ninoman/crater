@@ -1,4 +1,4 @@
-// The row menu's stack entries (decisions §33): add to the active stack or another, and mute.
+// The row menu's stack entries (decisions §36): add to the active stack or another, and mute.
 
 import type { ItemKey } from '../../bandcamp';
 import type { HideScopes } from '../../shared/hide';

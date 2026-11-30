@@ -11,7 +11,7 @@ const SCANNER_POLL_MS = 5000;
 /**
  * The sidebar on your own profile: the Stack tab only, collapsed by default, with an open state
  * of its own so collapsing it here leaves release pages alone. Fixed to the right edge, it
- * overlays Bandcamp's grid rather than reflowing it (decisions §33).
+ * overlays Bandcamp's grid rather than reflowing it (decisions §36).
  */
 export function ProfileStackSidebar() {
   const [open, setOpen] = useSharedValue(PROFILE_SIDEBAR_KEY, false, isBoolean);

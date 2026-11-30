@@ -69,17 +69,96 @@ describe('parseCollectionPage', () => {
   it('keeps every entry in Bandcamp’s order, subscriptions included', () => {
     const page = parseCollectionPage(fixtureJson('collection_items-subscription.json'));
 
-    expect(page.order).toEqual([
+    expect(page.order.map(({ itemId, itemKey }) => ({ itemId, itemKey }))).toEqual([
       { itemId: 792094440, itemKey: 'a792094440' },
       { itemId: 2828211009, itemKey: 'a2828211009' },
       { itemId: 5741628, itemKey: null },
     ]);
   });
 
+  it('leaves out entries you hid, but still pages past them', () => {
+    const json = fixtureJson('collection_items-subscription.json') as {
+      items: Record<string, unknown>[];
+    };
+    const [first, ...rest] = json.items;
+    const page = parseCollectionPage({ ...json, items: [...rest, { ...first, hidden: 1 }] });
+
+    expect(page.items.map((item) => item.itemKey)).toEqual(['a2828211009']);
+    expect(page.order.map((entry) => entry.itemId)).toEqual([2828211009, 5741628]);
+    expect(page.nextToken).toBe(first?.token);
+  });
+
+  it('reads your card parts: note, featured track, tracks and download link', () => {
+    const json = fixtureJson('collection_items-subscription.json') as {
+      items: Record<string, unknown>[];
+    };
+    const [first] = json.items;
+    const id = first?.tralbum_id as number;
+    const page = parseCollectionPage({
+      ...json,
+      items: [
+        {
+          ...first,
+          why: 'Late nights',
+          featured_track: 2,
+          featured_track_title: 'Stale title',
+          featured_track_is_custom: true,
+          sale_item_type: 'p',
+          sale_item_id: 42,
+        },
+      ],
+      redownload_urls: { p42: 'https://bandcamp.com/download?x' },
+      tracklists: { [`a${id}`]: [{ id: 1, title: 'One' }, { id: 2, title: 'Two' }, {}] },
+    });
+
+    expect(page.order[0]?.card).toEqual({
+      why: 'Late nights',
+      featuredTrack: { id: 2, title: 'Two' },
+      favoriteIsCustom: true,
+      tracks: [
+        { id: 1, title: 'One' },
+        { id: 2, title: 'Two' },
+      ],
+      downloadUrl: 'https://bandcamp.com/download?x',
+      isPrivate: false,
+      gift: null,
+    });
+  });
+
+  it('reads a gift you gave and pages on its token as a gift’s', () => {
+    const json = fixtureJson('collection_items-subscription.json') as {
+      items: Record<string, unknown>[];
+    };
+    const [first] = json.items;
+    const page = parseCollectionPage(
+      { ...json, items: [{ ...first, gift_id: 9, gift_recipient_name: 'joao' }] },
+      'gifts_given_items',
+    );
+
+    expect(page.order[0]?.card?.gift).toEqual({ id: 9, to: 'joao' });
+    expect(page.nextIsGift).toBe(true);
+  });
+
+  it('keeps hidden entries in the hidden list itself', () => {
+    const json = fixtureJson('collection_items-subscription.json') as {
+      items: Record<string, unknown>[];
+    };
+    const [first] = json.items;
+    const page = parseCollectionPage({ ...json, items: [{ ...first, hidden: 1 }] }, 'hidden_items');
+
+    expect(page.items.map((item) => item.itemKey)).toEqual(['a792094440']);
+  });
+
   it('returns an empty page for an unknown fan', () => {
     const page = parseCollectionPage(fixtureJson('collection_items-unknown-fan.json'));
 
-    expect(page).toEqual({ items: [], order: [], moreAvailable: false, nextToken: null });
+    expect(page).toEqual({
+      items: [],
+      order: [],
+      moreAvailable: false,
+      nextToken: null,
+      nextIsGift: false,
+    });
   });
 
   it('throws BandcampApiError for a bad token or a hidden wishlist', () => {

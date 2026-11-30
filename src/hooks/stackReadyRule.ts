@@ -1,4 +1,4 @@
-// When a stack earns the collapsed sidebar's "<name> is ready" callout (decisions §33, like §30).
+// When a stack earns the collapsed sidebar's "<name> is ready" callout (decisions §36, like §30).
 
 import type { StackReadStatus } from '../shared/scan';
 import type { StackSummary } from '../shared/stacks';

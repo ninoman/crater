@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The profile's Stack sidebar, collapsed by default, and the ready callout (decisions §33).
+// The profile's Stack sidebar, collapsed by default, and the ready callout (decisions §36).
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

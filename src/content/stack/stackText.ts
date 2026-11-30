@@ -1,9 +1,9 @@
-// What the Stack tab says (decisions §33), as pure functions over the worker's shapes.
+// What the Stack tab says (decisions §36), as pure functions over the worker's shapes.
 
 import type { StackReadStatus } from '../../shared/scan';
 import type { StackPickRow, StackPicksResult, StackReleaseView } from '../../shared/stacks';
 
-/** Over this many releases, rows say "via 14 of your <name> releases" (§33). */
+/** Over this many releases, rows say "via 14 of your <name> releases" (§36). */
 const LARGE_STACK = 10;
 
 /** The picker's word on a stack: ready / 11 buyers left / waiting for budget / queued behind 2. */
@@ -41,7 +41,7 @@ export function queuedText(ahead: number): string {
 
 /**
  * "6 releases", or once there are picks "Built from 4 of 6 releases". Lately says how few buyers
- * count: "Built from 6 of 312 buyers of 6 releases" (decisions §33).
+ * count: "Built from 6 of 312 buyers of 6 releases" (decisions §36).
  */
 export function builtText(result: StackPicksResult): string {
   const total = result.releases.length;

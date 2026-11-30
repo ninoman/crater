@@ -1,4 +1,4 @@
-// A stack's picks (decisions §33): each release scored as Also bought scores it, its read buyers
+// A stack's picks (decisions §36): each release scored as Also bought scores it, its read buyers
 // gathered, then combined by the pure scorer and dressed as rows.
 
 import { artUrl, type ItemKey, keyFromNumber, keyToNumber } from '../../bandcamp';

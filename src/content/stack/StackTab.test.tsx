@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The Stack tab in every state of decisions §33 and the Stacks doc.
+// The Stack tab in every state of decisions §36 and the Stacks doc.
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

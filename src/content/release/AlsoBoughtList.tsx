@@ -42,8 +42,9 @@ export function AlsoBoughtList({
   albumBuyers,
   onPlay,
 }: AlsoBoughtListProps) {
-  // The first wait lets a running scan bring in more. A stopped one won't, so don't hold picks back.
-  const showEarly = firstWaitOver || scanStopped;
+  // The first wait lets a running scan bring in more. A stopped one won't, and once the
+  // supporters target is read more won't reshuffle the picks much, so don't hold them back.
+  const showEarly = firstWaitOver || scanStopped || supportersRead(view);
   const shown = shownRows(view, showEarly);
   const stackMenu = useRowStackMenu();
   const player = useListPlayer(shown?.rows ?? NO_ROWS, (matchKey) =>
@@ -84,6 +85,11 @@ export function AlsoBoughtList({
       </Body>
     </>
   );
+}
+
+function supportersRead(view: AlsoBoughtView): boolean {
+  const warmup = view.state === 'ready' ? view.result.warmup : null;
+  return warmup !== null && warmup.read >= warmup.readTarget;
 }
 
 /** The rows on show and the list's name, or null while none are. */

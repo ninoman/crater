@@ -131,7 +131,7 @@ function itemRowsWhere(
 ): Promise<StoredItem[]> {
   const where = db.items.where(index);
   // One indexed getAll per value: anyOf steps a cursor key by key, which took seconds for the
-  // ~600 bands you might follow (decisions §33).
+  // ~600 bands you might follow (decisions §36).
   return Promise.all(values.map((value) => where.equals(value).toArray())).then((rows) =>
     rows.flat(),
   );

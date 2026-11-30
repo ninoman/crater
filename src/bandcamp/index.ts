@@ -68,4 +68,8 @@ export {
   parseReorderCrumb,
   saveCollectionOrder,
 } from './collectionReorder';
+export { hideCollectionItem } from './collectionHide';
+export { type CollectionEdit, editCollectionItem, MAX_WHY_LENGTH } from './collectionEdit';
+export { type Collector, type Collectors, fetchCollectors } from './collectors';
+export type { OwnerPost } from './ownerPost';
 export type * from './types';

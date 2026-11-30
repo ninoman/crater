@@ -13,7 +13,7 @@ export interface ScanProgress {
   listed: boolean;
 }
 
-/** A release in a stack, as the scanner reads it: no stacks table needed (decisions §33). */
+/** A release in a stack, as the scanner reads it: no stacks table needed (decisions §36). */
 export interface StackRelease {
   itemKey: ItemKey;
   url: string;
@@ -22,7 +22,7 @@ export interface StackRelease {
 /** One stack release's read: `unreadable` is a custom-domain release with no known seller. */
 export type StackReleaseRead = 'ready' | 'reading' | 'unread' | 'unreadable';
 
-/** How far a stack's read has got (decisions §33). The three counts add up to its releases. */
+/** How far a stack's read has got (decisions §36). The three counts add up to its releases. */
 export interface StackReadStatus {
   /** Each release's read, for its status mark. */
   releases: Record<ItemKey, StackReleaseRead>;

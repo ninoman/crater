@@ -1,4 +1,4 @@
-// Saved stacks and tag stacks, one table (decisions §33). A tag stack's releases and name come
+// Saved stacks and tag stacks, one table (decisions §36). A tag stack's releases and name come
 // from its tag; only its mode, mutes and openedAt are stored.
 
 import type { ItemKey } from '../../bandcamp';
@@ -140,7 +140,7 @@ export function renameStack(db: CraterDb, id: number, name: string, now: number)
   );
 }
 
-/** Hides a pick in this stack only (decisions §33). */
+/** Hides a pick in this stack only (decisions §36). */
 export function setStackMuted(db: CraterDb, id: number, key: ItemKey, muted: boolean) {
   return edit(
     db,

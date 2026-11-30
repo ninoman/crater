@@ -42,7 +42,13 @@ async function readPage(
 ): Promise<CollectionPage | null> {
   let page: CollectionPage;
   try {
-    page = await fetchCollectionPage(ctx.fetchJson, 'collection', fanId, token, count);
+    page = await fetchCollectionPage(
+      ctx.fetchJson,
+      'collection',
+      fanId,
+      { token, isGift: false },
+      count,
+    );
   } catch (error) {
     if (!(error instanceof BandcampApiError)) throw error;
     await finishFanScan(ctx.db, fanId, scanned > 0 ? 'partial' : 'private', scanned, ctx.now);
@@ -84,7 +90,7 @@ export async function quickStep(ctx: StepContext, job: FanJob): Promise<StepResu
   }
   await markQuickRead(ctx.db, fanId, page.items.length, ctx.now);
   // A stack's fans stop at the quick read, unless it took over a waiting full scan: that goes
-  // back to where it waited, so it holds nothing up (decisions §33).
+  // back to where it waited, so it holds nothing up (decisions §36).
   if (job.stack !== undefined && job.resumeAt === undefined) return FINISHED;
   // Read from the top already, the full scan carries on from here instead of starting over.
   const cursor: FullCursor =

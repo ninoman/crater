@@ -36,7 +36,7 @@ export interface Stacks extends StackEdits {
 /**
  * Your stacks for the picker, the active one, and the edits that change them. The list follows
  * the worker's `stackPicks` pushes, which come as stacks read. Own stacks start reading as soon
- * as a release is added; tag stacks wait for *Read these* (§33).
+ * as a release is added; tag stacks wait for *Read these* (§36).
  */
 export function useStacks(): Stacks {
   const [view, setView] = useState<StacksView>({ state: 'loading' });

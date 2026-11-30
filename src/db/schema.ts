@@ -209,6 +209,9 @@ export interface ReleaseSupportersRecord {
 export interface CollectionOrderRecord {
   fanId: number;
   entries: CollectionOrderEntry[];
+  /** Your hidden items and gifts given, in Bandcamp's order; absent before a sync reads them (§35). */
+  hidden?: CollectionOrderEntry[];
+  giftsGiven?: CollectionOrderEntry[];
 }
 
 /** The logged-in user. Owned and wishlisted items are their rows in `ownership`. */
@@ -265,7 +268,7 @@ interface JobBase {
   /** Failed runs so far, for errors that aren't Bandcamp's fault (see scanner/outcome.ts). */
   attempts: number;
   nextAttemptAt: number;
-  /** The stack whose read queued it (decisions §33): capped, and kept when a tab closes. */
+  /** The stack whose read queued it (decisions §36): capped, and kept when a tab closes. */
   stack?: number;
 }
 
@@ -286,7 +289,7 @@ export interface FanJob extends JobBase {
   via: ItemKey | null;
   cursor: FanCursor | null;
   /**
-   * A waiting job a stack took over (decisions §33): its old priority, where the full scan goes
+   * A waiting job a stack took over (decisions §36): its old priority, where the full scan goes
    * back to after the stack's quick read.
    */
   resumeAt?: number;
@@ -340,7 +343,7 @@ export interface TagRecord {
   nameKey: string;
 }
 
-/** Which picks a stack ranks by (decisions §33). */
+/** Which picks a stack ranks by (decisions §36). */
 export type StackMode = 'common-ground' | 'lately';
 
 interface StackBase {
@@ -354,7 +357,7 @@ interface StackBase {
 }
 
 /**
- * A set of releases (decisions §33): one you made, or one linked to a tag, whose releases and
+ * A set of releases (decisions §36): one you made, or one linked to a tag, whose releases and
  * name come from the tag. A tag has at most one row (`&tagId`).
  */
 export type StackRecord =
@@ -656,7 +659,7 @@ export class CraterDb extends Dexie {
       );
     // v22: your collection's order (decisions §29). Empty until the next sync fills it.
     this.version(22).stores({ collectionOrder: 'fanId' });
-    // v23: saved stacks and tag stacks (decisions §33). A new table, so nothing to migrate.
+    // v23: saved stacks and tag stacks (decisions §36). A new table, so nothing to migrate.
     this.version(23).stores({ stacks: '++id, &tagId, updatedAt' });
   }
 }

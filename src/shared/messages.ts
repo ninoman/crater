@@ -33,7 +33,14 @@ import type { ReleaseCrateMatesResult } from './releaseCrateMates';
 import type { ScannerStatus, ScanProgress, StackReadStatus } from './scan';
 import type { SyncStatus } from './sync';
 import type { CrateMatesResult, CrateMateStanding } from './crateMates';
-import type { CollectionReorderResult, ListedItem, ListSource } from './itemList';
+import type {
+  CollectionNote,
+  CollectionPostResult,
+  CollectionReorderResult,
+  Collectors,
+  ListedItem,
+  ListSource,
+} from './itemList';
 import type { CrateMatesLatestResult } from './crateMatesLatest';
 import type { FollowsDigestResult, FollowsDigestVisit } from './followsDigest';
 import type { StackMode, StackPicksResult, StackSummary } from './stacks';
@@ -134,6 +141,21 @@ export interface MessageMap {
    * then here. `itemKeys` is the releases in their new order.
    */
   reorderCollection: { request: { itemKeys: ItemKey[] }; response: CollectionReorderResult };
+  /**
+   * Hides a release from your collection on Bandcamp, as its "hide album" link does, or brings it
+   * back, then here (decisions §33, §35).
+   */
+  setCollectionHidden: {
+    request: { itemKey: ItemKey; hidden: boolean };
+    response: CollectionPostResult;
+  };
+  /** Saves your note and favourite track on a release in your collection, on Bandcamp then here. */
+  editCollectionNote: {
+    request: { itemKey: ItemKey; note: CollectionNote };
+    response: CollectionPostResult;
+  };
+  /** Who else has a release, for "appears in N other collections"; null when signed out. */
+  getCollectors: { request: { itemKey: ItemKey }; response: Collectors | null };
   /** The tag ids on an item in your wishlist, or null when it isn't in your wishlist. */
   getItemTags: { request: { itemKey: ItemKey }; response: number[] | null };
   /** Adds a tag to, or removes it from, many wishlist items at once. Answers with how many changed. */
@@ -202,7 +224,7 @@ export interface MessageMap {
   followsDigestOpened: { request: NoPayload; response: FollowsDigestVisit };
   /** Hides an account's releases from the digest and notifications, or brings them back. */
   setFollowMute: { request: { bandId: number; muted: boolean }; response: null };
-  // Stacks (decisions §33). Edits answer false when the stack is gone or refuses the edit.
+  // Stacks (decisions §36). Edits answer false when the stack is gone or refuses the edit.
   /** A stack's picks in its mode. Null when the stack, or its tag, is gone. */
   getStackPicks: { request: { stackId: number }; response: StackPicksResult | null };
   /** Your stacks (fresh newest first, then stale), then tag stacks that have been opened. */

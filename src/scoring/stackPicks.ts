@@ -1,4 +1,4 @@
-// Stacks (decisions §33): what the buyers of a set of releases have in common, ranked by how many
+// Stacks (decisions §36): what the buyers of a set of releases have in common, ranked by how many
 // of the releases agree. Pure: each release comes in already scored as Also bought scores it.
 
 import { isConfident, MIN_CO_OWNERS, type Scored, sortedIncludes, voteWeight } from './alsoBought';
@@ -35,7 +35,7 @@ export interface StackRelease {
 }
 
 export interface StackLeftOut {
-  /** What you own, hid, or have in your cart, and wishlisted unless included (§33). */
+  /** What you own, hid, or have in your cart, and wishlisted unless included (§36). */
   excluded: ReadonlySet<number>;
   /** Picks muted in this stack. */
   muted: ReadonlySet<number>;
@@ -188,7 +188,7 @@ export function lately(
   return { releases: m, picks: ranked, countingBuyers, totalBuyers: all.size };
 }
 
-/** A release agreeing with fewer picks than this is marked "counts little" (§33). */
+/** A release agreeing with fewer picks than this is marked "counts little" (§36). */
 export const THIN_AGREEMENTS = 3;
 
 /** Ids of the counted releases that agree with fewer than THIN_AGREEMENTS of the picks. */

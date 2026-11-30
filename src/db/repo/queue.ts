@@ -82,7 +82,7 @@ export async function enqueueAt(
         if (takeOver && job.cursor !== null) continue;
         await db.queue.update(job.id, (row) => {
           // A stack taking over a waiting fan tags it, so the stack can track it, and remembers
-          // where its full scan goes back to after the quick read (decisions §33).
+          // where its full scan goes back to after the quick read (decisions §36).
           if (takeOver && spec.kind === 'fan' && row.kind === 'fan' && row.stack === undefined) {
             row.stack = spec.stack;
             row.via = spec.via;
@@ -245,7 +245,7 @@ export async function focusRelease(
 /**
  * Takes a release off the queue: its job and the fan scans its supporter list queued, wherever
  * they wait at `upTo` or more urgent. Fans in `keep` stay, since another open release needs them,
- * and so do a stack's jobs, which no tab owns (decisions §33). Returns how many jobs were removed.
+ * and so do a stack's jobs, which no tab owns (decisions §36). Returns how many jobs were removed.
  */
 export function dropRelease(
   db: CraterDb,
@@ -268,7 +268,7 @@ export function dropRelease(
 
 /**
  * Drops a stack's jobs, or only those of one release taken out of it: list reads and buyers'
- * reads. A job the stack took over goes back to where it waited instead (decisions §33).
+ * reads. A job the stack took over goes back to where it waited instead (decisions §36).
  */
 export function dropStackJobs(db: CraterDb, stackId: number, itemKey?: ItemKey): Promise<void> {
   return db.transaction('rw', db.queue, async () => {

@@ -224,7 +224,7 @@ async function dropOpenedRelease(release: ItemKey): Promise<void> {
 }
 
 /**
- * Reads a stack's unread releases in the background, within caps (decisions §33): up to 5 per
+ * Reads a stack's unread releases in the background, within caps (decisions §36): up to 5 per
  * call, each one's top 100 supporters with quick reads only, at most 3 stacks at once.
  */
 export async function readStack(stackId: number, releases: StackRelease[]): Promise<void> {

@@ -1,12 +1,15 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
-import type { CollectionItem, FetchJson, FetchText } from '../bandcamp';
+import type { CollectionItem, EntryCard, FetchJson, FetchText } from '../bandcamp';
 import { fixtureText } from '../../tests/fixtures';
 import {
   createTag,
   CraterDb,
   getCollectionOrder,
+  getOwnerList,
+  ownedItemKeys,
   putCollectionOrder,
+  putOwnerList,
   putOwnership,
   saveViewer,
   upsertCollectionItems,
@@ -19,6 +22,19 @@ vi.mock('./sessionOrigin', () => ({ ensureSessionOrigin: async () => {} }));
 
 const sender = {} as chrome.runtime.MessageSender;
 const ME = 5;
+
+const CARD: EntryCard = {
+  why: null,
+  featuredTrack: { id: 1, title: 'One' },
+  favoriteIsCustom: false,
+  tracks: [
+    { id: 1, title: 'One' },
+    { id: 2, title: 'Two' },
+  ],
+  downloadUrl: null,
+  isPrivate: false,
+  gift: null,
+};
 
 const ITEM: CollectionItem = {
   itemKey: 'a1',
@@ -105,6 +121,148 @@ describe('reorderCollection', () => {
       status: 'signed-out',
     });
     expect(await getCollectionOrder(db, ME)).toEqual(stored);
+  });
+});
+
+describe('setCollectionHidden', () => {
+  const OWNED: CollectionItem[] = [
+    { ...ITEM, itemKey: 'a10' },
+    { ...ITEM, itemKey: 't20' },
+  ];
+
+  beforeEach(async () => {
+    await saveViewer(db, { fanId: ME, username: 'randoom_taker' });
+    await upsertCollectionItems(db, OWNED);
+    await putOwnership(db, ME, OWNED, 'collection');
+    fetchText.mockResolvedValue(fixtureText('me-fan-page.html'));
+  });
+
+  const listed = async (source: 'collection' | 'hidden') =>
+    (await h.listItems({ source }, sender)).map((item) => item.itemKey);
+
+  it('hides the entry on Bandcamp by its stored id, then moves it to the hidden list', async () => {
+    await putCollectionOrder(db, ME, [
+      { itemId: 10, itemKey: 'a10' },
+      { itemId: 77, itemKey: 't20' },
+    ]);
+    fetchJson.mockResolvedValue({ ok: true });
+
+    expect(await h.setCollectionHidden({ itemKey: 't20', hidden: true }, sender)).toEqual({
+      status: 'done',
+    });
+
+    expect(JSON.parse(fetchJson.mock.calls[0]?.[0].init.body as string)).toMatchObject({
+      fan_id: ME,
+      item_type: 'track',
+      item_id: 77,
+      action: 'hide',
+    });
+    expect(await listed('collection')).toEqual(['a10']);
+    expect(await listed('hidden')).toEqual(['t20']);
+    // Still yours: recommendations keep leaving it out (decisions §35).
+    expect(await ownedItemKeys(db, ME, 'collection')).toContain('t20');
+  });
+
+  it('unhides back to the top of the collection', async () => {
+    await putCollectionOrder(db, ME, [{ itemId: 10, itemKey: 'a10' }]);
+    await putOwnerList(db, ME, 'hidden', [{ itemId: 77, itemKey: 't20' }]);
+    fetchJson.mockResolvedValue({ ok: true });
+
+    await h.setCollectionHidden({ itemKey: 't20', hidden: false }, sender);
+
+    expect(JSON.parse(fetchJson.mock.calls[0]?.[0].init.body as string)).toMatchObject({
+      item_id: 77,
+      action: 'unhide',
+    });
+    expect(await listed('collection')).toEqual(['t20', 'a10']);
+    expect(await listed('hidden')).toEqual([]);
+  });
+
+  it('falls back to the release id before a sync stored the order', async () => {
+    fetchJson.mockResolvedValue({ ok: true });
+    await h.setCollectionHidden({ itemKey: 'a10', hidden: true }, sender);
+    expect(JSON.parse(fetchJson.mock.calls[0]?.[0].init.body as string).item_id).toBe(10);
+  });
+
+  it('keeps the release where it was when Bandcamp gave no session', async () => {
+    fetchText.mockResolvedValue(fixtureText('fan-page.html'));
+
+    expect(await h.setCollectionHidden({ itemKey: 'a10', hidden: true }, sender)).toEqual({
+      status: 'signed-out',
+    });
+    expect((await listed('collection')).sort()).toEqual(['a10', 't20']);
+  });
+});
+
+describe('gifts given', () => {
+  it('lists the gifts you gave, in Bandcamp’s order, with who got them', async () => {
+    await saveViewer(db, { fanId: ME, username: 'randoom_taker' });
+    await upsertCollectionItems(db, [{ ...ITEM, itemKey: 'a30', title: 'Given' }]);
+    const card = { ...CARD, gift: { id: 3, to: 'joao' } };
+    await putOwnerList(db, ME, 'giftsGiven', [
+      { itemId: 30, itemKey: 'a30', card, addedAt: 2000 },
+      // A second gift of the same release shows once.
+      { itemId: 30, itemKey: 'a30', card, addedAt: 1000 },
+    ]);
+
+    const gifts = await h.listItems({ source: 'giftsGiven' }, sender);
+
+    expect(gifts.map((item) => [item.itemKey, item.addedAt, item.card?.gift?.to])).toEqual([
+      ['a30', 2000, 'joao'],
+    ]);
+    // Not yours: it doesn't count as owned.
+    expect(await ownedItemKeys(db, ME, 'collection')).not.toContain('a30');
+  });
+});
+
+describe('editCollectionNote', () => {
+  beforeEach(async () => {
+    await saveViewer(db, { fanId: ME, username: 'randoom_taker' });
+    fetchText.mockResolvedValue(fixtureText('me-fan-page.html'));
+  });
+
+  const note = { why: 'Late nights', favoriteTrackId: 2 };
+
+  it('saves on Bandcamp, then on the stored card', async () => {
+    await putCollectionOrder(db, ME, [{ itemId: 10, itemKey: 'a10', card: CARD }]);
+    fetchJson.mockResolvedValue({ ok: true });
+
+    expect(await h.editCollectionNote({ itemKey: 'a10', note }, sender)).toEqual({
+      status: 'done',
+    });
+
+    expect(JSON.parse(fetchJson.mock.calls[0]?.[0].init.body as string)).toMatchObject({
+      fan_id: ME,
+      item_id: 10,
+      item_type: 'a',
+      why: 'Late nights',
+      favtrack_item_id: 2,
+    });
+    const [entry] = (await getCollectionOrder(db, ME)) ?? [];
+    expect(entry?.card).toMatchObject({
+      why: 'Late nights',
+      featuredTrack: { id: 2, title: 'Two' },
+      favoriteIsCustom: true,
+    });
+  });
+
+  it('saves a note on a hidden release too', async () => {
+    await putOwnerList(db, ME, 'hidden', [{ itemId: 10, itemKey: 'a10', card: CARD }]);
+    fetchJson.mockResolvedValue({ ok: true });
+
+    await h.editCollectionNote({ itemKey: 'a10', note }, sender);
+
+    expect((await getOwnerList(db, ME, 'hidden'))[0]?.card?.why).toBe('Late nights');
+  });
+
+  it('keeps the card when Bandcamp gave no session', async () => {
+    await putCollectionOrder(db, ME, [{ itemId: 10, itemKey: 'a10', card: CARD }]);
+    fetchText.mockResolvedValue(fixtureText('fan-page.html'));
+
+    expect(await h.editCollectionNote({ itemKey: 'a10', note }, sender)).toEqual({
+      status: 'signed-out',
+    });
+    expect((await getCollectionOrder(db, ME))?.[0]?.card).toEqual(CARD);
   });
 });
 
