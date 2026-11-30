@@ -12,12 +12,19 @@ const base: ListedItem = {
   addedAt: Date.UTC(2026, 9, 3, 12),
   tagIds: [],
   crateMateOwners: 0,
+  otherOwners: null,
+  card: null,
 };
 
 describe('addedText', () => {
   it('says added for the wishlist and bought for the collection', () => {
     expect(addedText(base.addedAt, 'wishlist')).toBe('added 3 Oct 2026');
     expect(addedText(base.addedAt, 'collection')).toBe('bought 3 Oct 2026');
+  });
+
+  it('says bought for hidden items and given for gifts', () => {
+    expect(addedText(base.addedAt, 'hidden')).toBe('bought 3 Oct 2026');
+    expect(addedText(base.addedAt, 'giftsGiven')).toBe('given 3 Oct 2026');
   });
 
   it('is null when Bandcamp gave no date', () => {

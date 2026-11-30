@@ -8,17 +8,22 @@ import { passZeroOrder } from '../../scoring/supporterRank';
 import { supporters, weight } from '../../scoring/weights';
 
 /**
- * Ranks the release's queued, not-yet-started fan jobs: fans you follow first (decisions §16),
- * then best expected overlap.
+ * The release's supporters, fans you follow first (decisions §16), then best expected overlap.
+ * Empty when the release or its list isn't stored.
  */
-export async function rankSupporters(db: CraterDb, releaseKey: ItemKey): Promise<void> {
+export async function supporterOrder(db: CraterDb, releaseKey: ItemKey): Promise<number[]> {
   const me = await getMe(db);
   const basis = await gatherPassZero(db, releaseKey, me?.fanId ?? null);
-  if (!basis) return;
+  if (!basis) return [];
   const weights = new Map(
     [...basis.counts].map(([id, count]) => [id, weight(supporters([count.bandcamp], count.known))]),
   );
-  const order = followedFirst(passZeroOrder({ ...basis, weights }), await followedFanIds(db));
+  return followedFirst(passZeroOrder({ ...basis, weights }), await followedFanIds(db));
+}
+
+/** Ranks the release's queued, not-yet-started fan jobs in `supporterOrder`. */
+export async function rankSupporters(db: CraterDb, releaseKey: ItemKey): Promise<void> {
+  const order = await supporterOrder(db, releaseKey);
   // Ranks start at 1: a release job (rank 0) in the same place in line goes first.
   await rankFanJobs(db, new Map(order.map((fanId, i) => [fanId, i + 1])));
 }

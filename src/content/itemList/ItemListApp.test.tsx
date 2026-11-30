@@ -18,10 +18,16 @@ const TAGS: Tag[] = [
 ];
 let items: ListedItem[];
 let collection: ListedItem[];
+let hidden: ListedItem[];
+let gifts: ListedItem[];
 let status: SyncStatus;
 let stored: Record<string, unknown>;
 const assigned: unknown[] = [];
+const stackEdits: { type: string; payload: unknown }[] = [];
 const reorders: unknown[] = [];
+const hides: unknown[] = [];
+const notes: unknown[] = [];
+let hideAnswer: unknown;
 
 function wish(n: number, tagIds: number[], extra: Partial<ListedItem> = {}): ListedItem {
   return {
@@ -34,6 +40,8 @@ function wish(n: number, tagIds: number[], extra: Partial<ListedItem> = {}): Lis
     addedAt: n * 1000,
     tagIds,
     crateMateOwners: 0,
+    otherOwners: null,
+    card: null,
     ...extra,
   };
 }
@@ -52,7 +60,9 @@ const SYNCED: SyncStatus = {
 function answer(message: { type: string; payload: Record<string, unknown> }): unknown {
   switch (message.type) {
     case 'listItems':
-      return message.payload.source === 'wishlist' ? items : collection;
+      return { wishlist: items, collection, hidden, giftsGiven: gifts }[
+        message.payload.source as string
+      ];
     case 'listTags':
       return TAGS;
     case 'getSyncStatus':
@@ -63,6 +73,28 @@ function answer(message: { type: string; payload: Record<string, unknown> }): un
     case 'reorderCollection':
       reorders.push(message.payload);
       return { status: 'done' };
+    case 'listStacks':
+      return [];
+    case 'createStack':
+      stackEdits.push(message);
+      return { id: 5, name: 'Artist 3', kind: 'own' };
+    case 'openTagStack':
+      stackEdits.push(message);
+      return { id: 6, name: 'techno', kind: 'tag', tagId: message.payload.tagId };
+    case 'readStack':
+      return null;
+    case 'editCollectionNote':
+      notes.push(message.payload);
+      return { status: 'done' };
+    case 'getCollectors':
+      return {
+        reviews: [{ fanId: 8, username: 'ana', name: 'Ana', imageId: null, why: 'So good' }],
+        thumbs: [{ fanId: 9, username: 'bo', name: 'Bo', imageId: null, why: null }],
+        more: false,
+      };
+    case 'setCollectionHidden':
+      hides.push(message.payload);
+      return hideAnswer;
     default:
       throw new Error(`not faked: ${message.type}`);
   }
@@ -73,17 +105,25 @@ beforeEach(() => {
   items = [wish(3, [1, 2]), wish(2, [1]), wish(1, [])];
   status = SYNCED;
   collection = [];
+  hidden = [];
+  gifts = [];
   stored = {};
   assigned.length = 0;
   reorders.length = 0;
+  stackEdits.length = 0;
+  hides.length = 0;
+  notes.length = 0;
+  hideAnswer = { status: 'done' };
   vi.stubGlobal('chrome', {
     storage: {
       local: {
         get: async (key: string) => (key in stored ? { [key]: stored[key] } : {}),
         set: async (values: Record<string, unknown>) => void Object.assign(stored, values),
       },
+      onChanged: { addListener: () => {}, removeListener: () => {} },
     },
     runtime: {
+      onMessage: { addListener: () => {}, removeListener: () => {} },
       sendMessage: async (message: { type: string; payload: Record<string, unknown> }) => {
         try {
           return { ok: true, data: answer(message) };
@@ -216,6 +256,34 @@ describe('the wishlist tab', () => {
     await act(async () => boxes[1]?.click());
 
     expect(root(doc)?.querySelector('.dh-bulk-bar')?.textContent).toContain('2 selected');
+  });
+
+  it('adds the checked releases to a new stack and opens the Stack sidebar', async () => {
+    const doc = fanPage();
+    await openTab(doc);
+    const box = cards(doc)[0]?.querySelector('button[role="checkbox"]') as HTMLButtonElement;
+    await act(async () => box.click());
+    const trigger = buttonNamed(doc, 'Add to stack ▾');
+    await act(async () => {
+      trigger?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    const items = [...(root(doc)?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    await act(async () => items.find((item) => item.textContent === 'New stack')?.click());
+    expect(stackEdits).toEqual([{ type: 'createStack', payload: { itemKeys: ['a3'] } }]);
+    expect(stored).toMatchObject({ activeStack: 5, profileSidebarOpen: true });
+  });
+
+  it('opens a single filtered tag as a stack', async () => {
+    const doc = fanPage();
+    await openTab(doc);
+    expect(buttonNamed(doc, 'Open as stack')).toBeUndefined();
+    const techno = [...(root(doc)?.querySelectorAll('button[aria-pressed]') ?? [])].find(
+      (button) => button.textContent === 'techno' && button.closest('.dh-tag-bar__tags'),
+    ) as HTMLButtonElement | undefined;
+    await act(async () => techno?.click());
+    await act(async () => buttonNamed(doc, 'Open as stack')?.click());
+    expect(stackEdits).toEqual([{ type: 'openTagStack', payload: { tagId: 2 } }]);
+    expect(stored).toMatchObject({ activeStack: 6, profileSidebarOpen: true });
   });
 
   it('docks the open preview at the bottom of the window, not under its card', async () => {
@@ -436,6 +504,180 @@ describe('the collection tab', () => {
 
     expect(colCards(doc)).toHaveLength(1);
     expect(handles(doc)).toHaveLength(0);
+  });
+
+  const subTabs = (doc: Document) =>
+    [...(collectionRoot(doc)?.querySelectorAll('[role="tab"]') ?? [])].map(
+      (tab) => tab.textContent,
+    );
+  const openSubTab = (doc: Document, name: string) =>
+    act(async () => {
+      const tab = [...(collectionRoot(doc)?.querySelectorAll('[role="tab"]') ?? [])].find((each) =>
+        each.textContent?.startsWith(name),
+      );
+      // Radix tabs switch on mouse down.
+      tab?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+    });
+  const hideButtons = (doc: Document) => [
+    ...(collectionRoot(doc)?.querySelectorAll<HTMLButtonElement>('.dh-card__actions button') ?? []),
+  ];
+
+  it('hides a release from your collection, and puts it back when Bandcamp refuses', async () => {
+    collection = [wish(2, []), wish(1, [])];
+    const doc = fanPage();
+    await act(async () => mountItemList(doc, COLLECTION));
+    await settle();
+
+    const [first] = hideButtons(doc);
+    expect(first?.getAttribute('aria-label')).toBe('Hide Artist 2 – Title 2 from your collection');
+    hideAnswer = { status: 'signed-out' };
+    await act(async () => first?.click());
+    await settle();
+
+    expect(hides).toEqual([{ itemKey: 'a2', hidden: true }]);
+    expect(order(doc)).toEqual(['Title 2', 'Title 1']);
+    expect(collectionRoot(doc)?.textContent).toContain('Check you’re logged in');
+
+    hideAnswer = { status: 'done' };
+    collection = [wish(1, [])];
+    hidden = [wish(2, [])];
+    await act(async () => hideButtons(doc)[0]?.click());
+    await settle();
+
+    expect(order(doc)).toEqual(['Title 1']);
+    expect(subTabs(doc)).toEqual(['visible 1', 'hidden items 1', 'gifts given 0']);
+  });
+
+  it('moves a hidden card and both counts before Bandcamp answers', async () => {
+    collection = [wish(2, []), wish(1, [])];
+    let answerHide: (value: unknown) => void = () => {};
+    hideAnswer = new Promise((resolve) => {
+      answerHide = resolve;
+    });
+    const doc = fanPage();
+    await act(async () => mountItemList(doc, COLLECTION));
+    await settle();
+
+    await act(async () => hideButtons(doc)[0]?.click());
+
+    expect(order(doc)).toEqual(['Title 1']);
+    expect(subTabs(doc)).toEqual(['visible 1', 'hidden items 1', 'gifts given 0']);
+    await act(async () => answerHide({ status: 'done' }));
+  });
+
+  it('unhides from the hidden items tab', async () => {
+    collection = [wish(1, [])];
+    hidden = [wish(2, [])];
+    const doc = fanPage();
+    await act(async () => mountItemList(doc, COLLECTION));
+    await settle();
+
+    await openSubTab(doc, 'hidden items');
+    const [unhide] = hideButtons(doc);
+    expect(unhide?.textContent).toBe('unhide album');
+    await act(async () => unhide?.click());
+    await settle();
+
+    expect(hides).toEqual([{ itemKey: 'a2', hidden: false }]);
+    expect(subTabs(doc)).toEqual(['visible 2', 'hidden items 0', 'gifts given 0']);
+  });
+
+  it('edits your note and favourite track, and opens who else has it', async () => {
+    collection = [
+      wish(5, [], {
+        otherOwners: 2,
+        card: {
+          why: null,
+          featuredTrack: { id: 1, title: 'One' },
+          favoriteIsCustom: false,
+          tracks: [
+            { id: 1, title: 'One' },
+            { id: 2, title: 'Two' },
+          ],
+          downloadUrl: 'https://bandcamp.com/download?x',
+          isPrivate: false,
+          gift: null,
+        },
+      }),
+    ];
+    const doc = fanPage();
+    await act(async () => mountItemList(doc, COLLECTION));
+    await settle();
+    const shadow = collectionRoot(doc);
+    const button = (text: string) =>
+      [...(shadow?.querySelectorAll('button') ?? [])].find((each) => each.textContent === text);
+
+    expect(shadow?.textContent).toContain('featured track: One');
+    expect(shadow?.querySelector('a[aria-label="Download Artist 5 – Title 5"]')).not.toBeNull();
+
+    await act(async () => button('Why do you love this album?')?.click());
+    const field = shadow?.querySelector('textarea') as HTMLTextAreaElement;
+    const select = shadow?.querySelector('select') as HTMLSelectElement;
+    expect(button('Save')?.disabled).toBe(true);
+    await act(async () => {
+      const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+      setValue?.call(field, 'Late nights');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      select.value = '2';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await act(async () => button('Save')?.click());
+    await settle();
+
+    expect(notes).toEqual([{ itemKey: 'a5', note: { why: 'Late nights', favoriteTrackId: 2 } }]);
+    expect(shadow?.textContent).toContain('Late nights');
+    expect(shadow?.textContent).toContain('favorite track: Two');
+
+    await act(async () => button('2 other collections')?.click());
+    await settle();
+    expect(shadow?.textContent).toContain('So good');
+    expect(shadow?.textContent).toContain('Bo');
+  });
+
+  it('lists gifts you gave, with who got them and no hide', async () => {
+    gifts = [
+      wish(4, [], {
+        card: {
+          why: null,
+          featuredTrack: null,
+          favoriteIsCustom: false,
+          tracks: [],
+          downloadUrl: null,
+          isPrivate: false,
+          gift: { id: 9, to: 'joao' },
+        },
+      }),
+    ];
+    const doc = fanPage();
+    await act(async () => mountItemList(doc, COLLECTION));
+    await settle();
+
+    await openSubTab(doc, 'gifts given');
+
+    expect(order(doc)).toEqual(['Title 4']);
+    expect(collectionRoot(doc)?.textContent).toContain('gift to joao');
+    expect(collectionRoot(doc)?.textContent).toContain('given 1 Jan 1970');
+    expect(hideButtons(doc)).toEqual([]);
+  });
+
+  it('hides Bandcamp’s own hidden items and gifts given while ours stand in', async () => {
+    collection = [wish(1, [])];
+    const doc = fanPage();
+    await act(async () => mountItemList(doc, COLLECTION));
+    await settle();
+
+    const css = doc.getElementById('crater-collection')?.textContent ?? '';
+    for (const selector of ['.show-hidden', '.show-gifts', '#hidden-items-container']) {
+      expect(css).toContain(selector);
+    }
+  });
+
+  it('has no hide on wishlist cards', async () => {
+    const doc = fanPage();
+    await openTab(doc);
+
+    expect(cards(doc)).toHaveLength(3);
+    expect(root(doc)?.querySelector('.dh-card__actions')).toBeNull();
   });
 
   it('says the collection is empty once synced', async () => {

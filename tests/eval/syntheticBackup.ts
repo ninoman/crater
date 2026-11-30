@@ -8,6 +8,7 @@ const ME = 1;
 const MINE = 40;
 const FANS = 30;
 const EXTRAS = 60;
+const TAGS = 4;
 const DAY_MS = 86_400_000;
 
 const key = (n: number) => `a${n}` as const;
@@ -50,6 +51,7 @@ function fan(fanId: number, scanned: number): FanRecord {
 /**
  * You own releases 1..40 (dated, one a day). Each of 30 fans owns about half of yours plus
  * some of 60 extra releases, skewed so low-numbered extras are widely owned and high ones rare.
+ * Your releases carry four tags, every fourth release each.
  */
 export async function syntheticBackup(): Promise<Blob> {
   const db = new CraterDb(`synthetic-${crypto.randomUUID()}`);
@@ -79,6 +81,13 @@ export async function syntheticBackup(): Promise<Blob> {
   await db.matchOwnership.bulkPut(packed.matchOwnership);
   await db.fanMatches.bulkPut(index.fanMatches);
   await db.matchOwners.bulkPut(index.matchOwners);
+  // Four tags of 10 of your releases each, for the Stacks eval.
+  await db.tags.bulkPut(
+    Array.from({ length: TAGS }, (_, t) => ({ id: t + 1, name: `Tag ${t}`, nameKey: `tag ${t}` })),
+  );
+  await db.itemTags.bulkPut(
+    Array.from({ length: MINE }, (_, i) => ({ itemKey: key(i + 1), tagIds: [(i % TAGS) + 1] })),
+  );
   const { file } = await exportDatabase(db);
   await db.delete();
   return file;

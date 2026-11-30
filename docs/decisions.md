@@ -148,8 +148,8 @@ Code: `src/background/scanner/`, with the queue repo in `src/db/repo/queue.ts`. 
   - *transient*: anything else, which is probably our own bug (e.g. a DB error). The job is retried after 60 s, then 120 s, then dropped.
 - **Offline vs. Bandcamp pushing back:** both use the same back-off, but a back-off started by a request with no answer is flagged `offline` in the scanner state, and `getScannerStatus` reports it as `pause.reason = 'offline'`, plus `online` from `navigator.onLine`. The UI says "You're offline" only when the browser agrees. While `navigator.onLine` is true it says "Requests aren't getting through", since a run of unanswered requests can have other causes (2026-10-30: real-world false alarm while online). Neither says "Bandcamp asked Crater to slow down". The flag clears on the next successful request. **Try again:** the "Requests aren't getting through" banner has a button that retries at once, and so does Pause then Resume. Both clear a no-answer back-off but keep the failure count, so a failed try pauses again after one request (with a fresh 60 s wait) instead of five, and costs no job a retry attempt. A back-off Bandcamp asked for stays, because resuming must not skip `Retry-After`.
 - **Back-off:** honour `Retry-After` (seconds or an HTTP date). Without it, wait 60 s and double the wait after each consecutive throttled request, up to 1 h. The first successful request resets it. The pause lives in `chrome.storage.local` (`scanner` key), so it survives a killed worker and a browser restart.
-- **Adaptive pace (2026-10-28):** the pace setting is the starting range, and a factor in the scanner state multiplies it. Every 100 requests sent without a throttle shrink the factor by 10 %, down to 0.5 (twice as fast). Each throttled request (429 or 5xx, not offline) doubles it, up to 4, and restarts the count. The wait never drops below 0.5 s, half the 1 s settings floor: you can't type a wait under 1 s, but a long calm stretch (at least 700 requests) can earn one, and one throttle doubles it again. With the Fast defaults that tops out at 0.5–1 s. The factor persists with the rest of the scanner state, so a slow-down Bandcamp asked for isn't forgotten on restart. Your own sync uses the same factor but doesn't move it. Why: 50 of 50 requests at the default pace came back fine, so the default was likely too cautious, but we don't know Bandcamp's real limit; this finds it per user instead of guessing. **Fast is the default, and Gentle is gone (2026-10-28):** showing results quickly matters more than extra caution we have no evidence for. The defaults are now the Fast preset, 1–2 s and 30,000 requests a day (was 1.5–3 s and 10,000). Normal stays as the slower choice, at 1.5–3 s and 15,000. If users report many blocks, lower the defaults again.
-- **Faster recovery after a throttle (2026-11-02):** while the factor is above 1, every 20 calm requests shrink it by 20 %, stopping at exactly 1; below 1 the 100-request, 10 % rule above still applies. Why: after two throttles the factor sat at 4, and climbing back with the 100-request rule took over an hour at a 4–8 s wait, which made a scan look stuck. Going back to the pace the user set isn't probing Bandcamp's limit, so it needn't be as cautious; from the slowest factor it now takes 140 requests, about 8 minutes. Another throttle on the way still doubles the factor.
+- **Adaptive pace (2026-10-28):** the pace setting is the starting range, and a factor in the scanner state multiplies it. Every 10 requests sent without a throttle shrink the factor by 10 %, down to 1/3 (three times as fast; was 0.5, twice, until 2026-11-30). *(Was every 100, changed 2026-11-30 so the popup's pace moves with each batch.)* Each throttled request (429 or 5xx, not offline) doubles it, up to 4, and restarts the count. The wait never drops below 0.5 s, half the 1 s settings floor: you can't type a wait under 1 s, but a long calm stretch (at least 700 requests) can earn one, and one throttle doubles it again. With the Fast defaults that tops out at 0.5–1 s. The factor persists with the rest of the scanner state, so a slow-down Bandcamp asked for isn't forgotten on restart. Your own sync uses the same factor but doesn't move it. Why: 50 of 50 requests at the default pace came back fine, so the default was likely too cautious, but we don't know Bandcamp's real limit; this finds it per user instead of guessing. **Fast is the default, and Gentle is gone (2026-10-28):** showing results quickly matters more than extra caution we have no evidence for. The defaults are now the Fast preset, 1–2 s and 30,000 requests a day (was 1.5–3 s and 10,000). Normal stays as the slower choice, at 1.5–3 s and 15,000. If users report many blocks, lower the defaults again.
+- **Faster recovery after a throttle (2026-11-02, every 10 since 2026-11-30):** while the factor is above 1, every 10 calm requests shrink it by 20 %, stopping at exactly 1; below 1 the 10-request, 10 % rule above still applies. Why: after two throttles the factor sat at 4, and climbing back with the old 100-request rule took over an hour at a 4–8 s wait, which made a scan look stuck. Going back to the pace the user set isn't probing Bandcamp's limit, so it needn't be as cautious; from the slowest factor it now takes 70 requests, about 4 minutes. Another throttle on the way still doubles the factor. Risk: the faster steps may draw more throttles; each one doubles the wait again.
 - **Lock:** `chrome.storage.local` holds the lock as `{owner, heartbeatAt}`, with the heartbeat refreshed before every request. A lock older than 45 s is treated as left behind by a dead worker. Only one worker instance exists at a time, so in practice this only matters after a kill: the queue resumes on the first 1-minute alarm after those 45 s, usually within 1–2 minutes.
 - **Supporter paging:** the first page (up to 80 thumbs and 6 reviews) comes free with the release page. After that, **thumbs come first, then reviews**, 100 per request (fewer for the last one), until the cap. Thumbs are the most recent buyers, which is what the cap means ("500 most recent").
 - **Supporters are owners.** Each supporter gets an `ownership` row for the release (`source = collection`, `addedAt` from the token, as in §3.7). That way a fan counts as an owner even when the release falls outside their newest 2,000 items. An existing row is never overwritten.
@@ -554,7 +554,7 @@ Built 2026-10-21. Code: `src/scoring/alsoBought.ts` (`wilsonLower`, `voteWeight`
 - **Votes are counted only for candidates being scored**, by binary search in each supporter's sorted list, chunk by chunk. `pnpm perf` median: ~59 ms (with the supporter list stored, so it measures shown co-owned rows).
 - **Warm-up:** co-owned rows are held back until `WARMUP_SUPPORTERS = 20` supporters are read (or every listed one, if fewer) **and** `WARMUP_ROWS = 5` of the top rows pass the confidence bar, which is a cautious lift of at least `CONFIDENT_LIFT = 2` (`isConfident`). It also ends once every listed supporter's scan has ended, read or not, so private fans can't hold it forever. "Read" is N, the supporters whose collection has been read; "listed" is the release's stored supporter list, so the warm-up waits for that list before it knows its target.
 - **During the warm-up**, `AlsoBoughtResult.warmup` holds `{ read, readTarget, confident, confidentTarget }` and `rows` holds early picks: the co-owned rows scored so far (any release at least 2 read supporters share), then same-artist and same-label picks behind them, for any release.
-- **The sidebar's first 10 seconds** (`EARLY_PICKS_AFTER_MS`, changed 2026-10-23): it shows only a loader, "Reading supporters before picking" with a text line such as "3 of 5 strong picks · needs 20 supporters read", over shimmering placeholder rows (`SkeletonRows`, still when the scanner is stopped). Before the supporter list is in, it shows "queued" or "scanner stopped" instead of a bar. After 10 seconds, or at once if the scanner is stopped (nothing would arrive during the wait, and "No recommendations yet" over stored picks is false), it shows the early picks under an "Early picks" heading and the same line, and they update live until the warm-up ends and trusted rows replace them. With no picks yet, the loader stays. Final answers ("no public supporters", "nothing in common") use a plain empty state. After the warm-up, small releases still get fallback picks after the co-owned ones (§6).
+- **The sidebar's first 10 seconds** (`EARLY_PICKS_AFTER_MS`, changed 2026-10-23): it shows only a loader, "Reading supporters before picking" with a text line such as "3 of 5 strong picks · needs 20 supporters read", over shimmering placeholder rows (`SkeletonRows`, still when the scanner is stopped). Before the supporter list is in, it shows "queued" or "scanner stopped" instead of a bar. After 10 seconds, or at once if the scanner is stopped (nothing would arrive during the wait, and "No recommendations yet" over stored picks is false) or the read target is already met (only strong picks are short, and more reads won't reshuffle the picks much; changed 2026-11-30), it shows the early picks under an "Early picks" heading and the same line, and they update live until the warm-up ends and trusted rows replace them. With no picks yet, the loader stays. Final answers ("no public supporters", "nothing in common") use a plain empty state. After the warm-up, small releases still get fallback picks after the co-owned ones (§6).
 - **One progress bar** (changed 2026-10-31): the scan header owns the only bar. The warm-up used to have its own, which disagreed with it: "scanned" counts every finished fan, including private ones, while "read" counts only collections we have, and the warm-up bar also added strong picks to the fill. The warm-up line names the read target only when it stops short of the scan total, since otherwise the header already says it.
 - **Re-scores come after every supporter** while fewer than `WARMUP_SUPPORTERS` are scanned, since early picks change most then, and every 5 after that (`rescoreDue`). A re-score takes ~59 ms, so this costs little.
 - **Why 10 seconds:** at the default pace that's only 4–6 requests, so early picks are noisy. That's why they're labelled, sit under the progress bar and keep updating, instead of being held back for minutes.
@@ -1258,7 +1258,160 @@ Decided and built 2026-11-28. Code: `shared/settings.ts` (`previewStartPercent`)
 - **Read per release.** The player reads the setting when a release opens, so a save applies from the next preview, not to the track already playing.
 - **Heard (§22) counts against what played.** The half-a-track rule measures half of what's left after the start point, so a short single started at 80% can still be marked heard. The 30-second rule is unchanged.
 
-## 33. Tags in the release sidebar
+
+## 33. Hiding releases from your collection
+
+Decided and built 2026-11-29; tried live 2026-11-30. Code: `bandcamp/collectionHide.ts`, `ownerPost.ts`, `requests.ts` (`hideCollectionItemRequest`), `hooks/useCollectionHide.ts`, `background/itemListHandlers.ts` (`setCollectionHidden`), `content/itemList/ItemCard.tsx`. Hidden releases now stay yours and get a list of their own, with unhide: §35 replaces the parts below marked *superseded*.
+
+### Why
+
+The collection takeover (§24) hides Bandcamp's own cards, and with them each card's "hide album" / "hide track" link (`.bottom-owner-controls .hide-item a`). Users with Crater on couldn't hide anything. Not to be confused with Crater's own *Hide* on recommendations (§22), which never touches Bandcamp.
+
+### How Bandcamp does it
+
+Read 2026-11-29 from its public scripts (`collection_owner-*.js`, `hideUnhideItem`; `global_foot2-*.js`, `Crumb.ajax`):
+
+- `POST https://bandcamp.com/api/collectionowner/1/hide_unhide_item`, JSON: `{fan_id, item_type, item_id, action: "hide", collection_index: null, crumb}`. `Crumb.ajax` with JSON puts the crumb inside the body; it comes from the fan page's `data-crumbs` under the endpoint's path (present in `me-fan-page.html`).
+- `item_id` is the entry's id, the same one the reorder sends (§29). Gifts add `gift_ids`; we don't hide gifts.
+- Success answers `ok: true`. An expired crumb answers `{error: "invalid_crumb", crumb}` and is retried twice with the new one.
+
+### What we do
+
+- **A "hide" button on each collection card** (not the wishlist), labelled "Hide *artist – title* from your collection". The card goes at once; the worker reads your fan page signed in for the crumb, posts, and on `ok` records the move here. A failure puts the card back and says why. No confirm, like Bandcamp's link. *Superseded by §35:* it no longer drops the release from your collection here, and unhide is ours now.
+- **`item_type`** is `album` or `track` from the itemKey. **Unverified:** what Bandcamp expects for a physical package purchase.
+- **`item_id`** comes from the stored collection order, else the release id (the same for albums and tracks, §29).
+- **The collection skips hidden entries.** `collection_items` items carry `hidden` (null in every fixture; Bandcamp sets 1). `parseCollectionPage` drops entries with it set from both items and order, as Bandcamp's own grid does, but still pages on from their tokens. **Unverified:** whether the owner's `collection_items` returns hidden entries at all. The hidden list keeps them (§35).
+- **Session Origin rule** (§28) covers the endpoint too, with `X-Requested-With` like the others.
+- *Superseded by §35:* tags on a hidden release stay, since it stays yours.
+
+
+## 34. Collection cards keep Bandcamp's card parts
+
+Decided and built 2026-11-30. Code: `bandcamp/collection.ts` (`toEntryCard`), `collectionEdit.ts`, `collectors.ts`, `ownerPost.ts`, `background/itemListHandlers.ts` (`editCollectionNote`, `getCollectors`), `db/collectionOrder.ts` (`withNote`), `hooks/useCollectionNote.ts`, `hooks/useCollectors.ts`, `content/itemList/CollectionCardDetails.tsx`, `NoteEditor.tsx`, `CollectorsList.tsx`, `ui/TextArea.tsx`. Tried live for display, the editor and the collectors list; **saving a note not yet tried on a live account**.
+
+### Why
+
+The collection takeover (§24) hides Bandcamp's own cards, and with them everything they offer beyond the release: the download link, your note ("Why do you love this album?") with its favourite-track picker, the featured track, and "appears in N other collections". Users lost those by turning Crater on. We rebuild each part in our card rather than show Bandcamp's markup, so tags, filters and selection keep working.
+
+### How Bandcamp does it
+
+Read 2026-11-30 from `collection_items` answers on your own page and `collection_owner-*.js`:
+
+- **The owner's `collection_items`** carries per item `why`, `featured_track`, `featured_track_title`, `featured_track_is_custom`, `is_private`, `sale_item_type` and `sale_item_id`, plus per page `redownload_urls` keyed by `sale_item_type + sale_item_id` (`p409037027`) and full album `tracklists` keyed by `a<id>`.
+- **Saving a note:** `POST /api/collectionowner/1/edit_collection_item`, JSON `{fan_id, item_id, item_type: "a"|"t", why, favtrack_item_id?, crumb}`, the crumb from `data-crumbs` under that path. `ok: true` on success; an expired crumb is retried twice like the hide (§33). Notes over 500 characters are refused (`MAX_WHY_LENGTH`).
+- **Who else has it:** `tralbumcollectors/2/reviews` and `/thumbs` (§1), first page.
+
+### What we do
+
+- **The card's parts are stored with the collection order** (`CollectionOrderEntry.card`), not on `items`: they're yours alone. A stored order without cards forces one full collection read so existing users get them.
+- **Under the title:** "track" on a track (shown on hover, like Bandcamp's), or "featured track / favorite track: …" on an album with more than one track; your note with "edit", or the "Why do you love this …?" link; "appears in N other collections", which opens up to 3 reviewers with their notes and up to 20 avatars, leaving you out.
+- **The editor:** the favourite-track picker (albums with more than one track, not private; a blank choice keeps Bandcamp's), a 500-character counter, Save (only once something changed) and Cancel. On `ok` the stored card is updated, so a reload shows the note.
+- **Actions:** "download" (a link, new tab) when Bandcamp gave a download URL, and "hide album/track" (§33).
+- **Session Origin rule** (§28): its `regexFilter` names the owner endpoints by one pattern, `api/collectionowner/1/[a-z_]+`. Naming hide and edit separately overflowed Chrome's 2KB compiled-regex limit; Chrome then drops the whole rule, and every signed-in post (wishlist, cart, reorder, hide) failed with "Rule with id 1 was skipped". Check `chrome.declarativeNetRequest.isRegexSupported` before widening it.
+- **Grid and hover** match Bandcamp's collection: 230 px cards, five to a row on its 1234 px grid, and a dotted frame on hover or focus.
+
+
+## 35. Hidden items and gifts given as sub-tabs of the collection
+
+Decided and built 2026-11-30. Code: `bandcamp/collection.ts`, `requests.ts` (`collectionListRequest`), `background/syncMe.ts` (`syncOwnerList`), `db/repo/collectionOrder.ts` (`getOwnerList`, `putOwnerList`, `moveHiddenEntries`), `db/repo/itemLists.ts` (`listEntryItems`, `pruneItemData`), `background/itemListHandlers.ts` (`listItems`, `setCollectionHidden`), `hooks/useCollectionHide.ts`, `content/itemList/ItemListApp.tsx`, `lists.ts`, `takeOverItemList.ts`. Tried live; unhide tried only with the request blocked.
+
+### Why
+
+Bandcamp's "gifts given" and "hidden items" links open its own paged sections below the items. Under our full list they opened tens of thousands of pixels down, and their cards had none of Crater's tools: no tags, no selection, no filters.
+
+### How Bandcamp does it
+
+Read 2026-11-30 from `fan_2017-*.js` (`getItems`) and live answers:
+
+- **`POST /api/fancollection/1/hidden_items`** and **`/gifts_given_items`**, the same body and item shape as `collection_items`. Gifts given answers "missing key dupe_gift_ids" without `dupe_gift_ids` (we send `[]`). Paging past a gift sends `older_than_is_gift: true`.
+- **Gift items** carry `gift_id` and `gift_recipient_name`; they have no download link.
+- **Hidden items** carry `hidden: 1` and can include hidden gifts. The fan page's `hidden_data` and `gifts_given_data` give the counts.
+- **Unhide** is the hide post (§33) with `action: "unhide"`. Hiding a gift sends `gift_ids` too.
+
+### What we do
+
+- **Sub-tabs in the collection tab:** "visible N · hidden items N · gifts given N" (Radix tabs). Each is a full Crater list: search, tag filters, selection, bulk tagging, preview, card parts (§34). Only "visible" stands in for Bandcamp's list and can be reordered. Bandcamp's own links and sections are hidden while ours stand in.
+- **Sync:** after the collection, both lists are read whole on every sync (they're short), stored beside the order (`collectionOrder.hidden`, `.giftsGiven`; no schema version, the fields aren't indexed). A failure leaves them as they were and doesn't fail the sync.
+- **Hidden releases stay yours:** they keep their `collection` ownership row, so recommendations still leave them out and crate mates still count them. The visible list leaves them out by the stored hidden list. Hidden gifts don't count as yours.
+- **Gifts you gave aren't yours:** no ownership row, so they count for nothing in scoring. Their items are stored for the cards, and their tags survive the full sync's prune while they're in the list. Cards say "gift to *name*" and "given *date*", with no note and no hide.
+- **Hide and unhide** move the card between the two lists and update both counts at once, before Bandcamp answers (`withMoves`); a refusal moves it back and says why. On `ok` the worker moves the stored entries to the top of the other list (`moveHiddenEntries`), and the next sync reads Bandcamp's own order.
+- **Not done:** hiding or unhiding a gift (needs its `gift_ids`).
+
+## 36. Stacks
+
+Decided 2026-11-28, built 2026-11-28. Roadmap: *Stacks*. The [Stacks doc](https://claude.ai/artifact/SQ2SuhM3SZSi5YZApkxaRx) has the mockups, the user flow and every state.
+
+### What it is
+
+- **A stack is a set of releases you pick.** Crater shows what their buyers have in common, ranked by how many of the releases agree. It is Also bought for a mood, a scene or a set.
+- **One home: a Stack tab in the sidebar**, next to Also bought and Crate mates who own this. No For you sub-tab, no stack page, no list page.
+- **The sidebar also shows on your own profile**, with the Stack tab only, collapsed by default and with its own open state. `sidebarOpen` covers every release page, so sharing it would collapse those too. Open, it overlays the right edge of the grid; Bandcamp's grid layout is left alone.
+- **One active stack at a time**, held across pages in `chrome.storage.local`, picked from a select: your stacks (newest first, with ready / 11 buyers left / waiting for budget / queued behind 2), then tag stacks.
+
+### Saved stacks and tag stacks: one table
+
+- `stacks` (`++id, &tagId, updatedAt`): `{ id, mode, muted, openedAt, updatedAt }` and either `{ kind: 'own', name, items }` or `{ kind: 'tag', tagId }`.
+- **Own stacks** save themselves once a 2nd release is added. Name: the first release's artist, editable. Unopened for 30 days, they sink in the picker.
+- **Every tag is a stack, linked, not copied.** The row stores only mode, mutes and `openedAt`; releases and name come from the tag, so it grows with it. The row is made on first open, and deleted with its tag. A tag import matches tags by name, so rows whose `tagId` is gone are dropped after one. With tags off (§31) the tag group is hidden, and so are the bulk bar and tag filter entries, since the collection and wishlist go back to Bandcamp's own tabs.
+- In the full backup as a new table in `TABLES_ADDED`; older backups have none. Tag files don't carry stacks.
+
+### Ranking
+
+- **Each release is scored as Also bought scores it** (§6, §12, §17): whose buys count, Wilson share, lift, damped omnivores, crate mate boost, keeping the top ~200 instead of 30.
+- **A release agrees with a pick** when the pick passes `isConfident` there (at least 2 co-owners, cautious lift ≥ 2), so staples don't agree everywhere.
+- **Common ground sorts by agreements, then by average strength**, each release's scores divided by its own top score so a 5,000-buyer release and a 30-buyer one have an equal say. Why not average × agreeing/M, the first draft: with Wilson shares a pick 2 of 3 releases point to beat one all 3 point to (worked example in the doc). Sorting by agreement makes the row's "via 3 of 5" exactly what the order means.
+- **Over 10 releases**, a pick needs a quarter of the releases to agree, and sorts by that share ("via 14 of your warehouse releases").
+- Releases with no listed buyers are left out of M. "K buyers" on a row counts distinct fans, so one crowd that bought everything doesn't look like broad agreement.
+- **Lately** ranks the buyers' purchases of the last year, faded as Fresh does (§11, `scoring/fresh.ts`), from `fanMatches.matchTimes`. It counts only buyers whose read reaches that year: full reads, and quick reads anchored within it. A quick read covers 100 items before purchase + 90 days (§12), so older buyers have no recent buys in it; reading their newest items instead was considered and not chosen. With few buyers counting, the switch stays on and its state says "from 6 of 312 buyers". *Anything goes* was dropped.
+- **Left out:** the stack's own releases, what you own, hid or have in your cart; wishlisted by default, with *Include wishlisted* on the empty state. Muted picks only in their stack.
+- **Tracks** count their album's buyers, as the sidebar's switch does by default. No per-stack switch.
+
+### Reading
+
+- **Per unread release:** the buyer list in full (1–6 requests), then the top 100 ranked buyers at BACKGROUND, quick reads only, with no full-scan follow-up. About 200 requests, 5 minutes.
+- **Per stack, up to 5 unread releases a run**; more wait behind *Read these*. **At most 3 stacks read at once**; others show "Queued behind N stacks". Tag stacks read nothing until *Read these*.
+- **Not tied to a tab:** stack jobs aren't dropped when a tab closes (§5), so a stack keeps reading after you leave. The page you're on stays at FOREGROUND, ahead of them.
+- Uncapped, 25 unread releases at 500 buyers with full scans would be ~275,000 requests, about 9 days of budget. Capped, 3 stacks reading is ~3,000 requests, about 10% of a day.
+- The numbers (5, 100, 3, 30 days) are reasoned, not measured. Revisit after the offline check.
+- **As built** (2026-11-28, `scanner/stacks.ts`, `readStack` in `scanner/index.ts`): stack jobs carry the stack's id (`stack`, not indexed). A stack's release list queues no fans until it's all in; then its top 100 by pass 0 are queued, and their scans end at the quick read. Waiting stacks are kept in `chrome.storage.local` (`stackLine`). A release with a list read in the last 7 days counts as ready; a release already queued for other reasons counts as reading and isn't marked. A stack release you open keeps its mark: it runs at FOREGROUND but is still read the stack's way.
+- **Fixes after review** (2026-11-30):
+  - *Read once.* A quick read sets no `collectionFetchedAt`, so a stack skips buyers with status `quick`; otherwise every *Read these* or added release read the same 100 buyers again. Quick reads don't expire for stacks yet.
+  - *Taking over a waiting fan.* A fan job already waiting below BACKGROUND (say a seed fan at SEED_FANS) is tagged with the stack and remembers its old priority (`resumeAt`). After the quick read its full scan goes back there and leaves the stack, so the stack gets its quick read early without the full scan holding anything up. A started scan isn't taken over.
+  - *Deleting* a stack or its tag drops its queued reads (a taken-over fan goes back to `resumeAt`) and its place in the line, so the next stack starts.
+  - *Shared releases.* "Buyers left" and *reading* count every stack's buyer jobs for a release, and a finished stack job re-scores every stack holding that release.
+  - The line is edited one change at a time, so a *Read these* and a finished job can't drop each other's edit. `listStacks` reads the queue and the line once for all stacks, and makes missing tag stacks in one transaction.
+
+### Ready and refine
+
+- **Ready signal:** a comeback-style callout on the collapsed sidebar (§30), "Late night dub is ready · 24 picks". A browser notification is later.
+- **Refine loop:** every release row's menu gets *Add to stack* and *Not for this stack*. Muting hides a pick in that stack only; Hide still hides it everywhere.
+- **Custom domains** work like any release: the scanner reads them through `tralbum_details` and `tralbumcollectors` (§5). That needs the selling account, as the heart does (§28), so *Add to stack* is disabled only when no seller is known (no stored `bandId` for the item, its album or its track), with "Open the release on Bandcamp to add it" in a tooltip.
+
+### First, an offline check
+
+Before any UI: in `tests/eval/`, hold out one release of each tag with 4 or more, stack the rest, and compare recall@30 against the best single Also bought and against For you. Build the rest only if stacks win.
+
+*Built 2026-11-28:* `scoring/stackPicks.ts` (`commonGround`, `lately`), `scoreAlsoBought` in `background/recommend/alsoBought.ts` (Also bought's scoring with a limit), and `pnpm eval:stacks [<backup>] [--tags <tags.json>]` (`tests/eval/stacksPipeline.ts`). One held-out release per tag, picked with a fixed seed. Your own lists are dropped from the buyer index first, so they can't leak the answer. "Best single" is the best of the stack's releases, picked after the fact, so it's an upper bound no user gets.
+
+- **Both full backups so far (2026-10-29, 2026-11-05) have no tags**, so the real check is still to run. As a stand-in, the 2026-11-05 backup with each seller account (label, else band) on 4 or more of your releases treated as a tag: 14 groups, mean stack 4.1 releases. Recall@30: Common ground **0.57**, best single 0.57, mean single 0.28, For you 0.14, Lately 0.07. Common ground matches the best single release without knowing which one it is, and does twice as well as a typical one. Sellers favour single Also bought (one label's buyers overlap), so tags should do no worse.
+- **The synthetic backup has no structure** (random fans, lift ≈ 1), so nothing passes `isConfident` and Common ground is empty there. It only checks the wiring.
+- **Lately reach** (2026-11-28): the worker and the eval both use `readReachesYear`, anchored on the buyer's purchase of that stack release (`getStackBuyers` in `db/repo/stackBuyers.ts`); unknown purchase times count as read from the top, as the scanner reads them.
+
+*Worker built 2026-11-28* (`background/recommend/stackPicks.ts`, `stackHandlers.ts`, `stacks.ts`): messages `getStackPicks`, `listStacks`, `createStack`, `addStackItem`, `removeStackItem`, `renameStack`, `deleteStack`, `setStackMuted`, `setStackMode`, `markStackOpened`, `openTagStack`, `readStack`; event `stackPicks`, pushed to release pages and your profile when a stack job finishes, at most once per stack per 20 s. Rows show 30 picks. A tag stack over 25 releases scores only releases whose list is ready. A read release agreeing with fewer than 3 picks is marked thin ("counts little"). *Include wishlisted* isn't built yet: wishlisted picks are always left out.
+
+*UI built 2026-11-28* (`content/stack/`, hooks `useStacks`, `useStack`, `useStackReady`, `stacksContext`). Where it differs from the design or needed the worker:
+
+- **Worker additions:** `StackSummary.status` (the picker's ready / N buyers left / waiting for budget / queued behind N, from the scanner's read status), `StackReleaseView.noBuyers` (read, no listed buyers) and `StackPicksResult.everythingFiltered` (no rows, but the scorer finds some with nothing left out), so the tab can tell "nothing in common" from "everything filtered".
+- **Reading starts from the UI:** adding a release to an own stack, or creating one, sends `readStack` right after. Tag stacks read only on *Read these*.
+- **Active stack** is `activeStack` in `chrome.storage.local`, the profile sidebar's open state `profileSidebarOpen`, both followed through `storage.onChanged` (`useSharedValue`) so the profile's bulk bar (another shadow root) can open the sidebar. With a tag stack active, *Add to stack* starts a new own stack: tag stacks grow with their tag.
+- **Picker:** a native select with *Your stacks* and *From tags* groups, then *New stack* (on a release page it starts a stack of that release; on the profile it clears the active stack) and a ⋯ menu with Rename (inline field) and Delete (confirm dialog), own stacks only.
+- **Header** says "Built from 4 of 6 releases" once there are picks, else "6 releases"; Lately says "Built from 6 of 312 buyers of 6 releases". Common ground's result carries no buyer total, so the "312 buyers" of the mockup shows only in Lately. No "updated N min ago" (dropped 2026-11-30).
+- **No *Include wishlisted*** button on "everything filtered", since the worker doesn't take it yet.
+- **Row menu:** a ⋯ menu on every release row (Also bought, For you, New from follows, the Stack tab) with *Add to <active>*, *Add to another stack…* (a sub-menu of your own stacks and *New stack*) and *Not for this stack*. Rows get them through `StacksProvider`, one `listStacks` per mounted UI. Seller known = the row has a band or label hide scope (both come from stored ids). Without one, Add shows disabled with "Open the release on Bandcamp to add it" as a hint line under it rather than a tooltip, since a disabled menu item can't take focus.
+- **Re-sort** follows Also bought: pushes re-sort the rows until one plays; then a Re-sort button applies the new order. Scrolling the panel doesn't hold the order in the Stack tab.
+- **Ready callout:** stacks seen reading are kept in `stacksReading` (storage); when one of them is listed as done (nothing reading, queued or held by the budget) and has picks, the collapsed sidebar, on release pages and the profile, shows "<name> is ready · N picks" with Open and Not now. It takes the place of the §30 nudge while it shows. A stack that finishes while it's open in the Stack tab gets no callout.
+
+## 37. Tags in the release sidebar
 
 Decided and built 2026-11-30. Code: `content/release/ReleasePageTags.tsx`, `PageAction.press` in `bandcamp/pageActions.ts`. Tested on the `page-actions.html` fixture (jsdom); **not yet tried on a live page**, so whether Bandcamp's handlers answer a scripted click is unconfirmed.
 
@@ -1267,4 +1420,3 @@ Decided and built 2026-11-30. Code: `content/release/ReleasePageTags.tsx`, `Page
 - **`getItemTags` answers `{ source, tagIds }`** for owned items too, so the row knows to show *Owned* instead of the heart and cart.
 - **Heart and Follow press Bandcamp's own buttons** (`#wishlist-msg` / `#wishlisted-msg .action`, the follow button). Its handlers send the request, and §21's watchers save it and open the picker by Bandcamp's heart. No new requests, and the page's controls and ours can't disagree. Following shows only a *Following* badge: no unfollow from the sidebar.
 - **Cart** reuses §28's `setInCart`, starting from the page's own `data-cart`, so a release already in it shows filled.
-

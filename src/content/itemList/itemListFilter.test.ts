@@ -21,6 +21,8 @@ function wish(
     addedAt: null,
     tagIds,
     crateMateOwners: 0,
+    otherOwners: null,
+    card: null,
     ...extra,
   };
 }

@@ -1,0 +1,140 @@
+/* The Stack tab (decisions §36), in the release sidebar and on your profile. */
+
+.dh-stack-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-2);
+  padding: var(--dh-space-2) var(--dh-space-4) var(--dh-space-3);
+}
+
+.dh-stack-picker .dh-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.dh-stack-picker .dh-select__control {
+  flex: 1;
+  min-width: 0;
+}
+
+.dh-sidebar .dh-disclosure {
+  padding: var(--dh-space-2) var(--dh-space-4) 0;
+}
+
+.dh-stack-addline {
+  padding: var(--dh-space-1) var(--dh-space-4) 0;
+}
+
+.dh-stack-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dh-space-2);
+  padding: var(--dh-space-2) var(--dh-space-4) 0;
+}
+
+/* The mode switch keeps to the right of the summary and Add. */
+.dh-stack-bar > .dh-segmented {
+  margin-left: auto;
+}
+
+.dh-stack-releases[hidden] {
+  display: none;
+}
+
+.dh-stack-releases {
+  display: flex;
+  flex-wrap: wrap;
+  order: 1;
+  flex-basis: 100%;
+  gap: var(--dh-space-2);
+  margin: 0;
+  padding: var(--dh-space-1) 0 0;
+  list-style: none;
+}
+
+.dh-stack-releases__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: var(--dh-cover-sm);
+}
+
+.dh-stack-releases__cover {
+  display: block;
+  border-radius: var(--dh-radius-sm);
+}
+
+.dh-stack-releases__cover:focus-visible,
+.dh-stack-releases__mark:focus-visible {
+  outline: 2px solid var(--dh-color-focus);
+  outline-offset: 1px;
+}
+
+.dh-stack-releases__mark {
+  max-width: var(--dh-cover-sm);
+  font-size: var(--dh-text-xs);
+  line-height: 1.2;
+  color: var(--dh-color-muted);
+}
+
+/* Remove sits on the cover's corner and shows only on hover or focus, so the strip stays covers. */
+.dh-stack-releases .dh-stack-releases__remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  background: var(--dh-color-overlay);
+  color: var(--dh-color-on-overlay);
+  opacity: 0;
+}
+
+.dh-stack-releases .dh-stack-releases__remove .dh-icon {
+  width: 10px;
+  height: 10px;
+}
+
+.dh-stack-releases__item:hover .dh-stack-releases__remove,
+.dh-stack-releases__remove:focus-visible {
+  opacity: 1;
+}
+
+.dh-stack-releases .dh-stack-releases__remove:hover:not(:disabled) {
+  background: var(--dh-color-overlay);
+  color: var(--dh-color-on-overlay);
+}
+
+.dh-stack-actions {
+  display: flex;
+  gap: var(--dh-space-2);
+}
+
+/* The summary is a quiet line beside the mode switch, wrapping inside its own space. */
+.dh-stack-bar .dh-stack-summary {
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+  padding: var(--dh-space-1);
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  font-size: var(--dh-text-xs);
+  font-weight: normal;
+  color: var(--dh-color-muted);
+}
+
+/* The chevron turns up when open. */
+.dh-stack-summary .dh-icon {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  transition: transform 0.15s;
+}
+
+.dh-stack-summary[aria-expanded='true'] .dh-icon {
+  transform: rotate(180deg);
+}

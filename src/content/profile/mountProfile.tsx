@@ -1,5 +1,9 @@
 import { mountFollowing } from '../following/mountFollowing';
 import { mountShadow } from '../shared/mountShadow';
+import { pageTheme } from '../shared/pageTheme';
+import sidebarCss from '../release/ReleaseSidebar.css?inline';
+import stackCss from '../stack/Stack.css?inline';
+import { ProfileStackSidebar } from '../stack/ProfileStackSidebar';
 import { TaggingProvider } from '../shared/tagging';
 import { tagBarStyles } from '../shared/tagStyles';
 import { mountItemList } from '../itemList/mountItemList';
@@ -24,6 +28,14 @@ export function mountProfile(doc: Document, tagging: boolean): void {
       profileCss + tagBarStyles,
     );
   }
+  mountShadow(
+    doc.body,
+    <TaggingProvider value={tagging}>
+      <ProfileStackSidebar />
+    </TaggingProvider>,
+    sidebarCss + stackCss,
+    pageTheme(doc),
+  );
   if (!tagging) return;
   mountFollowing(doc);
   mountItemList(doc, WISHLIST);

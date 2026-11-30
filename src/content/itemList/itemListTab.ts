@@ -4,6 +4,7 @@
 import { FAN_PAGE_DOM } from '../../bandcamp';
 import type { ListConfig } from './lists';
 import { type TakenList, takeOverItemList } from './takeOverItemList';
+import { createBus } from '../../shared/bus';
 
 export interface ItemListTabState {
   open: boolean;
@@ -19,7 +20,7 @@ export interface ItemListTab {
 
 /** Starts watching `grid` (Bandcamp's `#wishlist-grid` or `#collection-grid`). */
 export function watchItemListTab(doc: Document, grid: Element, list: ListConfig): ItemListTab {
-  const listeners = new Set<() => void>();
+  const changed = createBus();
   let state: ItemListTabState = { open: false, taken: null };
 
   function refresh(): void {
@@ -27,7 +28,7 @@ export function watchItemListTab(doc: Document, grid: Element, list: ListConfig)
     const taken = state.taken ?? (open ? takeOverItemList(doc, grid, list) : null);
     if (open === state.open && taken === state.taken) return;
     state = { open, taken };
-    for (const listener of listeners) listener();
+    changed.notify();
   }
 
   // Only the grid's own class: watching the subtree would wake on Bandcamp's paging.
@@ -36,9 +37,6 @@ export function watchItemListTab(doc: Document, grid: Element, list: ListConfig)
 
   return {
     getState: () => state,
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    subscribe: changed.subscribe,
   };
 }

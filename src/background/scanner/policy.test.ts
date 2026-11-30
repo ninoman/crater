@@ -201,7 +201,7 @@ describe('pace', () => {
     expect(state.factor).toBeCloseTo(3.2);
     expect(state.calmRequests).toBe(0);
 
-    // Lands on exactly 1 instead of overshooting, 140 requests from the slowest pace.
+    // Lands on exactly 1 instead of overshooting, 70 requests from the slowest pace.
     let requests = RECOVER_AFTER;
     while (state.factor > 1) {
       state = paceAfterRequest(state);
@@ -210,9 +210,9 @@ describe('pace', () => {
     expect(state).toEqual({ factor: 1, calmRequests: 0 });
     expect(requests).toBe(RECOVER_AFTER * 7);
 
-    // Past the configured pace, the cautious rule takes over again.
-    for (let i = 0; i < RECOVER_AFTER; i++) state = paceAfterRequest(state);
-    expect(state.factor).toBe(1);
+    // Past the configured pace, the speed-up rule takes over again: 10 % per SPEED_UP_AFTER.
+    for (let i = 0; i < SPEED_UP_AFTER; i++) state = paceAfterRequest(state);
+    expect(state.factor).toBeCloseTo(0.9);
   });
 
   it('doubles the wait on a throttle, up to four times, and restarts the calm count', () => {

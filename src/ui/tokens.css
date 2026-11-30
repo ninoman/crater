@@ -67,6 +67,8 @@
   --dh-shadow-tooltip: 0 2px 8px rgba(0, 0, 0, 0.18);
 
   --dh-cover-sm: 44px;
+
+  --dh-mini-cover: 16px;
   --dh-play-icon-lg: 32px;
   --dh-avatar-sm: 32px;
   --dh-progress-height: 4px;
@@ -81,6 +83,8 @@
   --dh-picker-width: 220px;
   --dh-picker-list-height: 200px;
   --dh-menu-width: 200px;
+  --dh-menu-max-width: 280px;
+  --dh-menu-max-height: 320px;
   --dh-heard-opacity: 0.45;
   --dh-drag-handle-size: 29px;
   --dh-drag-handle-hit: 45px;

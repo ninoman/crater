@@ -2,7 +2,7 @@
   "name": "crater",
   "private": true,
   "license": "MIT",
-  "version": "0.21.1",
+  "version": "0.22.0",
   "type": "module",
   "packageManager": "pnpm@10.33.2",
   "scripts": {
@@ -19,6 +19,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p scripts/tsconfig.json",
     "perf": "vitest run --config tests/perf/vitest.config.ts",
     "eval": "tsx tests/eval/deepCuts.ts",
+    "eval:stacks": "tsx tests/eval/stacks.ts",
     "fixtures:refresh": "tsx scripts/refresh-fixtures.ts",
     "release:build": "tsx scripts/release.ts",
     "storage:estimate": "tsx scripts/estimate-storage.ts"

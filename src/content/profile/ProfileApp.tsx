@@ -1,5 +1,7 @@
-import { useSyncExternalStore, type ComponentType } from 'react';
+import { type ComponentType, type ReactNode, useSyncExternalStore } from 'react';
 import { useScannerNotices } from '../../hooks/useScannerNotices';
+import { StacksProvider } from '../../hooks/stacksContext';
+import { useStacks } from '../../hooks/useStacks';
 import { NoticeStack } from '../../ui';
 import { CrateMatesTab } from './crateMates/CrateMatesTab';
 import { ForYouHub, type ForYouRoute } from './ForYouHub';
@@ -48,7 +50,9 @@ export function ProfileApp({ tabs }: { tabs: ProfileTabs<ProfileRoute> }) {
   return (
     <section className="dh-profile" aria-label={`Crater: ${labelOf(route)}`}>
       <ScannerNotices />
-      <RouteView route={route} />
+      <RowStacks>
+        <RouteView route={route} />
+      </RowStacks>
     </section>
   );
 }
@@ -72,4 +76,9 @@ function ScannerNotices() {
       </div>
     )
   );
+}
+
+/** The For you lists' row menus share one list of your stacks. */
+function RowStacks({ children }: { children: ReactNode }) {
+  return <StacksProvider value={useStacks()}>{children}</StacksProvider>;
 }

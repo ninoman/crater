@@ -1,6 +1,6 @@
 // Request builders for Bandcamp's internal endpoints. Pure: the worker does the actual fetching.
 
-import type { CollectionList, FollowingKind, TralbumType } from './types';
+import type { CollectionList, FollowingKind, OwnerList, TralbumType } from './types';
 
 export interface BandcampRequest {
   url: string;
@@ -26,22 +26,29 @@ export function firstPageToken(now = Date.now()): string {
   return `${Math.floor(now / 1000)}::a::`;
 }
 
-const LIST_ENDPOINTS: Record<CollectionList, string> = {
+const LIST_ENDPOINTS: Record<CollectionList | OwnerList, string> = {
   collection: 'collection_items',
   wishlist: 'wishlist_items',
+  hidden: 'hidden_items',
+  giftsGiven: 'gifts_given_items',
 };
 
-/** One page of a fan's collection or wishlist, older than the given token. */
+/**
+ * One page of a fan's collection or wishlist, or your hidden or gifts list, older than the given
+ * token. Gifts given answers "missing key dupe_gift_ids" without that key (decisions §35).
+ */
 export function collectionListRequest(
-  list: CollectionList,
+  list: CollectionList | OwnerList,
   fanId: number,
-  olderThanToken: string,
+  olderThan: { token: string; isGift: boolean },
   count: number,
 ) {
   return postJson(`${API}/fancollection/1/${LIST_ENDPOINTS[list]}`, {
     fan_id: fanId,
-    older_than_token: olderThanToken,
+    older_than_token: olderThan.token,
     count,
+    ...(olderThan.isGift && { older_than_is_gift: true }),
+    ...(list === 'giftsGiven' && { dupe_gift_ids: [] }),
   });
 }
 
@@ -126,10 +133,11 @@ export type WishlistEndpoint = 'collect_item_cb' | 'uncollect_item_cb';
 /**
  * The signed-in POSTs the extension makes for you (wishlist and cart), as a declarativeNetRequest
  * `regexFilter`. Bandcamp reads their Origin as a custom domain, so it must be bandcamp.com's,
- * not the extension's.
+ * not the extension's. Owner endpoints go by one pattern: naming each one overflows Chrome's 2KB
+ * compiled-regex limit, and Chrome then drops the whole rule.
  */
 export const SESSION_POST_REGEX =
-  '^https://bandcamp\\.com/(collect_item_cb|uncollect_item_cb|cart/cb|collection_reorder_cb)$';
+  '^https://bandcamp\\.com/(collect_item_cb|uncollect_item_cb|cart/cb|collection_reorder_cb|api/collectionowner/1/[a-z_]+)$';
 export const SESSION_POST_ORIGIN = 'https://bandcamp.com';
 
 /**
@@ -199,6 +207,65 @@ export function collectionReorderRequest(fields: {
         'X-Requested-With': 'XMLHttpRequest',
       },
       body: body.toString(),
+      credentials: 'include',
+    },
+  };
+}
+
+/**
+ * Hides an entry from your collection, as its "hide album" link on your fan page does. Bandcamp's
+ * `Crumb.ajax` sends JSON with the crumb inside the body.
+ */
+export function hideCollectionItemRequest(fields: {
+  fanId: number;
+  itemType: 'album' | 'track';
+  itemId: number;
+  action: 'hide' | 'unhide';
+  crumb: string;
+}): BandcampRequest {
+  return {
+    url: 'https://bandcamp.com/api/collectionowner/1/hide_unhide_item',
+    init: {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      body: JSON.stringify({
+        fan_id: fields.fanId,
+        item_type: fields.itemType,
+        item_id: fields.itemId,
+        action: fields.action,
+        collection_index: null,
+        crumb: fields.crumb,
+      }),
+      credentials: 'include',
+    },
+  };
+}
+
+/**
+ * Saves your note on a release and, for an album, its favourite track, as the editor on your fan
+ * page does. JSON with the crumb inside, like the hide.
+ */
+export function editCollectionItemRequest(fields: {
+  fanId: number;
+  itemType: TralbumType;
+  itemId: number;
+  why: string;
+  favoriteTrackId: number | null;
+  crumb: string;
+}): BandcampRequest {
+  return {
+    url: 'https://bandcamp.com/api/collectionowner/1/edit_collection_item',
+    init: {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      body: JSON.stringify({
+        fan_id: fields.fanId,
+        item_id: fields.itemId,
+        item_type: fields.itemType,
+        why: fields.why,
+        ...(fields.favoriteTrackId === null ? {} : { favtrack_item_id: fields.favoriteTrackId }),
+        crumb: fields.crumb,
+      }),
       credentials: 'include',
     },
   };

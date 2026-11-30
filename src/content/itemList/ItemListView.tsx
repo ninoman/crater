@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { type ItemKey, MAX_REORDER_ITEMS } from '../../bandcamp';
 import { notifyFollowingChanged } from '../../hooks/followingChanges';
 import { useCollectionReorder } from '../../hooks/useCollectionReorder';
-import { useListItems } from '../../hooks/useListItems';
+import type { ListItemsView } from '../../hooks/useListItems';
+import { isBoolean, PROFILE_SIDEBAR_KEY, useSharedValue } from '../../hooks/useSharedValue';
+import { useStacks } from '../../hooks/useStacks';
 import { useSyncReload } from '../../hooks/useSyncReload';
 import { useTags } from '../../hooks/useTags';
 import type { Tag } from '../../shared/following';
@@ -20,6 +22,7 @@ import {
 import { BulkBar } from '../shared/BulkBar';
 import { FilterControls } from '../shared/FilterControls';
 import { ReleasePreview } from '../shared/ReleasePreview';
+import { bulkStackItems } from '../shared/stackMenu';
 import { syncingStep } from '../shared/syncEmpty';
 import { itemTagHandlers } from '../shared/tagActions';
 import { actionable, isFiltering, liveTagIds, NO_FILTER, toggled } from '../shared/tagFilter';
@@ -37,9 +40,15 @@ const PAGE_SIZE = 120;
 
 export interface ItemListViewProps {
   list: ListConfig;
+  view: ListItemsView;
   /** Whether the tab is on screen; the empty state polls the sync only then. */
   open: boolean;
   showBandcampList: (shown: boolean) => void;
+  /**
+   * Hides the release, or on the hidden list unhides it; resolves to why Bandcamp refused.
+   * Left out where cards can't be hidden.
+   */
+  onSetHidden?: (item: ListedItem) => Promise<string | null>;
 }
 
 /**
@@ -47,9 +56,14 @@ export interface ItemListViewProps {
  * release as a grid card with its tags, one preview open at a time, and bulk tagging
  * of the checked ones (decisions §14, §24).
  */
-export function ItemListView({ list, open, showBandcampList }: ItemListViewProps) {
+export function ItemListView({
+  list,
+  view,
+  open,
+  showBandcampList,
+  onSetHidden: setHidden,
+}: ItemListViewProps) {
   const { source, noun } = list;
-  const view = useListItems(source);
   const tagsQuery = useTags();
   const { create, assign, assignItems } = tagsQuery;
   const mutations = useMemo(() => ({ create, assign, assignItems }), [create, assign, assignItems]);
@@ -58,9 +72,22 @@ export function ItemListView({ list, open, showBandcampList }: ItemListViewProps
   // Only the collection has an order of its own on Bandcamp; the wishlist is newest first.
   const reordering = useCollectionReorder(loaded, setError);
   const items = source === 'collection' ? reordering.items : loaded;
+  const onSetHidden = useCallback(
+    (item: ListedItem) => {
+      setError(null);
+      void setHidden?.(item).then((message) => message && setError(message));
+    },
+    [setHidden],
+  );
   const tags = tagsQuery.view.state === 'ready' ? tagsQuery.view.data : NO_TAGS;
   const sync = useSyncReload(open, list.countOf);
   const stillSyncing = sync.state === 'ready' && syncingStep(sync.status, list.step);
+
+  const stacks = useStacks();
+  // The profile's Stack sidebar is another shadow root: it follows this key.
+  const [, setStackOpen] = useSharedValue(PROFILE_SIDEBAR_KEY, false, isBoolean);
+  const showStack = () => setStackOpen(true);
+  const stackError = (error: unknown) => setError(`Couldn't update the stack: ${String(error)}`);
 
   const [rawFilter, setFilter] = useState(NO_FILTER);
   const filter = useMemo(
@@ -144,6 +171,7 @@ export function ItemListView({ list, open, showBandcampList }: ItemListViewProps
         );
       case 'ready':
         if (items.length === 0) {
+          if (list.empty) return <EmptyState title={list.empty} />;
           return (
             open && <EmptyItemList list={list} view={sync} showBandcampList={showBandcampList} />
           );
@@ -156,6 +184,7 @@ export function ItemListView({ list, open, showBandcampList }: ItemListViewProps
               onChange={setFilter}
               modeLabel="Show releases with"
               searchLabel="Search artists, titles and labels"
+              onOpenAsStack={(tagId) => stacks.openTag(tagId).then(showStack, stackError)}
             />
             {stillSyncing && (
               <p className="dh-tag-bar__note" aria-live="polite">
@@ -210,6 +239,7 @@ export function ItemListView({ list, open, showBandcampList }: ItemListViewProps
                 selected={selected.has(item.itemKey)}
                 previewing={previewing === item.itemKey}
                 sortable={slot}
+                onSetHidden={setHidden && onSetHidden}
                 onSelect={onSelect}
                 onPreview={onPreview}
                 onError={setError}
@@ -232,6 +262,12 @@ export function ItemListView({ list, open, showBandcampList }: ItemListViewProps
               tags={tags}
               commonIds={common}
               onClear={() => setSelected(new Set())}
+              stackItems={bulkStackItems(
+                stacks.view.state === 'ready' ? stacks.view.stacks : [],
+                stacks.active,
+                (stackId) => stacks.add(picked, stackId).then(showStack, stackError),
+                () => stacks.create(picked).then(showStack, stackError),
+              )}
               {...itemTagHandlers(mutations, picked, common, setError)}
             />
           )}

@@ -54,6 +54,35 @@
   color: var(--dh-color-text);
 }
 
+.dh-button--link,
+.dh-button--quiet {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: left;
+  justify-content: flex-start;
+  align-self: flex-start;
+}
+
+.dh-button--link {
+  color: var(--dh-color-accent);
+}
+
+/* Beats the page's own link colour on an anchor. */
+.dh-button--quiet,
+.dh-root a.dh-button--quiet {
+  color: var(--dh-color-muted);
+}
+
+.dh-button--link:hover:not(:disabled),
+.dh-button--quiet:hover:not(:disabled),
+.dh-root a.dh-button--quiet:hover {
+  text-decoration: underline;
+}
+
 .dh-button--danger {
   background: var(--dh-color-danger);
   color: var(--dh-color-on-accent);

@@ -7,6 +7,7 @@ import type { TagBackup } from '../tagBackup';
 import { followingKey } from './following';
 import { listedKeys } from './itemLists';
 import { ownershipTables } from './ownershipStore';
+import { dropOrphanTagStacks, dropTagStack } from './stacks';
 
 export type TagResult =
   | { ok: true; tag: TagRecord }
@@ -51,15 +52,20 @@ export async function renameTag(db: CraterDb, id: number, name: string): Promise
   });
 }
 
-/** Deletes a tag and takes it off every following and item, in one transaction. */
-export async function deleteTag(db: CraterDb, id: number): Promise<void> {
-  await db.transaction('rw', [db.tags, db.following, db.itemTags], async () => {
+/**
+ * Deletes a tag and takes it off every following and item, in one transaction. Returns its
+ * stack's id, now gone.
+ */
+export async function deleteTag(db: CraterDb, id: number): Promise<number[]> {
+  const tables = [db.tags, db.following, db.itemTags, db.stacks, db.queue];
+  return db.transaction('rw', tables, async () => {
     const untag = (row: { tagIds: number[] }) => {
       row.tagIds = row.tagIds.filter((tagId) => tagId !== id);
     };
     await db.following.where('tagIds').equals(id).modify(untag);
     await db.itemTags.where('tagIds').equals(id).modify(untag);
     await db.tags.delete(id);
+    return dropTagStack(db, id);
   });
 }
 
@@ -119,7 +125,7 @@ export async function importTags(
   backup: TagBackup,
   fanId: number | null,
 ): Promise<TagImportSummary> {
-  const tables = [db.tags, db.following, db.itemTags, ...ownershipTables(db)];
+  const tables = [db.tags, db.following, db.itemTags, db.stacks, db.queue, ...ownershipTables(db)];
   return db.transaction('rw', tables, async () => {
     const summary: TagImportSummary = { tagsCreated: 0, assigned: 0, skipped: 0 };
     for (const entry of backup.tags) {
@@ -148,6 +154,7 @@ export async function importTags(
       await db.itemTags.bulkPut(tagged);
       summary.assigned += tagged.length;
     }
+    await dropOrphanTagStacks(db);
     return summary;
   });
 }

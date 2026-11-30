@@ -13,6 +13,33 @@ export interface ScanProgress {
   listed: boolean;
 }
 
+/** A release in a stack, as the scanner reads it: no stacks table needed (decisions §36). */
+export interface StackRelease {
+  itemKey: ItemKey;
+  url: string;
+}
+
+/** One stack release's read: `unreadable` is a custom-domain release with no known seller. */
+export type StackReleaseRead = 'ready' | 'reading' | 'unread' | 'unreadable';
+
+/** How far a stack's read has got (decisions §36). The three counts add up to its releases. */
+export interface StackReadStatus {
+  /** Each release's read, for its status mark. */
+  releases: Record<ItemKey, StackReleaseRead>;
+  /** Supporter list read in the last 7 days, and nothing of the stack's left to read for it. */
+  ready: number;
+  /** Its list or its top supporters are queued. */
+  reading: number;
+  /** Not read yet, a stale list, or a custom-domain release with no known seller. */
+  unread: number;
+  /** Stacks reading or waiting ahead of this one; 0 once it reads. */
+  ahead: number;
+  /** Its buyers still queued for a read: progress inside its reading releases. */
+  buyersLeft: number;
+  /** It has reading to do, and today's request budget is spent. */
+  waitingForBudget: boolean;
+}
+
 /** Why the scanner isn't sending requests right now. `until` is ms since epoch. */
 export type ScannerPause =
   | { reason: 'manual' }

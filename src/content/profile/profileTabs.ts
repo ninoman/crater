@@ -5,6 +5,7 @@
 
 import { FAN_PAGE_DOM } from '../../bandcamp';
 import { tabFromHash, withoutHash } from './hash';
+import { createBus } from '../../shared/bus';
 
 export interface ProfileTabSpec<Route extends string> {
   /** The tab's own hash, where its link points. */
@@ -119,7 +120,7 @@ export function injectProfileTabs<Route extends string>(
   }).observe(list);
 
   const { activeTabClass } = FAN_PAGE_DOM;
-  const listeners = new Set<() => void>();
+  const changed = createBus();
   let active: Route | null = null;
   /** Bandcamp's tab that was selected before ours opened, to hand the underline back to. */
   let bandcampTab: Element | null = null;
@@ -140,7 +141,7 @@ export function injectProfileTabs<Route extends string>(
       item.firstElementChild?.toggleAttribute('aria-current', open);
     }
     grids.classList.toggle(OPEN_CLASS, next !== null);
-    for (const listener of listeners) listener();
+    changed.notify();
   }
 
   const view = doc.defaultView;
@@ -164,9 +165,6 @@ export function injectProfileTabs<Route extends string>(
   return {
     contentSlot,
     getActive: () => active,
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    subscribe: changed.subscribe,
   };
 }

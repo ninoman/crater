@@ -121,7 +121,7 @@ export const ADVANCED_SECTIONS: SettingSection[] = [
         key: 'paceMinMs',
         label: 'Shortest wait (ms)',
         description:
-          'Crater waits a random time between these two before each request. It goes up to twice as fast while Bandcamp keeps answering, and slows down when asked to.',
+          'Crater waits a random time between these two before each request. It goes up to three times as fast while Bandcamp keeps answering, and slows down when asked to.',
       },
       {
         kind: 'number',

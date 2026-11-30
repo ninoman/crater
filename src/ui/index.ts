@@ -15,9 +15,11 @@ export { Identity, type IdentityProps } from './Identity';
 export { InfoHint, type InfoHintProps } from './InfoHint';
 export { InlineProgress, type InlineProgressProps } from './InlineProgress';
 export {
+  ChevronIcon,
   ExternalIcon,
   CloseIcon,
   DiscIcon,
+  MoreIcon,
   PersonIcon,
   PauseIcon,
   PlayIcon,
@@ -26,6 +28,8 @@ export {
 } from './icons';
 export { CartButton, type CartButtonProps, type CartLine } from './CartButton';
 export { WishlistButton, type WishlistButtonProps, type WishlistHeart } from './WishlistButton';
+export { MiniCovers } from './MiniCovers';
+export { TextField, type TextFieldProps } from './TextField';
 export { Menu, type MenuItem, type MenuProps } from './Menu';
 export { NowPlaying, type NowPlayingProps } from './NowPlaying';
 export {
@@ -79,6 +83,7 @@ export {
   type TagPickerProps,
 } from './TagPicker';
 export { Tabs, type TabItem, type TabsProps } from './Tabs';
+export { TextArea, type TextAreaProps } from './TextArea';
 export { type PageColors, type ThemeVariables, themeVariables } from './theme';
 export { Toast, type ToastProps } from './Toast';
 export { Toggle, type ToggleProps } from './Toggle';

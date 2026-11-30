@@ -2,11 +2,11 @@
 // Tags live apart from `items` and `ownership`, keyed by item, so a scan rewriting `items` or a
 // sync rewriting `ownership` keeps them.
 
-import type { ItemKey } from '../../bandcamp';
+import type { CollectionOrderEntry, ItemKey } from '../../bandcamp';
 import type { ItemTags } from '../../shared/itemList';
 import type { CraterDb, ItemRecord, ItemTagsRecord, OwnershipRecord } from '../schema';
 import { orderRanks } from '../collectionOrder';
-import { getCollectionOrder } from './collectionOrder';
+import { getCollectionOrder, getOwnerList } from './collectionOrder';
 import { fanRows, fanRowsFor, ownershipTables } from './ownershipStore';
 import { getItemList } from './items';
 
@@ -50,6 +50,33 @@ export async function listOwnedItems(
       return order ? inOrder(newest, orderRanks(order)) : newest;
     },
   );
+}
+
+/**
+ * Your hidden items or gifts given, in Bandcamp's order, one row per release (decisions §35).
+ * Items whose metadata we lack are left out.
+ */
+export async function listEntryItems(
+  db: CraterDb,
+  entries: readonly CollectionOrderEntry[],
+): Promise<OwnedRow[]> {
+  const seen = new Set<ItemKey>();
+  const firsts: { itemKey: ItemKey; addedAt: number | null }[] = [];
+  for (const { itemKey, addedAt } of entries) {
+    if (itemKey === null || seen.has(itemKey)) continue;
+    seen.add(itemKey);
+    firsts.push({ itemKey, addedAt: addedAt ?? null });
+  }
+  const keys = firsts.map((entry) => entry.itemKey);
+  return db.transaction('r', [db.items, db.bands, db.itemTags], async () => {
+    const [items, tags] = await Promise.all([getItemList(db, keys), db.itemTags.bulkGet(keys)]);
+    return firsts.flatMap((entry, i): OwnedRow[] => {
+      const item = items[i];
+      if (!item) return [];
+      const matchKey = item.albumKey ?? item.itemKey;
+      return [{ item, matchKey, addedAt: entry.addedAt, tagIds: tags[i]?.tagIds ?? [] }];
+    });
+  });
 }
 
 /** Ranked rows by rank, after the unranked ones, which keep their order. Stable. */
@@ -101,10 +128,23 @@ export async function assignItemTag(
  * its tags (decisions §24).
  */
 export async function pruneItemData(db: CraterDb, fanId: number): Promise<void> {
-  await db.transaction('rw', [...ownershipTables(db), db.itemTags], async () => {
-    const listed = new Set((await fanRows(db, fanId)).map((row) => row.itemKey));
-    await db.itemTags.filter((row) => !listed.has(row.itemKey)).delete();
-  });
+  await db.transaction(
+    'rw',
+    [...ownershipTables(db), db.itemTags, db.collectionOrder],
+    async () => {
+      // Gifts you gave aren't yours, but their tags stay while they're in your gifts list (§35).
+      // Hidden releases keep theirs too, even when the hidden list failed to sync this time.
+      const ownerLists = [
+        ...(await getOwnerList(db, fanId, 'giftsGiven')),
+        ...(await getOwnerList(db, fanId, 'hidden')),
+      ];
+      const listed = new Set([
+        ...(await fanRows(db, fanId)).map((row) => row.itemKey),
+        ...ownerLists.flatMap((entry) => (entry.itemKey === null ? [] : [entry.itemKey])),
+      ]);
+      await db.itemTags.filter((row) => !listed.has(row.itemKey)).delete();
+    },
+  );
 }
 
 /** Which of `itemKeys` are in your wishlist or collection. */

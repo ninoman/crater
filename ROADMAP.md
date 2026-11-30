@@ -225,6 +225,9 @@ Design: decisions §14.
 7. [x] CSV export of the wishlist, the collection and a For you list, from the popup (`shared/csv.ts`, `exportCsv.ts`).
 8. [ ] Try both tabs on live pages with Bandcamp's own JS running, and a collection of thousands (check the first render and the message size).
 9. [x] Keep your collection in the order you set on Bandcamp, and drag cards to reorder it, saved back to Bandcamp (decisions §29). Not yet tried on a live account.
+10. [x] Hide a release from your collection from its card, as Bandcamp's own "hide album" link does, since the takeover hid that link (decisions §33). Tried live 2026-11-30.
+11. [x] Collection cards keep everything Bandcamp's own card offers: featured or favourite track, your note and its editor, who else has it, download, hide (decisions §34).
+12. [x] Hidden items and gifts given as sub-tabs of the collection, each a full list with tags, and unhide (decisions §35).
 
 **Done when:** tags survive a re-sync and a purchase, and a CSV opens in a spreadsheet with its accents intact.
 
@@ -410,6 +413,24 @@ Design: decisions §23.
 3. [x] Off leaves the following, wishlist and collection tabs to Bandcamp.
 
 **Done when:** with tags off no tag UI shows anywhere and Bandcamp's own following, wishlist and collection tabs are back; turning tags on again shows every tag as before.
+
+---
+
+## Stacks (not MVP)
+
+**Goal:** a set of releases you pick, and what their buyers have in common, ranked by how many of the releases agree. Lives in a Stack tab in the sidebar, on release pages and your own profile. Design: decisions §36, and the [Stacks doc](https://claude.ai/artifact/SQ2SuhM3SZSi5YZApkxaRx) for the mockups and every state.
+
+1. [x] Offline check, the go/no-go: in `tests/eval/`, use tags as ground truth. For each tag with at least 4 releases, hold one out, stack the rest, and compare recall@30 of Common ground picks with the best single-release Also bought and with For you. The combining scorer goes in `scoring/stackPicks.ts` (pure, synthetic-data test). Go on only if stacks win.
+2. [x] Lately in the scorer: purchases of the last year faded as in `scoring/fresh.ts`, counting only buyers whose read reaches that year.
+3. [x] Schema bump: a `stacks` table (`++id, &tagId, updatedAt`), in `TABLES_ADDED`. Repo with tests: create, add and remove releases, mute, mode, rename, delete; a tag's row goes with the tag; rows whose tag is gone are dropped after a tag import.
+4. [x] Messages and worker: get a stack's picks, the stack edits from step 3, read a stack's unread releases, and a pushed `stackPicks` event to tabs showing the Stack tab, throttled to a few a minute.
+5. [x] Capped reading in the scanner: up to 5 unread releases per run, top 100 ranked buyers each at BACKGROUND, quick reads with no full-scan follow-up, at most 3 stacks reading at once. Not tied to a tab.
+6. [x] Stack tab in the release sidebar: picker (your stacks, then tag stacks), Add to stack, the release row with status marks, Common ground / Lately, scan header, rows with "via N of M · K buyers", and every state.
+7. [x] Sidebar on your own profile: Stack tab only, collapsed by default with its own open state, overlaying the grid. Add to stack in the collection and wishlist bulk bar; Open as stack on the tag filter.
+8. [x] Row menu on every release row: Add to stack, Not for this stack.
+9. [x] Ready callout on the collapsed sidebar, like the comeback nudge.
+
+**Done when:** a stack of 5 releases you own shows picks at once with "via N of M" on each row; adding an unread release reads it within the caps while you browse; a tag stack grows when you tag another release; muting a pick hides it in that stack only; stacks survive a full backup and restore.
 
 ---
 

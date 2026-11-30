@@ -66,7 +66,7 @@ describe('requests', () => {
   });
 
   it('builds a collection request', () => {
-    const request = collectionListRequest('collection', 42, 'tok', 100);
+    const request = collectionListRequest('collection', 42, { token: 'tok', isGift: false }, 100);
     expect(request.url).toBe('https://bandcamp.com/api/fancollection/1/collection_items');
     expect(JSON.parse(request.init.body as string)).toEqual({
       fan_id: 42,
@@ -75,12 +75,30 @@ describe('requests', () => {
     });
   });
 
+  it('builds a gifts given request with the keys Bandcamp requires', () => {
+    const request = collectionListRequest('giftsGiven', 42, { token: 'tok', isGift: true }, 20);
+    expect(request.url).toBe('https://bandcamp.com/api/fancollection/1/gifts_given_items');
+    expect(JSON.parse(request.init.body as string)).toEqual({
+      fan_id: 42,
+      older_than_token: 'tok',
+      count: 20,
+      older_than_is_gift: true,
+      dupe_gift_ids: [],
+    });
+  });
+
+  it('builds a hidden items request', () => {
+    const request = collectionListRequest('hidden', 42, { token: 'tok', isGift: false }, 20);
+    expect(request.url).toBe('https://bandcamp.com/api/fancollection/1/hidden_items');
+    expect(JSON.parse(request.init.body as string)).not.toHaveProperty('dupe_gift_ids');
+  });
+
   it('builds a fan avatar URL like the supporter thumbnails on album-page.html', () => {
     expect(fanImageUrl(2053905)).toBe('https://f4.bcbits.com/img/0002053905_42.jpg');
   });
 
   it('builds a wishlist request', () => {
-    const request = collectionListRequest('wishlist', 42, 'tok', 100);
+    const request = collectionListRequest('wishlist', 42, { token: 'tok', isGift: false }, 100);
     expect(request.url).toBe('https://bandcamp.com/api/fancollection/1/wishlist_items');
   });
 });

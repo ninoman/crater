@@ -129,10 +129,12 @@ function itemRowsWhere(
   index: 'bandId' | 'labelId',
   values: readonly number[],
 ): Promise<StoredItem[]> {
-  const [only] = values;
-  if (only === undefined) return Promise.resolve([]);
   const where = db.items.where(index);
-  return (values.length === 1 ? where.equals(only) : where.anyOf([...values])).toArray();
+  // One indexed getAll per value: anyOf steps a cursor key by key, which took seconds for the
+  // ~600 bands you might follow (decisions §36).
+  return Promise.all(values.map((value) => where.equals(value).toArray())).then((rows) =>
+    rows.flat(),
+  );
 }
 
 /** Fields of the items with these keys, in order, without their URLs (no band lookup). */

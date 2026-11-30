@@ -33,11 +33,16 @@ export function ReleaseCrateMatesList({ view }: { view: ReleaseCrateMatesView })
     );
   }
   return (
-    <RowList label="Crate mates who own this">
-      {rows.map((row) => (
-        <CrateMateRow key={row.fanId} row={row} />
-      ))}
-    </RowList>
+    <>
+      <div className="dh-scan-header">
+        <p className="dh-scan-header__line">Crate mates who own this</p>
+      </div>
+      <RowList label="Crate mates who own this">
+        {rows.map((row) => (
+          <CrateMateRow key={row.fanId} row={row} />
+        ))}
+      </RowList>
+    </>
   );
 }
 
