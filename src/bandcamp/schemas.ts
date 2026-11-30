@@ -29,9 +29,9 @@ export const rawCollectionItem = z.object({
   added: z.string().nullish(),
   /** This item's position in the list, usable as older_than_token for the next page. */
   token: z.string().nullish(),
-  /** Set (1) on an entry you hid from your collection; null in every fixture (decisions §32). */
+  /** Set (1) on an entry you hid from your collection; null in every fixture (decisions §33). */
   hidden: z.unknown().optional(),
-  // What your own collection says beyond the release: Bandcamp's card parts (decisions §33).
+  // What your own collection says beyond the release: Bandcamp's card parts (decisions §34).
   /** Your note on why you love it; null when you haven't written one. */
   why: z.string().nullish(),
   featured_track: z.number().nullish(),
@@ -42,7 +42,7 @@ export const rawCollectionItem = z.object({
   /** With sale_item_id, the key of its download link in redownload_urls ("p" + id). */
   sale_item_type: z.string().nullish(),
   sale_item_id: z.number().nullish(),
-  /** Set on a gift you gave, in your gifts given and hidden lists (decisions §34). */
+  /** Set on a gift you gave, in your gifts given and hidden lists (decisions §35). */
   gift_id: z.number().nullish(),
   gift_recipient_name: z.string().nullish(),
 });

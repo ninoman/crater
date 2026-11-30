@@ -5,7 +5,7 @@ import type { Collectors, EntryCard, ItemKey } from '../bandcamp';
 
 /**
  * The lists the profile page takes over: the wishlist, and the collection with its hidden items
- * and gifts given beside it (decisions §34).
+ * and gifts given beside it (decisions §35).
  */
 export type ListSource = 'wishlist' | 'collection' | 'hidden' | 'giftsGiven';
 
@@ -39,13 +39,13 @@ export type CollectionReorderResult =
   /** No sync has read the whole collection yet, so its order isn't known. */
   | { status: 'not-synced' };
 
-/** How hiding or unhiding a release, or editing its note, went (decisions §32, §33, §34). */
+/** How hiding or unhiding a release, or editing its note, went (decisions §33, §34, §35). */
 export type CollectionPostResult =
   | { status: 'done' }
   /** Bandcamp gave no session to post with. */
   | { status: 'signed-out' };
 
-/** Your note on a release and the album track you love most (decisions §33). */
+/** Your note on a release and the album track you love most (decisions §34). */
 export interface CollectionNote {
   why: string;
   /** Null keeps Bandcamp's featured track. */

@@ -61,7 +61,7 @@ export function orderRanks(entries: readonly CollectionOrderEntry[]): Map<ItemKe
   return ranks;
 }
 
-/** The entries with `note` saved on the release's card (§33). */
+/** The entries with `note` saved on the release's card (§34). */
 export function withNote(
   entries: readonly CollectionOrderEntry[],
   itemKey: ItemKey,

@@ -38,7 +38,7 @@ const countOf = (view: ListItemsView) => (view.state === 'ready' ? ` ${view.data
 
 /**
  * The collection with your hidden items and gifts given beside it, each a full list of its own
- * (decisions §34). Only the collection stands in for Bandcamp's list.
+ * (decisions §35). Only the collection stands in for Bandcamp's list.
  */
 function CollectionLists({ list, open, showBandcampList }: ListProps) {
   const [shown, setShown] = useState<string>(list.source);

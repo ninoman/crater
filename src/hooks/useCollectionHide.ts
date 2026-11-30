@@ -44,7 +44,7 @@ export interface CollectionHide {
 
 /**
  * Hides a release from your collection on Bandcamp, or unhides it, moving it between the two
- * lists at once, counts and all (decisions §32, §34). A failure moves it back.
+ * lists at once, counts and all (decisions §33, §35). A failure moves it back.
  */
 export function useCollectionHide(
   collection: ListItemsView,

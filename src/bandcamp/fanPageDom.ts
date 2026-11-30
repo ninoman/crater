@@ -40,7 +40,7 @@ export const FAN_PAGE_DOM = {
   collectionSearch: '#collection-search',
   /**
    * The "gifts given" and "hidden items" links among the owner links, and the sections they open
-   * under the collection's items (me-fan-page.html); our sub-tabs replace them (decisions §34).
+   * under the collection's items (me-fan-page.html); our sub-tabs replace them (decisions §35).
    */
   ownerListParts: [
     '.show-gifts',

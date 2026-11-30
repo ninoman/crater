@@ -6,7 +6,7 @@
   border-top: 1px solid var(--dh-color-border);
 }
 
-/* Bandcamp's own card parts on your collection (decisions §33). */
+/* Bandcamp's own card parts on your collection (decisions §34). */
 .crater-card-why {
   color: var(--dh-color-text);
   white-space: pre-line;

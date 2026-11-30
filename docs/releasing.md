@@ -28,6 +28,14 @@ Before the first upload, check that `crater@ninoman` in `src/manifest.ts` is the
 
 To try a build locally: `pnpm build:firefox && pnpm start:firefox`.
 
+## Dev extension ID
+
+Chrome gives an unpacked extension without a `key` an ID derived from its folder, so each worktree's `dist/` would load as a new extension with an empty database. `pnpm dev` and `pnpm build:dev` set `CRATER_DEV_KEY=1`, which adds the public key in `src/devKey.ts` to the Chrome manifest. Every dev build then has the ID `gdjifgkhimjnmlpbbinaheklhhdmmdla`; check it in `chrome://extensions`. `scripts/test-browser.sh` refuses a `dist/` without the key.
+
+The key is dev-only. `pnpm build`, `pnpm build:firefox`, `pnpm release:build` and the release workflow never set the flag: the Web Store assigns the release ID, and Firefox has its own Gecko ID. The private key lives at `~/.config/crater/dev-key.pem`, outside the repo; building doesn't need it.
+
+**Moving an existing database (once).** In the old build's popup, open the Data tab and export a full backup. Rebuild with `pnpm dev` or `pnpm build:dev`, reload the test browser, and import that backup in the new build's Data tab (Import replaces everything in the new build).
+
 ## One-time setup
 
 - **Actions permission.** In GitHub → Settings → Actions → General, enable *Allow GitHub Actions to create and approve pull requests*, or release-please can't open its PR.

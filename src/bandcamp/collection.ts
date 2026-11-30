@@ -98,7 +98,7 @@ export function toCollectionItems(raws: RawCollectionItem[]): CollectionItem[] {
 export function parseCollectionPage(json: unknown, source = 'collection_items'): CollectionPage {
   const data = assertNotApiError(validate(rawCollectionResponse, json, source), source);
   // Bandcamp's own grids leave out entries you hid, and so do we, except in the hidden list
-  // itself (decisions §32, §34).
+  // itself (decisions §33, §35).
   const shown =
     source === LIST_SOURCES.hidden ? data.items : data.items.filter((raw) => !raw.hidden);
   return {

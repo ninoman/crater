@@ -72,13 +72,13 @@ export interface ReleasePage {
 export interface CollectionOrderEntry {
   itemId: number;
   itemKey: ItemKey | null;
-  /** Bandcamp's card parts for the entry; absent on entries stored before decisions §33. */
+  /** Bandcamp's card parts for the entry; absent on entries stored before decisions §34. */
   card?: EntryCard;
-  /** When you bought or gave it; absent on entries stored before decisions §34. */
+  /** When you bought or gave it; absent on entries stored before decisions §35. */
   addedAt?: number | null;
 }
 
-/** What your own collection's card shows beyond the release (decisions §33). */
+/** What your own collection's card shows beyond the release (decisions §34). */
 export interface EntryCard {
   /** Your note on why you love it, or null. */
   why: string | null;
@@ -91,7 +91,7 @@ export interface EntryCard {
   downloadUrl: string | null;
   /** A private item's favourite track can't be changed. */
   isPrivate: boolean;
-  /** Set on a gift you gave: its id and who you gave it to (decisions §34). */
+  /** Set on a gift you gave: its id and who you gave it to (decisions §35). */
   gift: { id: number; to: string | null } | null;
 }
 
@@ -166,7 +166,7 @@ export interface Viewer {
 
 export type CollectionList = 'collection' | 'wishlist';
 
-/** Your own lists beside the collection: what you hid from it, and what you gave (decisions §34). */
+/** Your own lists beside the collection: what you hid from it, and what you gave (decisions §35). */
 export type OwnerList = 'hidden' | 'giftsGiven';
 
 /** Artists and labels are both band accounts; nothing marks a label (decisions §8). */

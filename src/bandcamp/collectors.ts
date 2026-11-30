@@ -1,5 +1,5 @@
 // Who else has a release, as "appears in N other collections" on your collection opens it:
-// reviewers with their notes first, then the rest as avatars (decisions §33).
+// reviewers with their notes first, then the rest as avatars (decisions §34).
 
 import type { FetchJson } from './collection';
 import { parseItemKey } from './keys';

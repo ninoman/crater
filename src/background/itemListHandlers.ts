@@ -96,7 +96,7 @@ async function entryItemId(db: CraterDb, fanId: number, itemKey: ItemKey): Promi
   );
 }
 
-/** A list's rows and the entries their cards come from (decisions §34). */
+/** A list's rows and the entries their cards come from (decisions §35). */
 async function listRows(
   db: CraterDb,
   fanId: number,

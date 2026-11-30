@@ -52,7 +52,7 @@ export async function listOwnedItems(
 }
 
 /**
- * Your hidden items or gifts given, in Bandcamp's order, one row per release (decisions §34).
+ * Your hidden items or gifts given, in Bandcamp's order, one row per release (decisions §35).
  * Items whose metadata we lack are left out.
  */
 export async function listEntryItems(
@@ -131,7 +131,7 @@ export async function pruneItemData(db: CraterDb, fanId: number): Promise<void> 
     'rw',
     [...ownershipTables(db), db.itemTags, db.collectionOrder],
     async () => {
-      // Gifts you gave aren't yours, but their tags stay while they're in your gifts list (§34).
+      // Gifts you gave aren't yours, but their tags stay while they're in your gifts list (§35).
       // Hidden releases keep theirs too, even when the hidden list failed to sync this time.
       const ownerLists = [
         ...(await getOwnerList(db, fanId, 'giftsGiven')),

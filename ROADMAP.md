@@ -225,9 +225,9 @@ Design: decisions §14.
 7. [x] CSV export of the wishlist, the collection and a For you list, from the popup (`shared/csv.ts`, `exportCsv.ts`).
 8. [ ] Try both tabs on live pages with Bandcamp's own JS running, and a collection of thousands (check the first render and the message size).
 9. [x] Keep your collection in the order you set on Bandcamp, and drag cards to reorder it, saved back to Bandcamp (decisions §29). Not yet tried on a live account.
-10. [x] Hide a release from your collection from its card, as Bandcamp's own "hide album" link does, since the takeover hid that link (decisions §32). Tried live 2026-11-30.
-11. [x] Collection cards keep everything Bandcamp's own card offers: featured or favourite track, your note and its editor, who else has it, download, hide (decisions §33).
-12. [x] Hidden items and gifts given as sub-tabs of the collection, each a full list with tags, and unhide (decisions §34).
+10. [x] Hide a release from your collection from its card, as Bandcamp's own "hide album" link does, since the takeover hid that link (decisions §33). Tried live 2026-11-30.
+11. [x] Collection cards keep everything Bandcamp's own card offers: featured or favourite track, your note and its editor, who else has it, download, hide (decisions §34).
+12. [x] Hidden items and gifts given as sub-tabs of the collection, each a full list with tags, and unhide (decisions §35).
 
 **Done when:** tags survive a re-sync and a purchase, and a CSV opens in a spreadsheet with its accents intact.
 
@@ -413,6 +413,15 @@ Design: decisions §23.
 3. [x] Off leaves the following, wishlist and collection tabs to Bandcamp.
 
 **Done when:** with tags off no tag UI shows anywhere and Bandcamp's own following, wishlist and collection tabs are back; turning tags on again shows every tag as before.
+
+---
+
+## Start previews past the intro (not MVP)
+
+**Goal:** a setting that starts recommendation previews a set percent into each track. Design: decisions §32.
+
+1. [x] `previewStartPercent` setting under *Previews*; wishlist and collection always play from the start.
+2. [x] Heard's half-a-track rule counts against the part that played.
 
 ---
 

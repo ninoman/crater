@@ -59,7 +59,7 @@ describe('editCollectionItem', () => {
 
 describe('SESSION_POST_REGEX', () => {
   // Naming each owner endpoint overflowed Chrome's 2KB compiled-regex limit, which drops the
-  // whole rule (decisions §33). Keep it one pattern.
+  // whole rule (decisions §34). Keep it one pattern.
   it('covers every owner endpoint with one pattern, and nothing outside bandcamp.com', () => {
     const regex = new RegExp(SESSION_POST_REGEX);
     expect(regex.test('https://bandcamp.com/api/collectionowner/1/hide_unhide_item')).toBe(true);

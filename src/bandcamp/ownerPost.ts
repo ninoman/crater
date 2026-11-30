@@ -1,5 +1,5 @@
 // The posts your own fan page makes about your collection (hide, edit), which carry a crumb from
-// that page inside their JSON body (decisions §32, §33).
+// that page inside their JSON body (decisions §33, §34).
 
 import type { FetchJson } from './collection';
 import { BandcampApiError } from './errors';

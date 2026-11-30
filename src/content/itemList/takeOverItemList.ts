@@ -12,7 +12,7 @@ const tagName = (list: ListConfig) => `crater-${list.noun}`;
 
 // Bandcamp's search box sits in the tab bar, away from the items, so `:has` ties it to them.
 // Ours searches the whole list; theirs only its own hidden pages. On the collection, our sub-tabs
-// stand in for Bandcamp's hidden items and gifts given too (decisions §34).
+// stand in for Bandcamp's hidden items and gifts given too (decisions §35).
 function pageCss(list: ListConfig): string {
   const { itemsNativeList, itemsExpand, ownerListParts } = FAN_PAGE_DOM;
   const taken = `body:has(.${takenClass(list)})`;

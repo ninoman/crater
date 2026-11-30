@@ -14,7 +14,7 @@ export interface CollectionNoteEditor {
   save: (note: CollectionNote) => Promise<boolean>;
 }
 
-/** Saves your note and favourite track on a release, as Bandcamp's card editor does (§33). */
+/** Saves your note and favourite track on a release, as Bandcamp's card editor does (§34). */
 export function useCollectionNote(
   itemKey: ItemKey,
   listed: EntryCard | null,

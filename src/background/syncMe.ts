@@ -80,7 +80,7 @@ async function syncCollection(
   fetchedSoFar: number,
 ): Promise<void> {
   const stored = await getCollectionOrder(deps.db, fanId);
-  // An order stored before cards were (decisions §33) needs one full read to fill them in.
+  // An order stored before cards were (decisions §34) needs one full read to fill them in.
   const lacksCards = stored?.some((entry) => entry.itemKey !== null && !entry.card) ?? true;
   const mode = lacksCards ? 'full' : requested;
   const { order } = await syncList(deps, fanId, 'collection', mode, fetchedSoFar);
@@ -89,7 +89,7 @@ async function syncCollection(
 }
 
 /**
- * Your hidden items or gifts given, read whole each sync: they're short (decisions §34). Hidden
+ * Your hidden items or gifts given, read whole each sync: they're short (decisions §35). Hidden
  * releases you bought stay yours, so they keep counting for recommendations and crate mates;
  * gifts you gave, hidden or not, never do.
  */

@@ -4,7 +4,7 @@ import type { Collectors } from '../shared/itemList';
 import { sendMessage } from '../shared/messages';
 import type { QueryView } from './useFollowingQuery';
 
-/** Who else has `itemKey`, fetched the first time `open` turns true, then kept (decisions §33). */
+/** Who else has `itemKey`, fetched the first time `open` turns true, then kept (decisions §34). */
 export function useCollectors(itemKey: ItemKey, open: boolean): QueryView<Collectors> | null {
   const [view, setView] = useState<QueryView<Collectors> | null>(null);
   const [asked, setAsked] = useState(false);

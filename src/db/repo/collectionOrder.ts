@@ -1,5 +1,5 @@
 // Your collection's order as Bandcamp keeps it (decisions §29), and your hidden and gifts given
-// lists beside it (decisions §34).
+// lists beside it (decisions §35).
 
 import type { CollectionOrderEntry, ItemKey, OwnerList } from '../../bandcamp';
 import type { CollectionNote } from '../../shared/itemList';

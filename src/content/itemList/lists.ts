@@ -46,7 +46,7 @@ export const COLLECTION: ListConfig = {
   label: 'your collection',
 };
 
-/** Beside the collection, in its tab: what you hid from it, and what you gave (decisions §34). */
+/** Beside the collection, in its tab: what you hid from it, and what you gave (decisions §35). */
 export const HIDDEN: ListConfig = {
   ...COLLECTION,
   source: 'hidden',

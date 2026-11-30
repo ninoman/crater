@@ -35,7 +35,7 @@ const LIST_ENDPOINTS: Record<CollectionList | OwnerList, string> = {
 
 /**
  * One page of a fan's collection or wishlist, or your hidden or gifts list, older than the given
- * token. Gifts given answers "missing key dupe_gift_ids" without that key (decisions §34).
+ * token. Gifts given answers "missing key dupe_gift_ids" without that key (decisions §35).
  */
 export function collectionListRequest(
   list: CollectionList | OwnerList,

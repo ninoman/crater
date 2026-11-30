@@ -1,5 +1,5 @@
 // Saving your note on a release and its favourite track, as the "Why do you love this album?"
-// editor on your own fan page does (decisions §33).
+// editor on your own fan page does (decisions §34).
 
 import type { FetchJson } from './collection';
 import { parseItemKey } from './keys';

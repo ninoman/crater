@@ -142,7 +142,7 @@ export interface MessageMap {
   reorderCollection: { request: { itemKeys: ItemKey[] }; response: CollectionReorderResult };
   /**
    * Hides a release from your collection on Bandcamp, as its "hide album" link does, or brings it
-   * back, then here (decisions §32, §34).
+   * back, then here (decisions §33, §35).
    */
   setCollectionHidden: {
     request: { itemKey: ItemKey; hidden: boolean };

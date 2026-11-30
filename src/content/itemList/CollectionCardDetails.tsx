@@ -15,8 +15,8 @@ export interface CollectionCardDetailsProps {
 
 /**
  * What Bandcamp's own collection card shows under the title: the featured or favourite track,
- * your note (or the question that opens its editor), and who else has it (decisions §33). A gift
- * you gave shows who it went to instead of a note (decisions §34).
+ * your note (or the question that opens its editor), and who else has it (decisions §34). A gift
+ * you gave shows who it went to instead of a note (decisions §35).
  */
 export function CollectionCardDetails({ item, card, saving, onSave }: CollectionCardDetailsProps) {
   const [editing, setEditing] = useState(false);

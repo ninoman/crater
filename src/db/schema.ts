@@ -209,7 +209,7 @@ export interface ReleaseSupportersRecord {
 export interface CollectionOrderRecord {
   fanId: number;
   entries: CollectionOrderEntry[];
-  /** Your hidden items and gifts given, in Bandcamp's order; absent before a sync reads them (§34). */
+  /** Your hidden items and gifts given, in Bandcamp's order; absent before a sync reads them (§35). */
   hidden?: CollectionOrderEntry[];
   giftsGiven?: CollectionOrderEntry[];
 }

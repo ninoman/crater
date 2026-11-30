@@ -52,7 +52,7 @@ export const ItemCard = memo(function ItemCard({
   const name = `${item.artist} – ${item.title}`;
   const handlers = itemTagHandlers(mutations, [item.itemKey], item.tagIds, onError);
   const note = useCollectionNote(item.itemKey, item.card, onError);
-  // Bandcamp's card parts show on your own lists, not the wishlist (decisions §33, §34).
+  // Bandcamp's card parts show on your own lists, not the wishlist (decisions §34, §35).
   const owned = source !== 'wishlist';
   const hideAction = source === 'hidden' ? 'unhide' : 'hide';
   const kind = parseItemKey(item.itemKey).type === 'a' ? 'album' : 'track';
@@ -109,7 +109,7 @@ export const ItemCard = memo(function ItemCard({
                 download
               </LinkButton>
             )}
-            {/* A gift is hidden with its gift ids, which we don't send (decisions §34). */}
+            {/* A gift is hidden with its gift ids, which we don't send (decisions §35). */}
             {onSetHidden && !note.card?.gift && (
               <Button
                 variant="quiet"

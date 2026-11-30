@@ -159,7 +159,7 @@ describe('setCollectionHidden', () => {
     });
     expect(await listed('collection')).toEqual(['a10']);
     expect(await listed('hidden')).toEqual(['t20']);
-    // Still yours: recommendations keep leaving it out (decisions §34).
+    // Still yours: recommendations keep leaving it out (decisions §35).
     expect(await ownedItemKeys(db, ME, 'collection')).toContain('t20');
   });
 
