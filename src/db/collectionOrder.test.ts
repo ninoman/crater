@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { CollectionOrderEntry, ItemKey } from '../bandcamp';
-import { mergeTopOfOrder, orderRanks, reorderEntries } from './collectionOrder';
+import type { CollectionOrderEntry, EntryCard, ItemKey } from '../bandcamp';
+import { mergeTopOfOrder, orderRanks, reorderEntries, withNote } from './collectionOrder';
 
 const e = (itemId: number, itemKey: ItemKey | null = `a${itemId}`): CollectionOrderEntry => ({
   itemId,
@@ -46,5 +46,44 @@ describe('orderRanks', () => {
         ['a1', 2],
       ]),
     );
+  });
+});
+
+describe('withNote', () => {
+  const card: EntryCard = {
+    why: 'old',
+    featuredTrack: { id: 1, title: 'One' },
+    favoriteIsCustom: false,
+    tracks: [
+      { id: 1, title: 'One' },
+      { id: 2, title: 'Two' },
+    ],
+    downloadUrl: null,
+    isPrivate: false,
+    gift: null,
+  };
+
+  it('saves the note and favourite on every entry of the release, and only there', () => {
+    const entries: CollectionOrderEntry[] = [
+      { itemId: 1, itemKey: 'a1', card },
+      { itemId: 2, itemKey: 'a2', card },
+      { itemId: 3, itemKey: 'a1', card },
+    ];
+
+    const saved = withNote(entries, 'a1', { why: 'new', favoriteTrackId: 2 });
+
+    expect(saved.map((entry) => entry.card?.why)).toEqual(['new', 'old', 'new']);
+    expect(saved[0]?.card).toMatchObject({
+      featuredTrack: { id: 2, title: 'Two' },
+      favoriteIsCustom: true,
+    });
+  });
+
+  it('clears the note, and keeps Bandcamp’s featured track when none is picked', () => {
+    const [entry] = withNote([{ itemId: 1, itemKey: 'a1', card }], 'a1', {
+      why: '',
+      favoriteTrackId: null,
+    });
+    expect(entry?.card).toMatchObject({ why: null, featuredTrack: { id: 1 } });
   });
 });

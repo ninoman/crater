@@ -86,3 +86,36 @@ label.dh-setting__label {
 .dh-toggle__input:checked::after {
   transform: translateX(calc(var(--dh-toggle-width) - var(--dh-toggle-height)));
 }
+
+.dh-textarea {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dh-textarea__control {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--dh-space-1) var(--dh-space-2);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius-sm);
+  background: var(--dh-color-bg);
+  font: inherit;
+  font-size: var(--dh-text-xs);
+  color: var(--dh-color-text);
+  resize: vertical;
+}
+
+.dh-textarea__control[aria-invalid='true'] {
+  border-color: var(--dh-color-danger);
+}
+
+.dh-textarea__count {
+  font-size: var(--dh-text-xs);
+  color: var(--dh-color-muted);
+  text-align: right;
+}
+
+.dh-textarea__count[data-over] {
+  color: var(--dh-color-danger);
+}

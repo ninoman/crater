@@ -20,6 +20,8 @@ export interface ListConfig {
   countOf: (status: Extract<SyncStatus, { state: 'known' }>) => number;
   /** Names the filter bar, the grid and the page's own tag for this list. */
   label: string;
+  /** What an empty list says, when it needs no sync status to explain it. */
+  empty?: string;
 }
 
 export const WISHLIST: ListConfig = {
@@ -42,4 +44,21 @@ export const COLLECTION: ListConfig = {
   step: 'collection',
   countOf: (status) => status.owned,
   label: 'your collection',
+};
+
+/** Beside the collection, in its tab: what you hid from it, and what you gave (decisions §35). */
+export const HIDDEN: ListConfig = {
+  ...COLLECTION,
+  source: 'hidden',
+  noun: 'hidden items',
+  label: 'your hidden items',
+  empty: 'Nothing hidden. Releases you hide from your collection show up here.',
+};
+
+export const GIFTS_GIVEN: ListConfig = {
+  ...COLLECTION,
+  source: 'giftsGiven',
+  noun: 'gifts given',
+  label: 'gifts you gave',
+  empty: 'No gifts given yet. Releases you buy for someone else show up here.',
 };

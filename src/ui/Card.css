@@ -1,6 +1,7 @@
+/* Bandcamp's collection cards are 230px wide: five to a row on its 1234px grid. */
 .dh-card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: var(--dh-space-5) var(--dh-space-4);
   margin: 0;
   padding: var(--dh-space-4) 0;
@@ -50,6 +51,23 @@
 
 .dh-card__badges {
   margin-top: var(--dh-space-1);
+}
+
+.dh-card__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-1);
+  margin-top: var(--dh-space-2);
+  font-size: var(--dh-text-xs);
+  color: var(--dh-color-muted);
+  overflow-wrap: anywhere;
+}
+
+.dh-card__actions {
+  display: flex;
+  gap: var(--dh-space-3);
+  margin-top: var(--dh-space-2);
+  font-size: var(--dh-text-xs);
 }
 
 /* The gap a dragged card leaves, styled like jQuery UI's placeholder on Bandcamp's own grid. */

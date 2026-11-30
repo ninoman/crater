@@ -1257,3 +1257,82 @@ Decided and built 2026-11-28. Code: `shared/settings.ts` (`previewStartPercent`)
 - **Recommendations only.** For you, Crate mates, Follows and Also bought pass `skipIntro`. Your wishlist and collection tabs play from the start: that's music you already chose, and you may want to hear it all.
 - **Read per release.** The player reads the setting when a release opens, so a save applies from the next preview, not to the track already playing.
 - **Heard (§22) counts against what played.** The half-a-track rule measures half of what's left after the start point, so a short single started at 80% can still be marked heard. The 30-second rule is unchanged.
+
+
+## 33. Hiding releases from your collection
+
+Decided and built 2026-11-29; tried live 2026-11-30. Code: `bandcamp/collectionHide.ts`, `ownerPost.ts`, `requests.ts` (`hideCollectionItemRequest`), `hooks/useCollectionHide.ts`, `background/itemListHandlers.ts` (`setCollectionHidden`), `content/itemList/ItemCard.tsx`. Hidden releases now stay yours and get a list of their own, with unhide: §35 replaces the parts below marked *superseded*.
+
+### Why
+
+The collection takeover (§24) hides Bandcamp's own cards, and with them each card's "hide album" / "hide track" link (`.bottom-owner-controls .hide-item a`). Users with Crater on couldn't hide anything. Not to be confused with Crater's own *Hide* on recommendations (§22), which never touches Bandcamp.
+
+### How Bandcamp does it
+
+Read 2026-11-29 from its public scripts (`collection_owner-*.js`, `hideUnhideItem`; `global_foot2-*.js`, `Crumb.ajax`):
+
+- `POST https://bandcamp.com/api/collectionowner/1/hide_unhide_item`, JSON: `{fan_id, item_type, item_id, action: "hide", collection_index: null, crumb}`. `Crumb.ajax` with JSON puts the crumb inside the body; it comes from the fan page's `data-crumbs` under the endpoint's path (present in `me-fan-page.html`).
+- `item_id` is the entry's id, the same one the reorder sends (§29). Gifts add `gift_ids`; we don't hide gifts.
+- Success answers `ok: true`. An expired crumb answers `{error: "invalid_crumb", crumb}` and is retried twice with the new one.
+
+### What we do
+
+- **A "hide" button on each collection card** (not the wishlist), labelled "Hide *artist – title* from your collection". The card goes at once; the worker reads your fan page signed in for the crumb, posts, and on `ok` records the move here. A failure puts the card back and says why. No confirm, like Bandcamp's link. *Superseded by §35:* it no longer drops the release from your collection here, and unhide is ours now.
+- **`item_type`** is `album` or `track` from the itemKey. **Unverified:** what Bandcamp expects for a physical package purchase.
+- **`item_id`** comes from the stored collection order, else the release id (the same for albums and tracks, §29).
+- **The collection skips hidden entries.** `collection_items` items carry `hidden` (null in every fixture; Bandcamp sets 1). `parseCollectionPage` drops entries with it set from both items and order, as Bandcamp's own grid does, but still pages on from their tokens. **Unverified:** whether the owner's `collection_items` returns hidden entries at all. The hidden list keeps them (§35).
+- **Session Origin rule** (§28) covers the endpoint too, with `X-Requested-With` like the others.
+- *Superseded by §35:* tags on a hidden release stay, since it stays yours.
+
+
+## 34. Collection cards keep Bandcamp's card parts
+
+Decided and built 2026-11-30. Code: `bandcamp/collection.ts` (`toEntryCard`), `collectionEdit.ts`, `collectors.ts`, `ownerPost.ts`, `background/itemListHandlers.ts` (`editCollectionNote`, `getCollectors`), `db/collectionOrder.ts` (`withNote`), `hooks/useCollectionNote.ts`, `hooks/useCollectors.ts`, `content/itemList/CollectionCardDetails.tsx`, `NoteEditor.tsx`, `CollectorsList.tsx`, `ui/TextArea.tsx`. Tried live for display, the editor and the collectors list; **saving a note not yet tried on a live account**.
+
+### Why
+
+The collection takeover (§24) hides Bandcamp's own cards, and with them everything they offer beyond the release: the download link, your note ("Why do you love this album?") with its favourite-track picker, the featured track, and "appears in N other collections". Users lost those by turning Crater on. We rebuild each part in our card rather than show Bandcamp's markup, so tags, filters and selection keep working.
+
+### How Bandcamp does it
+
+Read 2026-11-30 from `collection_items` answers on your own page and `collection_owner-*.js`:
+
+- **The owner's `collection_items`** carries per item `why`, `featured_track`, `featured_track_title`, `featured_track_is_custom`, `is_private`, `sale_item_type` and `sale_item_id`, plus per page `redownload_urls` keyed by `sale_item_type + sale_item_id` (`p409037027`) and full album `tracklists` keyed by `a<id>`.
+- **Saving a note:** `POST /api/collectionowner/1/edit_collection_item`, JSON `{fan_id, item_id, item_type: "a"|"t", why, favtrack_item_id?, crumb}`, the crumb from `data-crumbs` under that path. `ok: true` on success; an expired crumb is retried twice like the hide (§33). Notes over 500 characters are refused (`MAX_WHY_LENGTH`).
+- **Who else has it:** `tralbumcollectors/2/reviews` and `/thumbs` (§1), first page.
+
+### What we do
+
+- **The card's parts are stored with the collection order** (`CollectionOrderEntry.card`), not on `items`: they're yours alone. A stored order without cards forces one full collection read so existing users get them.
+- **Under the title:** "track" on a track (shown on hover, like Bandcamp's), or "featured track / favorite track: …" on an album with more than one track; your note with "edit", or the "Why do you love this …?" link; "appears in N other collections", which opens up to 3 reviewers with their notes and up to 20 avatars, leaving you out.
+- **The editor:** the favourite-track picker (albums with more than one track, not private; a blank choice keeps Bandcamp's), a 500-character counter, Save (only once something changed) and Cancel. On `ok` the stored card is updated, so a reload shows the note.
+- **Actions:** "download" (a link, new tab) when Bandcamp gave a download URL, and "hide album/track" (§33).
+- **Session Origin rule** (§28): its `regexFilter` names the owner endpoints by one pattern, `api/collectionowner/1/[a-z_]+`. Naming hide and edit separately overflowed Chrome's 2KB compiled-regex limit; Chrome then drops the whole rule, and every signed-in post (wishlist, cart, reorder, hide) failed with "Rule with id 1 was skipped". Check `chrome.declarativeNetRequest.isRegexSupported` before widening it.
+- **Grid and hover** match Bandcamp's collection: 230 px cards, five to a row on its 1234 px grid, and a dotted frame on hover or focus.
+
+
+## 35. Hidden items and gifts given as sub-tabs of the collection
+
+Decided and built 2026-11-30. Code: `bandcamp/collection.ts`, `requests.ts` (`collectionListRequest`), `background/syncMe.ts` (`syncOwnerList`), `db/repo/collectionOrder.ts` (`getOwnerList`, `putOwnerList`, `moveHiddenEntries`), `db/repo/itemLists.ts` (`listEntryItems`, `pruneItemData`), `background/itemListHandlers.ts` (`listItems`, `setCollectionHidden`), `hooks/useCollectionHide.ts`, `content/itemList/ItemListApp.tsx`, `lists.ts`, `takeOverItemList.ts`. Tried live; unhide tried only with the request blocked.
+
+### Why
+
+Bandcamp's "gifts given" and "hidden items" links open its own paged sections below the items. Under our full list they opened tens of thousands of pixels down, and their cards had none of Crater's tools: no tags, no selection, no filters.
+
+### How Bandcamp does it
+
+Read 2026-11-30 from `fan_2017-*.js` (`getItems`) and live answers:
+
+- **`POST /api/fancollection/1/hidden_items`** and **`/gifts_given_items`**, the same body and item shape as `collection_items`. Gifts given answers "missing key dupe_gift_ids" without `dupe_gift_ids` (we send `[]`). Paging past a gift sends `older_than_is_gift: true`.
+- **Gift items** carry `gift_id` and `gift_recipient_name`; they have no download link.
+- **Hidden items** carry `hidden: 1` and can include hidden gifts. The fan page's `hidden_data` and `gifts_given_data` give the counts.
+- **Unhide** is the hide post (§33) with `action: "unhide"`. Hiding a gift sends `gift_ids` too.
+
+### What we do
+
+- **Sub-tabs in the collection tab:** "visible N · hidden items N · gifts given N" (Radix tabs). Each is a full Crater list: search, tag filters, selection, bulk tagging, preview, card parts (§34). Only "visible" stands in for Bandcamp's list and can be reordered. Bandcamp's own links and sections are hidden while ours stand in.
+- **Sync:** after the collection, both lists are read whole on every sync (they're short), stored beside the order (`collectionOrder.hidden`, `.giftsGiven`; no schema version, the fields aren't indexed). A failure leaves them as they were and doesn't fail the sync.
+- **Hidden releases stay yours:** they keep their `collection` ownership row, so recommendations still leave them out and crate mates still count them. The visible list leaves them out by the stored hidden list. Hidden gifts don't count as yours.
+- **Gifts you gave aren't yours:** no ownership row, so they count for nothing in scoring. Their items are stored for the cards, and their tags survive the full sync's prune while they're in the list. Cards say "gift to *name*" and "given *date*", with no note and no hide.
+- **Hide and unhide** move the card between the two lists and update both counts at once, before Bandcamp answers (`withMoves`); a refusal moves it back and says why. On `ok` the worker moves the stored entries to the top of the other list (`moveHiddenEntries`), and the next sync reads Bandcamp's own order.
+- **Not done:** hiding or unhiding a gift (needs its `gift_ids`).

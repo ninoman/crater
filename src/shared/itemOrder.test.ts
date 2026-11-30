@@ -12,6 +12,8 @@ const item = (itemKey: ListedItem['itemKey']): ListedItem => ({
   addedAt: null,
   tagIds: [],
   crateMateOwners: 0,
+  otherOwners: null,
+  card: null,
 });
 
 describe('applyOrder', () => {

@@ -8,6 +8,7 @@ import {
   CraterDb,
   getCollectionOrder,
   getItemTags,
+  getOwnerList,
   getMe,
   ownedItemKeys,
   saveViewer,
@@ -34,23 +35,41 @@ function rawAlbum(id: number, position: number) {
   };
 }
 
-/** Serves collection and wishlist pages from in-memory lists, newest first. */
-function fakeBandcamp(lists: { collection: number[]; wishlist: number[] | 'hidden' }) {
+const LISTS = {
+  collection_items: 'collection',
+  wishlist_items: 'wishlist',
+  hidden_items: 'hidden',
+  gifts_given_items: 'giftsGiven',
+} as const;
+
+/**
+ * Serves collection, wishlist, hidden and gifts pages from in-memory lists, newest first. Gifts
+ * carry a gift id, as Bandcamp's do.
+ */
+function fakeBandcamp(lists: {
+  collection: number[];
+  wishlist: number[] | 'hidden';
+  hidden?: number[];
+  giftsGiven?: number[];
+}) {
   const requests: string[] = [];
   const fetchJson = async ({ url, init }: BandcampRequest) => {
     if (url.includes('following_'))
       return { followeers: [], more_available: false, last_token: null };
-    const list = url.endsWith('wishlist_items') ? 'wishlist' : 'collection';
+    const list = LISTS[url.split('/').at(-1) as keyof typeof LISTS];
     const body = JSON.parse(init.body as string) as { older_than_token: string; count: number };
     const token = body.older_than_token.startsWith('at:') ? body.older_than_token : 'start';
     requests.push(`${list}:${token}`);
-    const ids = lists[list];
+    const ids = lists[list] ?? [];
     if (ids === 'hidden') return { error: true };
     const offset = token === 'start' ? 0 : Number(token.slice(3));
     const page = ids.slice(offset, offset + body.count);
     const end = offset + page.length;
     return {
-      items: page.map((id, i) => rawAlbum(id, offset + i + 1)),
+      items: page.map((id, i) => ({
+        ...rawAlbum(id, offset + i + 1),
+        gift_id: list === 'giftsGiven' ? id * 10 : null,
+      })),
       more_available: end < ids.length,
       // Like Bandcamp, last_token lags behind the end of a page (it points at item 20).
       last_token: page.length ? `at:${offset + 1}` : null,
@@ -121,7 +140,13 @@ describe('syncMe', () => {
 
     expect(added).toEqual(['a9']);
     expect(await ownedItemKeys(db, FAN, 'collection')).toContain('a9');
-    expect(bandcamp.requests).toEqual(['wishlist:start', 'collection:start', 'collection:at:2']);
+    expect(bandcamp.requests).toEqual([
+      'wishlist:start',
+      'collection:start',
+      'collection:at:2',
+      'hidden:start',
+      'giftsGiven:start',
+    ]);
   });
 
   it('stores the collection in Bandcamp’s order on a full sync', async () => {
@@ -157,7 +182,13 @@ describe('syncMe', () => {
       'a5',
       'a6',
     ]);
-    expect(bandcamp.requests).toEqual(['wishlist:start', 'collection:start', 'collection:at:2']);
+    expect(bandcamp.requests).toEqual([
+      'wishlist:start',
+      'collection:start',
+      'collection:at:2',
+      'hidden:start',
+      'giftsGiven:start',
+    ]);
   });
 
   it('syncs the collection in full when its order isn’t stored yet', async () => {
@@ -171,13 +202,73 @@ describe('syncMe', () => {
 
     await syncMe(deps(bandcamp.fetchJson), me, 'incremental');
 
-    expect(bandcamp.requests).toEqual(['wishlist:start', 'collection:start', 'collection:at:2']);
+    expect(bandcamp.requests).toEqual([
+      'wishlist:start',
+      'collection:start',
+      'collection:at:2',
+      'hidden:start',
+      'giftsGiven:start',
+    ]);
     expect((await getCollectionOrder(db, FAN))?.map((entry) => entry.itemKey)).toEqual([
       'a1',
       'a2',
       'a3',
       'a4',
     ]);
+  });
+
+  it('stores your hidden items, still yours, and your gifts, not yours', async () => {
+    const bandcamp = fakeBandcamp({
+      collection: [1, 2],
+      wishlist: [],
+      hidden: [3, 4, 5],
+      giftsGiven: [6],
+    });
+
+    await syncMe(deps(bandcamp.fetchJson), me, 'full');
+
+    expect((await getOwnerList(db, FAN, 'hidden')).map((entry) => entry.itemKey)).toEqual([
+      'a3',
+      'a4',
+      'a5',
+    ]);
+    const [gift] = await getOwnerList(db, FAN, 'giftsGiven');
+    expect(gift?.card?.gift).toEqual({ id: 60, to: null });
+    expect(await ownedItemKeys(db, FAN, 'collection')).toEqual(
+      new Set(['a1', 'a2', 'a3', 'a4', 'a5']),
+    );
+    expect(await db.items.get('a6')).toBeDefined();
+    // Pages of two: the hidden list needed a second request.
+    expect(bandcamp.requests).toContain('hidden:at:2');
+  });
+
+  it('keeps a gift’s tags through a full sync while it’s in your gifts list', async () => {
+    const bandcamp = fakeBandcamp({ collection: [], wishlist: [], giftsGiven: [6] });
+    await syncMe(deps(bandcamp.fetchJson), me, 'full');
+    const tag = await createTag(db, 'presents');
+    if (!tag.ok) throw new Error(tag.reason);
+    await assignItemTag(db, tag.tag.id, ['a6'], 'add');
+
+    await syncMe(deps(bandcamp.fetchJson), me, 'full');
+
+    expect((await db.itemTags.get('a6'))?.tagIds).toEqual([tag.tag.id]);
+  });
+
+  it('reads the collection in full once when its order has no cards yet', async () => {
+    await syncMe(deps(fakeBandcamp({ collection: [1, 2, 3], wishlist: [] }).fetchJson), me, 'full');
+    const order = (await getCollectionOrder(db, FAN)) ?? [];
+    await db.collectionOrder.update(FAN, {
+      entries: order.map(({ itemId, itemKey }) => ({ itemId, itemKey })),
+    });
+    const bandcamp = fakeBandcamp({ collection: [1, 2, 3], wishlist: [] });
+
+    await syncMe(deps(bandcamp.fetchJson), me, 'incremental');
+
+    expect(bandcamp.requests.filter((request) => request.startsWith('collection'))).toEqual([
+      'collection:start',
+      'collection:at:2',
+    ]);
+    expect((await getCollectionOrder(db, FAN))?.every((entry) => entry.card)).toBe(true);
   });
 
   it('drops wishlist items that were removed, on a full sync', async () => {
@@ -209,6 +300,22 @@ describe('syncMe', () => {
     await syncMe(deps(fakeBandcamp({ collection: [], wishlist: 'hidden' }).fetchJson), me, 'full');
 
     expect(await getItemTags(db, FAN, 'a10')).toEqual([created.tag.id]);
+  });
+
+  it('keeps tags on hidden releases when the hidden list fails to sync', async () => {
+    const full = fakeBandcamp({ collection: [1], wishlist: [], hidden: [3] });
+    await syncMe(deps(full.fetchJson), me, 'full');
+    const created = await createTag(db, 'dub');
+    if (!created.ok) throw new Error(created.reason);
+    await assignItemTag(db, created.tag.id, ['a3'], 'add');
+
+    const failing: SyncDeps['fetchJson'] = async (request) => {
+      if (request.url.endsWith('hidden_items')) throw new Error('network');
+      return full.fetchJson(request);
+    };
+    await syncMe(deps(failing), me, 'full');
+
+    expect(await db.itemTags.get('a3')).toMatchObject({ tagIds: [created.tag.id] });
   });
 
   it('moves a bought wishlist item to the collection', async () => {
