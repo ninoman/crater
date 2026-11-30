@@ -17,13 +17,20 @@ import {
   closeReleaseTab,
   ensureScannerAlarm,
   kickScanner,
+  onStackRead,
   queueFollowReleases,
   SCANNER_ALARM,
   seedFromSync,
 } from './scanner';
 import { chromeScannerStore } from './scanner/state';
+import { onStackJobDone } from './stacks';
 
 listenForMessages(handlers);
+onStackRead((stackId, release) => {
+  onStackJobDone(stackId, release).catch((error: unknown) =>
+    console.warn('crater: could not re-score stacks', error),
+  );
+});
 // A sync may bring new follows, whose releases are then read (decisions §23).
 onSynced(async (result) => {
   await seedFromSync(result);

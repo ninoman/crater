@@ -23,6 +23,7 @@ let gifts: ListedItem[];
 let status: SyncStatus;
 let stored: Record<string, unknown>;
 const assigned: unknown[] = [];
+const stackEdits: { type: string; payload: unknown }[] = [];
 const reorders: unknown[] = [];
 const hides: unknown[] = [];
 const notes: unknown[] = [];
@@ -72,6 +73,16 @@ function answer(message: { type: string; payload: Record<string, unknown> }): un
     case 'reorderCollection':
       reorders.push(message.payload);
       return { status: 'done' };
+    case 'listStacks':
+      return [];
+    case 'createStack':
+      stackEdits.push(message);
+      return { id: 5, name: 'Artist 3', kind: 'own' };
+    case 'openTagStack':
+      stackEdits.push(message);
+      return { id: 6, name: 'techno', kind: 'tag', tagId: message.payload.tagId };
+    case 'readStack':
+      return null;
     case 'editCollectionNote':
       notes.push(message.payload);
       return { status: 'done' };
@@ -99,6 +110,7 @@ beforeEach(() => {
   stored = {};
   assigned.length = 0;
   reorders.length = 0;
+  stackEdits.length = 0;
   hides.length = 0;
   notes.length = 0;
   hideAnswer = { status: 'done' };
@@ -108,8 +120,10 @@ beforeEach(() => {
         get: async (key: string) => (key in stored ? { [key]: stored[key] } : {}),
         set: async (values: Record<string, unknown>) => void Object.assign(stored, values),
       },
+      onChanged: { addListener: () => {}, removeListener: () => {} },
     },
     runtime: {
+      onMessage: { addListener: () => {}, removeListener: () => {} },
       sendMessage: async (message: { type: string; payload: Record<string, unknown> }) => {
         try {
           return { ok: true, data: answer(message) };
@@ -242,6 +256,34 @@ describe('the wishlist tab', () => {
     await act(async () => boxes[1]?.click());
 
     expect(root(doc)?.querySelector('.dh-bulk-bar')?.textContent).toContain('2 selected');
+  });
+
+  it('adds the checked releases to a new stack and opens the Stack sidebar', async () => {
+    const doc = fanPage();
+    await openTab(doc);
+    const box = cards(doc)[0]?.querySelector('button[role="checkbox"]') as HTMLButtonElement;
+    await act(async () => box.click());
+    const trigger = buttonNamed(doc, 'Add to stack ▾');
+    await act(async () => {
+      trigger?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    const items = [...(root(doc)?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    await act(async () => items.find((item) => item.textContent === 'New stack')?.click());
+    expect(stackEdits).toEqual([{ type: 'createStack', payload: { itemKeys: ['a3'] } }]);
+    expect(stored).toMatchObject({ activeStack: 5, profileSidebarOpen: true });
+  });
+
+  it('opens a single filtered tag as a stack', async () => {
+    const doc = fanPage();
+    await openTab(doc);
+    expect(buttonNamed(doc, 'Open as stack')).toBeUndefined();
+    const techno = [...(root(doc)?.querySelectorAll('button[aria-pressed]') ?? [])].find(
+      (button) => button.textContent === 'techno' && button.closest('.dh-tag-bar__tags'),
+    ) as HTMLButtonElement | undefined;
+    await act(async () => techno?.click());
+    await act(async () => buttonNamed(doc, 'Open as stack')?.click());
+    expect(stackEdits).toEqual([{ type: 'openTagStack', payload: { tagId: 2 } }]);
+    expect(stored).toMatchObject({ activeStack: 6, profileSidebarOpen: true });
   });
 
   it('docks the open preview at the bottom of the window, not under its card', async () => {

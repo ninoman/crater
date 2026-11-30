@@ -12,8 +12,8 @@ export interface ConfirmDialogProps {
   onConfirm: () => void;
   /** Disables both buttons while the action runs. */
   busy?: boolean;
-  /** The element that opens the dialog, e.g. a Button. */
-  trigger: ReactNode;
+  /** The element that opens the dialog, e.g. a Button. Left out when `open` is set from elsewhere, e.g. a menu. */
+  trigger?: ReactNode;
 }
 
 /** A modal (Radix) asking to confirm a destructive action, portalled into our own root. */
@@ -30,7 +30,7 @@ export function ConfirmDialog({
   const container = usePortalContainer();
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
-      <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger>
+      {trigger && <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger>}
       <RadixDialog.Portal container={container}>
         <RadixDialog.Overlay className="dh-dialog__overlay" />
         <RadixDialog.Content className="dh-dialog">

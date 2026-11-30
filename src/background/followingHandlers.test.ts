@@ -11,7 +11,7 @@ let h: FollowingHandlers;
 beforeEach(async () => {
   db = new CraterDb(`test-${crypto.randomUUID()}`);
   await db.open();
-  h = followingHandlers(db);
+  h = followingHandlers(db, async () => {});
   await putFollowing(db, [
     { kind: 'band', id: 1, name: 'A', url: 'a', imageId: null, location: null, followedAt: 1 },
     { kind: 'band', id: 2, name: 'B', url: 'b', imageId: null, location: null, followedAt: 2 },

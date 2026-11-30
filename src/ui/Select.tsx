@@ -3,6 +3,8 @@ import { useId } from 'react';
 export interface SelectOption<Value extends string> {
   value: Value;
   label: string;
+  /** Options sharing a group are listed under its name, in the order groups first appear. */
+  group?: string;
 }
 
 export interface SelectProps<Value extends string> {
@@ -32,12 +34,36 @@ export function Select<Value extends string>({
         value={value}
         onChange={(event) => onChange(event.target.value as Value)}
       >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
+        {groupsOf(options).map(([group, grouped]) =>
+          group === undefined ? (
+            grouped.map(optionOf)
+          ) : (
+            <optgroup key={group} label={group}>
+              {grouped.map(optionOf)}
+            </optgroup>
+          ),
+        )}
       </select>
     </span>
   );
+}
+
+function optionOf<Value extends string>(option: SelectOption<Value>) {
+  return (
+    <option key={option.value} value={option.value}>
+      {option.label}
+    </option>
+  );
+}
+
+function groupsOf<Value extends string>(
+  options: readonly SelectOption<Value>[],
+): [string | undefined, SelectOption<Value>[]][] {
+  const groups = new Map<string | undefined, SelectOption<Value>[]>();
+  for (const option of options) {
+    const list = groups.get(option.group) ?? [];
+    list.push(option);
+    groups.set(option.group, list);
+  }
+  return [...groups];
 }

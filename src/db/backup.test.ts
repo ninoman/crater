@@ -295,6 +295,33 @@ describe('a v17 backup', () => {
   });
 });
 
+describe('a v22 backup', () => {
+  it('imports without the stacks table v23 added', async () => {
+    await seed(db);
+    await db.stacks.put({
+      id: 1,
+      kind: 'own',
+      name: 'Dub',
+      items: [],
+      mode: 'common-ground',
+      muted: [],
+      openedAt: 1,
+      updatedAt: 1,
+    });
+    const { file } = await exportDatabase(db);
+    const json = JSON.parse(await jsonText(file));
+    json.data.databaseVersion = 22;
+    json.data.tables = json.data.tables.filter((t: { name: string }) => t.name !== 'stacks');
+    json.data.data = json.data.data.filter((t: { tableName: string }) => t.tableName !== 'stacks');
+    await clearAllData(db);
+
+    await importDatabase(db, new Blob([JSON.stringify(json)]), memorySnapshot().store, noPhase);
+
+    expect(await db.tags.count()).toBe(1);
+    expect(await db.stacks.count()).toBe(0);
+  });
+});
+
 describe('refused files', () => {
   it('refuses a newer schema version and keeps the data', async () => {
     await seed(db);

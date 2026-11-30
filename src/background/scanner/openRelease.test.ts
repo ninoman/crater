@@ -2,7 +2,8 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureText } from '../../../tests/fixtures';
 import { parseReleasePage, type ReleasePageItem } from '../../bandcamp';
-import { closeReleaseTab, openRelease } from './index';
+import { db } from '../../db';
+import { closeReleaseTab, openRelease, readStack } from './index';
 import { releasesInTabs } from './releaseTabs';
 import { watchedReleases } from './watched';
 
@@ -16,8 +17,10 @@ const release = (n: number): ReleasePageItem => ({
   url: `https://artist.bandcamp.com/album/r${n}`,
 });
 
-beforeEach(() => {
+beforeEach(async () => {
+  await db.queue.clear();
   const session = new Map<string, unknown>();
+  const local = new Map<string, unknown>();
   // A real storage call yields to other messages, so reads must not resolve instantly.
   const tick = () => new Promise((resolve) => setTimeout(resolve, 1));
   vi.stubGlobal('chrome', {
@@ -31,6 +34,12 @@ beforeEach(() => {
         set: async (items: Record<string, unknown>) => {
           await tick();
           for (const [key, value] of Object.entries(items)) session.set(key, value);
+        },
+      },
+      local: {
+        get: async (key: string) => (local.has(key) ? { [key]: local.get(key) } : {}),
+        set: async (items: Record<string, unknown>) => {
+          for (const [key, value] of Object.entries(items)) local.set(key, value);
         },
       },
     },
@@ -54,5 +63,22 @@ describe('overlapping release tabs', () => {
 
     expect(await releasesInTabs()).toEqual(['a2']);
     expect(await watchedReleases()).toEqual(['a2']);
+  });
+});
+
+describe('a stack and release tabs', () => {
+  it("keeps a stack's jobs when the tab showing one of its releases closes", async () => {
+    await readStack(7, [release(1), release(2)]);
+    await openRelease(release(1), 1);
+    await openRelease(release(3), 2);
+
+    await closeReleaseTab(1);
+    await closeReleaseTab(2);
+
+    const left = await db.queue.toArray();
+    expect(left.map((job) => [job.target, job.stack])).toEqual([
+      ['a1', 7],
+      ['a2', 7],
+    ]);
   });
 });

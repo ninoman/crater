@@ -30,7 +30,7 @@ import type {
 } from './following';
 import type { PageBadge, ReleaseRef } from './pageBadges';
 import type { ReleaseCrateMatesResult } from './releaseCrateMates';
-import type { ScannerStatus, ScanProgress } from './scan';
+import type { ScannerStatus, ScanProgress, StackReadStatus } from './scan';
 import type { SyncStatus } from './sync';
 import type { CrateMatesResult, CrateMateStanding } from './crateMates';
 import type {
@@ -43,6 +43,7 @@ import type {
 } from './itemList';
 import type { CrateMatesLatestResult } from './crateMatesLatest';
 import type { FollowsDigestResult, FollowsDigestVisit } from './followsDigest';
+import type { StackMode, StackPicksResult, StackSummary } from './stacks';
 
 type NoPayload = Record<string, never>;
 
@@ -223,6 +224,31 @@ export interface MessageMap {
   followsDigestOpened: { request: NoPayload; response: FollowsDigestVisit };
   /** Hides an account's releases from the digest and notifications, or brings them back. */
   setFollowMute: { request: { bandId: number; muted: boolean }; response: null };
+  // Stacks (decisions §36). Edits answer false when the stack is gone or refuses the edit.
+  /** A stack's picks in its mode. Null when the stack, or its tag, is gone. */
+  getStackPicks: { request: { stackId: number }; response: StackPicksResult | null };
+  /** Your stacks (fresh newest first, then stale), then tag stacks that have been opened. */
+  listStacks: { request: NoPayload; response: StackSummary[] };
+  /** A new own stack. No name takes the first release's artist. */
+  createStack: { request: { itemKeys: ItemKey[]; name?: string }; response: StackSummary };
+  addStackItem: { request: { stackId: number; itemKey: ItemKey }; response: boolean };
+  removeStackItem: { request: { stackId: number; itemKey: ItemKey }; response: boolean };
+  /** An own stack with the same releases, named "<name> copy". Works on tag stacks too. */
+  duplicateStack: { request: { stackId: number }; response: StackSummary | null };
+  renameStack: { request: { stackId: number; name: string }; response: boolean };
+  deleteStack: { request: { stackId: number }; response: null };
+  /** "Not for this stack": hides a pick in this stack only. */
+  setStackMuted: {
+    request: { stackId: number; matchKey: ItemKey; muted: boolean };
+    response: boolean;
+  };
+  setStackMode: { request: { stackId: number; mode: StackMode }; response: boolean };
+  /** The stack was shown: keeps it from sinking in the picker. */
+  markStackOpened: { request: { stackId: number }; response: boolean };
+  /** The tag's stack, made on first open. Null when the tag is gone. */
+  openTagStack: { request: { tagId: number }; response: StackSummary | null };
+  /** "Read these": reads the stack's unread releases within the caps. Null when it's gone. */
+  readStack: { request: { stackId: number }; response: StackReadStatus | null };
 }
 
 export type MessageType = keyof MessageMap;
@@ -279,6 +305,8 @@ export interface EventMap {
   releaseCrateMates: ReleaseCrateMatesResult;
   /** New leaderboards are stored. The tab asks for them, so a board isn't sent to every fan page. */
   crateMatesRecomputed: NoPayload;
+  /** A reading stack was re-scored as its buyers came in. Tabs showing another stack ignore it. */
+  stackPicks: StackPicksResult;
 }
 
 export type EventType = keyof EventMap;

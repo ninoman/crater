@@ -36,6 +36,7 @@ import type { StepContext } from './context';
 import { needsFanScan, supportersAreFresh } from './freshness';
 import { rankSupporters } from './passZero';
 import { SEED, SEED_FANS } from './priority';
+import { queueStackFans } from './stacks';
 import { ownReleaseProgress } from './seed';
 import { promoteFirstSeedFans, rankSeedFansOnceListed } from './seedFans';
 import { profileRulesOut } from './seedScreen';
@@ -165,8 +166,14 @@ async function carryOn(
 ): Promise<ReleaseCursor | null> {
   const exhausted = cursor.thumbsToken === null && cursor.reviewsToken === null;
   if (!exhausted && cursor.collected < ctx.settings.supportersPerReleaseCap) return cursor;
-  if (job.priority === SEED) await seedListDone(ctx, job);
-  else await rankSupporters(ctx.db, job.target);
+  const { db, now } = ctx;
+  if (job.stack !== undefined) {
+    await queueStackFans(db, job.target, job.stack, job.priority, job.nextAttemptAt, now);
+  } else if (job.priority === SEED) {
+    await seedListDone(ctx, job);
+  } else {
+    await rankSupporters(db, job.target);
+  }
   return null;
 }
 
@@ -192,6 +199,8 @@ async function recordSupporters(
 ): Promise<void> {
   const fans = await upsertSupporterFans(ctx.db, supporters, ctx.now);
   await addSupporterOwnership(ctx.db, release, supporters);
+  // A stack's fans wait for the whole list, so only its best are queued.
+  if (job.stack !== undefined) return;
   const seed = job.priority === SEED;
   const at = seed ? 0 : job.nextAttemptAt;
   const ruledOut = seed ? await seedRuledOut(ctx) : () => false;

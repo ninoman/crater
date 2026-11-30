@@ -84,7 +84,8 @@ export function voteWeight(size: number): number {
   return size <= FULL_VOTE_ITEMS ? 1 : Math.sqrt(FULL_VOTE_ITEMS / size);
 }
 
-function includes(sorted: Float64Array, id: number): boolean {
+/** Whether a sorted list holds `id`, by binary search. */
+export function sortedIncludes(sorted: Float64Array, id: number): boolean {
   let lo = 0;
   let hi = sorted.length - 1;
   while (lo <= hi) {
@@ -109,7 +110,7 @@ export function coOwnerVotes(
   for (const { matchIds, size, weight: pageWeight } of supporters) {
     const weight = voteWeight(size) * pageWeight;
     for (const id of ids) {
-      if (includes(matchIds, id)) votes.set(id, (votes.get(id) ?? 0) + weight);
+      if (sortedIncludes(matchIds, id)) votes.set(id, (votes.get(id) ?? 0) + weight);
     }
   }
   return votes;

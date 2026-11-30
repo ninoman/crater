@@ -4,6 +4,7 @@
 
 import type { ListPlayer, ListPlayerRow } from '../../hooks/useListPlayer';
 import type { ActionableRow, RowActions } from '../../hooks/rowActions';
+import type { RowStackMenu } from '../../hooks/stacksContext';
 import {
   AudioPlayer,
   Checkbox,
@@ -16,6 +17,7 @@ import { hideScopeNames, hideTargetFor } from './hideTargets';
 import { previewPlayerState } from './ReleasePreview';
 import { HeartTagPrompt } from './TagPrompt';
 import { PlayerActions } from './PlayerActions';
+import { stackMenuItems } from './stackMenu';
 
 type RowControlProps = Pick<
   ReleaseRowProps,
@@ -28,6 +30,7 @@ type RowControlProps = Pick<
   | 'onHide'
   | 'wishlist'
   | 'cart'
+  | 'moreItems'
 >;
 
 type NamedRow = ActionableRow & { artist: string; title: string; url: string };
@@ -42,6 +45,8 @@ export function rowControls(
   player: ListPlayer,
   actions: RowActions,
   placement: 'inline' | 'docked',
+  /** The row menu's stack entries; null leaves them out. */
+  stack: RowStackMenu | null = null,
 ): RowControlProps {
   const previewing = player.current === row.matchKey;
   return {
@@ -80,6 +85,17 @@ export function rowControls(
       line: actions.cart.line(row.matchKey),
       onToggle: () => actions.cart.toggle(row.matchKey, row.url),
     },
+    moreItems: stack
+      ? stackMenuItems({
+          matchKey: row.matchKey,
+          hide: row.hide,
+          stacks: stack.stacks.view.state === 'ready' ? stack.stacks.view.stacks : [],
+          active: stack.stacks.active,
+          add: (stackId) => void stack.stacks.add([row.matchKey], stackId),
+          create: () => void stack.stacks.create([row.matchKey]),
+          mute: () => stack.mute(row.matchKey),
+        })
+      : [],
   };
 }
 

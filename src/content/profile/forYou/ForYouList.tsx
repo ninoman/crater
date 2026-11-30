@@ -1,3 +1,4 @@
+import { useRowStackMenu } from '../../../hooks/stacksContext';
 import type { RowActions } from '../../../hooks/rowActions';
 import { useListPlayer } from '../../../hooks/useListPlayer';
 import type { ForYouMode, ForYouRow } from '../../../shared/forYou';
@@ -37,6 +38,7 @@ function reasonFor(row: ForYouRow, mode: ForYouMode, now: number): string {
 
 /** The ranked picks, played one at a time or through in order. */
 export function ForYouList({ rows, limit, mode, now, actions, moreComing }: ForYouListProps) {
+  const stackMenu = useRowStackMenu();
   const player = useListPlayer(rows, (matchKey) => actions.setHeard(matchKey, true, false));
 
   return (
@@ -52,7 +54,7 @@ export function ForYouList({ rows, limit, mode, now, actions, moreComing }: ForY
               release={row}
               rank={i + 1}
               reason={withFollowed(reasonFor(row, mode, now), row.followed)}
-              {...rowControls(row, player, actions, 'docked')}
+              {...rowControls(row, player, actions, 'docked', stackMenu)}
             />
           ))}
         </RowList>

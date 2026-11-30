@@ -268,6 +268,8 @@ interface JobBase {
   /** Failed runs so far, for errors that aren't Bandcamp's fault (see scanner/outcome.ts). */
   attempts: number;
   nextAttemptAt: number;
+  /** The stack whose read queued it (decisions §36): capped, and kept when a tab closes. */
+  stack?: number;
 }
 
 /** Fetches a release page, then pages its supporters. One request per run. */
@@ -286,6 +288,11 @@ export interface FanJob extends JobBase {
   /** The release whose supporter list queued them. Its purchase anchors the quick read. */
   via: ItemKey | null;
   cursor: FanCursor | null;
+  /**
+   * A waiting job a stack took over (decisions §36): its old priority, where the full scan goes
+   * back to after the stack's quick read.
+   */
+  resumeAt?: number;
 }
 
 /**
@@ -335,6 +342,27 @@ export interface TagRecord {
   /** The trimmed, lowercased name. Unique, so "Ambient" and "ambient " are one tag. */
   nameKey: string;
 }
+
+/** Which picks a stack ranks by (decisions §36). */
+export type StackMode = 'common-ground' | 'lately';
+
+interface StackBase {
+  id: number;
+  mode: StackMode;
+  /** Picks hidden in this stack only. */
+  muted: ItemKey[];
+  /** Last time the stack was shown. Own stacks unopened for 30 days sink in the picker. */
+  openedAt: number;
+  updatedAt: number;
+}
+
+/**
+ * A set of releases (decisions §36): one you made, or one linked to a tag, whose releases and
+ * name come from the tag. A tag has at most one row (`&tagId`).
+ */
+export type StackRecord =
+  | (StackBase & { kind: 'own'; name: string; items: ItemKey[] })
+  | (StackBase & { kind: 'tag'; tagId: number });
 
 /**
  * A release of a band account you follow (decisions §23). The same release can be listed under
@@ -437,6 +465,7 @@ export const TABLES_ADDED: Readonly<Record<string, number>> = {
   matchOwnership: 21,
   ownershipMigration: 21,
   collectionOrder: 22,
+  stacks: 23,
 };
 
 /**
@@ -482,6 +511,7 @@ export class CraterDb extends Dexie {
   bandReads!: EntityTable<BandReadRecord, 'bandId'>;
   followMutes!: EntityTable<FollowMuteRecord, 'bandId'>;
   collectionOrder!: EntityTable<CollectionOrderRecord, 'fanId'>;
+  stacks!: Table<StackRecord, number>; // not EntityTable: Dexie's InsertType breaks on unions
 
   // Stays 'dighead', the working name: renaming the IndexedDB would orphan every existing local database.
   constructor(name = 'dighead') {
@@ -629,6 +659,8 @@ export class CraterDb extends Dexie {
       );
     // v22: your collection's order (decisions §29). Empty until the next sync fills it.
     this.version(22).stores({ collectionOrder: 'fanId' });
+    // v23: saved stacks and tag stacks (decisions §36). A new table, so nothing to migrate.
+    this.version(23).stores({ stacks: '++id, &tagId, updatedAt' });
   }
 }
 

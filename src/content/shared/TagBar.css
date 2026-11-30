@@ -41,6 +41,12 @@
   font-size: var(--dh-text-sm);
 }
 
+/* The trigger is a chip elsewhere; here it sits beside the bar's own buttons, so it takes their size. */
+.dh-bulk-bar .dh-tag-picker__trigger {
+  height: 28px;
+  font-size: var(--dh-text-sm);
+}
+
 .dh-bulk-bar__count {
   font-weight: var(--dh-weight-bold);
 }

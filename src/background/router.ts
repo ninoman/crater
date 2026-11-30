@@ -29,6 +29,8 @@ import {
 } from './scanner';
 import { cartHandlers } from './cartHandlers';
 import { itemListHandlers } from './itemListHandlers';
+import { stackHandlers } from './stackHandlers';
+import { stackDeps } from './stacks';
 
 export const handlers: MessageHandlers = {
   ping: () => ({ version: chrome.runtime.getManifest().version }),
@@ -54,7 +56,7 @@ export const handlers: MessageHandlers = {
   getPageBadges: ({ links }) => getPageBadges(db, links),
   getForYou: ({ mode, hideHeard }) => getForYou(mode, hideHeard),
   getCrateMatesLatest: ({ hideHeard }) => getCrateMatesLatest(hideHeard),
-  ...followingHandlers(db),
+  ...followingHandlers(db, stackDeps.forgetStacks),
   ...cartHandlers(db, fetchJson, fetchText),
   ...itemListHandlers(db, async () => (await loadSettings()).topCrateMatesK, fetchJson, fetchText),
   ...backupHandlers(db),
@@ -75,4 +77,5 @@ export const handlers: MessageHandlers = {
     return null;
   },
   ...followsHandlers(db),
+  ...stackHandlers(db, stackDeps),
 };

@@ -32,13 +32,17 @@ export type FollowingHandlers = Pick<
   | 'importTags'
 >;
 
-export function followingHandlers(db: CraterDb): FollowingHandlers {
+/** `forgetStacks`: a deleted tag's stack leaves the reading line. */
+export function followingHandlers(
+  db: CraterDb,
+  forgetStacks: (stackIds: readonly number[]) => Promise<void>,
+): FollowingHandlers {
   return {
     listTags: () => listTags(db),
     createTag: ({ name }) => createTag(db, name),
     renameTag: ({ id, name }) => renameTag(db, id, name),
     deleteTag: async ({ id }) => {
-      await deleteTag(db, id);
+      await forgetStacks(await deleteTag(db, id));
       return null;
     },
     assignTag: ({ tagId, keys, action }) => assignTag(db, tagId, keys, action),

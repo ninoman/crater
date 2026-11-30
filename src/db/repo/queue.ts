@@ -3,8 +3,8 @@ import type { CraterDb, FanJob, FollowReleasesJob, QueueJob, ReleaseJob } from '
 
 /** What to scan. A job is unique per kind and target. */
 export type JobSpec =
-  | Pick<ReleaseJob, 'kind' | 'target' | 'url'>
-  | Pick<FanJob, 'kind' | 'target' | 'via'>
+  | Pick<ReleaseJob, 'kind' | 'target' | 'url' | 'stack'>
+  | Pick<FanJob, 'kind' | 'target' | 'via' | 'stack'>
   | Pick<FollowReleasesJob, 'kind' | 'target'>;
 
 /** A fan's scan, queued from `via`'s supporter list (null when no release queued it). */
@@ -16,9 +16,9 @@ export function fanJob(fanId: number, via: ItemKey | null = null): JobSpec {
 export function specOf(job: QueueJob): JobSpec {
   switch (job.kind) {
     case 'release':
-      return { kind: job.kind, target: job.target, url: job.url };
+      return { kind: job.kind, target: job.target, url: job.url, stack: job.stack };
     case 'fan':
-      return { kind: job.kind, target: job.target, via: job.via };
+      return { kind: job.kind, target: job.target, via: job.via, stack: job.stack };
     case 'followReleases':
       return { kind: job.kind, target: job.target };
   }
@@ -32,7 +32,9 @@ export interface JobPlace {
 }
 
 function newJob({ spec, at, rank = 0 }: JobPlace, priority: number): QueueJob {
-  return { ...spec, priority, rank, attempts: 0, nextAttemptAt: at, cursor: null } as QueueJob;
+  const job = { ...spec, priority, rank, attempts: 0, nextAttemptAt: at, cursor: null } as QueueJob;
+  if (job.stack === undefined) delete job.stack;
+  return job;
 }
 
 /** Adds jobs that are due from `now`, skipping ones already queued (see enqueueAt). */
@@ -75,7 +77,19 @@ export async function enqueueAt(
         fresh.push(added);
         byKey.set(key, added);
       } else if (job.id !== undefined && priority < job.priority) {
-        await db.queue.update(job.id, { priority });
+        const takeOver = spec.kind === 'fan' && spec.stack !== undefined;
+        // A started scan is past its quick read: a stack has nothing to gain from it.
+        if (takeOver && job.cursor !== null) continue;
+        await db.queue.update(job.id, (row) => {
+          // A stack taking over a waiting fan tags it, so the stack can track it, and remembers
+          // where its full scan goes back to after the quick read (decisions §36).
+          if (takeOver && spec.kind === 'fan' && row.kind === 'fan' && row.stack === undefined) {
+            row.stack = spec.stack;
+            row.via = spec.via;
+            row.resumeAt = row.priority;
+          }
+          row.priority = priority;
+        });
       }
     }
     await db.queue.bulkAdd(fresh);
@@ -117,11 +131,27 @@ export interface JobProgress {
   cursor: NonNullable<QueueJob['cursor']>;
   rank?: number;
   priority?: number;
+  /** The job is no longer the stack's: a taken-over fan going back to its full scan. */
+  leaveStack?: true;
 }
 
 /** Saves how far a multi-request job got, so a killed worker resumes instead of restarting. */
 export async function saveProgress(db: CraterDb, job: QueueJob, progress: JobProgress) {
-  if (job.id !== undefined) await db.queue.update(job.id, { ...progress });
+  if (job.id === undefined) return;
+  const { leaveStack, ...fields } = progress;
+  if (!leaveStack) {
+    await db.queue.update(job.id, fields);
+    return;
+  }
+  await db.queue.update(job.id, (row) => {
+    Object.assign(row, fields);
+    untagFromStack(row);
+  });
+}
+
+function untagFromStack(job: QueueJob): void {
+  delete job.stack;
+  if (job.kind === 'fan') delete job.resumeAt;
 }
 
 /**
@@ -214,8 +244,8 @@ export async function focusRelease(
 
 /**
  * Takes a release off the queue: its job and the fan scans its supporter list queued, wherever
- * they wait at `upTo` or more urgent. Fans in `keep` stay, since another open release needs them.
- * Returns how many jobs were removed.
+ * they wait at `upTo` or more urgent. Fans in `keep` stay, since another open release needs them,
+ * and so do a stack's jobs, which no tab owns (decisions §36). Returns how many jobs were removed.
  */
 export function dropRelease(
   db: CraterDb,
@@ -226,12 +256,53 @@ export function dropRelease(
   return db.queue
     .where('[priority+nextAttemptAt+rank]')
     .between([-Infinity, -Infinity, -Infinity], [upTo, Infinity, Infinity], true, true)
-    .filter((job) =>
-      job.kind === 'release'
-        ? job.target === release
-        : job.kind === 'fan' && job.via === release && !keep.has(Number(job.target)),
+    .filter(
+      (job) =>
+        job.stack === undefined &&
+        (job.kind === 'release'
+          ? job.target === release
+          : job.kind === 'fan' && job.via === release && !keep.has(Number(job.target))),
     )
     .delete();
+}
+
+/**
+ * Drops a stack's jobs, or only those of one release taken out of it: list reads and buyers'
+ * reads. A job the stack took over goes back to where it waited instead (decisions §36).
+ */
+export function dropStackJobs(db: CraterDb, stackId: number, itemKey?: ItemKey): Promise<void> {
+  return db.transaction('rw', db.queue, async () => {
+    const jobs = await db.queue
+      .filter(
+        (job) =>
+          job.stack === stackId &&
+          (itemKey === undefined ||
+            (job.kind === 'release' && job.target === itemKey) ||
+            (job.kind === 'fan' && job.via === itemKey)),
+      )
+      .toArray();
+    const restored = jobs.flatMap((job) => {
+      if (job.kind !== 'fan' || job.resumeAt === undefined) return [];
+      const back = { ...job, priority: job.resumeAt };
+      untagFromStack(back);
+      return [back];
+    });
+    await db.queue.bulkPut(restored);
+    await db.queue.bulkDelete(
+      jobs.flatMap((job) =>
+        job.id === undefined || (job.kind === 'fan' && job.resumeAt !== undefined) ? [] : [job.id],
+      ),
+    );
+  });
+}
+
+/** Every job a stack's read queued that waits at `upTo` or more urgent. */
+export function stackJobs(db: CraterDb, upTo: number): Promise<QueueJob[]> {
+  return db.queue
+    .where('[priority+nextAttemptAt+rank]')
+    .between([-Infinity, -Infinity, -Infinity], [upTo, Infinity, Infinity], true, true)
+    .filter((job) => job.stack !== undefined)
+    .toArray();
 }
 
 function jobsOfKind(db: CraterDb, kind: QueueJob['kind']) {

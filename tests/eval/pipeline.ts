@@ -192,7 +192,7 @@ function purchasesOf(rows: readonly OwnershipRecord[]): Purchase[] {
 }
 
 /** Writes your lists minus the held-out releases under `fanId`, runs `body` as that fan, then forgets the fan. */
-async function withHoldout<T>(
+export async function withHoldout<T>(
   db: CraterDb,
   fanId: number,
   mine: readonly OwnershipRecord[],
@@ -226,7 +226,7 @@ async function writeFan(db: CraterDb, fanId: number, rows: OwnershipRecord[]): P
 }
 
 /** Removes a fan from the match index and the owner counts, leaving its ownership rows. */
-async function dropFanMatches(db: CraterDb, fanId: number): Promise<void> {
+export async function dropFanMatches(db: CraterDb, fanId: number): Promise<void> {
   const lists = await db.fanMatches.get(fanId);
   if (!lists) return;
   const ids = [...lists.matchIds];
@@ -243,7 +243,7 @@ async function dropFanMatches(db: CraterDb, fanId: number): Promise<void> {
  * Recomputes the crate mate board from what's left of your collection (the real worker code), then
  * builds each K's candidates as For you does: the top-K crate mates' lists minus your exclusions.
  */
-async function candidatesByK(
+export async function candidatesByK(
   db: CraterDb,
   fanId: number,
   crateMateKs: readonly number[],

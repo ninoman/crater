@@ -24,14 +24,14 @@ import {
   type QueueJob,
 } from '../../db';
 import { broadcastToTabs } from '../../shared/messages';
-import type { ScannerStatus, ScanProgress } from '../../shared/scan';
+import type { ScannerStatus, ScanProgress, StackReadStatus, StackRelease } from '../../shared/scan';
 import { loadSettings } from '../../shared/settings';
 import { logError } from '../errorLog';
 import { notifyWhenRoundEnds } from '../follows/notify';
 import { fetchJson, fetchText } from '../http';
 import { ownSyncSettled, type SyncResult } from '../meSync';
 import { onFanScanned, onScanStep } from '../recommend';
-import { usedToday } from './budget';
+import { budgetExhausted, usedToday } from './budget';
 import type { StepEvent } from './context';
 import { fanIdOf } from './fanJob';
 import { queueFollowReads } from './followReleases';
@@ -46,6 +46,14 @@ import { ownReleaseProgress, seedOwnReleases } from './seed';
 import { withImportPause } from './importPause';
 import { chromeScannerStore, pauseFor, resumePatch } from './state';
 import { closeTab, releasesInTabs, showReleaseInTab } from './releaseTabs';
+import {
+  chromeStackLine,
+  forgetStacks,
+  onStackStep,
+  queueStackRead,
+  stackReadStatuses,
+  stackStepDone,
+} from './stacks';
 import { clearWatchedReleases, unwatchRelease, watchedReleases, watchRelease } from './watched';
 
 export const SCANNER_ALARM = 'scanner';
@@ -75,6 +83,15 @@ async function reportProgress(job: QueueJob, event: StepEvent): Promise<void> {
   }
 }
 
+/** A stack job done with its release (the list's, or a buyer's via it). */
+type StackReadListener = (stackId: number, release: ItemKey | null) => void;
+let stackRead: StackReadListener = () => undefined;
+
+/** Called when a stack's job is done, so its picks can be re-scored as its buyers come in. */
+export function onStackRead(listener: StackReadListener): void {
+  stackRead = listener;
+}
+
 const deps: SchedulerDeps = {
   db,
   fetchJson,
@@ -95,6 +112,13 @@ const deps: SchedulerDeps = {
     if (event === 'finished' && job.kind === 'followReleases') {
       notifyWhenRoundEnds().catch((error: unknown) =>
         console.warn('crater: could not notify about follows', error),
+      );
+    }
+    await onStackStep(db, chromeStackLine, job, event, Date.now());
+    if (job.stack !== undefined && stackStepDone(job, event)) {
+      stackRead(
+        job.stack,
+        job.kind === 'release' ? job.target : job.kind === 'fan' ? job.via : null,
       );
     }
     await reportProgress(job, event);
@@ -200,6 +224,40 @@ async function dropOpenedRelease(release: ItemKey): Promise<void> {
 }
 
 /**
+ * Reads a stack's unread releases in the background, within caps (decisions §36): up to 5 per
+ * call, each one's top 100 supporters with quick reads only, at most 3 stacks at once.
+ */
+export async function readStack(stackId: number, releases: StackRelease[]): Promise<void> {
+  await queueStackRead(db, chromeStackLine, stackId, releases, Date.now());
+  kickScanner();
+}
+
+export async function getStackReadStatuses(
+  stacks: readonly { stackId: number; releases: StackRelease[] }[],
+): Promise<StackReadStatus[]> {
+  const [state, settings] = await Promise.all([chromeScannerStore.load(), loadSettings()]);
+  const now = Date.now();
+  const spent = budgetExhausted(state.budget, settings.dailyRequestBudget, now);
+  return stackReadStatuses(db, chromeStackLine, stacks, now, spent);
+}
+
+export async function getStackReadStatus(
+  stackId: number,
+  releases: StackRelease[],
+): Promise<StackReadStatus> {
+  const [status] = await getStackReadStatuses([{ stackId, releases }]);
+  if (!status) throw new Error('One stack in, one status out.');
+  return status;
+}
+
+/** Deleted stacks: their places in the reading line go to the next ones. */
+export async function forgetStackReads(stackIds: readonly number[]): Promise<void> {
+  if (stackIds.length === 0) return;
+  await forgetStacks(db, chromeStackLine, stackIds, Date.now());
+  kickScanner();
+}
+
+/**
  * After a sync of your own collection, queues your releases' supporters (decisions §5). A full
  * sync seeds every release you own, an incremental one only what it added.
  */
@@ -298,12 +356,14 @@ export async function resumeScanner(): Promise<void> {
 export async function clearScanData(): Promise<void> {
   await clearAllData(db);
   await clearWatchedReleases();
+  await chromeStackLine.save([]);
   await chromeScannerStore.save({ lastError: null, parserFailures: {} });
 }
 
 /** After an import: queue-side leftovers from the old data no longer apply. Pause and budget stay. */
 export async function resetScanDataAfterImport(): Promise<void> {
   await clearWatchedReleases();
+  await chromeStackLine.save([]);
   await chromeScannerStore.save({ lastError: null, parserFailures: {} });
 }
 

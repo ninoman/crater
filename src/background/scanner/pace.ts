@@ -14,18 +14,14 @@ export interface AdaptivePace {
 
 export const INITIAL_PACE: AdaptivePace = { factor: 1, calmRequests: 0 };
 
-/** At most twice as fast as configured, at most four times as slow. */
-export const PACE_FACTOR_MIN = 0.5;
+/** At most three times as fast as configured, at most four times as slow. */
+export const PACE_FACTOR_MIN = 1 / 3;
 export const PACE_FACTOR_MAX = 4;
-/** About 2.5 minutes at the default pace: long enough that a speed-up isn't a fluke. */
-export const SPEED_UP_AFTER = 100;
+/** Calm requests per speed-up step: the popup's pace figure moves with every batch of 10. */
+export const SPEED_UP_AFTER = 10;
 const SPEED_UP_STEP = 0.9;
-/**
- * Getting back to the configured pace after a throttle is quicker: that pace is one the user
- * chose, not a guess at Bandcamp's limit. From the slowest factor it takes 140 requests, about
- * 8 minutes at the default pace, where the 100-request rule took over an hour (decisions §5).
- */
-export const RECOVER_AFTER = 20;
+/** Calm requests per recovery step after a throttle. From the slowest factor it takes about 70. */
+export const RECOVER_AFTER = 10;
 const RECOVER_STEP = 0.8;
 /**
  * However fast the factor gets, the wait never drops below this. It's under the settings' 1 s

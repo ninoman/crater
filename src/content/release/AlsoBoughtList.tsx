@@ -1,3 +1,4 @@
+import { useRowStackMenu } from '../../hooks/stacksContext';
 import { type ReactNode, useEffect } from 'react';
 import type { RowActions } from '../../hooks/rowActions';
 import type { AlsoBoughtView } from '../../hooks/useAlsoBought';
@@ -45,6 +46,7 @@ export function AlsoBoughtList({
   // supporters target is read more won't reshuffle the picks much, so don't hold them back.
   const showEarly = firstWaitOver || scanStopped || supportersRead(view);
   const shown = shownRows(view, showEarly);
+  const stackMenu = useRowStackMenu();
   const player = useListPlayer(shown?.rows ?? NO_ROWS, (matchKey) =>
     actions.setHeard(matchKey, true, false),
   );
@@ -75,7 +77,7 @@ export function AlsoBoughtList({
               <AlsoBoughtRow
                 key={row.matchKey}
                 row={row}
-                {...rowControls(row, player, actions, 'inline')}
+                {...rowControls(row, player, actions, 'inline', stackMenu)}
               />
             ))}
           </RowList>

@@ -1,5 +1,5 @@
 import type { TagMode } from '../../shared/following';
-import { Chip, SearchField, Segmented, type TagOption } from '../../ui';
+import { Button, Chip, SearchField, Segmented, type TagOption } from '../../ui';
 import type { TagFilter } from './tagFilter';
 
 const MODES = [
@@ -15,6 +15,8 @@ export interface FilterControlsProps {
   modeLabel: string;
   /** What the search box searches, e.g. "Search names". */
   searchLabel: string;
+  /** With one tag picked: opens that tag as a stack (decisions §36). Left out, there's no button. */
+  onOpenAsStack?: (tagId: number) => void;
 }
 
 /** Tag chips to filter by, all/any, and a search. Tag filters show once you have tags. */
@@ -24,7 +26,9 @@ export function FilterControls({
   onChange,
   modeLabel,
   searchLabel,
+  onOpenAsStack,
 }: FilterControlsProps) {
+  const [onlyTag] = filter.tagIds.length === 1 ? filter.tagIds : [];
   function toggleTag(id: number, pressed: boolean) {
     const tagIds = pressed ? [...filter.tagIds, id] : filter.tagIds.filter((t) => t !== id);
     onChange({ ...filter, tagIds });
@@ -51,6 +55,11 @@ export function FilterControls({
             value={filter.mode}
             onChange={(mode) => onChange({ ...filter, mode })}
           />
+          {onOpenAsStack && onlyTag !== undefined && (
+            <Button variant="ghost" onClick={() => onOpenAsStack(onlyTag)}>
+              Open as stack
+            </Button>
+          )}
         </>
       )}
       <SearchField

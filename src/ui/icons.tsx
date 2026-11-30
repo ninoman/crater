@@ -52,6 +52,15 @@ export const CloseIcon = () => (
   </Icon>
 );
 
+/** Three dots: more actions. */
+export const MoreIcon = () => (
+  <Icon>
+    <circle cx="3.5" cy="8" r="1" fill="currentColor" />
+    <circle cx="8" cy="8" r="1" fill="currentColor" />
+    <circle cx="12.5" cy="8" r="1" fill="currentColor" />
+  </Icon>
+);
+
 /** A cart; a tick inside once the release is in it. */
 export const CartIcon = ({ filled = false }: { filled?: boolean }) => (
   <Icon>
@@ -118,5 +127,12 @@ export const HeartIcon = ({ filled = false }: { filled?: boolean }) => (
       d="M8 13.5S2.5 10.2 2.5 6.2A2.8 2.8 0 0 1 8 5a2.8 2.8 0 0 1 5.5 1.2c0 4-5.5 7.3-5.5 7.3z"
       fill={filled ? 'currentColor' : 'none'}
     />
+  </Icon>
+);
+
+/** Points down; turn it with CSS for "open". */
+export const ChevronIcon = () => (
+  <Icon>
+    <path d="M4 6l4 4 4-4" />
   </Icon>
 );

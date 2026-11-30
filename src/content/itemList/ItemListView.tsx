@@ -3,6 +3,8 @@ import { type ItemKey, MAX_REORDER_ITEMS } from '../../bandcamp';
 import { notifyFollowingChanged } from '../../hooks/followingChanges';
 import { useCollectionReorder } from '../../hooks/useCollectionReorder';
 import type { ListItemsView } from '../../hooks/useListItems';
+import { isBoolean, PROFILE_SIDEBAR_KEY, useSharedValue } from '../../hooks/useSharedValue';
+import { useStacks } from '../../hooks/useStacks';
 import { useSyncReload } from '../../hooks/useSyncReload';
 import { useTags } from '../../hooks/useTags';
 import type { Tag } from '../../shared/following';
@@ -20,6 +22,7 @@ import {
 import { BulkBar } from '../shared/BulkBar';
 import { FilterControls } from '../shared/FilterControls';
 import { ReleasePreview } from '../shared/ReleasePreview';
+import { bulkStackItems } from '../shared/stackMenu';
 import { syncingStep } from '../shared/syncEmpty';
 import { itemTagHandlers } from '../shared/tagActions';
 import { actionable, isFiltering, liveTagIds, NO_FILTER, toggled } from '../shared/tagFilter';
@@ -79,6 +82,12 @@ export function ItemListView({
   const tags = tagsQuery.view.state === 'ready' ? tagsQuery.view.data : NO_TAGS;
   const sync = useSyncReload(open, list.countOf);
   const stillSyncing = sync.state === 'ready' && syncingStep(sync.status, list.step);
+
+  const stacks = useStacks();
+  // The profile's Stack sidebar is another shadow root: it follows this key.
+  const [, setStackOpen] = useSharedValue(PROFILE_SIDEBAR_KEY, false, isBoolean);
+  const showStack = () => setStackOpen(true);
+  const stackError = (error: unknown) => setError(`Couldn't update the stack: ${String(error)}`);
 
   const [rawFilter, setFilter] = useState(NO_FILTER);
   const filter = useMemo(
@@ -175,6 +184,7 @@ export function ItemListView({
               onChange={setFilter}
               modeLabel="Show releases with"
               searchLabel="Search artists, titles and labels"
+              onOpenAsStack={(tagId) => stacks.openTag(tagId).then(showStack, stackError)}
             />
             {stillSyncing && (
               <p className="dh-tag-bar__note" aria-live="polite">
@@ -252,6 +262,12 @@ export function ItemListView({
               tags={tags}
               commonIds={common}
               onClear={() => setSelected(new Set())}
+              stackItems={bulkStackItems(
+                stacks.view.state === 'ready' ? stacks.view.stacks : [],
+                stacks.active,
+                (stackId) => stacks.add(picked, stackId).then(showStack, stackError),
+                () => stacks.create(picked).then(showStack, stackError),
+              )}
               {...itemTagHandlers(mutations, picked, common, setError)}
             />
           )}
