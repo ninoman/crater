@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.22.0](https://github.com/ninoman/crater/compare/v0.21.1...v0.22.0) (2026-11-30)
+
+
+### Features
+
+* **cart:** cart button for the playing track in the player ([#80](https://github.com/ninoman/crater/issues/80)) ([7bb05a9](https://github.com/ninoman/crater/commit/7bb05a9f9324a501bc707f78c9c2b7ba8bcb525a))
+* **collection:** hide releases, keep Bandcamp's card parts, add hidden items and gifts given tabs ([#84](https://github.com/ninoman/crater/issues/84)) ([9bc6bcb](https://github.com/ninoman/crater/commit/9bc6bcb34719afa69c623ab561d36d9f5b576e1b))
+* **preview:** setting to start recommendation previews past the intro ([#82](https://github.com/ninoman/crater/issues/82)) ([875a27d](https://github.com/ninoman/crater/commit/875a27dd827933db1c6b2f088417dc0286970bfa))
+* **stacks:** picks from a set of releases ([#83](https://github.com/ninoman/crater/issues/83)) ([6010b02](https://github.com/ninoman/crater/commit/6010b02ffa5496abe9980d31f9b6ef107351925b))
+
+
+### Bug Fixes
+
+* **profile:** move "not seeing a purchase?" next to "gifts given" ([9c95bac](https://github.com/ninoman/crater/commit/9c95bac5b27026ed690f4357fd2003464965daac))
+* **sidebar:** show Also bought early picks at once when supporters are read ([#87](https://github.com/ninoman/crater/issues/87)) ([1a98af4](https://github.com/ninoman/crater/commit/1a98af4a8f436aa5602fc22a9b9ddb5d4b4a7e76))
+
 ## [0.21.1](https://github.com/ninoman/crater/compare/v0.21.0...v0.21.1) (2026-11-25)
 
 
