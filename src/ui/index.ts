@@ -77,6 +77,7 @@ export {
   type TagPickerProps,
 } from './TagPicker';
 export { Tabs, type TabItem, type TabsProps } from './Tabs';
+export { TextArea, type TextAreaProps } from './TextArea';
 export { type PageColors, type ThemeVariables, themeVariables } from './theme';
 export { Toast, type ToastProps } from './Toast';
 export { Toggle, type ToggleProps } from './Toggle';

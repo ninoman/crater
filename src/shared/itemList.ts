@@ -1,10 +1,13 @@
 // Shapes of your wishlist and collection on the message bus, shared by the worker and the
 // profile page (decisions §14, §24).
 
-import type { ItemKey } from '../bandcamp';
+import type { Collectors, EntryCard, ItemKey } from '../bandcamp';
 
-/** The two lists the profile page takes over. */
-export type ListSource = 'wishlist' | 'collection';
+/**
+ * The lists the profile page takes over: the wishlist, and the collection with its hidden items
+ * and gifts given beside it (decisions §34).
+ */
+export type ListSource = 'wishlist' | 'collection' | 'hidden' | 'giftsGiven';
 
 /** A release in your wishlist or collection, with what you added to it. */
 export interface ListedItem {
@@ -20,6 +23,10 @@ export interface ListedItem {
   tagIds: number[];
   /** Wishlist only: how many of your top crate mates own it. */
   crateMateOwners: number;
+  /** How many other fans have it, as Bandcamp counts; null when it hasn't said. */
+  otherOwners: number | null;
+  /** Bandcamp's card parts; null on the wishlist or before a sync stored them. */
+  card: EntryCard | null;
 }
 
 /** How saving a new collection order went (decisions §29). */
@@ -32,11 +39,31 @@ export type CollectionReorderResult =
   /** No sync has read the whole collection yet, so its order isn't known. */
   | { status: 'not-synced' };
 
-/** How hiding a release from your collection went (decisions §32). */
-export type CollectionHideResult =
+/** How hiding or unhiding a release, or editing its note, went (decisions §32, §33, §34). */
+export type CollectionPostResult =
   | { status: 'done' }
   /** Bandcamp gave no session to post with. */
   | { status: 'signed-out' };
+
+/** Your note on a release and the album track you love most (decisions §33). */
+export interface CollectionNote {
+  why: string;
+  /** Null keeps Bandcamp's featured track. */
+  favoriteTrackId: number | null;
+}
+
+export type { Collectors };
+
+/** The card as Bandcamp shows it once `note` is saved. */
+export function cardWithNote(card: EntryCard, note: CollectionNote): EntryCard {
+  const favorite = card.tracks.find((track) => track.id === note.favoriteTrackId);
+  return {
+    ...card,
+    why: note.why || null,
+    featuredTrack: favorite ?? card.featuredTrack,
+    favoriteIsCustom: favorite !== undefined || card.favoriteIsCustom,
+  };
+}
 
 /** Whether two reads of the same item would render the same card. */
 export function sameListedItem(a: ListedItem, b: ListedItem): boolean {
@@ -50,6 +77,8 @@ export function sameListedItem(a: ListedItem, b: ListedItem): boolean {
     a.addedAt === b.addedAt &&
     a.tagIds.length === b.tagIds.length &&
     a.tagIds.every((id, i) => id === b.tagIds[i]) &&
-    a.crateMateOwners === b.crateMateOwners
+    a.crateMateOwners === b.crateMateOwners &&
+    a.otherOwners === b.otherOwners &&
+    JSON.stringify(a.card) === JSON.stringify(b.card)
   );
 }

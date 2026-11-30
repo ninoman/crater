@@ -209,6 +209,9 @@ export interface ReleaseSupportersRecord {
 export interface CollectionOrderRecord {
   fanId: number;
   entries: CollectionOrderEntry[];
+  /** Your hidden items and gifts given, in Bandcamp's order; absent before a sync reads them (§34). */
+  hidden?: CollectionOrderEntry[];
+  giftsGiven?: CollectionOrderEntry[];
 }
 
 /** The logged-in user. Owned and wishlisted items are their rows in `ownership`. */

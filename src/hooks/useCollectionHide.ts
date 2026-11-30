@@ -1,53 +1,89 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { ItemKey } from '../bandcamp';
 import type { ListedItem } from '../shared/itemList';
 import { sendMessage } from '../shared/messages';
 import { notifyFollowingChanged } from './followingChanges';
+import type { ListItemsView } from './useListItems';
 
 const SIGNED_OUT =
-  'Bandcamp didn’t give Crater a session to hide with. Check you’re logged in, then try again.';
+  'Bandcamp didn’t give Crater a session to do that with. Check you’re logged in, then try again.';
+
+/** A release you hid or unhid, and which way, keyed by release. */
+type Moves = ReadonlyMap<ItemKey, { item: ListedItem; hidden: boolean }>;
+
+/**
+ * `items` with the moves applied: releases moved off it gone, releases moved onto it on top.
+ * A move stays until the next one of the same release, so it holds after the refetch too.
+ */
+export function withMoves(
+  items: readonly ListedItem[],
+  moves: Moves,
+  hiddenList: boolean,
+): readonly ListedItem[] {
+  if (moves.size === 0) return items;
+  const kept = items.filter((item) => moves.get(item.itemKey)?.hidden !== !hiddenList);
+  const present = new Set(kept.map((item) => item.itemKey));
+  const added = [...moves.values()].flatMap(({ item, hidden }) =>
+    hidden === hiddenList && !present.has(item.itemKey) ? [item] : [],
+  );
+  return added.length === 0 && kept.length === items.length ? items : [...added, ...kept];
+}
+
+function applied(view: ListItemsView, moves: Moves, hiddenList: boolean): ListItemsView {
+  return view.state === 'ready'
+    ? { state: 'ready', data: withMoves(view.data, moves, hiddenList) }
+    : view;
+}
 
 export interface CollectionHide {
-  /** The list without the releases you hid. */
-  items: readonly ListedItem[];
-  hide: (item: ListedItem) => void;
+  collection: ListItemsView;
+  hidden: ListItemsView;
+  /** Moves the release at once; resolves to why Bandcamp refused, after putting it back. */
+  setHidden: (item: ListedItem, hidden: boolean) => Promise<string | null>;
 }
 
 /**
- * Takes a release off the list at once and hides it from your collection on Bandcamp
- * (decisions §32). A failed hide puts it back and says why.
+ * Hides a release from your collection on Bandcamp, or unhides it, moving it between the two
+ * lists at once, counts and all (decisions §32, §34). A failure moves it back.
  */
 export function useCollectionHide(
-  items: readonly ListedItem[],
-  onError: (message: string) => void,
+  collection: ListItemsView,
+  hidden: ListItemsView,
 ): CollectionHide {
-  const [hidden, setHidden] = useState<ReadonlySet<ItemKey>>(new Set());
-  const onErrorRef = useRef(onError);
-  onErrorRef.current = onError;
+  const [moves, setMoves] = useState<Moves>(new Map());
 
-  const hide = useCallback(async (item: ListedItem) => {
-    const name = `${item.artist} – ${item.title}`;
-    setHidden((keys) => new Set(keys).add(item.itemKey));
-    const putBack = (message: string) => {
-      setHidden((keys) => {
-        const next = new Set(keys);
-        next.delete(item.itemKey);
+  const setHidden = useCallback(async (item: ListedItem, hide: boolean) => {
+    const edit = (change: (next: Map<ItemKey, { item: ListedItem; hidden: boolean }>) => void) =>
+      setMoves((current) => {
+        const next = new Map(current);
+        change(next);
         return next;
       });
-      onErrorRef.current(message);
+    edit((next) => next.set(item.itemKey, { item, hidden: hide }));
+    const putBack = (message: string) => {
+      edit((next) => next.set(item.itemKey, { item, hidden: !hide }));
+      return message;
     };
     try {
-      const result = await sendMessage('hideFromCollection', { itemKey: item.itemKey });
-      if (result.status === 'done') notifyFollowingChanged();
-      else putBack(SIGNED_OUT);
+      const result = await sendMessage('setCollectionHidden', {
+        itemKey: item.itemKey,
+        hidden: hide,
+      });
+      if (result.status !== 'done') return putBack(SIGNED_OUT);
+      notifyFollowingChanged();
+      return null;
     } catch {
-      putBack(`Bandcamp didn’t hide ${name}. Try again.`);
+      const name = `${item.artist} – ${item.title}`;
+      return putBack(`Bandcamp didn’t ${hide ? 'hide' : 'unhide'} ${name}. Try again.`);
     }
   }, []);
 
-  const shown = useMemo(
-    () => (hidden.size === 0 ? items : items.filter((item) => !hidden.has(item.itemKey))),
-    [items, hidden],
+  return useMemo(
+    () => ({
+      collection: applied(collection, moves, false),
+      hidden: applied(hidden, moves, true),
+      setHidden,
+    }),
+    [collection, hidden, moves, setHidden],
   );
-  return { items: shown, hide };
 }

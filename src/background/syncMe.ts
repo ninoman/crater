@@ -7,12 +7,14 @@ import {
   type CollectionOrderEntry,
   type FetchJson,
   type ItemKey,
+  type OwnerList,
 } from '../bandcamp';
 import {
   getCollectionOrder,
   markSynced,
   mergeTopOfOrder,
   putCollectionOrder,
+  putOwnerList,
   ownedItemKeys,
   pruneItemData,
   putOwnership,
@@ -54,6 +56,12 @@ export async function syncMe(deps: SyncDeps, me: MeRecord, mode: SyncMode): Prom
   );
   deps.onStep('collection');
   await syncCollection(deps, me.fanId, mode, fetched);
+  // After the collection: a full sync drops what it didn't see, hidden releases included.
+  for (const list of ['hidden', 'giftsGiven'] as const) {
+    await syncOwnerList(deps, me.fanId, list).catch((error: unknown) =>
+      console.error(`crater: ${list} sync failed`, error),
+    );
+  }
   // After both lists: a wishlisted item bought since is in the collection now and keeps its tags.
   if (mode === 'full') await pruneItemData(deps.db, me.fanId);
   await markSynced(deps.db, deps.now());
@@ -72,10 +80,32 @@ async function syncCollection(
   fetchedSoFar: number,
 ): Promise<void> {
   const stored = await getCollectionOrder(deps.db, fanId);
-  const mode = stored === null ? 'full' : requested;
+  // An order stored before cards were (decisions §33) needs one full read to fill them in.
+  const lacksCards = stored?.some((entry) => entry.itemKey !== null && !entry.card) ?? true;
+  const mode = lacksCards ? 'full' : requested;
   const { order } = await syncList(deps, fanId, 'collection', mode, fetchedSoFar);
   const entries = mode === 'full' || stored === null ? order : mergeTopOfOrder(stored, order);
   await putCollectionOrder(deps.db, fanId, entries);
+}
+
+/**
+ * Your hidden items or gifts given, read whole each sync: they're short (decisions §34). Hidden
+ * releases you bought stay yours, so they keep counting for recommendations and crate mates;
+ * gifts you gave, hidden or not, never do.
+ */
+async function syncOwnerList(deps: SyncDeps, fanId: number, list: OwnerList): Promise<void> {
+  const order: CollectionOrderEntry[] = [];
+  for await (const page of collectionPages(deps.fetchJson, list, fanId, deps.batchSize)) {
+    order.push(...page.order);
+    await upsertCollectionItems(deps.db, page.items);
+    if (list === 'hidden') {
+      const gifts = new Set(order.flatMap((entry) => (entry.card?.gift ? [entry.itemKey] : [])));
+      const bought = page.items.filter((item) => !gifts.has(item.itemKey));
+      await putOwnership(deps.db, fanId, bought, 'collection');
+    }
+    if (page.moreAvailable) await deps.pause();
+  }
+  await putOwnerList(deps.db, fanId, list, order);
 }
 
 interface ListSync {

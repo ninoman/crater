@@ -50,7 +50,7 @@ const json = (parse: (json: unknown) => unknown) => (body: string) =>
   void parse(JSON.parse(body) as unknown);
 
 function collection(list: 'collection' | 'wishlist', fanId: number, token: string) {
-  return collectionListRequest(list, fanId, token, PAGE_SIZE);
+  return collectionListRequest(list, fanId, { token, isGift: false }, PAGE_SIZE);
 }
 
 /** Pages 2 continue from a token that only the fresh first capture knows. */

@@ -6,6 +6,11 @@ import {
   type FetchJson,
   type FetchText,
   isBandcampUrl,
+  type ItemKey,
+  editCollectionItem,
+  type CollectionOrderEntry,
+  type EntryCard,
+  fetchCollectors,
   hideCollectionItem,
   keyToNumber,
   parseItemKey,
@@ -17,22 +22,26 @@ import {
   assignItemTag,
   getCollectionOrder,
   getCrateMates,
+  getOwnerList,
   getItemTags,
   getMe,
   getPurchaseLists,
+  listEntryItems,
   listOwnedItems,
-  markHiddenFromCollection,
+  moveHiddenEntries,
   markUnwishlisted,
   markWishlisted,
   ownedItemKeys,
   putCollectionOrder,
+  putOwnerList,
   reorderEntries,
+  withNote,
   type CraterDb,
   type OwnedRow,
 } from '../db';
 import { topCrateMates } from '../scoring/forYou';
 import { crateMateOwnerCounts } from '../scoring/wishlistCrateMates';
-import type { ListedItem } from '../shared/itemList';
+import type { ListedItem, ListSource } from '../shared/itemList';
 import type { MessageHandlers } from '../shared/messages';
 import { releaseFromCard } from './releaseFromCard';
 import { sellerOf } from './sellerOf';
@@ -42,7 +51,9 @@ export type ItemListHandlers = Pick<
   MessageHandlers,
   | 'listItems'
   | 'reorderCollection'
-  | 'hideFromCollection'
+  | 'setCollectionHidden'
+  | 'editCollectionNote'
+  | 'getCollectors'
   | 'getItemTags'
   | 'assignItemTag'
   | 'markWishlisted'
@@ -64,6 +75,35 @@ async function crateMateOwners(db: CraterDb, rows: readonly OwnedRow[], k: numbe
   );
 }
 
+/** Each release's card parts, by its first entry. */
+function entryCards(entries: readonly CollectionOrderEntry[]): Map<ItemKey, EntryCard> {
+  const cards = new Map<ItemKey, EntryCard>();
+  for (const entry of entries) {
+    if (entry.itemKey !== null && entry.card && !cards.has(entry.itemKey)) {
+      cards.set(entry.itemKey, entry.card);
+    }
+  }
+  return cards;
+}
+
+/** A list's rows and the entries their cards come from (decisions §34). */
+async function listRows(
+  db: CraterDb,
+  fanId: number,
+  source: ListSource,
+): Promise<{ rows: OwnedRow[]; entries: readonly CollectionOrderEntry[] }> {
+  if (source === 'hidden' || source === 'giftsGiven') {
+    const entries = await getOwnerList(db, fanId, source);
+    return { rows: await listEntryItems(db, entries), entries };
+  }
+  const rows = await listOwnedItems(db, fanId, source);
+  if (source === 'wishlist') return { rows, entries: [] };
+  // Hidden releases are still yours, but Bandcamp's collection leaves them out, and so do we.
+  const hidden = new Set((await getOwnerList(db, fanId, 'hidden')).map((entry) => entry.itemKey));
+  const entries = (await getCollectionOrder(db, fanId)) ?? [];
+  return { rows: rows.filter((row) => !hidden.has(row.item.itemKey)), entries };
+}
+
 export function itemListHandlers(
   db: CraterDb,
   topCrateMatesK: () => Promise<number>,
@@ -75,10 +115,11 @@ export function itemListHandlers(
     listItems: async ({ source }) => {
       const me = await getMe(db);
       if (!me) return [];
-      const rows = await listOwnedItems(db, me.fanId, source);
+      const { rows, entries } = await listRows(db, me.fanId, source);
       // Crate mates who own it only matters for what you might still buy.
       const owners =
         source === 'wishlist' ? await crateMateOwners(db, rows, await topCrateMatesK()) : [];
+      const cards = entryCards(entries);
       return rows.map(({ item, addedAt, tagIds }, i): ListedItem => {
         return {
           itemKey: item.itemKey,
@@ -90,6 +131,8 @@ export function itemListHandlers(
           addedAt,
           tagIds,
           crateMateOwners: owners[i] ?? 0,
+          otherOwners: item.supporterCount == null ? null : Math.max(0, item.supporterCount - 1),
+          card: cards.get(item.itemKey) ?? null,
         };
       });
     },
@@ -112,21 +155,53 @@ export function itemListHandlers(
       if (result.status === 'done') await putCollectionOrder(db, me.fanId, entries);
       return result;
     },
-    hideFromCollection: async ({ itemKey }) => {
+    setCollectionHidden: async ({ itemKey, hidden }) => {
       const me = await getMe(db);
       if (!me) return { status: 'signed-out' };
       // The entry id the sync stored; for albums and tracks it's the release's own id anyway.
-      const stored = await getCollectionOrder(db, me.fanId);
+      const stored = [
+        ...((await getCollectionOrder(db, me.fanId)) ?? []),
+        ...(await getOwnerList(db, me.fanId, 'hidden')),
+      ];
       const itemId =
-        stored?.find((entry) => entry.itemKey === itemKey)?.itemId ??
+        stored.find((entry) => entry.itemKey === itemKey)?.itemId ??
         parseItemKey(itemKey).tralbumId;
       await ensureSessionOrigin();
       const result = await hideCollectionItem(
         { fetchText, fetchJson },
-        { username: me.username, fanId: me.fanId, itemKey, itemId },
+        { username: me.username, fanId: me.fanId, itemKey, itemId, hidden },
       );
-      if (result.status === 'done') await markHiddenFromCollection(db, me.fanId, itemKey);
+      if (result.status === 'done') await moveHiddenEntries(db, me.fanId, itemKey, hidden);
       return result;
+    },
+    editCollectionNote: async ({ itemKey, note }) => {
+      const me = await getMe(db);
+      if (!me) return { status: 'signed-out' };
+      const stored = await getCollectionOrder(db, me.fanId);
+      const hidden = await getOwnerList(db, me.fanId, 'hidden');
+      const entry = [...(stored ?? []), ...hidden].find(
+        (candidate) => candidate.itemKey === itemKey,
+      );
+      await ensureSessionOrigin();
+      const result = await editCollectionItem(
+        { fetchText, fetchJson },
+        {
+          username: me.username,
+          fanId: me.fanId,
+          itemKey,
+          itemId: entry?.itemId ?? parseItemKey(itemKey).tralbumId,
+          ...note,
+        },
+      );
+      if (result.status === 'done') {
+        if (stored) await putCollectionOrder(db, me.fanId, withNote(stored, itemKey, note));
+        await putOwnerList(db, me.fanId, 'hidden', withNote(hidden, itemKey, note));
+      }
+      return result;
+    },
+    getCollectors: async ({ itemKey }) => {
+      const me = await getMe(db);
+      return me ? fetchCollectors(fetchJson, itemKey, me.fanId) : null;
     },
     getItemTags: async ({ itemKey }) => {
       const me = await getMe(db);

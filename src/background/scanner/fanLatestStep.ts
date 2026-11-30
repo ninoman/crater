@@ -40,7 +40,7 @@ export async function latestStep(
       ctx.fetchJson,
       'collection',
       fanId,
-      token,
+      { token, isGift: false },
       settings.collectionBatchSize,
     );
   } catch (error) {

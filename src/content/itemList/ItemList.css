@@ -5,3 +5,67 @@
 .dh-itemlist__list {
   border-top: 1px solid var(--dh-color-border);
 }
+
+/* Bandcamp's own card parts on your collection (decisions §33). */
+.crater-card-why {
+  color: var(--dh-color-text);
+  white-space: pre-line;
+}
+
+.crater-note-editor,
+.crater-collectors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-2);
+}
+
+.crater-note-editor__buttons {
+  display: flex;
+  gap: var(--dh-space-2);
+}
+
+.crater-collectors__why {
+  margin: 0;
+  color: var(--dh-color-text);
+}
+
+.crater-collectors__thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dh-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crater-collectors__avatar {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--dh-radius-sm);
+  background: var(--dh-color-bg-subtle);
+  object-fit: cover;
+}
+
+.crater-collectors__empty {
+  margin: 0;
+}
+
+/* Like Bandcamp's, the "track" label shows only while the card is hovered or focused. Hidden, not
+   removed, so the lines under it don't jump. */
+.crater-card-kind {
+  visibility: hidden;
+}
+
+.dh-card:hover .crater-card-kind,
+.dh-card:focus-within .crater-card-kind {
+  visibility: visible;
+}
+
+/* Bandcamp's own collection card gets a dotted frame on hover. An outline, so the grid doesn't
+   shift. */
+.dh-itemlist__list .dh-card:hover,
+.dh-itemlist__list .dh-card:focus-within {
+  outline: 1px dotted var(--dh-color-subtle);
+  outline-offset: var(--dh-space-3);
+}

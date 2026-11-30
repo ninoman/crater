@@ -36,6 +36,8 @@ export interface CardProps {
   title: ReactNode;
   /** Short lines under the title, e.g. artist and date added. */
   meta?: ReactNode[];
+  /** More under the meta lines, such as a note; wraps, unlike the meta. */
+  details?: ReactNode;
   /** Small tags after the meta lines. */
   badges?: ReactNode;
   /** Small buttons at the card's foot, e.g. hide. */
@@ -51,6 +53,7 @@ export function Card({
   ref,
   title,
   meta = [],
+  details,
   badges,
   actions,
 }: CardProps) {
@@ -75,6 +78,7 @@ export function Card({
           {line}
         </TruncatedText>
       ))}
+      {details && <div className="dh-card__details">{details}</div>}
       {badges && <span className="dh-card__badges">{badges}</span>}
       {actions && <div className="dh-card__actions">{actions}</div>}
     </li>

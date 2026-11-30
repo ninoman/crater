@@ -76,17 +76,6 @@ export async function markUnwishlisted(
   });
 }
 
-/** Records a release you hid from your collection on Bandcamp (decisions §32). */
-export async function markHiddenFromCollection(
-  db: CraterDb,
-  fanId: number,
-  itemKey: ItemKey,
-): Promise<void> {
-  await writeOwnership(db, [fanId], (rows) => {
-    if (rows.get(itemKey)?.source === 'collection') rows.delete(itemKey);
-  });
-}
-
 /**
  * Fans with the release in their collection, by its matchKey, so a track page finds album
  * buyers and an album page finds track buyers.

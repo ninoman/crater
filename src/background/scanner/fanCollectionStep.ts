@@ -41,7 +41,13 @@ async function readPage(
 ): Promise<CollectionPage | null> {
   let page: CollectionPage;
   try {
-    page = await fetchCollectionPage(ctx.fetchJson, 'collection', fanId, token, count);
+    page = await fetchCollectionPage(
+      ctx.fetchJson,
+      'collection',
+      fanId,
+      { token, isGift: false },
+      count,
+    );
   } catch (error) {
     if (!(error instanceof BandcampApiError)) throw error;
     await finishFanScan(ctx.db, fanId, scanned > 0 ? 'partial' : 'private', scanned, ctx.now);

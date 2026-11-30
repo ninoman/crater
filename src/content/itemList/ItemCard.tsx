@@ -1,9 +1,19 @@
 import { memo } from 'react';
-import type { ItemKey } from '../../bandcamp';
+import { type ItemKey, parseItemKey } from '../../bandcamp';
 import type { ListedItem, ListSource } from '../../shared/itemList';
-import { Button, Card, Checkbox, PlayableCover, type SortableSlot, type TagOption } from '../../ui';
+import { useCollectionNote } from '../../hooks/useCollectionNote';
+import {
+  Button,
+  Card,
+  Checkbox,
+  LinkButton,
+  PlayableCover,
+  type SortableSlot,
+  type TagOption,
+} from '../../ui';
 import { itemTagHandlers, type TagMutations } from '../shared/tagActions';
 import { TagEditor } from '../shared/TagEditor';
+import { CollectionCardDetails } from './CollectionCardDetails';
 import { cardMeta } from './itemCardText';
 
 export interface ItemCardProps {
@@ -15,8 +25,8 @@ export interface ItemCardProps {
   previewing: boolean;
   /** Its drag handle and state in a sortable grid; null when the list can't be reordered. */
   sortable?: SortableSlot | null;
-  /** Hides it from your collection on Bandcamp; left out on the wishlist. */
-  onHide?: (item: ListedItem) => void;
+  /** Hides it from your collection on Bandcamp, or unhides it on the hidden list; else left out. */
+  onSetHidden?: (item: ListedItem) => void;
   onSelect: (itemKey: ItemKey, selected: boolean) => void;
   onPreview: (itemKey: ItemKey, open: boolean) => void;
   onError: (message: string) => void;
@@ -34,13 +44,18 @@ export const ItemCard = memo(function ItemCard({
   selected,
   previewing,
   sortable = null,
-  onHide,
+  onSetHidden,
   onSelect,
   onPreview,
   onError,
 }: ItemCardProps) {
   const name = `${item.artist} – ${item.title}`;
   const handlers = itemTagHandlers(mutations, [item.itemKey], item.tagIds, onError);
+  const note = useCollectionNote(item.itemKey, item.card, onError);
+  // Bandcamp's card parts show on your own lists, not the wishlist (decisions §33, §34).
+  const owned = source !== 'wishlist';
+  const hideAction = source === 'hidden' ? 'unhide' : 'hide';
+  const kind = parseItemKey(item.itemKey).type === 'a' ? 'album' : 'track';
   return (
     <Card
       ref={sortable?.ref}
@@ -69,16 +84,46 @@ export const ItemCard = memo(function ItemCard({
         </a>
       }
       meta={cardMeta(item, source)}
+      details={
+        owned && (
+          <CollectionCardDetails
+            item={item}
+            card={note.card}
+            saving={note.saving}
+            onSave={note.save}
+          />
+        )
+      }
       badges={<TagEditor tags={tags} assignedIds={item.tagIds} name={name} {...handlers} />}
       actions={
-        onHide && (
-          <Button
-            variant="ghost"
-            aria-label={`Hide ${name} from your collection`}
-            onClick={() => onHide(item)}
-          >
-            hide
-          </Button>
+        owned && (
+          <>
+            {note.card?.downloadUrl && (
+              <LinkButton
+                variant="quiet"
+                href={note.card.downloadUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Download ${name}`}
+              >
+                download
+              </LinkButton>
+            )}
+            {/* A gift is hidden with its gift ids, which we don't send (decisions §34). */}
+            {onSetHidden && !note.card?.gift && (
+              <Button
+                variant="quiet"
+                aria-label={
+                  source === 'hidden'
+                    ? `Unhide ${name}, back into your collection`
+                    : `Hide ${name} from your collection`
+                }
+                onClick={() => onSetHidden(item)}
+              >
+                {hideAction} {kind}
+              </Button>
+            )}
+          </>
         )
       }
     />

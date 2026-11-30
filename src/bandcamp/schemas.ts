@@ -31,6 +31,20 @@ export const rawCollectionItem = z.object({
   token: z.string().nullish(),
   /** Set (1) on an entry you hid from your collection; null in every fixture (decisions §32). */
   hidden: z.unknown().optional(),
+  // What your own collection says beyond the release: Bandcamp's card parts (decisions §33).
+  /** Your note on why you love it; null when you haven't written one. */
+  why: z.string().nullish(),
+  featured_track: z.number().nullish(),
+  featured_track_title: z.string().nullish(),
+  /** True when you picked the album's featured track yourself. */
+  featured_track_is_custom: z.boolean().nullish(),
+  is_private: z.boolean().nullish(),
+  /** With sale_item_id, the key of its download link in redownload_urls ("p" + id). */
+  sale_item_type: z.string().nullish(),
+  sale_item_id: z.number().nullish(),
+  /** Set on a gift you gave, in your gifts given and hidden lists (decisions §34). */
+  gift_id: z.number().nullish(),
+  gift_recipient_name: z.string().nullish(),
 });
 export type RawCollectionItem = z.infer<typeof rawCollectionItem>;
 
@@ -38,6 +52,15 @@ export const rawCollectionResponse = z.union([
   apiError,
   z.object({
     items: z.array(rawCollectionItem),
+    /** Only on your own collection, keyed by sale_item_type + sale_item_id. */
+    redownload_urls: z.record(z.string(), z.string()).nullish(),
+    /** Each item's tracks, keyed by tralbum_type + tralbum_id; whole albums on your own. */
+    tracklists: z
+      .record(
+        z.string(),
+        z.array(z.looseObject({ id: z.number().nullish(), title: z.string().nullish() })),
+      )
+      .nullish(),
     more_available: z.boolean(),
     last_token: z.string().nullable(),
   }),
@@ -45,6 +68,8 @@ export const rawCollectionResponse = z.union([
 
 export const rawSupporter = z.object({
   fan_id: z.number(),
+  /** A reviewer's note on why they love it; only in tralbumcollectors' reviews. */
+  why: z.string().nullish(),
   username: z.string(),
   name: z.string().nullish(),
   image_id: z.number().nullish(),
@@ -226,8 +251,11 @@ export const rawReorderResponse = z.looseObject({
   crumb: z.string().optional(),
 });
 
-/** `hide_unhide_item`'s answer: `ok: true`, or an expired crumb's `{error: "invalid_crumb", crumb}`. */
-export const rawHideItemResponse = rawReorderResponse.extend({ ok: z.boolean().optional() });
+/**
+ * What `hide_unhide_item` and `edit_collection_item` answer: `ok: true`, or an expired crumb's
+ * `{error: "invalid_crumb", crumb}`.
+ */
+export const rawOwnerPostResponse = rawReorderResponse.extend({ ok: z.boolean().optional() });
 
 /** The cart as a page carries it (`data-cart`) and as `cart/cb` hands it back on a resync. */
 export const rawCart = z.looseObject({

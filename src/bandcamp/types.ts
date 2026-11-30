@@ -72,6 +72,27 @@ export interface ReleasePage {
 export interface CollectionOrderEntry {
   itemId: number;
   itemKey: ItemKey | null;
+  /** Bandcamp's card parts for the entry; absent on entries stored before decisions §33. */
+  card?: EntryCard;
+  /** When you bought or gave it; absent on entries stored before decisions §34. */
+  addedAt?: number | null;
+}
+
+/** What your own collection's card shows beyond the release (decisions §33). */
+export interface EntryCard {
+  /** Your note on why you love it, or null. */
+  why: string | null;
+  /** The featured track; on an album, the one you picked when `favoriteIsCustom`. */
+  featuredTrack: { id: number; title: string } | null;
+  favoriteIsCustom: boolean;
+  /** An album's tracks, to pick a favourite from; empty for a track. */
+  tracks: { id: number; title: string }[];
+  /** Your download page for it; null off your own collection. */
+  downloadUrl: string | null;
+  /** A private item's favourite track can't be changed. */
+  isPrivate: boolean;
+  /** Set on a gift you gave: its id and who you gave it to (decisions §34). */
+  gift: { id: number; to: string | null } | null;
 }
 
 export interface CollectionPage {
@@ -81,6 +102,8 @@ export interface CollectionPage {
   moreAvailable: boolean;
   /** older_than_token for the page after this one. */
   nextToken: string | null;
+  /** Whether that token is a gift's; Bandcamp's hidden and gifts lists page on it. */
+  nextIsGift: boolean;
 }
 
 /** What a fan page's item card says about a release (decisions §21). */
@@ -142,6 +165,9 @@ export interface Viewer {
 }
 
 export type CollectionList = 'collection' | 'wishlist';
+
+/** Your own lists beside the collection: what you hid from it, and what you gave (decisions §34). */
+export type OwnerList = 'hidden' | 'giftsGiven';
 
 /** Artists and labels are both band accounts; nothing marks a label (decisions §8). */
 export type FollowingKind = 'fan' | 'band';

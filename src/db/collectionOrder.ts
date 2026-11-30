@@ -2,6 +2,7 @@
 // the repo stores them and the list view sorts by them.
 
 import type { CollectionOrderEntry, ItemKey } from '../bandcamp';
+import { type CollectionNote, cardWithNote } from '../shared/itemList';
 
 /**
  * After an incremental sync, which reads only the top of the list: those entries in their new
@@ -58,4 +59,17 @@ export function orderRanks(entries: readonly CollectionOrderEntry[]): Map<ItemKe
     if (entry.itemKey !== null && !ranks.has(entry.itemKey)) ranks.set(entry.itemKey, i);
   });
   return ranks;
+}
+
+/** The entries with `note` saved on the release's card (§33). */
+export function withNote(
+  entries: readonly CollectionOrderEntry[],
+  itemKey: ItemKey,
+  note: CollectionNote,
+): CollectionOrderEntry[] {
+  return entries.map((entry) =>
+    entry.itemKey === itemKey && entry.card
+      ? { ...entry, card: cardWithNote(entry.card, note) }
+      : entry,
+  );
 }

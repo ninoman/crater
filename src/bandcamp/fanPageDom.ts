@@ -38,6 +38,16 @@ export const FAN_PAGE_DOM = {
   collectionGrid: '#collection-grid',
   collectionItems: '#collection-items',
   collectionSearch: '#collection-search',
+  /**
+   * The "gifts given" and "hidden items" links among the owner links, and the sections they open
+   * under the collection's items (me-fan-page.html); our sub-tabs replace them (decisions §34).
+   */
+  ownerListParts: [
+    '.show-gifts',
+    '.show-hidden',
+    '#gifts-given-container',
+    '#hidden-items-container',
+  ],
   /** In either holder: Bandcamp's own lists and "view all", hidden while ours stands in (§14). */
   itemsNativeList: 'ol.collection-grid',
   itemsExpand: '.expand-container',

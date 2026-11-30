@@ -22,7 +22,13 @@ function body(fetchJson: ReturnType<typeof fetchers>['fetchJson'], call = 0) {
   return JSON.parse(request.init.body as string);
 }
 
-const HIDE = { username: 'randoom_taker', fanId: 7, itemKey: 't1238627118' as const, itemId: 99 };
+const HIDE = {
+  username: 'randoom_taker',
+  fanId: 7,
+  itemKey: 't1238627118' as const,
+  itemId: 99,
+  hidden: true,
+};
 
 describe('parseHideCrumb', () => {
   it('reads the hide crumb from your own fan page', () => {
@@ -56,6 +62,12 @@ describe('hideCollectionItem', () => {
       collection_index: null,
       crumb: CRUMB,
     });
+  });
+
+  it('unhides with the same post', async () => {
+    const f = fetchers(ME_PAGE, { ok: true });
+    expect(await hideCollectionItem(f, { ...HIDE, hidden: false })).toEqual({ status: 'done' });
+    expect(body(f.fetchJson).action).toBe('unhide');
   });
 
   it('says album for an album', async () => {
