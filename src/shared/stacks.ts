@@ -1,4 +1,4 @@
-// Shapes of stacks (decisions §32), shared by the worker and the Stack tab.
+// Shapes of stacks (decisions §33), shared by the worker and the Stack tab.
 
 import type { ItemKey } from '../bandcamp';
 import type { StackMode } from '../db';

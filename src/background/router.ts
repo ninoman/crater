@@ -56,7 +56,7 @@ export const handlers: MessageHandlers = {
   getPageBadges: ({ links }) => getPageBadges(db, links),
   getForYou: ({ mode, hideHeard }) => getForYou(mode, hideHeard),
   getCrateMatesLatest: ({ hideHeard }) => getCrateMatesLatest(hideHeard),
-  ...followingHandlers(db),
+  ...followingHandlers(db, stackDeps.forgetStacks),
   ...cartHandlers(db, fetchJson, fetchText),
   ...itemListHandlers(db, async () => (await loadSettings()).topCrateMatesK, fetchJson, fetchText),
   ...backupHandlers(db),

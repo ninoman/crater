@@ -46,7 +46,14 @@ import { ownReleaseProgress, seedOwnReleases } from './seed';
 import { withImportPause } from './importPause';
 import { chromeScannerStore, pauseFor, resumePatch } from './state';
 import { closeTab, releasesInTabs, showReleaseInTab } from './releaseTabs';
-import { chromeStackLine, onStackStep, queueStackRead, stackReadStatus } from './stacks';
+import {
+  chromeStackLine,
+  forgetStacks,
+  onStackStep,
+  queueStackRead,
+  stackReadStatuses,
+  stackStepDone,
+} from './stacks';
 import { clearWatchedReleases, unwatchRelease, watchedReleases, watchRelease } from './watched';
 
 export const SCANNER_ALARM = 'scanner';
@@ -76,10 +83,12 @@ async function reportProgress(job: QueueJob, event: StepEvent): Promise<void> {
   }
 }
 
-let stackRead: (stackId: number) => void = () => undefined;
+/** A stack job done with its release (the list's, or a buyer's via it). */
+type StackReadListener = (stackId: number, release: ItemKey | null) => void;
+let stackRead: StackReadListener = () => undefined;
 
-/** Called when a stack's job finishes, so its picks can be re-scored as its buyers come in. */
-export function onStackRead(listener: (stackId: number) => void): void {
+/** Called when a stack's job is done, so its picks can be re-scored as its buyers come in. */
+export function onStackRead(listener: StackReadListener): void {
   stackRead = listener;
 }
 
@@ -106,7 +115,12 @@ const deps: SchedulerDeps = {
       );
     }
     await onStackStep(db, chromeStackLine, job, event, Date.now());
-    if (job.stack !== undefined && event === 'finished') stackRead(job.stack);
+    if (job.stack !== undefined && stackStepDone(job, event)) {
+      stackRead(
+        job.stack,
+        job.kind === 'release' ? job.target : job.kind === 'fan' ? job.via : null,
+      );
+    }
     await reportProgress(job, event);
   },
   logError,
@@ -210,7 +224,7 @@ async function dropOpenedRelease(release: ItemKey): Promise<void> {
 }
 
 /**
- * Reads a stack's unread releases in the background, within caps (decisions §32): up to 5 per
+ * Reads a stack's unread releases in the background, within caps (decisions §33): up to 5 per
  * call, each one's top 100 supporters with quick reads only, at most 3 stacks at once.
  */
 export async function readStack(stackId: number, releases: StackRelease[]): Promise<void> {
@@ -218,14 +232,29 @@ export async function readStack(stackId: number, releases: StackRelease[]): Prom
   kickScanner();
 }
 
+export async function getStackReadStatuses(
+  stacks: readonly { stackId: number; releases: StackRelease[] }[],
+): Promise<StackReadStatus[]> {
+  const [state, settings] = await Promise.all([chromeScannerStore.load(), loadSettings()]);
+  const now = Date.now();
+  const spent = budgetExhausted(state.budget, settings.dailyRequestBudget, now);
+  return stackReadStatuses(db, chromeStackLine, stacks, now, spent);
+}
+
 export async function getStackReadStatus(
   stackId: number,
   releases: StackRelease[],
 ): Promise<StackReadStatus> {
-  const [state, settings] = await Promise.all([chromeScannerStore.load(), loadSettings()]);
-  const now = Date.now();
-  const spent = budgetExhausted(state.budget, settings.dailyRequestBudget, now);
-  return stackReadStatus(db, chromeStackLine, stackId, releases, now, spent);
+  const [status] = await getStackReadStatuses([{ stackId, releases }]);
+  if (!status) throw new Error('One stack in, one status out.');
+  return status;
+}
+
+/** Deleted stacks: their places in the reading line go to the next ones. */
+export async function forgetStackReads(stackIds: readonly number[]): Promise<void> {
+  if (stackIds.length === 0) return;
+  await forgetStacks(db, chromeStackLine, stackIds, Date.now());
+  kickScanner();
 }
 
 /**

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ItemKey } from '../bandcamp';
 import { onWorkerEvent, sendMessage } from '../shared/messages';
+import { onStacksEdited } from './stackChanges';
+import { cachePicks, readCachedPicks } from './stackCache';
 import type { StackMode, StackPickRow, StackPicksResult } from '../shared/stacks';
 import { inRankOrder, isOutOfOrder, keepOrder } from './keptOrder';
 import { type RowActions, useRowActions, withRows } from './rowActions';
@@ -9,8 +11,7 @@ export type StackView =
   | { state: 'loading' }
   /** The stack, or its tag, is gone. */
   | { state: 'gone' }
-  /** `receivedAt`: when these picks came in, for "updated 2 min ago". */
-  | { state: 'ready'; result: StackPicksResult; receivedAt: number }
+  | { state: 'ready'; result: StackPicksResult }
   | { state: 'unreachable'; error: string };
 
 export interface StackControls extends RowActions {
@@ -45,10 +46,11 @@ export function useStack(stackId: number, enabled: boolean): StackControls {
       return;
     }
     setRanked(result.rows.map((row) => row.matchKey));
+    cachePicks(result);
     setView((current) => {
       const shown = current.state === 'ready' && held.current ? current.result.rows : null;
       const rows = shown ? keepOrder(shown, result.rows) : result.rows;
-      return { state: 'ready', result: { ...result, rows }, receivedAt: Date.now() };
+      return { state: 'ready', result: { ...result, rows } };
     });
   }, []);
 
@@ -67,11 +69,24 @@ export function useStack(stackId: number, enabled: boolean): StackControls {
     const unsubscribe = onWorkerEvent('stackPicks', (result) => {
       if (!cancelled && result.stackId === stackId) show(result);
     });
+    const offEdits = onStacksEdited(() => void load());
+    // Scoring takes seconds, so the last picks show until fresh ones land.
+    readCachedPicks(stackId).then(
+      (cached) => {
+        if (!cached || cancelled) return;
+        setRanked(cached.rows.map((row) => row.matchKey));
+        setView((current) =>
+          current.state === 'loading' ? { state: 'ready', result: cached } : current,
+        );
+      },
+      () => undefined,
+    );
     void load();
     sendMessage('markStackOpened', { stackId }).catch(fail);
     return () => {
       cancelled = true;
       unsubscribe();
+      offEdits();
     };
   }, [stackId, enabled, load, show, fail]);
 
@@ -79,7 +94,11 @@ export function useStack(stackId: number, enabled: boolean): StackControls {
   const edit = useCallback((sent: Promise<unknown>) => sent.then(load, fail), [load, fail]);
 
   const setMode = useCallback(
-    (mode: StackMode) => void edit(sendMessage('setStackMode', { stackId, mode })),
+    (mode: StackMode) => {
+      // Re-scoring takes seconds: show loading at once rather than the old mode's rows.
+      setView({ state: 'loading' });
+      void edit(sendMessage('setStackMode', { stackId, mode }));
+    },
     [stackId, edit],
   );
   const removeRelease = useCallback(

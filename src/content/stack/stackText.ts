@@ -1,18 +1,17 @@
-// What the Stack tab says (decisions §32), as pure functions over the worker's shapes.
+// What the Stack tab says (decisions §33), as pure functions over the worker's shapes.
 
 import type { StackReadStatus } from '../../shared/scan';
 import type { StackPickRow, StackPicksResult, StackReleaseView } from '../../shared/stacks';
 
-/** Over this many releases, rows say "via 14 of your <name> releases" (§32). */
+/** Over this many releases, rows say "via 14 of your <name> releases" (§33). */
 const LARGE_STACK = 10;
-const MINUTE_MS = 60_000;
 
-/** The picker's word on a stack: ready / reading 40% / waiting for budget / queued behind 2. */
+/** The picker's word on a stack: ready / 11 buyers left / waiting for budget / queued behind 2. */
 export function readStatusText(status: StackReadStatus): string {
-  const total = status.ready + status.reading + status.unread;
   if (status.waitingForBudget) return 'waiting for budget';
   if (status.ahead > 0) return `queued behind ${status.ahead}`;
-  if (status.reading > 0) return `reading ${Math.round((status.ready / total) * 100)}%`;
+  // A release is ready only once its last buyer is read, so count buyers, not releases.
+  if (status.reading > 0) return status.buyersLeft > 0 ? buyersLeft(status.buyersLeft) : 'reading';
   if (status.unread > 0) return `${status.unread} not read`;
   return 'ready';
 }
@@ -27,37 +26,40 @@ export function viaText(row: StackPickRow, counted: number, name: string): strin
 }
 
 export function readingText(status: StackReadStatus): string {
+  if (status.buyersLeft > 0) return `Reading buyers · ${buyersLeft(status.buyersLeft)}`;
   const total = status.ready + status.reading + status.unread;
-  return `Reading buyers · ${status.ready} of ${total} releases ready`;
+  return `Reading buyer lists · ${status.ready} of ${total} releases ready`;
+}
+
+function buyersLeft(count: number): string {
+  return `${count} ${count === 1 ? 'buyer' : 'buyers'} left`;
 }
 
 export function queuedText(ahead: number): string {
   return `Queued behind ${ahead} ${ahead === 1 ? 'stack' : 'stacks'}`;
 }
 
-/** "Built from 6 releases · updated 2 min ago". Common ground's result has no buyer total. */
-export function builtText(result: StackPicksResult, receivedAt: number, now: number): string {
-  const minutes = Math.floor((now - receivedAt) / MINUTE_MS);
-  const ago =
-    minutes < 1
-      ? 'just now'
-      : minutes < 60
-        ? `${minutes} min ago`
-        : `${Math.floor(minutes / 60)} h ago`;
-  const releases = `${result.counted} ${result.counted === 1 ? 'release' : 'releases'}`;
-  const from = result.lately
-    ? `${result.lately.countingBuyers} of ${result.lately.totalBuyers} buyers of ${releases}`
-    : releases;
-  return `Built from ${from} · updated ${ago}`;
+/**
+ * "6 releases", or once there are picks "Built from 4 of 6 releases". Lately says how few buyers
+ * count: "Built from 6 of 312 buyers of 6 releases" (decisions §33).
+ */
+export function builtText(result: StackPicksResult): string {
+  const total = result.releases.length;
+  const all = `${total} ${total === 1 ? 'release' : 'releases'}`;
+  const reading = result.status.reading > 0 || result.status.ahead > 0;
+  if (result.rows.length === 0 || reading) return all;
+  const releases = result.counted === total ? all : `${result.counted} of ${all}`;
+  const buyers = result.lately && `${result.lately.countingBuyers} of ${result.lately.totalBuyers}`;
+  return buyers ? `Built from ${buyers} buyers of ${releases}` : `Built from ${releases}`;
 }
 
-/** A stack release's mark under its cover. */
-export function releaseMark(release: StackReleaseView): string {
+/** A stack release's mark under its cover. Null when ready: that's the normal case, and faded covers already flag the others. */
+export function releaseMark(release: StackReleaseView): string | null {
   if (release.noBuyers) return 'No buyers listed';
   if (release.thin) return 'counts little';
   switch (release.read) {
     case 'ready':
-      return 'ready';
+      return null;
     case 'reading':
       return 'reading';
     case 'unread':
@@ -73,6 +75,8 @@ export type StackBody =
   /** Reading, or queued, with nothing to show yet: skeleton rows under the reading line. */
   | { kind: 'reading' }
   | { kind: 'nothing-in-common' }
+  /** One release has nothing to agree with: the stack needs another. */
+  | { kind: 'one-release' }
   | { kind: 'nothing-recent' }
   | { kind: 'filtered' };
 
@@ -85,6 +89,8 @@ export function stackBody(result: StackPicksResult): StackBody {
   }
   if (reading) return { kind: 'reading' };
   if (result.everythingFiltered) return { kind: 'filtered' };
+  if (result.mode === 'common-ground' && result.releases.length === 1)
+    return { kind: 'one-release' };
   return result.mode === 'lately' ? { kind: 'nothing-recent' } : { kind: 'nothing-in-common' };
 }
 

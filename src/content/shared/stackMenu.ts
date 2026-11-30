@@ -1,4 +1,4 @@
-// The row menu's stack entries (decisions §32): add to the active stack or another, and mute.
+// The row menu's stack entries (decisions §33): add to the active stack or another, and mute.
 
 import type { ItemKey } from '../../bandcamp';
 import type { HideScopes } from '../../shared/hide';
@@ -51,5 +51,23 @@ export function stackMenuItems({
     ...addItems,
     ...(addItems.length > 0 && !sellerKnown ? [] : [another]),
     ...(active ? [{ label: 'Not for this stack', onSelect: mute }] : []),
+  ];
+}
+
+/** The bulk bar's *Add to stack* menu: the active stack first, then New stack, then the rest. */
+export function bulkStackItems(
+  stacks: readonly StackSummary[],
+  active: StackSummary | null,
+  add: (stackId: number) => void,
+  create: () => void,
+): MenuItem[] {
+  const current = active?.kind === 'own' ? active : null;
+  const others = stacks.filter((stack) => stack.kind === 'own' && stack.id !== current?.id);
+  return [
+    ...(current
+      ? [{ label: current.name, hint: 'Current stack', onSelect: () => add(current.id) }]
+      : []),
+    { label: 'New stack', onSelect: create },
+    ...others.map((stack) => ({ label: stack.name, onSelect: () => add(stack.id) })),
   ];
 }

@@ -1,4 +1,4 @@
-// What the Stack tab says, and which state it's in (decisions §32).
+// What the Stack tab says, and which state it's in (decisions §33).
 import { describe, expect, it } from 'vitest';
 import { pick, picks, release, status } from './stackFixtures';
 import {
@@ -13,7 +13,9 @@ import {
 describe('readStatusText', () => {
   it('says ready, reading, waiting for budget, queued or not read', () => {
     expect(readStatusText(status())).toBe('ready');
-    expect(readStatusText(status({ ready: 2, reading: 3 }))).toBe('reading 40%');
+    expect(readStatusText(status({ ready: 2, reading: 3, buyersLeft: 11 }))).toBe('11 buyers left');
+    expect(readStatusText(status({ reading: 1, buyersLeft: 1 }))).toBe('1 buyer left');
+    expect(readStatusText(status({ reading: 1 }))).toBe('reading');
     expect(readStatusText(status({ reading: 1, waitingForBudget: true }))).toBe(
       'waiting for budget',
     );
@@ -40,24 +42,22 @@ describe('viaText', () => {
 });
 
 describe('builtText', () => {
-  it('says how many releases and how long ago', () => {
-    expect(builtText(picks({ counted: 6 }), 0, 2 * 60_000)).toBe(
-      'Built from 6 releases · updated 2 min ago',
-    );
-    expect(builtText(picks(), 0, 0)).toBe('Built from 3 releases · updated just now');
+  it('says how many releases count, or just how many there are while reading', () => {
+    expect(builtText(picks())).toBe('Built from 3 releases');
+    expect(builtText(picks({ counted: 2 }))).toBe('Built from 2 of 3 releases');
+    expect(builtText(picks({ status: status({ reading: 1 }) }))).toBe('3 releases');
+    expect(builtText(picks({ rows: [] }))).toBe('3 releases');
   });
 
   it('says how many buyers count in Lately', () => {
     const result = picks({ mode: 'lately', lately: { countingBuyers: 6, totalBuyers: 312 } });
-    expect(builtText(result, 0, 0)).toBe(
-      'Built from 6 of 312 buyers of 3 releases · updated just now',
-    );
+    expect(builtText(result)).toBe('Built from 6 of 312 buyers of 3 releases');
   });
 });
 
 describe('releaseMark', () => {
   it('marks a release by its read, thin and no buyers first', () => {
-    expect(releaseMark(release('a0'))).toBe('ready');
+    expect(releaseMark(release('a0'))).toBeNull();
     expect(releaseMark(release('a0', { read: 'reading' }))).toBe('reading');
     expect(releaseMark(release('a0', { read: 'unread' }))).toBe('not read');
     expect(releaseMark(release('a0', { thin: true }))).toBe('counts little');

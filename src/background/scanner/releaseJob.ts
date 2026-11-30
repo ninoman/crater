@@ -20,7 +20,6 @@ import {
   enqueueAt,
   fanJob,
   followedFanIds,
-  getFans,
   getItem,
   getMe,
   releaseSeller,
@@ -35,9 +34,9 @@ import {
 import { BlockedHostError } from '../http';
 import type { StepContext } from './context';
 import { needsFanScan, supportersAreFresh } from './freshness';
-import { rankSupporters, supporterOrder } from './passZero';
+import { rankSupporters } from './passZero';
 import { SEED, SEED_FANS } from './priority';
-import { STACK_FANS } from './stacks';
+import { queueStackFans } from './stacks';
 import { ownReleaseProgress } from './seed';
 import { promoteFirstSeedFans, rankSeedFansOnceListed } from './seedFans';
 import { profileRulesOut } from './seedScreen';
@@ -167,25 +166,15 @@ async function carryOn(
 ): Promise<ReleaseCursor | null> {
   const exhausted = cursor.thumbsToken === null && cursor.reviewsToken === null;
   if (!exhausted && cursor.collected < ctx.settings.supportersPerReleaseCap) return cursor;
-  if (job.stack !== undefined) await queueStackFans(ctx, job, job.stack);
-  else if (job.priority === SEED) await seedListDone(ctx, job);
-  else await rankSupporters(ctx.db, job.target);
+  const { db, now } = ctx;
+  if (job.stack !== undefined) {
+    await queueStackFans(db, job.target, job.stack, job.priority, job.nextAttemptAt, now);
+  } else if (job.priority === SEED) {
+    await seedListDone(ctx, job);
+  } else {
+    await rankSupporters(db, job.target);
+  }
   return null;
-}
-
-/**
- * A stack's list (decisions §32): only its top-ranked supporters are read, quick reads only, so
- * a stack can't eat the budget. They're queued once the whole list is in and ranked.
- */
-async function queueStackFans(ctx: StepContext, job: ReleaseJob, stack: number): Promise<void> {
-  const top = (await supporterOrder(ctx.db, job.target)).slice(0, STACK_FANS);
-  const fans = await getFans(ctx.db, top);
-  const stale = top.flatMap((fanId, i) =>
-    needsFanScan(fans[i], ctx.now)
-      ? [{ spec: { ...fanJob(fanId, job.target), stack }, at: job.nextAttemptAt, rank: i + 1 }]
-      : [],
-  );
-  await enqueueAt(ctx.db, stale, job.priority);
 }
 
 async function seedListDone(ctx: StepContext, job: ReleaseJob): Promise<void> {

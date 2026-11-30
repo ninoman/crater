@@ -145,16 +145,16 @@ function ReleaseRecommendations({
               ),
             },
             {
-              value: 'crateMates',
-              label: 'Crate mates who own this',
-              content: <ReleaseCrateMatesList view={crateMates} />,
-            },
-            {
               value: 'stack',
               label: 'Stack',
               content: (
                 <StackTab stacks={stacks} release={item} visible={stackVisible} notices={notices} />
               ),
+            },
+            {
+              value: 'crateMates',
+              label: 'Crate mates',
+              content: <ReleaseCrateMatesList view={crateMates} />,
             },
           ]}
         />

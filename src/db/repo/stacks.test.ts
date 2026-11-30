@@ -13,8 +13,10 @@ import {
   STALE_STACK_MS,
   setStackMode,
   setStackMuted,
+  stacksWithItem,
   touchStackOpened,
 } from './stacks';
+import { enqueue, enqueueAt, fanJob } from './queue';
 import { createTag, deleteTag, importTags } from './tags';
 
 let db: CraterDb;
@@ -62,6 +64,23 @@ describe('own stacks', () => {
     });
   });
 
+  it('drops the reads a deleted stack queued, and sends a fan it took over back', async () => {
+    const { id } = await createStack(db, 'Dub', ['a1'], 10);
+    await enqueue(db, [{ kind: 'release', target: 'a1', url: 'u', stack: id }], 2, 0);
+    await enqueueAt(db, [{ spec: fanJob(7, null), at: 0 }], 3.25);
+    await enqueueAt(db, [{ spec: { kind: 'fan', target: '7', via: 'a1', stack: id }, at: 0 }], 2);
+    expect(await db.queue.toArray()).toContainEqual(
+      expect.objectContaining({ target: '7', priority: 2, stack: id, resumeAt: 3.25 }),
+    );
+
+    await deleteStack(db, id);
+    const [left, ...rest] = await db.queue.toArray();
+    expect(rest).toEqual([]);
+    expect(left).toMatchObject({ target: '7', priority: 3.25 });
+    expect(left).not.toHaveProperty('stack');
+    expect(left).not.toHaveProperty('resumeAt');
+  });
+
   it('deletes, and edits of a missing row return false', async () => {
     const { id } = await createStack(db, 'Dub', [], 10);
     await deleteStack(db, id);
@@ -88,6 +107,16 @@ describe('tag stacks', () => {
     expect(await addStackItem(db, first?.id ?? 0, 'a1', 6)).toBe(false);
     expect(await renameStack(db, first?.id ?? 0, 'x', 6)).toBe(false);
     expect(await getOrCreateTagStack(db, 999, 5)).toBeNull();
+  });
+
+  it('lists the stacks a release is in, own and by tag', async () => {
+    const tag = await tagId('ambient');
+    await db.itemTags.put({ itemKey: 'a1', tagIds: [tag] });
+    const linked = await getOrCreateTagStack(db, tag, 5);
+    const own = await createStack(db, 'Dub', ['a1'], 10);
+    await createStack(db, 'Other', ['a2'], 10);
+
+    expect((await stacksWithItem(db, 'a1')).sort()).toEqual([linked?.id, own.id].sort());
   });
 
   it('goes with its tag', async () => {

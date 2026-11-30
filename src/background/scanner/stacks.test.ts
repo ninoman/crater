@@ -2,23 +2,31 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureJson } from '../../../tests/fixtures';
 import { parseApiRelease, type ItemKey } from '../../bandcamp';
-import { CraterDb, enqueue, focusRelease, upsertReleasePageItem } from '../../db';
+import {
+  CraterDb,
+  enqueue,
+  enqueueAt,
+  fanJob,
+  focusRelease,
+  upsertReleasePageItem,
+} from '../../db';
 import { DEFAULT_SETTINGS } from '../../shared/settings';
 import type { StackRelease } from '../../shared/scan';
 import { fetchJson, fetchText } from '../http';
-import { BACKGROUND, FOREGROUND } from './priority';
+import { BACKGROUND, FOREGROUND, SEED_FANS } from './priority';
 import { drainQueue, type SchedulerDeps } from './scheduler';
 import {
+  forgetStacks,
   onStackStep,
   queueStackRead,
   STACK_FANS,
-  stackReadStatus,
+  stackReadStatuses,
   type StackLine,
   type WaitingStack,
 } from './stacks';
 import { INITIAL_SCANNER_STATE, type ScannerState, type ScannerStore } from './state';
 
-// Stack reads (decisions §32), end to end on a fake bandcamp.com. Releases sit on a custom
+// Stack reads (decisions §33), end to end on a fake bandcamp.com. Releases sit on a custom
 // domain, so they're read through the API (decisions §5), as most stack releases from a label
 // shop would be.
 
@@ -138,8 +146,11 @@ function deps(): SchedulerDeps {
   };
 }
 
-const status = (stackId: number, releases: StackRelease[], budgetSpent = false) =>
-  stackReadStatus(db, line, stackId, releases, Date.now(), budgetSpent);
+async function status(stackId: number, releases: StackRelease[], budgetSpent = false) {
+  const [one] = await stackReadStatuses(db, line, [{ stackId, releases }], Date.now(), budgetSpent);
+  if (!one) throw new Error('no status');
+  return one;
+}
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -231,6 +242,74 @@ describe('a stack read', () => {
     expect(fourth).toBeGreaterThan(requests.indexOf('release 3'));
     expect(line.waiting).toEqual([]);
     expect(await status(4, stacks[3] ?? [])).toMatchObject({ ready: 1, ahead: 0 });
+  });
+
+  it('reads a buyer once: reading the stack again queues nothing', async () => {
+    const requests = fakeBandcamp({ 1: 2 });
+    const releases = [await knownRelease(1)];
+    await queueStackRead(db, line, 1, releases, START);
+    expect(await drainQueue(deps())).toBe('idle');
+    const before = requests.length;
+
+    await queueStackRead(db, line, 1, releases, Date.now());
+    expect(await db.queue.count()).toBe(0);
+    expect(await drainQueue(deps())).toBe('idle');
+    expect(requests.length).toBe(before);
+    expect(await status(1, releases)).toMatchObject({ ready: 1, reading: 0, buyersLeft: 0 });
+  });
+
+  it('gives a waiting seed fan its quick read, then sends its full scan back to wait', async () => {
+    const requests = fakeBandcamp({ 1: 1 });
+    const releases = [await knownRelease(1)];
+    await queueStackRead(db, line, 1, releases, START);
+    await enqueueAt(db, [{ spec: fanJob(1001, 'a1'), at: START }], SEED_FANS);
+    const steps: [number, number | undefined, string][] = [];
+    const base = deps();
+    const run = {
+      ...base,
+      loadSettings: async () => ({ ...DEFAULT_SETTINGS, collectionCap: 300 }),
+      onStep: async (job: Parameters<SchedulerDeps['onStep']>[0], event: string) => {
+        if (job.kind === 'fan') steps.push([job.priority, job.stack, event]);
+        await base.onStep(job, event as Parameters<SchedulerDeps['onStep']>[1]);
+      },
+    };
+
+    expect(await drainQueue(run)).toBe('idle');
+    expect(steps[0]).toEqual([BACKGROUND, 1, 'read']);
+    expect(steps.slice(1).every(([priority, stack]) => priority === SEED_FANS && !stack)).toBe(
+      true,
+    );
+    expect(requests.filter((request) => request === 'fan 1001').length).toBeGreaterThan(1);
+  }, 30_000);
+
+  it('counts a shared release as reading for every stack that has it', async () => {
+    fakeBandcamp({ 1: 2 });
+    const shared = await knownRelease(1);
+    await queueStackRead(db, line, 1, [shared], START);
+    // Stack 1's list read finishes, which queues its buyers under stack 1.
+    await db.releaseSupporters.put({ itemKey: 'a1', fanIds: [1001, 1002], fetchedAt: START });
+    await db.queue.clear();
+    await enqueueAt(
+      db,
+      [1001, 1002].map((fanId) => ({ spec: { ...fanJob(fanId, 'a1'), stack: 1 }, at: START })),
+      BACKGROUND,
+    );
+
+    expect(await status(2, [shared])).toMatchObject({ reading: 1, buyersLeft: 2 });
+  });
+
+  it("gives a deleted stack's place to the next in line", async () => {
+    fakeBandcamp({ 1: 2, 2: 2, 3: 2, 4: 2 });
+    const stacks = await Promise.all([1, 2, 3, 4].map(async (id) => [await knownRelease(id)]));
+    for (const [i, releases] of stacks.entries()) {
+      await queueStackRead(db, line, i + 1, releases, START + i);
+    }
+    expect(line.waiting.map((entry) => entry.stackId)).toEqual([4]);
+
+    await db.queue.filter((job) => job.stack === 1).delete();
+    await forgetStacks(db, line, [1], START + 10);
+    expect(line.waiting).toEqual([]);
+    expect((await db.queue.toArray()).map((job) => job.target).sort()).toEqual(['a2', 'a3', 'a4']);
   });
 
   it('lets a release page you open go first', async () => {

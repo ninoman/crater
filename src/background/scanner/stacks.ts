@@ -1,9 +1,12 @@
 // Reading a stack's releases in the background, within caps, so stacks can't eat the budget
-// (decisions §32). The jobs carry the stack's id, so no stacks table is needed here.
+// (decisions §33). The jobs carry the stack's id, so no stacks table is needed here.
 
 import { isBandcampUrl, type ItemKey } from '../../bandcamp';
 import {
   enqueue,
+  enqueueAt,
+  fanJob,
+  getFans,
   getQueuedJob,
   releaseSeller,
   stackJobs,
@@ -13,10 +16,11 @@ import {
 } from '../../db';
 import type { StackReadStatus, StackRelease, StackReleaseRead } from '../../shared/scan';
 import type { StepEvent } from './context';
-import { supportersAreFresh } from './freshness';
+import { needsFanScan, supportersAreFresh } from './freshness';
+import { supporterOrder } from './passZero';
 import { BACKGROUND } from './priority';
 
-// Reasoned, not measured (decisions §32).
+// Reasoned, not measured (decisions §33).
 /** Unread releases a stack queues per call; more wait for the next. */
 export const STACK_RELEASES = 5;
 /** Top-ranked supporters of each stack release that get a quick read. */
@@ -48,9 +52,17 @@ export const chromeStackLine: StackLine = {
   },
 };
 
-/** Stack jobs never wait below BACKGROUND: they're queued there and end at the quick read. */
-async function readingJobs(db: CraterDb): Promise<QueueJob[]> {
-  return stackJobs(db, BACKGROUND);
+// Stack jobs never wait below BACKGROUND: they're queued there and end at the quick read.
+
+/**
+ * Runs line edits one at a time: a finished job and a *Read these* both load, change and save
+ * the line, and interleaved, one would drop the other's change.
+ */
+let lineTurn: Promise<unknown> = Promise.resolve();
+function inTurn<T>(task: () => Promise<T>): Promise<T> {
+  const run = lineTurn.then(task, task);
+  lineTurn = run.catch(() => undefined);
+  return run;
 }
 
 function stacksOf(jobs: QueueJob[]): Set<number> {
@@ -61,11 +73,10 @@ async function releaseRead(
   db: CraterDb,
   release: StackRelease,
   listedAt: Map<ItemKey, number>,
-  readingFans: ReadonlySet<ItemKey | null>,
   now: number,
 ): Promise<StackReleaseRead> {
   const { itemKey, url } = release;
-  if (readingFans.has(itemKey) || (await getQueuedJob(db, 'release', itemKey))) return 'reading';
+  if (await getQueuedJob(db, 'release', itemKey)) return 'reading';
   const fetchedAt = listedAt.get(itemKey);
   if (fetchedAt !== undefined && supportersAreFresh({ fetchedAt }, now)) return 'ready';
   // A custom domain is read through the API, which needs the seller (decisions §5).
@@ -73,7 +84,36 @@ async function releaseRead(
   return 'unread';
 }
 
-/** Queues up to STACK_RELEASES of the stack's unread releases. Returns how many. */
+/**
+ * A stack's list (decisions §33): only its top-ranked supporters are read, quick reads only, so
+ * a stack can't eat the budget. Returns how many still need a read.
+ */
+export async function queueStackFans(
+  db: CraterDb,
+  releaseKey: ItemKey,
+  stack: number,
+  priority: number,
+  at: number,
+  now: number,
+): Promise<number> {
+  const top = (await supporterOrder(db, releaseKey)).slice(0, STACK_FANS);
+  const fans = await getFans(db, top);
+  // A quick read leaves no fetch time, so it would look unread forever.
+  // shortcut: a stack never re-reads a quick-read buyer; expire them if Lately goes stale.
+  const stale = top.flatMap((fanId, i) =>
+    fans[i]?.status !== 'quick' && needsFanScan(fans[i], now)
+      ? [{ spec: { ...fanJob(fanId, releaseKey), stack }, at, rank: i + 1 }]
+      : [],
+  );
+  await enqueueAt(db, stale, priority);
+  return stale.length;
+}
+
+/**
+ * Queues up to STACK_RELEASES of the stack's releases: unread ones get their list read; ones
+ * listed already (say by the seed scan) but with buyers unread get those buyers read. Returns
+ * how many.
+ */
 async function queueReleases(
   db: CraterDb,
   stackId: number,
@@ -85,10 +125,16 @@ async function queueReleases(
     releases.map((release) => release.itemKey),
   );
   const picked: StackRelease[] = [];
+  let buyersQueued = 0;
   for (const release of releases) {
-    if (picked.length === STACK_RELEASES) break;
-    if ((await releaseRead(db, release, listedAt, new Set(), now)) === 'unread') {
-      picked.push(release);
+    if (picked.length + buyersQueued === STACK_RELEASES) break;
+    const read = await releaseRead(db, release, listedAt, now);
+    if (read === 'unread') picked.push(release);
+    else if (
+      read === 'ready' &&
+      (await queueStackFans(db, release.itemKey, stackId, BACKGROUND, now, now)) > 0
+    ) {
+      buyersQueued += 1;
     }
   }
   await enqueue(
@@ -97,7 +143,7 @@ async function queueReleases(
     BACKGROUND,
     now,
   );
-  return picked.length;
+  return picked.length + buyersQueued;
 }
 
 /** Starts waiting stacks, first in line first, while fewer than STACKS_AT_ONCE read. */
@@ -108,7 +154,7 @@ export async function startWaitingStacks(
   waiting?: WaitingStack[],
 ): Promise<void> {
   const left = waiting ?? (await line.load());
-  const reading = stacksOf(await readingJobs(db));
+  const reading = stacksOf(await stackJobs(db, BACKGROUND));
   while (reading.size < STACKS_AT_ONCE) {
     const next = left.shift();
     if (!next) break;
@@ -122,25 +168,47 @@ export async function startWaitingStacks(
  * Reads a stack's unread releases: at once while it reads or a place is free, else it waits in
  * line, keeping its place if it already waits there.
  */
-export async function queueStackRead(
+export function queueStackRead(
   db: CraterDb,
   line: StackLine,
   stackId: number,
   releases: StackRelease[],
   now: number,
 ): Promise<void> {
-  if (stacksOf(await readingJobs(db)).has(stackId)) {
-    await queueReleases(db, stackId, releases, now);
-    return;
-  }
-  const waiting = await line.load();
-  const place = waiting.findIndex((entry) => entry.stackId === stackId);
-  if (place === -1) waiting.push({ stackId, releases });
-  else waiting[place] = { stackId, releases };
-  await startWaitingStacks(db, line, now, waiting);
+  return inTurn(async () => {
+    if (stacksOf(await stackJobs(db, BACKGROUND)).has(stackId)) {
+      await queueReleases(db, stackId, releases, now);
+      return;
+    }
+    const waiting = await line.load();
+    const place = waiting.findIndex((entry) => entry.stackId === stackId);
+    if (place === -1) waiting.push({ stackId, releases });
+    else waiting[place] = { stackId, releases };
+    await startWaitingStacks(db, line, now, waiting);
+  });
 }
 
-/** A stack's job left the queue: the stack may be done, so the next one in line may start. */
+/** Deleted stacks leave the line, and their places go to the next ones. Their jobs are gone. */
+export function forgetStacks(
+  db: CraterDb,
+  line: StackLine,
+  stackIds: readonly number[],
+  now: number,
+): Promise<void> {
+  return inTurn(async () => {
+    const left = (await line.load()).filter((entry) => !stackIds.includes(entry.stackId));
+    await startWaitingStacks(db, line, now, left);
+  });
+}
+
+/**
+ * A stack's job is done with it: finished, or a taken-over fan's quick read done ('read'), its
+ * full scan back where it waited. The stack may be done, so the next one in line may start.
+ */
+export function stackStepDone(job: QueueJob, event: StepEvent): boolean {
+  return job.stack !== undefined && event !== 'continued';
+}
+
 export async function onStackStep(
   db: CraterDb,
   line: StackLine,
@@ -148,40 +216,49 @@ export async function onStackStep(
   event: StepEvent,
   now: number,
 ): Promise<void> {
-  if (job.stack !== undefined && event === 'finished') await startWaitingStacks(db, line, now);
+  if (stackStepDone(job, event)) await inTurn(() => startWaitingStacks(db, line, now));
 }
 
-export async function stackReadStatus(
+/** Read status of several stacks, sharing one look at the queue and the line. */
+export async function stackReadStatuses(
   db: CraterDb,
   line: StackLine,
-  stackId: number,
-  releases: StackRelease[],
+  stacks: readonly WaitingStack[],
   now: number,
   budgetSpent: boolean,
-): Promise<StackReadStatus> {
+): Promise<StackReadStatus[]> {
+  const keys = [...new Set(stacks.flatMap(({ releases }) => releases.map((r) => r.itemKey)))];
   const [jobs, waiting, listedAt] = await Promise.all([
-    readingJobs(db),
+    stackJobs(db, BACKGROUND),
     line.load(),
-    supportersFetchedAt(
-      db,
-      releases.map((release) => release.itemKey),
-    ),
+    supportersFetchedAt(db, keys),
   ]);
-  const readingFans = new Set(
-    jobs.flatMap((job) => (job.kind === 'fan' && job.stack === stackId ? [job.via] : [])),
-  );
-  const counts = { ready: 0, reading: 0, unread: 0 };
-  const reads: Record<ItemKey, StackReleaseRead> = {};
-  for (const release of releases) {
-    const read = await releaseRead(db, release, listedAt, readingFans, now);
-    reads[release.itemKey] = read;
-    counts[read === 'unreadable' ? 'unread' : read] += 1;
+  const reading = stacksOf(jobs).size;
+  // Buyers left per release, whichever stack queued them: stacks sharing a release share its read.
+  const buyersOf = new Map<ItemKey, number>();
+  for (const job of jobs) {
+    if (job.kind === 'fan' && job.via) buyersOf.set(job.via, (buyersOf.get(job.via) ?? 0) + 1);
   }
-  const place = waiting.findIndex((entry) => entry.stackId === stackId);
-  return {
-    releases: reads,
-    ...counts,
-    ahead: place === -1 ? 0 : stacksOf(jobs).size + place,
-    waitingForBudget: budgetSpent && (counts.reading > 0 || place !== -1),
-  };
+  return Promise.all(
+    stacks.map(async ({ stackId, releases }): Promise<StackReadStatus> => {
+      const counts = { ready: 0, reading: 0, unread: 0 };
+      const reads: Record<ItemKey, StackReleaseRead> = {};
+      let buyersLeft = 0;
+      for (const release of releases) {
+        const left = buyersOf.get(release.itemKey) ?? 0;
+        buyersLeft += left;
+        const read = left > 0 ? 'reading' : await releaseRead(db, release, listedAt, now);
+        reads[release.itemKey] = read;
+        counts[read === 'unreadable' ? 'unread' : read] += 1;
+      }
+      const place = waiting.findIndex((entry) => entry.stackId === stackId);
+      return {
+        releases: reads,
+        ...counts,
+        ahead: place === -1 ? 0 : reading + place,
+        buyersLeft,
+        waitingForBudget: budgetSpent && (counts.reading > 0 || place !== -1),
+      };
+    }),
+  );
 }

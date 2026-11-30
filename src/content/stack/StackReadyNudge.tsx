@@ -7,7 +7,7 @@ export interface StackReadyNudgeProps {
   onDismiss: () => void;
 }
 
-/** The collapsed sidebar's word that a stack has finished reading (decisions §32, like §30). */
+/** The collapsed sidebar's word that a stack has finished reading (decisions §33, like §30). */
 export function StackReadyNudge({ ready, onOpen, onDismiss }: StackReadyNudgeProps) {
   return (
     <div className="dh-sidebar__nudge">

@@ -15,6 +15,7 @@ export { Identity, type IdentityProps } from './Identity';
 export { InfoHint, type InfoHintProps } from './InfoHint';
 export { InlineProgress, type InlineProgressProps } from './InlineProgress';
 export {
+  ChevronIcon,
   ExternalIcon,
   CloseIcon,
   MoreIcon,

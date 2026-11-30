@@ -22,6 +22,7 @@ import {
 import { BulkBar } from '../shared/BulkBar';
 import { FilterControls } from '../shared/FilterControls';
 import { ReleasePreview } from '../shared/ReleasePreview';
+import { bulkStackItems } from '../shared/stackMenu';
 import { syncingStep } from '../shared/syncEmpty';
 import { itemTagHandlers } from '../shared/tagActions';
 import { actionable, isFiltering, liveTagIds, NO_FILTER, toggled } from '../shared/tagFilter';
@@ -241,7 +242,12 @@ export function ItemListView({ list, open, showBandcampList }: ItemListViewProps
               tags={tags}
               commonIds={common}
               onClear={() => setSelected(new Set())}
-              onAddToStack={() => stacks.add(picked).then(showStack, stackError)}
+              stackItems={bulkStackItems(
+                stacks.view.state === 'ready' ? stacks.view.stacks : [],
+                stacks.active,
+                (stackId) => stacks.add(picked, stackId).then(showStack, stackError),
+                () => stacks.create(picked).then(showStack, stackError),
+              )}
               {...itemTagHandlers(mutations, picked, common, setError)}
             />
           )}

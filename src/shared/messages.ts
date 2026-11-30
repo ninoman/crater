@@ -202,7 +202,7 @@ export interface MessageMap {
   followsDigestOpened: { request: NoPayload; response: FollowsDigestVisit };
   /** Hides an account's releases from the digest and notifications, or brings them back. */
   setFollowMute: { request: { bandId: number; muted: boolean }; response: null };
-  // Stacks (decisions §32). Edits answer false when the stack is gone or refuses the edit.
+  // Stacks (decisions §33). Edits answer false when the stack is gone or refuses the edit.
   /** A stack's picks in its mode. Null when the stack, or its tag, is gone. */
   getStackPicks: { request: { stackId: number }; response: StackPicksResult | null };
   /** Your stacks (fresh newest first, then stale), then tag stacks that have been opened. */
@@ -211,6 +211,8 @@ export interface MessageMap {
   createStack: { request: { itemKeys: ItemKey[]; name?: string }; response: StackSummary };
   addStackItem: { request: { stackId: number; itemKey: ItemKey }; response: boolean };
   removeStackItem: { request: { stackId: number; itemKey: ItemKey }; response: boolean };
+  /** An own stack with the same releases, named "<name> copy". Works on tag stacks too. */
+  duplicateStack: { request: { stackId: number }; response: StackSummary | null };
   renameStack: { request: { stackId: number; name: string }; response: boolean };
   deleteStack: { request: { stackId: number }; response: null };
   /** "Not for this stack": hides a pick in this stack only. */

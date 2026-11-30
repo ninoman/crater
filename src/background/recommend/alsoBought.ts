@@ -58,6 +58,8 @@ export interface AlsoBoughtOptions {
   albumBuyers?: boolean;
   /** Albums and tracks in your Bandcamp cart, left out like owned ones. */
   inCart?: ReadonlySet<ItemKey>;
+  /** Followed releases already loaded, e.g. once for a whole stack; else loaded here. */
+  followed?: Map<number, string>;
 }
 
 export async function computeAlsoBought(
@@ -109,7 +111,7 @@ export interface ScoredRelease {
   scored: Scored[];
 }
 
-/** Gathers and scores one release's co-owned picks, keeping the top `limit` (Stacks keeps more, §32). */
+/** Gathers and scores one release's co-owned picks, keeping the top `limit` (Stacks keeps more, §33). */
 export async function scoreAlsoBought(
   db: CraterDb,
   releaseKey: ItemKey,
@@ -121,11 +123,12 @@ export async function scoreAlsoBought(
     hideHeard = false,
     inCart,
     albumBuyers = true,
+    followed: loaded,
   }: AlsoBoughtOptions = {},
 ): Promise<ScoredRelease> {
   const [data, followed] = await Promise.all([
     gatherAlsoBought(db, releaseKey, meFanId, albumBuyers),
-    loadFollowedReleases(db, followingBoost),
+    loaded ?? loadFollowedReleases(db, followingBoost),
   ]);
   const excluded = exclusions(data.mine, data.hidden, {
     inCart,

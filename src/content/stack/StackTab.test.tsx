@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The Stack tab in every state of decisions §32 and the Stacks doc.
+// The Stack tab in every state of decisions §33 and the Stacks doc.
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -70,6 +70,7 @@ function fakeStacks(over: Partial<Stacks> = {}): Stacks {
     add: vi.fn(async () => {}),
     create: vi.fn(async () => {}),
     rename: vi.fn(async () => {}),
+    duplicate: vi.fn(async () => {}),
     remove: vi.fn(async () => {}),
     openTag: vi.fn(async () => {}),
     ...over,
@@ -159,20 +160,20 @@ describe('the picker', () => {
 });
 
 describe('an active stack', () => {
-  it('shows picks with via N of M, the built line and Add to stack', async () => {
+  it('shows picks with via N of M, the built line and Add this release', async () => {
     const stacks = await render();
     expect(container.querySelector('ul[aria-label="Stack picks"]')).not.toBeNull();
     expect(text()).toContain('via 2 of 3 · 7 buyers');
-    expect(text()).toContain('Built from 3 releases · updated just now');
-    expect(text()).toContain('3 releases');
-    act(() => button('Add to stack').click());
+    expect(text()).toContain('Built from 3 releases');
+    act(() => button('+ Add this release').click());
     expect(stacks.add).toHaveBeenCalledWith(['a9'], 1);
   });
 
-  it('says the open release is in it', async () => {
-    answer = picks({ releases: [release('a9'), release('a2')] });
+  it('offers no Add this release when the open release is in it', async () => {
+    answer = picks({ releases: [release('a9'), release('a2')], counted: 2 });
     await render();
-    expect(button('✓ In this stack').disabled).toBe(true);
+    expect(text()).toContain('Built from 2 releases');
+    expect(() => button('+ Add this release')).toThrow();
   });
 
   it('loads only while the tab is visible, and marks the stack opened', async () => {
@@ -201,7 +202,7 @@ describe('an active stack', () => {
   it('reads with skeleton rows before any picks', async () => {
     answer = picks({ rows: [], status: status({ ready: 1, reading: 2 }) });
     await render();
-    expect(text()).toContain('Reading buyers · 1 of 3 releases ready');
+    expect(text()).toContain('Reading buyer lists · 1 of 3 releases ready');
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
   });
 

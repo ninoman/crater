@@ -129,3 +129,10 @@ export const HeartIcon = ({ filled = false }: { filled?: boolean }) => (
     />
   </Icon>
 );
+
+/** Points down; turn it with CSS for "open". */
+export const ChevronIcon = () => (
+  <Icon>
+    <path d="M4 6l4 4 4-4" />
+  </Icon>
+);

@@ -1,6 +1,7 @@
 // The badges placed so far, for the one React root that renders them all (decisions §15).
 
 import type { BadgeText } from './badgeText';
+import { createBus } from '../../shared/bus';
 
 export interface PlacedBadge {
   id: number;
@@ -18,16 +19,13 @@ export interface BadgeStore {
 export function createBadgeStore(): BadgeStore {
   let badges: readonly PlacedBadge[] = [];
   let nextId = 0;
-  const listeners = new Set<() => void>();
+  const changed = createBus();
   return {
     add(container, text) {
       badges = [...badges, { id: nextId++, container, text }];
-      for (const listener of listeners) listener();
+      changed.notify();
     },
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    subscribe: changed.subscribe,
     getSnapshot: () => badges,
   };
 }

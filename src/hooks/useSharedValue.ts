@@ -48,7 +48,7 @@ export const isBoolean = (value: unknown): value is boolean => typeof value === 
 export const isNumberOrNull = (value: unknown): value is number | null =>
   value === null || typeof value === 'number';
 
-/** The stack the Stack tab shows, across pages (decisions §32). */
+/** The stack the Stack tab shows, across pages (decisions §33). */
 export const ACTIVE_STACK_KEY = 'activeStack';
 /** The profile's sidebar, open or collapsed: apart from `sidebarOpen`, which release pages share. */
 export const PROFILE_SIDEBAR_KEY = 'profileSidebarOpen';

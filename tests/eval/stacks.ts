@@ -1,4 +1,4 @@
-// The Stacks go/no-go on your own backup (ROADMAP "Stacks" step 1, decisions §32).
+// The Stacks go/no-go on your own backup (ROADMAP "Stacks" step 1, decisions §33).
 // Usage: pnpm eval:stacks [<backup.json[.gz]>] [--tags <crater-tags.json>] [--groups purchase-sessions]
 // Tags are the ground truth by default; --groups purchase-sessions uses your buying sessions
 // (purchases days apart) instead, for collections with few tags. A full backup carries them; if yours has none, pass a tags file

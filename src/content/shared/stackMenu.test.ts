@@ -1,4 +1,4 @@
-// The row menu's stack entries (decisions §32).
+// The row menu's stack entries (decisions §33).
 import { expect, it, vi } from 'vitest';
 import type { MenuItem } from '../../ui';
 import { summary } from '../stack/stackFixtures';

@@ -5,6 +5,7 @@
 import { FAN_PAGE_DOM } from '../../bandcamp';
 import type { FollowKind } from '../../shared/following';
 import { type TakenList, takeOverList } from './takeOverList';
+import { createBus } from '../../shared/bus';
 
 const KINDS: readonly FollowKind[] = ['band', 'fan'];
 
@@ -31,7 +32,7 @@ export interface FollowingTab {
 
 /** Starts watching `grid` (Bandcamp's `#following-grid`). */
 export function watchFollowingTab(doc: Document, grid: Element): FollowingTab {
-  const listeners = new Set<() => void>();
+  const changed = createBus();
   let state: FollowingTabState = { open: null, lists: [] };
 
   function refresh(): void {
@@ -43,7 +44,7 @@ export function watchFollowingTab(doc: Document, grid: Element): FollowingTab {
     }
     if (open === state.open && lists === state.lists) return;
     state = { open, lists };
-    for (const listener of listeners) listener();
+    changed.notify();
   }
 
   // Only the grid and its sub-tabs: watching the subtree would wake on every card change.
@@ -56,9 +57,6 @@ export function watchFollowingTab(doc: Document, grid: Element): FollowingTab {
 
   return {
     getState: () => state,
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    subscribe: changed.subscribe,
   };
 }

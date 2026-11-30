@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ItemKey } from '../bandcamp';
 import { onWorkerEvent, sendMessage } from '../shared/messages';
 import type { StackSummary } from '../shared/stacks';
+import { onFollowingChanged } from './followingChanges';
+import { notifyStacksEdited, onStacksEdited } from './stackChanges';
+import { cacheStacks, readCachedStacks } from './stackCache';
 import { useActiveStack } from './useSharedValue';
 
 export type StacksView =
@@ -15,6 +18,8 @@ export interface StackEdits {
   /** A new stack of these releases, made active. */
   create: (itemKeys: readonly ItemKey[]) => Promise<void>;
   rename: (stackId: number, name: string) => Promise<void>;
+  /** A copy of the stack as your own, made active. */
+  duplicate: (stackId: number) => Promise<void>;
   remove: (stackId: number) => Promise<void>;
   /** The tag's stack, made active. */
   openTag: (tagId: number) => Promise<void>;
@@ -31,7 +36,7 @@ export interface Stacks extends StackEdits {
 /**
  * Your stacks for the picker, the active one, and the edits that change them. The list follows
  * the worker's `stackPicks` pushes, which come as stacks read. Own stacks start reading as soon
- * as a release is added; tag stacks wait for *Read these* (§32).
+ * as a release is added; tag stacks wait for *Read these* (§33).
  */
 export function useStacks(): Stacks {
   const [view, setView] = useState<StacksView>({ state: 'loading' });
@@ -40,25 +45,53 @@ export function useStacks(): Stacks {
   const load = useCallback(
     () =>
       sendMessage('listStacks', {}).then(
-        (stacks) => setView({ state: 'ready', stacks }),
+        (stacks) => {
+          cacheStacks(stacks);
+          setView({ state: 'ready', stacks });
+        },
         (error: unknown) => setView({ state: 'unreachable', error: String(error) }),
       ),
     [],
   );
 
+  // Reading can take a while; the list is refreshed when it lands, not held up by it.
+  const readInBackground = useCallback(
+    (stackId: number) => sendMessage('readStack', { stackId }).then(load, () => undefined),
+    [load],
+  );
+
   useEffect(() => {
+    readCachedStacks().then(
+      (stacks) =>
+        stacks &&
+        setView((current) => (current.state === 'loading' ? { state: 'ready', stacks } : current)),
+      () => undefined,
+    );
     void load();
-    return onWorkerEvent('stackPicks', () => void load());
+    const offPicks = onWorkerEvent('stackPicks', () => void load());
+    const offTags = onFollowingChanged(() => void load());
+    const offEdits = onStacksEdited(() => void load());
+    return () => {
+      offPicks();
+      offTags();
+      offEdits();
+    };
+  }, [load]);
+
+  // Reloads this list and every other stack hook on the page.
+  const edited = useCallback(async () => {
+    notifyStacksEdited();
+    await load();
   }, [load]);
 
   const create = useCallback(
     async (itemKeys: readonly ItemKey[]) => {
       const made = await sendMessage('createStack', { itemKeys: [...itemKeys] });
       setActive(made.id);
-      await sendMessage('readStack', { stackId: made.id });
-      await load();
+      void readInBackground(made.id);
+      await edited();
     },
-    [setActive, load],
+    [setActive, edited, readInBackground],
   );
 
   const active =
@@ -71,37 +104,46 @@ export function useStacks(): Stacks {
       if (stackId === undefined) return create(itemKeys);
       for (const itemKey of itemKeys) await sendMessage('addStackItem', { stackId, itemKey });
       setActive(stackId);
-      await sendMessage('readStack', { stackId });
-      await load();
+      void readInBackground(stackId);
+      await edited();
     },
-    [addTo, create, setActive, load],
+    [addTo, create, setActive, edited, readInBackground],
+  );
+
+  const duplicate = useCallback(
+    async (stackId: number) => {
+      const made = await sendMessage('duplicateStack', { stackId });
+      if (made) setActive(made.id);
+      await edited();
+    },
+    [setActive, edited],
   );
 
   const rename = useCallback(
     async (stackId: number, name: string) => {
       await sendMessage('renameStack', { stackId, name });
-      await load();
+      await edited();
     },
-    [load],
+    [edited],
   );
 
   const remove = useCallback(
     async (stackId: number) => {
       await sendMessage('deleteStack', { stackId });
       if (stackId === activeId) setActive(null);
-      await load();
+      await edited();
     },
-    [activeId, setActive, load],
+    [activeId, setActive, edited],
   );
 
   const openTag = useCallback(
     async (tagId: number) => {
       const stack = await sendMessage('openTagStack', { tagId });
       if (stack) setActive(stack.id);
-      await load();
+      await edited();
     },
-    [setActive, load],
+    [setActive, edited],
   );
 
-  return { view, activeId, setActive, active, add, create, rename, remove, openTag };
+  return { view, activeId, setActive, active, add, create, duplicate, rename, remove, openTag };
 }

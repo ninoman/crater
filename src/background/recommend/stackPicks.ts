@@ -1,4 +1,4 @@
-// A stack's picks (decisions §32): each release scored as Also bought scores it, its read buyers
+// A stack's picks (decisions §33): each release scored as Also bought scores it, its read buyers
 // gathered, then combined by the pure scorer and dressed as rows.
 
 import { artUrl, type ItemKey, keyFromNumber, keyToNumber } from '../../bandcamp';
@@ -25,6 +25,7 @@ import {
 import type { StackReadStatus, StackRelease as StackReadRelease } from '../../shared/scan';
 import type { StackPickRow, StackPicksResult, StackReleaseView } from '../../shared/stacks';
 import { scoreAlsoBought } from './alsoBought';
+import { loadFollowedReleases } from './followSignal';
 import { loadHideScopes } from './hideScopes';
 
 /** Picks a stack shows. */
@@ -47,7 +48,13 @@ export interface StackPicksContext {
 export async function stackReleases(
   db: CraterDb,
   row: StackRecord,
-): Promise<{ name: string; items: Map<ItemKey, ItemRecord>; releases: StackReadRelease[] } | null> {
+): Promise<{
+  name: string;
+  /** All its releases, the ones without a stored record included. */
+  total: number;
+  items: Map<ItemKey, ItemRecord>;
+  releases: StackReadRelease[];
+} | null> {
   const contents = await stackContents(db, row);
   if (!contents) return null;
   const items = await getDisplayItems(db, contents.items);
@@ -55,7 +62,7 @@ export async function stackReleases(
     const item = items.get(itemKey);
     return item ? [{ itemKey, url: item.url }] : [];
   });
-  return { name: contents.name, items, releases };
+  return { name: contents.name, total: contents.items.length, items, releases };
 }
 
 /** The scorer's view of a buyer: Lately counts only reads reaching the last year. */
@@ -78,6 +85,8 @@ export async function computeStackPicks(
   const skip = (key: ItemKey) =>
     row.kind === 'tag' && releases.length > LARGE_TAG_STACK && status.releases[key] !== 'ready';
 
+  // The same for every release, and slow with many follows: loaded once for the stack.
+  const followed = await loadFollowedReleases(db, ctx.followingBoost);
   const scored = await Promise.all(
     releases
       .filter(({ itemKey }) => !skip(itemKey))
@@ -87,6 +96,7 @@ export async function computeStackPicks(
             followingBoost: ctx.followingBoost,
             ignoreCompilations: ctx.ignoreCompilations,
             inCart: ctx.inCart,
+            followed,
           }),
           getStackBuyers(db, itemKey, ctx.meFanId),
         ]);
@@ -131,7 +141,6 @@ export async function computeStackPicks(
     };
   });
 
-  const followed = new Map(scored.flatMap((s) => [...s.release.followed]));
   const heard = scored[0]?.release.data.heard ?? new Set<ItemKey>();
   return {
     stackId: row.id,

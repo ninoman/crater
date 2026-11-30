@@ -1,12 +1,13 @@
 // Wires stacks to the scanner and the tabs: handler deps, and the throttled `stackPicks` push.
 
 import { FAN_PAGE_PATTERNS, RELEASE_PAGE_PATTERNS } from '../bandcamp';
-import { db, getMe, getStack } from '../db';
+import type { ItemKey } from '../bandcamp';
+import { db, getMe, getStack, stacksWithItem } from '../db';
 import { broadcastToTabs } from '../shared/messages';
 import { loadSettings } from '../shared/settings';
 import { cartKeys } from './cartStore';
 import { computeStackPicks } from './recommend/stackPicks';
-import { getStackReadStatus, readStack } from './scanner';
+import { forgetStackReads, getStackReadStatus, getStackReadStatuses, readStack } from './scanner';
 import type { StackDeps } from './stackHandlers';
 import { createThrottle } from './throttle';
 
@@ -28,6 +29,8 @@ export const stackDeps: StackDeps = {
   },
   readStack,
   readStatus: getStackReadStatus,
+  readStatuses: getStackReadStatuses,
+  forgetStacks: forgetStackReads,
   now: Date.now,
 };
 
@@ -39,3 +42,10 @@ export const stackPush = createThrottle(STACK_PUSH_MS, async (stackId: number) =
     await broadcastToTabs([...RELEASE_PAGE_PATTERNS, ...FAN_PAGE_PATTERNS], 'stackPicks', result);
   }
 });
+
+/** A stack job is done: re-score its stack, and every other stack sharing that release's read. */
+export async function onStackJobDone(stackId: number, release: ItemKey | null): Promise<void> {
+  stackPush.schedule(stackId);
+  if (release === null) return;
+  for (const other of await stacksWithItem(db, release)) stackPush.schedule(other);
+}

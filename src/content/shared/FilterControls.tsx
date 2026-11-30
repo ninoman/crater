@@ -15,7 +15,7 @@ export interface FilterControlsProps {
   modeLabel: string;
   /** What the search box searches, e.g. "Search names". */
   searchLabel: string;
-  /** With one tag picked: opens that tag as a stack (decisions §32). Left out, there's no button. */
+  /** With one tag picked: opens that tag as a stack (decisions §33). Left out, there's no button. */
   onOpenAsStack?: (tagId: number) => void;
 }
 

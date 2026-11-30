@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Adding to a stack: the active own one, else a new one, which then starts reading (§32).
+// Adding to a stack: the active own one, else a new one, which then starts reading (§33).
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

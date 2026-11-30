@@ -16,6 +16,7 @@ import {
   upsertCollectionItems,
   type FanCursor,
   type FanJob,
+  type JobProgress,
 } from '../../db';
 import type { StepContext, StepResult } from './context';
 import { fanIdOf } from './fanId';
@@ -82,18 +83,20 @@ export async function quickStep(ctx: StepContext, job: FanJob): Promise<StepResu
     return FINISHED;
   }
   await markQuickRead(ctx.db, fanId, page.items.length, ctx.now);
-  // A stack's fans stop at the quick read (decisions §32).
-  if (job.stack !== undefined) return FINISHED;
+  // A stack's fans stop at the quick read, unless it took over a waiting full scan: that goes
+  // back to where it waited, so it holds nothing up (decisions §33).
+  if (job.stack !== undefined && job.resumeAt === undefined) return FINISHED;
   // Read from the top already, the full scan carries on from here instead of starting over.
   const cursor: FullCursor =
     fromTop && after !== null
       ? { stage: 'full', token: after, scanned: page.items.length }
       : { stage: 'full', token: firstPageToken(ctx.now), scanned: 0 };
-  return {
-    next: { cursor, priority: Math.max(job.priority, BACKGROUND), rank: FULL_SCAN_RANK + job.rank },
-    event: 'read',
-    parsed: 'fan',
-  };
+  const rank = FULL_SCAN_RANK + job.rank;
+  const next: JobProgress =
+    job.resumeAt === undefined
+      ? { cursor, priority: Math.max(job.priority, BACKGROUND), rank }
+      : { cursor, priority: job.resumeAt, rank, leaveStack: true };
+  return { next, event: 'read', parsed: 'fan' };
 }
 
 /** Pages the whole collection from the newest item, up to the cap. */

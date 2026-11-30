@@ -1,4 +1,4 @@
-// Reads a stack release's read buyers for the stack scorer (decisions §32), as plain data.
+// Reads a stack release's read buyers for the stack scorer (decisions §33), as plain data.
 
 import { type ItemKey, keyToNumber } from '../../bandcamp';
 import type { CraterDb } from '../schema';

@@ -3,7 +3,7 @@ import type { ItemKey } from '../bandcamp';
 import { sendMessage } from '../shared/messages';
 import type { Stacks } from './useStacks';
 
-/** Your stacks, listed once per mounted UI and shared by its rows' menus (decisions §32). */
+/** Your stacks, listed once per mounted UI and shared by its rows' menus (decisions §33). */
 const StacksContext = createContext<Stacks | null>(null);
 export const StacksProvider = StacksContext.Provider;
 

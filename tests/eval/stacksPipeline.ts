@@ -1,4 +1,4 @@
-// The Stacks go/no-go (ROADMAP "Stacks" step 1, decisions §32): tags as ground truth. For each tag
+// The Stacks go/no-go (ROADMAP "Stacks" step 1, decisions §33): tags as ground truth. For each tag
 // on 4 or more of your releases, hold one out, stack the rest, and see whether the held-out release
 // is in the top 30 of the stack's picks, of the best single release's Also bought, and of For you.
 // Everything it returns is aggregate numbers.

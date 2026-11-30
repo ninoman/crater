@@ -1,4 +1,4 @@
-// Message handlers for stacks (decisions §32). Edits route to the stacks repo; picks to
+// Message handlers for stacks (decisions §33). Edits route to the stacks repo; picks to
 // recommend/stackPicks; reading to the scanner, injected so tests can stand in for it.
 
 import {
@@ -6,6 +6,8 @@ import {
   createStack,
   type CraterDb,
   deleteStack,
+  dropStackJobs,
+  ensureTagStacks,
   getDisplayItems,
   getOrCreateTagStack,
   getStack,
@@ -31,6 +33,7 @@ export type StackHandlers = Pick<
   | 'createStack'
   | 'addStackItem'
   | 'removeStackItem'
+  | 'duplicateStack'
   | 'renameStack'
   | 'deleteStack'
   | 'setStackMuted'
@@ -45,26 +48,37 @@ export interface StackDeps {
   context: () => Promise<Omit<StackPicksContext, 'db'>>;
   readStack: (stackId: number, releases: StackRelease[]) => Promise<void>;
   readStatus: (stackId: number, releases: StackRelease[]) => Promise<StackReadStatus>;
+  readStatuses: (
+    stacks: readonly { stackId: number; releases: StackRelease[] }[],
+  ) => Promise<StackReadStatus[]>;
+  /** Deleted stacks leave the reading line. */
+  forgetStacks: (stackIds: readonly number[]) => Promise<void>;
   now: () => number;
 }
 
 export function stackHandlers(db: CraterDb, deps: StackDeps): StackHandlers {
-  const summary = async (row: StackRecord): Promise<StackSummary | null> => {
-    const contents = await stackContents(db, row);
-    const found = contents && (await stackReleases(db, row));
-    if (!contents || !found) return null;
+  type Found = { row: StackRecord; name: string; releases: StackRelease[]; count: number };
+  const find = async (row: StackRecord): Promise<Found | null> => {
+    const found = await stackReleases(db, row);
+    return found && { row, name: found.name, releases: found.releases, count: found.total };
+  };
+  const toSummary = ({ row, name, count }: Found, status: StackReadStatus): StackSummary => {
     const base = {
       id: row.id,
-      name: contents.name,
-      releases: contents.items.length,
+      name,
+      releases: count,
       mode: row.mode,
       openedAt: row.openedAt,
       updatedAt: row.updatedAt,
-      status: await deps.readStatus(row.id, found.releases),
+      status,
     };
     return row.kind === 'own'
       ? { ...base, kind: 'own', stale: deps.now() - row.openedAt >= STALE_STACK_MS }
       : { ...base, kind: 'tag', tagId: row.tagId };
+  };
+  const summary = async (row: StackRecord): Promise<StackSummary | null> => {
+    const found = await find(row);
+    return found && toSummary(found, await deps.readStatus(row.id, found.releases));
   };
   const must = async (row: StackRecord): Promise<StackSummary> => {
     const made = await summary(row);
@@ -78,8 +92,16 @@ export function stackHandlers(db: CraterDb, deps: StackDeps): StackHandlers {
       return row ? computeStackPicks({ db, ...(await deps.context()) }, row) : null;
     },
     listStacks: async () => {
+      await ensureTagStacks(db, deps.now());
       const rows = await listStacks(db, deps.now());
-      return (await Promise.all(rows.map(summary))).filter((s) => s !== null);
+      const found = (await Promise.all(rows.map(find))).filter((f) => f !== null);
+      const statuses = await deps.readStatuses(
+        found.map(({ row, releases }) => ({ stackId: row.id, releases })),
+      );
+      return found.flatMap((f, i) => {
+        const status = statuses[i];
+        return status ? [toSummary(f, status)] : [];
+      });
     },
     createStack: async ({ itemKeys, name }) => {
       const first = itemKeys[0];
@@ -88,10 +110,21 @@ export function stackHandlers(db: CraterDb, deps: StackDeps): StackHandlers {
       return must(await createStack(db, chosen, itemKeys, deps.now()));
     },
     addStackItem: ({ stackId, itemKey }) => addStackItem(db, stackId, itemKey, deps.now()),
-    removeStackItem: ({ stackId, itemKey }) => removeStackItem(db, stackId, itemKey, deps.now()),
+    removeStackItem: async ({ stackId, itemKey }) => {
+      const removed = await removeStackItem(db, stackId, itemKey, deps.now());
+      await dropStackJobs(db, stackId, itemKey);
+      return removed;
+    },
+    duplicateStack: async ({ stackId }) => {
+      const row = await getStack(db, stackId);
+      const contents = row && (await stackContents(db, row));
+      if (!contents) return null;
+      return must(await createStack(db, `${contents.name} copy`, contents.items, deps.now()));
+    },
     renameStack: ({ stackId, name }) => renameStack(db, stackId, name, deps.now()),
     deleteStack: async ({ stackId }) => {
       await deleteStack(db, stackId);
+      await deps.forgetStacks([stackId]);
       return null;
     },
     setStackMuted: ({ stackId, matchKey, muted }) => setStackMuted(db, stackId, matchKey, muted),

@@ -17,6 +17,7 @@ export function status(over: Partial<StackReadStatus> = {}): StackReadStatus {
     unread: 0,
     ahead: 0,
     waitingForBudget: false,
+    buyersLeft: 0,
     ...over,
   };
 }

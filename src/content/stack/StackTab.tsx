@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import type { ItemKey } from '../../bandcamp';
 import { useListPlayer } from '../../hooks/useListPlayer';
 import { type StackControls, useStack } from '../../hooks/useStack';
@@ -16,6 +16,7 @@ import {
   RowList,
   Segmented,
   Toolbar,
+  ToolbarGroup,
 } from '../../ui';
 import { Gathering } from '../release/Gathering';
 import { PlayThrough, rowControls } from '../shared/RowControls';
@@ -49,7 +50,7 @@ export interface StackTabProps {
   notices: readonly NoticeItem[];
 }
 
-/** The Stack tab (decisions §32): the picker, then the active stack's releases and picks. */
+/** The Stack tab (decisions §33): the picker, then the active stack's releases and picks. */
 export function StackTab({ stacks, release, visible, notices }: StackTabProps) {
   const tagging = useTagging();
   const { view, activeId } = stacks;
@@ -66,6 +67,7 @@ export function StackTab({ stacks, release, visible, notices }: StackTabProps) {
       onNew={() => (release ? void stacks.create([release.itemKey]) : stacks.setActive(null))}
       onRename={(id, name) => void stacks.rename(id, name)}
       onDelete={(id) => void stacks.remove(id)}
+      onDuplicate={(id) => void stacks.duplicate(id)}
     />
   );
   // A stale id (deleted in another tab, or its tag gone) shows as no stack.
@@ -132,65 +134,55 @@ function ActiveStack({
       const inStack = release && result.releases.some((r) => r.itemKey === release.itemKey);
       return (
         <>
-          {release && (
-            <div className="dh-stack-add">
-              {inStack ? (
-                <Button disabled aria-label={`In ${result.name}`}>
-                  ✓ In this stack
-                </Button>
-              ) : (
-                <Button
-                  variant="primary"
-                  onClick={() => void stacks.add([release.itemKey], stackId)}
-                  disabled={result.kind === 'tag'}
-                  title={result.kind === 'tag' ? 'Tag stacks grow as you tag releases' : undefined}
-                >
-                  Add to stack
-                </Button>
-              )}
-            </div>
-          )}
-          <StackReleases
-            releases={result.releases}
-            onRemove={result.kind === 'own' ? stack.removeRelease : null}
-          />
-          <Toolbar>
-            <Segmented
-              label="Rank picks by"
-              options={MODES}
-              value={result.mode}
-              onChange={stack.setMode}
-            />
-          </Toolbar>
-          <StackHeader
+          <StackBar result={result} stack={stack} />
+          <StackHeader result={result} notices={notices} onRead={stack.read} />
+          <StackBodyView
             result={result}
-            receivedAt={view.receivedAt}
-            notices={notices}
-            onRead={stack.read}
+            stack={stack}
+            stacks={stacks}
+            // Tag stacks grow with their tag; a release already in the stack has nothing to add.
+            onAddRelease={
+              release && result.kind === 'own' && !inStack
+                ? () => void stacks.add([release.itemKey], stackId)
+                : undefined
+            }
           />
-          <StackBodyView result={result} stack={stack} stacks={stacks} />
         </>
       );
     }
   }
 }
 
+function StackBar({ result, stack }: { result: StackPicksResult; stack: StackControls }) {
+  return (
+    <div className="dh-stack-bar">
+      <StackReleases
+        releases={result.releases}
+        summary={builtText(result)}
+        onRemove={result.kind === 'own' ? stack.removeRelease : null}
+      />
+      <Segmented
+        label="Rank picks by"
+        options={MODES}
+        value={result.mode}
+        onChange={stack.setMode}
+      />
+    </div>
+  );
+}
+
 function StackHeader({
   result,
-  receivedAt,
   notices,
   onRead,
 }: {
   result: StackPicksResult;
-  receivedAt: number;
   notices: readonly NoticeItem[];
   onRead: () => void;
 }) {
   const { status } = result;
   const total = status.ready + status.reading + status.unread;
   const reading = status.reading > 0;
-  // Fixed per render pass: "updated" moves on with the next push.
-  const [now] = useState(Date.now);
   return (
     <div className="dh-scan-header">
       <NoticeStack notices={notices} />
@@ -214,9 +206,6 @@ function StackHeader({
           </Button>
         </p>
       )}
-      {result.rows.length > 0 && !reading && (
-        <p className="dh-scan-header__line">{builtText(result, receivedAt, now)}</p>
-      )}
       {isDraft(result) && <p className="dh-scan-header__line">Add one more release to blend.</p>}
       {isLargeTag(result) && (
         <p className="dh-scan-header__line">
@@ -231,10 +220,41 @@ function StackBodyView({
   result,
   stack,
   stacks,
+  onAddRelease,
 }: {
   result: StackPicksResult;
   stack: StackControls;
   stacks: Stacks;
+  /** Adds the page's release. Left out, there's no button. */
+  onAddRelease?: () => void;
+}) {
+  const add = onAddRelease && (
+    <Button variant="ghost" onClick={onAddRelease}>
+      + Add this release
+    </Button>
+  );
+  const body = <StackBodyContent result={result} stack={stack} stacks={stacks} add={add} />;
+  // With rows it sits in the toolbar beside Play all; otherwise on its own line.
+  return add && stackBody(result).kind !== 'rows' ? (
+    <>
+      <div className="dh-stack-addline">{add}</div>
+      {body}
+    </>
+  ) : (
+    body
+  );
+}
+
+function StackBodyContent({
+  result,
+  stack,
+  stacks,
+  add,
+}: {
+  result: StackPicksResult;
+  stack: StackControls;
+  stacks: Stacks;
+  add: ReactNode;
 }) {
   const body = stackBody(result);
   const rows = body.kind === 'rows' ? result.rows : NO_ROWS;
@@ -260,6 +280,17 @@ function StackBodyView({
           }
         />
       );
+    case 'one-release':
+      return (
+        <EmptyState
+          title="Add another release to find what their buyers share."
+          description={
+            result.kind === 'tag'
+              ? `This stack follows the tag “${result.name}”: tag more releases with it.`
+              : 'Use Add to stack from a release’s ⋯ menu, or select releases in your collection.'
+          }
+        />
+      );
     case 'nothing-recent':
       return (
         <EmptyState
@@ -273,12 +304,15 @@ function StackBodyView({
       return (
         <>
           <Toolbar>
-            <PlayThrough player={player} />
-            {stack.reorder && (
-              <Button variant="ghost" onClick={stack.reorder}>
-                Re-sort
-              </Button>
-            )}
+            {add}
+            <ToolbarGroup>
+              {stack.reorder && (
+                <Button variant="ghost" onClick={stack.reorder}>
+                  Re-sort
+                </Button>
+              )}
+              <PlayThrough player={player} />
+            </ToolbarGroup>
           </Toolbar>
           <RowList label={body.label}>
             {player.rows.map((row) => (

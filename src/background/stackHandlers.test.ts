@@ -22,6 +22,7 @@ const sender = {} as chrome.runtime.MessageSender;
 let db: CraterDb;
 let h: StackHandlers;
 let reads: [number, ItemKey[]][];
+let forgotten: number[];
 
 const status = (releases: StackRelease[]): StackReadStatus => ({
   releases: Object.fromEntries(releases.map((r) => [r.itemKey, 'ready'])),
@@ -29,6 +30,7 @@ const status = (releases: StackRelease[]): StackReadStatus => ({
   reading: 0,
   unread: 0,
   ahead: 0,
+  buyersLeft: 0,
   waitingForBudget: false,
 });
 
@@ -36,6 +38,7 @@ beforeEach(async () => {
   db = new CraterDb(`test-${crypto.randomUUID()}`);
   await db.open();
   reads = [];
+  forgotten = [];
   h = stackHandlers(db, {
     context: async () => ({
       meFanId: ME,
@@ -50,6 +53,10 @@ beforeEach(async () => {
       reads.push([stackId, releases.map((r) => r.itemKey)]);
     },
     readStatus: async (_, releases) => status(releases),
+    readStatuses: async (stacks) => stacks.map(({ releases }) => status(releases)),
+    forgetStacks: async (stackIds) => {
+      forgotten.push(...stackIds);
+    },
     now: () => NOW,
   });
 });
@@ -133,6 +140,7 @@ describe('stack handlers', () => {
       { id: made.id, name: 'Dub', releases: 2, mode: 'lately' },
     ]);
     expect(await h.deleteStack({ stackId: made.id }, sender)).toBeNull();
+    expect(forgotten).toEqual([made.id]);
     expect(await h.listStacks({}, sender)).toEqual([]);
     expect(await h.renameStack({ stackId: made.id, name: 'x' }, sender)).toBe(false);
     expect(await h.getStackPicks({ stackId: made.id }, sender)).toBeNull();

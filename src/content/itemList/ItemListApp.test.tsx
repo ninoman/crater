@@ -237,7 +237,12 @@ describe('the wishlist tab', () => {
     await openTab(doc);
     const box = cards(doc)[0]?.querySelector('button[role="checkbox"]') as HTMLButtonElement;
     await act(async () => box.click());
-    await act(async () => buttonNamed(doc, 'Add to stack')?.click());
+    const trigger = buttonNamed(doc, 'Add to stack ▾');
+    await act(async () => {
+      trigger?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    const items = [...(root(doc)?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    await act(async () => items.find((item) => item.textContent === 'New stack')?.click());
     expect(stackEdits).toEqual([{ type: 'createStack', payload: { itemKeys: ['a3'] } }]);
     expect(stored).toMatchObject({ activeStack: 5, profileSidebarOpen: true });
   });

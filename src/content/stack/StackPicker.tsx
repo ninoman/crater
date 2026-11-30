@@ -23,6 +23,7 @@ export interface StackPickerProps {
   onNew: () => void;
   onRename: (stackId: number, name: string) => void;
   onDelete: (stackId: number) => void;
+  onDuplicate: (stackId: number) => void;
 }
 
 /** Which stack the tab shows: yours newest first, then tag stacks; New stack; rename and delete. */
@@ -34,6 +35,7 @@ export function StackPicker({
   onNew,
   onRename,
   onDelete,
+  onDuplicate,
 }: StackPickerProps) {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -78,13 +80,19 @@ export function StackPicker({
         />
       )}
       <Button onClick={onNew}>New stack</Button>
-      {active?.kind === 'own' && (
+      {active && (
         <>
           <Menu
             hint="Stack options"
             items={[
-              { label: 'Rename', onSelect: () => setRenaming(active.name) },
-              { label: 'Delete', onSelect: () => setDeleting(true) },
+              { label: 'Duplicate', onSelect: () => onDuplicate(active.id) },
+              // A tag stack's name and life come from its tag.
+              ...(active.kind === 'own'
+                ? [
+                    { label: 'Rename', onSelect: () => setRenaming(active.name) },
+                    { label: 'Delete', onSelect: () => setDeleting(true) },
+                  ]
+                : []),
             ]}
             trigger={
               <Button variant="ghost" icon aria-label={`Options for ${active.name}`}>
