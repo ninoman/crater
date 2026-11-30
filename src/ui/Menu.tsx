@@ -1,5 +1,6 @@
 import * as RadixMenu from '@radix-ui/react-dropdown-menu';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
+import { cx } from './cx';
 import { usePortalContainer } from './portal';
 import { Tooltip } from './Tooltip';
 
@@ -10,6 +11,8 @@ export type MenuItem =
       /** Shown but not pickable; `hint` says why, under the label. */
       disabled?: boolean;
       hint?: string;
+      /** Starts something new (e.g. "New stack…") rather than picking an entry: drawn last, below a divider, with a plus. */
+      create?: boolean;
     }
   /** Opens a sub-menu of more items, e.g. "Add to another stack…". */
   | { label: string; items: readonly MenuItem[] };
@@ -64,15 +67,17 @@ function MenuItems({
         </RadixMenu.Portal>
       </RadixMenu.Sub>
     ) : (
-      <RadixMenu.Item
-        key={item.label}
-        className="dh-menu__item"
-        disabled={item.disabled}
-        onSelect={item.onSelect}
-      >
-        {item.label}
-        {item.hint && <span className="dh-menu__hint">{item.hint}</span>}
-      </RadixMenu.Item>
+      <Fragment key={item.label}>
+        {item.create && <RadixMenu.Separator className="dh-menu__separator" />}
+        <RadixMenu.Item
+          className={cx('dh-menu__item', item.create && 'dh-menu__item--create')}
+          disabled={item.disabled}
+          onSelect={item.onSelect}
+        >
+          {item.label}
+          {item.hint && <span className="dh-menu__hint">{item.hint}</span>}
+        </RadixMenu.Item>
+      </Fragment>
     ),
   );
 }

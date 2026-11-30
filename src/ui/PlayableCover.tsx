@@ -10,7 +10,7 @@ export interface PlayableCoverProps {
   /** What plays, for screen readers, e.g. "Artist – Title". */
   label: string;
   onToggle: () => void;
-  /** Tooltip while stopped, e.g. what it is when no title is shown next to it. */
+  /** Tooltip while stopped, e.g. what it is when no title is shown next to it. None by default. */
   hint?: ReactNode;
   size?: CoverProps['size'];
   dimmed?: CoverProps['dimmed'];
@@ -22,28 +22,28 @@ export function PlayableCover({
   playing,
   label,
   onToggle,
-  hint = 'Preview',
+  hint,
   size = 'sm',
   dimmed = false,
 }: PlayableCoverProps) {
-  return (
-    <Tooltip content={playing ? 'Stop preview' : hint}>
-      <button
-        type="button"
-        className={cx(
-          'dh-playable-cover',
-          size === 'fill' && 'dh-playable-cover--fill',
-          playing && 'dh-playable-cover--playing',
-        )}
-        aria-label={`Preview ${label}`}
-        aria-pressed={playing}
-        onClick={onToggle}
-      >
-        <Cover src={src} size={size} dimmed={dimmed} />
-        <span className="dh-playable-cover__icon" aria-hidden="true">
-          {playing ? <StopIcon /> : <PlayIcon />}
-        </span>
-      </button>
-    </Tooltip>
+  const button = (
+    <button
+      type="button"
+      className={cx(
+        'dh-playable-cover',
+        size === 'fill' && 'dh-playable-cover--fill',
+        playing && 'dh-playable-cover--playing',
+      )}
+      aria-label={`Preview ${label}`}
+      aria-pressed={playing}
+      onClick={onToggle}
+    >
+      <Cover src={src} size={size} dimmed={dimmed} />
+      <span className="dh-playable-cover__icon" aria-hidden="true">
+        {playing ? <StopIcon /> : <PlayIcon />}
+      </span>
+    </button>
   );
+  const tip = playing ? 'Stop preview' : hint;
+  return tip ? <Tooltip content={tip}>{button}</Tooltip> : button;
 }
