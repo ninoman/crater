@@ -1,0 +1,214 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Archivo'; src: url('fonts/Archivo.ttf') format('truetype'); font-weight: 100 900; font-stretch: 62% 125%; }
+  :root { --blue: #1f9fc6; --dark: #101417; --ink: #0f1418; --paper: #fff; --dim: #c2c9cf; --pad: 72px; }
+  html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Archivo', sans-serif; font-stretch: 100%; }
+  .slide { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .slide.on { display: block; }
+  .dark { background: var(--dark); color: var(--paper); }
+  .blue { background: var(--blue); color: var(--ink); }
+  .lockup { position: absolute; left: var(--pad); top: 64px; display: flex; align-items: center; gap: 14px;
+    font-size: 36px; font-weight: 700; letter-spacing: -.01em; }
+  .lockup svg { width: 44px; height: 44px; display: block; }
+  .h { font-weight: 800; letter-spacing: -.02em; line-height: .98; margin: 0; }
+  .body { font-size: 34px; font-weight: 500; line-height: 1.32; margin: 28px 0 0; letter-spacing: .01em; }
+  .dark .body { color: var(--dim); }
+  .blue .body { color: var(--ink); }
+  .top { position: absolute; left: var(--pad); right: var(--pad); top: 170px; }
+  .top .h { font-size: 92px; }
+  .left { position: absolute; left: var(--pad); width: 440px; top: 50%; transform: translateY(-50%); }
+  .left .h { font-size: 84px; }
+  .card { position: absolute; overflow: hidden; background: #000; box-shadow: 0 30px 70px rgba(0,0,0,.35); }
+  .card img { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .stackcard { left: var(--pad); width: 936px; top: 520px; height: 758px; }
+  .sidecard { left: 560px; width: 448px; top: 195px; height: 960px; border-radius: 8px; } /* 448 / 718 × 1538 */
+  em { font-style: normal; }
+  .dark em { color: var(--blue); }
+
+  /* covers */
+  .kicker { margin: 0 0 22px; font-size: 32px; font-weight: 600; letter-spacing: -.01em; }
+  .dark .kicker { color: var(--blue); }
+  .blue .kicker { color: rgba(15, 20, 24, .7); }
+  .hint { position: absolute; right: var(--pad); top: 70px; font-size: 30px; font-weight: 500; opacity: .75; }
+
+  /* list */
+  .list { list-style: none; padding: 0; margin: 64px 0 0; }
+  .list li { font-size: 40px; line-height: 1.25; margin-bottom: 40px; padding-left: 64px; position: relative; color: var(--dim); }
+  .list li::before { content: ""; position: absolute; left: 0; top: 13px; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); }
+  .list li b { color: var(--paper); font-weight: 700; }
+
+  /* final */
+  .final .h { font-size: 116px; letter-spacing: -.03em; line-height: .92; }
+  .final .body { font-size: 38px; margin-top: 44px; }
+  .get { display: flex; align-items: center; gap: 22px; margin-top: 64px; }
+  .get img { width: 88px; height: 88px; clip-path: inset(4px round 17px); } /* trims the blue edge left from cropping */
+  .get .t1 { font-size: 46px; font-weight: 800; letter-spacing: -.015em; }
+  .get .t2 { white-space: nowrap; font-size: 31px; line-height: 1.25; margin-top: 6px; }
+  .get .icons { display: flex; gap: 18px; }
+  .dark .get .t2 { color: var(--dim); }
+</style></head>
+<body>
+<template id="logo-blue"><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#1f9fc6"/><path d="M88.04 39.96A34 34 0 1 0 88.04 88.04" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><circle cx="64" cy="64" r="10" fill="#fff"/></svg></template>
+<template id="logo-ink"><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0f1418"/><path d="M88.04 39.96A34 34 0 1 0 88.04 88.04" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><circle cx="64" cy="64" r="10" fill="#fff"/></svg></template>
+
+<section class="slide blue" id="cover-a">
+  <div class="lockup"></div><div class="hint">swipe →</div>
+  <div class="top" style="top: 168px"><p class="kicker">New in Crater</p><p class="h" style="font-size: 100px">Got a few records you love?</p>
+    <p class="body">Stacks shows what else their fans bought, ranked by how many of them agree.</p></div>
+  <div class="card fit" style="left: 72px; width: 470px"><img data-cam="art"></div>
+  <div class="card fit" style="left: 566px; width: 442px"><img data-cam="panel"></div>
+</section>
+
+<section class="slide dark" id="cover-b">
+  <div class="lockup"></div><div class="hint">swipe →</div>
+  <div class="left"><p class="kicker">New in Crater</p><p class="h">One record is a hint. A few are a taste.</p>
+    <p class="body">Stacks reads the fans of several records at once.</p></div>
+  <div class="card sidecard"><img data-cam="panel"></div>
+</section>
+
+<section class="slide dark" id="cover-c">
+  <div class="lockup"></div><div class="hint">swipe →</div>
+  <div class="card" style="left: 72px; top: 160px; width: 936px; height: 640px"><img data-cam="page"></div>
+  <div class="top" style="top: 850px"><p class="h" style="font-size: 92px">Stack your favourites. Find their common ground.</p>
+    <p class="body">New in Crater for Bandcamp.</p></div>
+</section>
+
+<section class="slide dark" id="start">
+  <div class="lockup"></div>
+  <div class="top"><p class="h">Start a stack</p><p class="body">On any release, open the Stack tab and hit New stack. That record is the first one in it.</p></div>
+  <div class="card stackcard"><img></div>
+</section>
+
+<section class="slide blue" id="add">
+  <div class="lockup"></div>
+  <div class="top"><p class="h">Add as many as you like</p><p class="body">Open another release and hit Add this release. Every record sharpens the picks.</p></div>
+  <div class="card stackcard"><img></div>
+</section>
+
+<section class="slide dark" id="share">
+  <div class="lockup"></div>
+  <div class="left"><p class="h">See what they share</p><p class="body">Common ground ranks what the buyers of your records have in common.</p></div>
+  <div class="card sidecard"><img></div>
+</section>
+
+<section class="slide blue" id="why">
+  <div class="lockup"></div>
+  <div class="left"><p class="h">Every pick shows why</p><p class="body">“via 3 of 4” means buyers of three of your four records own it.</p></div>
+  <div class="card sidecard"><img></div>
+</section>
+
+<section class="slide dark" id="lately">
+  <div class="lockup"></div>
+  <div class="left"><p class="h">Lately</p><p class="body">Flip the switch to see what those buyers picked up in the last year.</p></div>
+  <div class="card sidecard"><img></div>
+</section>
+
+<section class="slide blue" id="bulk">
+  <div class="lockup"></div>
+  <div class="top"><p class="h">Add in bulk</p><p class="body">Tick releases in your collection or wishlist, then Add to stack. Every tag you use is a stack already.</p></div>
+  <div class="card stackcard"><img></div>
+</section>
+
+<section class="slide dark" id="know">
+  <div class="lockup"></div>
+  <div class="top" style="top: 230px">
+    <p class="h" style="font-size: 104px">Your tags are <em>already stacks</em></p>
+    <ul class="list">
+      <li><b>Tag a release</b> and its stack grows.</li>
+      <li><b>Hide a pick</b> from one stack only.</li>
+      <li><b>Duplicate, rename or delete</b> any stack.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide dark final" id="final">
+  <div class="lockup"></div>
+  <div class="top" style="top: 420px">
+    <p class="h">Free.<br>No account.<br>Nothing leaves your browser.</p>
+    <p class="body">It's open source, so ideas and contributions are welcome.</p>
+    <div class="get">
+      <div class="icons"><img src="chrome.png"><img src="firefox.png"></div>
+      <div><div class="t1">Links in my bio</div><div class="t2">Or search “Crater” in your browser’s extension store</div></div>
+    </div>
+  </div>
+</section>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+for (const s of document.querySelectorAll('.slide')) $('.lockup', s).innerHTML = $(s.classList.contains('blue') ? '#logo-ink' : '#logo-blue').innerHTML + 'Crater';
+
+// stacked cards sit right under their text; measured once the slide is shown
+function fitCard(s) {
+  const text = $('.top', s);
+  if (!text) return;
+  const y = text.offsetTop + text.offsetHeight + 52;
+  for (const card of s.querySelectorAll('.stackcard, .fit')) {
+    card.style.top = y + 'px';
+    card.style.height = 1350 - 72 - y + 'px';
+  }
+}
+
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => { x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2; };
+const lerp = (a, b, k) => a + (b - a) * k;
+
+let META;
+const frameAt = (t) => { let best = META.frames[0].f; for (const f of META.frames) { if (f.t <= t) best = f.f; else break; } return best; };
+const M = (n) => META.marks[n];
+
+// camera inside a card: recorded point (cx, cy) lands on card point (sx, sy) at zoom z
+const SB = { x: 2129, y: 194, w: 718, h: 1538 }; // the sidebar's box in the recording
+const PANEL = (w = 448) => [SB.x + SB.w / 2, SB.y, w / SB.w, w / 2, 0];
+const WIDE = (h) => [1440, 900, 936 / 2880, 468, h / 2];
+const SIDE = [2488, 188, .98, 468, 0]; // keeps the sidebar down to + Add this release in frame
+const fly = (t0, dur) => (lt, h) => {
+  const k = ease((lt - t0) / dur), W = WIDE(h);
+  return [lerp(W[0], SIDE[0], k), lerp(W[1], SIDE[1], k), W[2] * Math.pow(SIDE[2] / W[2], k), 468, lerp(W[4], SIDE[4], k)];
+};
+const GRID = (h) => [940, 780, .6, 468, h / 2], BULK = (h) => [1440, 1490, 1.0, 468, h - 310 - 12]; // recording's bottom edge (y 1800) sits at the card's bottom
+const bulkAt = () => (M('click:select2') + .4 - M('page:collection')) / 2.5; // story time where 2.5x ends
+
+const CLIPS = {
+  start:  { len: 5.8, from: 'page:xlb', to: 'page:carousel', speed: (u) => Math.max(0, u - .8), cam: fly(.8, 1.8) },
+  add:    { len: 6.8, from: 'page:carousel', to: 'page:results', speed: (u) => Math.max(0, u - 1.0), cam: fly(1.0, 2.0) },
+  share:  { len: 6.4, from: 'page:results', to: 'click:collapse', cam: () => PANEL() },
+  why:    { len: 4.2, from: 'scroll', to: 'scroll-end', speed: (u) => Math.max(0, u - .3), cam: () => PANEL() },
+  lately: { len: 5.8, from: 'pre-lately', to: 'lately-end', cam: () => PANEL() },
+  bulk:   { len: 10.8, from: 'page:collection', to: 'collection-end',
+            speed: (u) => u < bulkAt() ? u * 2.5 : bulkAt() * 2.5 + (u - bulkAt()),
+            cam: (lt, h) => { const k = ease((lt - bulkAt()) / .9), b = BULK(h); return GRID(h).map((g, i) => lerp(g, b[i], k)); } },
+};
+const REC = 'rec/';
+
+async function place(img, src, [cx, cy, z, sx, sy]) {
+  if (!img.src.endsWith(src)) { img.src = REC + src; await img.decode().catch(() => {}); }
+  img.style.transform = `translate(${sx - cx * z}px, ${sy - cy * z}px) scale(${z})`;
+}
+const show = (id) => document.querySelectorAll('.slide').forEach((s) => { s.classList.toggle('on', s.id === id); if (s.id === id) fitCard(s); });
+
+window.setMeta = (m) => { META = m; };
+window.clipLen = (id) => CLIPS[id].len;
+window.renderClip = async (id, lt) => {
+  show(id);
+  const c = CLIPS[id], u = (c.speed ?? ((x) => x))(lt);
+  const src = frameAt(Math.min(M(c.to) - .01, M(c.from) + u)).split('/').pop();
+  const card = $(`#${id} .card`);
+  await place($('img', card), src, c.cam(lt, card.offsetHeight));
+};
+window.renderStill = async (id) => {
+  show(id);
+  // covers: the stack's four releases open, on the dark Carousel page
+  const src = frameAt(M('click:expand') + 1.5).split('/').pop();
+  const CAMS = {
+    art: (w, h) => [1690, 1000, w / 760, w / 2, h / 2],
+    panel: (w) => PANEL(w),
+    page: (w, h) => [1700, 900, w / 1500, w / 2, h / 2],
+  };
+  for (const img of document.querySelectorAll(`#${id} img[data-cam]`)) {
+    const card = img.parentElement;
+    await place(img, src, CAMS[img.dataset.cam](card.offsetWidth, card.offsetHeight));
+  }
+};
+</script>
+</body></html>

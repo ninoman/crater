@@ -1,0 +1,9 @@
+# Recorded frames, downloaded fonts and renders stay local.
+rec/
+fonts/
+out/
+preview/
+sf/
+node_modules/
+package.json
+package-lock.json
