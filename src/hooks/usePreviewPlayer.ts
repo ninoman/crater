@@ -37,7 +37,7 @@ export interface PreviewPlayer {
 export interface PreviewPlayerOptions {
   /** The release's last track finished. */
   onEnded?: () => void;
-  /** A play passed the heard threshold. The mark itself is already sent to the worker. */
+  /** The release's last unheard track passed the heard threshold. The mark is already saved. */
   onHeard?: (matchKey: ItemKey) => void;
   /** Start tracks at the *Start tracks at* setting. Off for music you already own or saved. */
   skipIntro?: boolean;
@@ -51,6 +51,7 @@ type Load =
       state: 'ready';
       tracks: PreviewTrack[];
       matchKey: ItemKey | null;
+      trackCount: number | null;
       /** Where each track starts, as a percent of its length (the *Start tracks at* setting). */
       startPercent: number;
     };
@@ -58,8 +59,8 @@ type Load =
 /**
  * Plays a release's preview in our own audio element, so it starts on the click that opened it
  * and can be seeked. Starts at the featured track and moves on to the next when one ends. A
- * null `url` is stopped; a new one switches release in the same element. Listening past the
- * heard threshold marks the release heard (decisions §22). Playing pauses Bandcamp's own player,
+ * null `url` is stopped; a new one switches release in the same element. Each track listened to
+ * past the heard threshold counts towards the release, heard once all are (decisions §22). Playing pauses Bandcamp's own player,
  * and it starting pauses this one. Stops and lets go of the stream when the component unmounts.
  */
 export function usePreviewPlayer(
@@ -78,16 +79,15 @@ export function usePreviewPlayer(
   useEffect(() => {
     callbacks.current = { onEnded, onHeard };
   });
+  // Of the current track. A release is heard once every track is, maybe over several listens.
   const listening = useRef<Listening>(NOT_LISTENING);
-  const heard = useRef(false);
+  const trackHeard = useRef(false);
   // Where the current track started, so the half-a-track rule counts only what could be heard.
   const trackStart = useRef(0);
 
   useEffect(() => {
     // A new release starts from silence, whatever the last one was doing.
     audio.pause();
-    listening.current = NOT_LISTENING;
-    heard.current = false;
     if (url === null) {
       setLoad({ state: 'idle' });
       return;
@@ -102,14 +102,14 @@ export function usePreviewPlayer(
         )
       : 0;
     Promise.all([sendMessage('getPreview', { url }), startPercent]).then(
-      ([{ tracks, startIndex, matchKey }, startPercent]) => {
+      ([{ tracks, startIndex, matchKey, trackCount }, startPercent]) => {
         if (cancelled) return;
         if (tracks.length === 0) {
           setLoad({ state: 'error', error: 'No streamable tracks on this release.' });
           return;
         }
         setIndex(startIndex);
-        setLoad({ state: 'ready', tracks, matchKey, startPercent });
+        setLoad({ state: 'ready', tracks, matchKey, trackCount, startPercent });
       },
       (error: unknown) =>
         !cancelled &&
@@ -122,18 +122,25 @@ export function usePreviewPlayer(
 
   const tracks = load.state === 'ready' ? load.tracks : null;
   const matchKey = load.state === 'ready' ? load.matchKey : null;
+  const releaseTrackCount = load.state === 'ready' ? load.trackCount : null;
   const startPercent = load.state === 'ready' ? load.startPercent : 0;
   const track = tracks?.[index] ?? null;
 
   useEffect(() => {
     const markIfHeard = (endedTrackSeconds?: number) => {
-      if (heard.current || matchKey === null) return;
+      if (trackHeard.current || matchKey === null || !tracks) return;
       if (!isHeard(listening.current, endedTrackSeconds)) return;
-      heard.current = true;
-      sendMessage('markHeard', { itemKey: matchKey, source: 'preview' }).catch((error: unknown) =>
-        console.warn('crater: could not save a heard mark', error),
+      trackHeard.current = true;
+      const trackKey = tracks[index]?.itemKey ?? `#${index}`;
+      sendMessage('markTrackHeard', {
+        matchKey,
+        trackKey,
+        trackCount: releaseTrackCount,
+        source: 'preview',
+      }).then(
+        ({ releaseHeard }) => releaseHeard && callbacks.current.onHeard?.(matchKey),
+        (error: unknown) => console.warn('crater: could not save a heard mark', error),
       );
-      callbacks.current.onHeard?.(matchKey);
     };
     const onTime = () => {
       setPosition(audio.currentTime);
@@ -178,10 +185,12 @@ export function usePreviewPlayer(
       audio.removeEventListener('error', onError);
       audio.removeEventListener('ended', onTrackEnded);
     };
-  }, [audio, tracks, index, matchKey]);
+  }, [audio, tracks, index, matchKey, releaseTrackCount]);
 
   useEffect(() => {
     if (!track) return;
+    listening.current = NOT_LISTENING;
+    trackHeard.current = false;
     setFailed(false);
     setMediaDuration(0);
     audio.src = track.streamUrl;

@@ -36,6 +36,13 @@ function fakeAudio(paused: boolean): HTMLAudioElement {
   return audio;
 }
 
+function reply(type: string): unknown {
+  if (type === 'getPreview')
+    return { tracks, startIndex: 0, matchKey: 'a1', trackCount: tracks.length };
+  if (type === 'markTrackHeard') return { releaseHeard: false };
+  return null;
+}
+
 async function openPreview(options: PreviewPlayerOptions = {}) {
   await act(async () => root.render(<Player {...options} />));
 }
@@ -63,7 +70,7 @@ beforeEach(() => {
         sent.push(message);
         return {
           ok: true,
-          data: message.type === 'getPreview' ? { tracks, startIndex: 0, matchKey: 'a1' } : null,
+          data: reply(message.type),
         };
       },
     },
@@ -177,5 +184,26 @@ it('counts half a track against the part that played after the intro', async () 
     preview.dispatchEvent(new Event('ended'));
   });
   await act(async () => {});
-  expect(sent.some((message) => message.type === 'markHeard')).toBe(true);
+  expect(sent.some((message) => message.type === 'markTrackHeard')).toBe(true);
+});
+
+it('sends each track heard on its own, so the release waits for all of them', async () => {
+  tracks = [track('One'), track('Two')];
+  await openPreview();
+  playThrough(0, 31);
+  playThrough(31, 40);
+  act(() => player.nextTrack());
+  playThrough(0, 31);
+  await act(async () => {});
+
+  expect(sent.filter((message) => message.type === 'markTrackHeard')).toEqual([
+    {
+      type: 'markTrackHeard',
+      payload: { matchKey: 'a1', trackKey: '#0', trackCount: 2, source: 'preview' },
+    },
+    {
+      type: 'markTrackHeard',
+      payload: { matchKey: 'a1', trackKey: '#1', trackCount: 2, source: 'preview' },
+    },
+  ]);
 });

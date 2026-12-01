@@ -82,6 +82,16 @@ export interface MessageMap {
   listHidden: { request: NoPayload; response: HiddenEntry[] };
   /** A play past the threshold, or a manual mark. A track of an album marks the album. */
   markHeard: { request: { itemKey: ItemKey; source: HeardSource }; response: null };
+  /** A track played past the threshold. Its release is heard once all its tracks are. */
+  markTrackHeard: {
+    request: {
+      matchKey: ItemKey;
+      trackKey: string;
+      trackCount: number | null;
+      source: 'preview' | 'bandcamp';
+    };
+    response: { releaseHeard: boolean };
+  };
   unmarkHeard: { request: { matchKey: ItemKey }; response: null };
   /** The crate-mates leaderboard as last computed, with the fans' names and avatars. */
   getCrateMates: { request: NoPayload; response: CrateMatesResult };

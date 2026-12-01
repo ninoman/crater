@@ -2,7 +2,7 @@
 
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import { type CollectionOrderEntry, isCompilation, type ItemKey } from '../bandcamp';
-import type { HeardSource } from '../shared/heard';
+import type { HeardSource, HeardTracks } from '../shared/heard';
 import { buildMatchIndex, fanMatchLists } from './matchIndex';
 import { readItem, readOwnership, storeItem } from './storage';
 
@@ -193,6 +193,11 @@ export interface HeardRecord {
   matchKey: ItemKey;
   heardAt: number;
   source: HeardSource;
+}
+
+/** Tracks heard of a release not yet heard in full (decisions §22). Keyed by matchKey. */
+export interface HeardTracksRecord extends HeardTracks {
+  matchKey: ItemKey;
 }
 
 export interface ReleaseSupportersRecord {
@@ -466,6 +471,7 @@ export const TABLES_ADDED: Readonly<Record<string, number>> = {
   ownershipMigration: 21,
   collectionOrder: 22,
   stacks: 23,
+  heardTracks: 24,
 };
 
 /**
@@ -504,6 +510,7 @@ export class CraterDb extends Dexie {
   matchOwners!: EntityTable<MatchOwnersRecord, 'matchId'>;
   hides!: Table<HideRecord, [HideRecord['kind'], HideRecord['key']]>;
   heard!: EntityTable<HeardRecord, 'matchKey'>;
+  heardTracks!: EntityTable<HeardTracksRecord, 'matchKey'>;
   following!: Table<FollowingRecord, FollowingKey>;
   tags!: EntityTable<TagRecord, 'id'>;
   itemTags!: EntityTable<ItemTagsRecord, 'itemKey'>;
@@ -661,6 +668,8 @@ export class CraterDb extends Dexie {
     this.version(22).stores({ collectionOrder: 'fanId' });
     // v23: saved stacks and tag stacks (decisions §36). A new table, so nothing to migrate.
     this.version(23).stores({ stacks: '++id, &tagId, updatedAt' });
+    // v24: tracks heard of releases not yet heard in full (decisions §22). A new table.
+    this.version(24).stores({ heardTracks: 'matchKey' });
   }
 }
 

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { ItemKey } from '../bandcamp';
+import type { ReleasePreview } from '../bandcamp';
 import {
   isHeard,
   type Listening,
@@ -9,31 +9,59 @@ import {
 } from '../shared/heard';
 import { sendMessage } from '../shared/messages';
 
+/** A stream URL's path names the track; its query is a token that changes. */
+function streamPath(url: string): string | null {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Marks the release page's release heard once Bandcamp's own player has played it past the
- * threshold (decisions §22). Media events don't bubble, so they're caught on the way down, on
- * `document`. Our own players never reach it: the preview's audio element isn't in the page,
- * and events inside our shadow roots aren't composed.
+ * Records each track of the page's release that Bandcamp's own player plays past the threshold;
+ * the release is heard once all are (decisions §22). Media events don't bubble, so they're caught
+ * on the way down, on `document`. Our own players never reach it: the preview's audio element
+ * isn't in the page, and events inside our shadow roots aren't composed.
  */
-export function useBandcampPlays(itemKey: ItemKey, root: Document = document): void {
+export function useBandcampPlays(
+  { matchKey, tracks, trackCount }: ReleasePreview,
+  root: Document = document,
+): void {
   useEffect(() => {
+    if (matchKey === null) return;
+    const trackKeys = new Map(
+      tracks.map((track, index) => [streamPath(track.streamUrl), track.itemKey ?? `#${index}`]),
+    );
+    let src = '';
     let listening: Listening = NOT_LISTENING;
     let marked = false;
 
     const audioOf = (event: Event) =>
       event.target instanceof HTMLMediaElement ? event.target : null;
-    const markIfHeard = (endedTrackSeconds?: number) => {
+    // A new track starts its own count.
+    const follow = (audio: HTMLMediaElement) => {
+      if (audio.currentSrc === src) return;
+      src = audio.currentSrc;
+      listening = NOT_LISTENING;
+      marked = false;
+    };
+    const markIfHeard = (audio: HTMLMediaElement, endedTrackSeconds?: number) => {
       if (marked || !isHeard(listening, endedTrackSeconds)) return;
       marked = true;
-      sendMessage('markHeard', { itemKey, source: 'bandcamp' }).catch((error: unknown) =>
-        console.warn('crater: could not save a heard mark', error),
+      // A track we can't place isn't counted: guessing could mark a release heard too soon.
+      const trackKey = trackKeys.get(streamPath(audio.currentSrc));
+      if (trackKey === undefined) return;
+      sendMessage('markTrackHeard', { matchKey, trackKey, trackCount, source: 'bandcamp' }).catch(
+        (error: unknown) => console.warn('crater: could not save a heard mark', error),
       );
     };
     const onTime = (event: Event) => {
       const audio = audioOf(event);
       if (!audio || audio.paused) return;
+      follow(audio);
       listening = listenedTo(listening, audio.currentTime);
-      markIfHeard();
+      markIfHeard(audio);
     };
     // Pausing, seeking and a new track all start a fresh step.
     const onBreak = (event: Event) => {
@@ -42,7 +70,8 @@ export function useBandcampPlays(itemKey: ItemKey, root: Document = document): v
     const onEnded = (event: Event) => {
       const audio = audioOf(event);
       if (!audio) return;
-      markIfHeard(Number.isFinite(audio.duration) ? audio.duration : undefined);
+      follow(audio);
+      markIfHeard(audio, Number.isFinite(audio.duration) ? audio.duration : undefined);
       listening = stoppedListening(listening);
     };
 
@@ -55,5 +84,5 @@ export function useBandcampPlays(itemKey: ItemKey, root: Document = document): v
       for (const type of breaks) root.removeEventListener(type, onBreak, true);
       root.removeEventListener('ended', onEnded, true);
     };
-  }, [itemKey, root]);
+  }, [matchKey, tracks, trackCount, root]);
 }
