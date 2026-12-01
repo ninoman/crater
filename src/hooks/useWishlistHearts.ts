@@ -39,14 +39,13 @@ export interface WishlistHearts {
 const OFF: WishlistHeart = { on: false, status: 'idle' };
 
 /**
- * An add is saved locally before Bandcamp is asked, so the picker has an item to tag; a failed
+ * An add is saved locally before Bandcamp is asked, so the page's tag editors pick it up; a failed
  * add takes it out again, leaving any tags for a re-add (decisions §14). A removal is saved only
  * once Bandcamp confirms it.
  */
-async function save(target: HeartTarget, wishlisted: boolean, onAdded: () => void) {
+async function save(target: HeartTarget, wishlisted: boolean) {
   if (wishlisted && (await sendMessage('markWishlisted', { release: target.release }))) {
     notifyFollowingChanged();
-    onAdded();
   }
   try {
     const { status } = await sendMessage('setWishlisted', {
@@ -91,13 +90,15 @@ export function useWishlistHearts(): WishlistHearts {
       const closeOwnPrompt = () =>
         setPrompt((current) => (current?.itemKey === key ? null : current));
 
-      const openPrompt = () =>
-        loadSettings().then((settings) => {
+      // Opens before the add is saved: the worker can be busy scoring for seconds.
+      if (wishlisted) {
+        void loadSettings().then((settings) => {
           if (!asksForTags(settings)) return;
           setPrompt({ rowKey: target.rowKey, itemKey: key, name: target.name, anchor });
         });
+      }
 
-      save(target, wishlisted, () => void openPrompt()).then(
+      save(target, wishlisted).then(
         (result) => {
           if (result === 'done') {
             setHeart(key, { on: wishlisted, status: 'idle' });
