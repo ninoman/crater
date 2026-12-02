@@ -29,9 +29,12 @@ export function parseReleasePreview(html: string): ReleasePreview {
     0,
     tracks.findIndex((track) => featured != null && track.itemKey === itemKey('t', featured)),
   );
+  const matchKey = previewMatchKey(tralbum);
+  const ofAlbum = tralbum.item_type === 'track' && tralbum.current?.album_id != null;
   return {
-    matchKey: previewMatchKey(tralbum),
+    matchKey,
     tracks,
+    trackCount: ofAlbum ? null : tracks.length,
     startIndex,
   };
 }

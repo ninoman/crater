@@ -215,6 +215,11 @@ export interface ReleasePreview {
   /** What a play of it marks heard: the album for an album's track (decisions §3.8, §22). */
   matchKey: ItemKey | null;
   tracks: PreviewTrack[];
+  /**
+   * Streamable tracks on the release `matchKey` names, so it's heard once all are. Null on a
+   * track page of an album, which lists only its own track.
+   */
+  trackCount: number | null;
   /** Where playback starts: the page's featured track, until the worker picks a better one. */
   startIndex: number;
 }

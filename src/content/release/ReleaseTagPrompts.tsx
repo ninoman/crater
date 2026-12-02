@@ -1,6 +1,6 @@
 import { readBandHeader } from '../../bandcamp';
 import { FollowRecorder, WishlistTagPrompt } from '../shared/TagPrompt';
-import { BandcampPlays } from './BandcampPlays';
+import { BandcampPlays, usePageTracks } from './BandcampPlays';
 import { useCurrentRelease } from './useCurrentRelease';
 
 /**
@@ -10,6 +10,7 @@ import { useCurrentRelease } from './useCurrentRelease';
  */
 export function ReleaseTagPrompts() {
   const release = useCurrentRelease();
+  const tracks = usePageTracks();
   // The sidebar shows the parser error.
   if (release.state !== 'ok') return null;
 
@@ -27,7 +28,7 @@ export function ReleaseTagPrompts() {
     <>
       <WishlistTagPrompt release={item} name={`${item.artist} – ${item.title}`} />
       <FollowRecorder account={account} />
-      <BandcampPlays itemKey={item.itemKey} />
+      {tracks && <BandcampPlays preview={tracks} />}
     </>
   );
 }

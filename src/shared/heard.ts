@@ -3,7 +3,7 @@
 /** Where a heard mark came from: our preview player, Bandcamp's own player, or a click. */
 export type HeardSource = 'preview' | 'bandcamp' | 'manual';
 
-/** Seconds of actual listening to one release before it counts as heard. */
+/** Seconds of actual listening to one track before it counts as heard. */
 export const HEARD_AFTER_SECONDS = 30;
 
 /**
@@ -34,9 +34,8 @@ export function stoppedListening(state: Listening): Listening {
 }
 
 /**
- * Whether a release counts as heard: 30 s of listening, or a track that just ended after at
- * least half its length was listened to, for releases of short tracks. Seeking to the end of a
- * track doesn't count.
+ * Whether a track counts as heard: 30 s of listening, or it just ended after at least half its
+ * length was listened to, for short tracks. Seeking to the end of a track doesn't count.
  */
 export function isHeard(state: Listening, endedTrackSeconds?: number): boolean {
   if (state.seconds >= HEARD_AFTER_SECONDS) return true;
@@ -45,4 +44,32 @@ export function isHeard(state: Listening, endedTrackSeconds?: number): boolean {
     endedTrackSeconds > 0 &&
     state.seconds >= endedTrackSeconds / 2
   );
+}
+
+/** Which tracks of a release you've heard so far, across listens. */
+export interface HeardTracks {
+  trackKeys: string[];
+  /**
+   * Streamable tracks on the release. Null until a listen on the release itself says, since a
+   * track page of an album only knows its own track.
+   */
+  trackCount: number | null;
+}
+
+/** Adds a heard track. A known track count replaces an unknown one. */
+export function addHeardTrack(
+  progress: HeardTracks | undefined,
+  trackKey: string,
+  trackCount: number | null,
+): HeardTracks {
+  const trackKeys = progress?.trackKeys ?? [];
+  return {
+    trackKeys: trackKeys.includes(trackKey) ? trackKeys : [...trackKeys, trackKey],
+    trackCount: trackCount ?? progress?.trackCount ?? null,
+  };
+}
+
+/** A release counts as heard once every one of its tracks is (decisions §22). */
+export function allTracksHeard({ trackKeys, trackCount }: HeardTracks): boolean {
+  return trackCount !== null && trackKeys.length >= trackCount;
 }

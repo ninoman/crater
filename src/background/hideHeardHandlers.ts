@@ -7,6 +7,7 @@ import {
   hideTarget,
   listHides,
   markHeard,
+  markTrackHeard,
   unhide,
   unmarkHeard,
   type CraterDb,
@@ -16,7 +17,7 @@ import type { MessageHandlers } from '../shared/messages';
 
 export type HideHeardHandlers = Pick<
   MessageHandlers,
-  'hide' | 'unhide' | 'listHidden' | 'markHeard' | 'unmarkHeard'
+  'hide' | 'unhide' | 'listHidden' | 'markHeard' | 'markTrackHeard' | 'unmarkHeard'
 >;
 
 export function hideHeardHandlers(db: CraterDb): HideHeardHandlers {
@@ -34,6 +35,9 @@ export function hideHeardHandlers(db: CraterDb): HideHeardHandlers {
       await markHeard(db, itemKey, source, Date.now());
       return null;
     },
+    markTrackHeard: async ({ matchKey, trackKey, trackCount, source }) => ({
+      releaseHeard: await markTrackHeard(db, matchKey, trackKey, trackCount, source, Date.now()),
+    }),
     unmarkHeard: async ({ matchKey }) => {
       await unmarkHeard(db, matchKey);
       return null;

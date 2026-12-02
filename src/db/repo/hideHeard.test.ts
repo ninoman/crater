@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CollectionItem, ItemKey } from '../../bandcamp';
 import { CraterDb } from '../schema';
-import { heardKeys, markHeard, unmarkHeard } from './heard';
+import { heardKeys, markHeard, markTrackHeard, unmarkHeard } from './heard';
 import { hiddenSets, hide, hideTarget, listHides, unhide } from './hidden';
 import { upsertCollectionItems } from './items';
 import { multiArtistSellers } from './sellers';
@@ -98,6 +98,31 @@ describe('heard', () => {
 
     await unmarkHeard(db, 'a3');
     expect(await heardKeys(db)).toEqual(new Set());
+  });
+
+  it('marks a release heard once every track is, across listens', async () => {
+    expect(await markTrackHeard(db, 'a1', 't1', 3, 'preview', 1)).toBe(false);
+    expect(await markTrackHeard(db, 'a1', 't1', 3, 'bandcamp', 2)).toBe(false);
+    expect(await markTrackHeard(db, 'a1', 't2', 3, 'bandcamp', 3)).toBe(false);
+    expect(await heardKeys(db)).toEqual(new Set());
+
+    expect(await markTrackHeard(db, 'a1', 't3', 3, 'preview', 4)).toBe(true);
+    expect(await db.heard.get('a1')).toEqual({ matchKey: 'a1', heardAt: 4, source: 'preview' });
+    expect(await db.heardTracks.count()).toBe(0);
+  });
+
+  it('waits for the track count when only a track page has played', async () => {
+    expect(await markTrackHeard(db, 'a1', 't1', null, 'bandcamp', 1)).toBe(false);
+    expect(await markTrackHeard(db, 'a1', 't2', 2, 'preview', 2)).toBe(true);
+  });
+
+  it('starts a release over when unmarked', async () => {
+    await markTrackHeard(db, 'a1', 't1', 1, 'preview', 1);
+    await markTrackHeard(db, 'a2', 't2', 2, 'preview', 1);
+    await unmarkHeard(db, 'a1');
+    await unmarkHeard(db, 'a2');
+    expect(await heardKeys(db)).toEqual(new Set());
+    expect(await db.heardTracks.count()).toBe(0);
   });
 });
 

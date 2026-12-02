@@ -63,6 +63,8 @@ export function parseApiReleasePreview(json: unknown): ReleasePreview {
   return {
     matchKey: itemKey(data.album_id == null ? data.type : 'a', data.album_id ?? data.id),
     tracks,
+    // A track of an album lists only itself.
+    trackCount: data.type === 't' && data.album_id != null ? null : tracks.length,
     startIndex: Math.max(
       0,
       tracks.findIndex((track) => featured != null && track.itemKey === itemKey('t', featured)),
