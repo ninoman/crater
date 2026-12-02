@@ -87,9 +87,9 @@ export function stackHandlers(db: CraterDb, deps: StackDeps): StackHandlers {
   };
 
   return {
-    getStackPicks: async ({ stackId }) => {
+    getStackPicks: async ({ stackId, hideHeard }) => {
       const row = await getStack(db, stackId);
-      return row ? computeStackPicks({ db, ...(await deps.context()) }, row) : null;
+      return row ? computeStackPicks({ db, ...(await deps.context()) }, row, hideHeard) : null;
     },
     listStacks: async () => {
       await ensureTagStacks(db, deps.now());

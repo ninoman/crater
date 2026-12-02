@@ -227,7 +227,10 @@ export interface MessageMap {
   setFollowMute: { request: { bandId: number; muted: boolean }; response: null };
   // Stacks (decisions §36). Edits answer false when the stack is gone or refuses the edit.
   /** A stack's picks in its mode. Null when the stack, or its tag, is gone. */
-  getStackPicks: { request: { stackId: number }; response: StackPicksResult | null };
+  getStackPicks: {
+    request: { stackId: number; hideHeard: boolean };
+    response: StackPicksResult | null;
+  };
   /** Your stacks (fresh newest first, then stale), then tag stacks that have been opened. */
   listStacks: { request: NoPayload; response: StackSummary[] };
   /** A new own stack. No name takes the first release's artist. */

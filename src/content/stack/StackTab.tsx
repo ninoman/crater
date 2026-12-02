@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect } from 'react';
 import type { ItemKey } from '../../bandcamp';
 import { useListPlayer } from '../../hooks/useListPlayer';
+import { useStoredFlag } from '../../hooks/useStoredFlag';
 import { type StackControls, useStack } from '../../hooks/useStack';
 import type { Stacks } from '../../hooks/useStacks';
 import type { StackMode, StackPickRow, StackPicksResult } from '../../shared/stacks';
@@ -19,7 +20,8 @@ import {
   ToolbarGroup,
 } from '../../ui';
 import { Gathering } from '../release/Gathering';
-import { PlayThrough, rowControls } from '../shared/RowControls';
+import { AllHeard } from '../shared/AllHeard';
+import { HideHeardToggle, PlayThrough, rowControls } from '../shared/RowControls';
 import { useTagging } from '../shared/tagging';
 import { StackPicker } from './StackPicker';
 import { StackReleases } from './StackReleases';
@@ -116,7 +118,8 @@ function ActiveStack({
   visible,
   notices,
 }: StackTabProps & { stackId: number }) {
-  const stack = useStack(stackId, visible);
+  const [hideHeard, setHideHeard] = useStoredFlag('hideHeard.stacks', false);
+  const stack = useStack(stackId, visible, hideHeard);
   const { view } = stack;
   const { setActive } = stacks;
   useEffect(() => {
@@ -134,12 +137,15 @@ function ActiveStack({
       const inStack = release && result.releases.some((r) => r.itemKey === release.itemKey);
       return (
         <>
-          <StackBar result={result} stack={stack} />
+          <StackBar result={result} stack={stack}>
+            <HideHeardToggle checked={hideHeard} onChange={setHideHeard} />
+          </StackBar>
           <StackHeader result={result} notices={notices} onRead={stack.read} />
           <StackBodyView
             result={result}
             stack={stack}
             stacks={stacks}
+            onShowHeard={hideHeard ? () => setHideHeard(false) : null}
             // Tag stacks grow with their tag; a release already in the stack has nothing to add.
             onAddRelease={
               release && result.kind === 'own' && !inStack
@@ -153,7 +159,15 @@ function ActiveStack({
   }
 }
 
-function StackBar({ result, stack }: { result: StackPicksResult; stack: StackControls }) {
+function StackBar({
+  result,
+  stack,
+  children,
+}: {
+  result: StackPicksResult;
+  stack: StackControls;
+  children: ReactNode;
+}) {
   return (
     <div className="dh-stack-bar">
       <StackReleases
@@ -161,6 +175,7 @@ function StackBar({ result, stack }: { result: StackPicksResult; stack: StackCon
         summary={builtText(result)}
         onRemove={result.kind === 'own' ? stack.removeRelease : null}
       />
+      {children}
       <Segmented
         label="Rank picks by"
         options={MODES}
@@ -220,11 +235,14 @@ function StackBodyView({
   result,
   stack,
   stacks,
+  onShowHeard,
   onAddRelease,
 }: {
   result: StackPicksResult;
   stack: StackControls;
   stacks: Stacks;
+  /** Set while "Hide heard" is on, for an empty list to offer turning it off. */
+  onShowHeard: (() => void) | null;
   /** Adds the page's release. Left out, there's no button. */
   onAddRelease?: () => void;
 }) {
@@ -233,7 +251,15 @@ function StackBodyView({
       + Add this release
     </Button>
   );
-  const body = <StackBodyContent result={result} stack={stack} stacks={stacks} add={add} />;
+  const body = (
+    <StackBodyContent
+      result={result}
+      stack={stack}
+      stacks={stacks}
+      onShowHeard={onShowHeard}
+      add={add}
+    />
+  );
   // With rows it sits in the toolbar beside Play all; otherwise on its own line.
   return add && stackBody(result).kind !== 'rows' ? (
     <>
@@ -249,11 +275,13 @@ function StackBodyContent({
   result,
   stack,
   stacks,
+  onShowHeard,
   add,
 }: {
   result: StackPicksResult;
   stack: StackControls;
   stacks: Stacks;
+  onShowHeard: (() => void) | null;
   add: ReactNode;
 }) {
   const body = stackBody(result);
@@ -299,6 +327,8 @@ function StackBodyContent({
         />
       );
     case 'filtered':
+      // Hide heard may be what emptied it; turned off, an owned-or-hidden list says so below.
+      if (onShowHeard) return <AllHeard onShowHeard={onShowHeard} />;
       return <EmptyState title="You already own or hid everything these buyers have in common." />;
     case 'rows':
       return (

@@ -258,6 +258,22 @@ describe('a stack read', () => {
     expect(await status(1, releases)).toMatchObject({ ready: 1, reading: 0, buyersLeft: 0 });
   });
 
+  it('reads an unread release before topping up read ones with buyers left', async () => {
+    fakeBandcamp({ 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2 });
+    const releases = await Promise.all([1, 2, 3, 4, 5, 6].map(knownRelease));
+    await queueStackRead(db, line, 1, releases.slice(0, 5), START);
+    expect(await drainQueue(deps())).toBe('idle');
+    // One buyer of each read release failed, so each has a buyer left to read.
+    await db.fans.bulkUpdate(
+      [1, 2, 3, 4, 5].map((id) => ({ key: id * 1000 + 1, changes: { status: 'error' } })),
+    );
+
+    await queueStackRead(db, line, 1, releases, Date.now());
+    const jobs = await db.queue.toArray();
+    expect(jobs.filter((job) => job.kind === 'release').map((job) => job.target)).toEqual(['a6']);
+    expect(jobs.filter((job) => job.kind === 'fan')).toHaveLength(4);
+  }, 30_000);
+
   it('gives a waiting seed fan its quick read, then sends its full scan back to wait', async () => {
     const requests = fakeBandcamp({ 1: 1 });
     const releases = [await knownRelease(1)];

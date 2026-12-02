@@ -910,7 +910,7 @@ Decided and built 2026-10-24. Roadmap: *Hide, heard and play-through*. Code: `sc
 
 - **Hide is a verdict, heard a state.** A hide takes a release, an artist or a label out of every recommender for good, until unhidden in the popup. Heard only marks a release you've listened to: it stays in with a badge and a dimmed cover, unless that list's *Hide heard* is on.
 - **Hide wins.** A hidden release never shows, heard or not. Unhiding leaves its heard mark as it was.
-- **Both filter in the worker, before the list is cut to length**, so *Hide heard* still returns a full list. `exclusions(mine, hidden, { release, heard })` takes the heard set only when the request asks (`getForYou { mode, hideHeard }`, likewise `getAlsoBought` and `getCrateMatesLatest`).
+- **Both filter in the worker, before the list is cut to length**, so *Hide heard* still returns a full list. `exclusions(mine, hidden, { release, heard })` takes the heard set only when the request asks (`getForYou { mode, hideHeard }`, likewise `getAlsoBought`, `getCrateMatesLatest` and `getStackPicks`). Stack picks pushed to tabs keep heard releases in, so while a stack's *Hide heard* is on the tab asks again on each push, as Also bought does; the switch (`hideHeard.stacks`) is shared by all stacks.
 - **Heard is not a scoring signal.** "Heard but never wishlisted" might be a soft negative later, only if the eval shows it helps.
 
 ### Storage (schema v14)

@@ -73,9 +73,11 @@ export function toStackBuyer(buyer: StackBuyerData, now: number): StackBuyer {
   return { fanId, matchIds, times, size, readsYear };
 }
 
+/** `hideHeard` leaves out releases you've heard, before the picks are cut to length (decisions §22). */
 export async function computeStackPicks(
   ctx: StackPicksContext,
   row: StackRecord,
+  hideHeard = false,
 ): Promise<StackPicksResult | null> {
   const { db } = ctx;
   const found = await stackReleases(db, row);
@@ -110,8 +112,12 @@ export async function computeStackPicks(
   );
 
   const stack = scored.map((s) => s.stack);
+  const heard = scored[0]?.release.data.heard ?? new Set<ItemKey>();
   const leftOut = {
-    excluded: new Set(scored.flatMap((s) => [...s.release.excluded.ids])),
+    excluded: new Set([
+      ...scored.flatMap((s) => [...s.release.excluded.ids]),
+      ...(hideHeard ? [...heard].map(keyToNumber) : []),
+    ]),
     muted: new Set(row.muted.map(keyToNumber)),
   };
   const recent =
@@ -141,7 +147,6 @@ export async function computeStackPicks(
     };
   });
 
-  const heard = scored[0]?.release.data.heard ?? new Set<ItemKey>();
   return {
     stackId: row.id,
     name,

@@ -143,7 +143,7 @@ describe('stack handlers', () => {
     expect(forgotten).toEqual([made.id]);
     expect(await h.listStacks({}, sender)).toEqual([]);
     expect(await h.renameStack({ stackId: made.id, name: 'x' }, sender)).toBe(false);
-    expect(await h.getStackPicks({ stackId: made.id }, sender)).toBeNull();
+    expect(await h.getStackPicks({ stackId: made.id, hideHeard: false }, sender)).toBeNull();
   });
 
   it("opens a tag's stack with the tag's name and releases, and reads them", async () => {
@@ -166,7 +166,7 @@ describe('stack handlers', () => {
   it('scores picks via N of M with distinct buyers, leaving out the stack and what you own', async () => {
     await seed();
     const made = await h.createStack({ itemKeys: ['a1', 'a2'], name: 'S' }, sender);
-    const result = await h.getStackPicks({ stackId: made.id }, sender);
+    const result = await h.getStackPicks({ stackId: made.id, hideHeard: false }, sender);
     expect(result).toMatchObject({
       stackId: made.id,
       kind: 'own',
@@ -185,8 +185,18 @@ describe('stack handlers', () => {
     ]);
     expect(result?.lately).toBeNull();
 
+    // Hide heard leaves a heard pick out; with it off the pick stays, marked.
+    await db.heard.put({ matchKey: 'a3', heardAt: NOW, source: 'manual' });
+    const unheard = await h.getStackPicks({ stackId: made.id, hideHeard: true }, sender);
+    expect(unheard?.rows.map((r) => r.matchKey)).toEqual(['a4']);
+    const marked = await h.getStackPicks({ stackId: made.id, hideHeard: false }, sender);
+    expect(marked?.rows.map((r) => [r.matchKey, r.heard])).toEqual([
+      ['a3', true],
+      ['a4', false],
+    ]);
+
     await h.setStackMuted({ stackId: made.id, matchKey: 'a4', muted: true }, sender);
-    const muted = await h.getStackPicks({ stackId: made.id }, sender);
+    const muted = await h.getStackPicks({ stackId: made.id, hideHeard: false }, sender);
     expect(muted?.rows.map((r) => r.matchKey)).toEqual(['a3']);
     // Two picks are fewer than THIN_AGREEMENTS, so both releases count little.
     expect(muted?.releases.every((r) => r.thin)).toBe(true);
@@ -195,7 +205,7 @@ describe('stack handlers', () => {
 
     // With every pick muted there are no rows, but there would be: everything is filtered.
     await h.setStackMuted({ stackId: made.id, matchKey: 'a3', muted: true }, sender);
-    const none = await h.getStackPicks({ stackId: made.id }, sender);
+    const none = await h.getStackPicks({ stackId: made.id, hideHeard: false }, sender);
     expect(none?.rows).toEqual([]);
     expect(none?.everythingFiltered).toBe(true);
   });
@@ -209,7 +219,7 @@ describe('stack handlers', () => {
     await fans([20, 21], [item('a1'), item('a3')], true);
     const made = await h.createStack({ itemKeys: ['a1', 'a2'], name: 'S' }, sender);
     await h.setStackMode({ stackId: made.id, mode: 'lately' }, sender);
-    const result = await h.getStackPicks({ stackId: made.id }, sender);
+    const result = await h.getStackPicks({ stackId: made.id, hideHeard: false }, sender);
     expect(result?.mode).toBe('lately');
     // Fans 20–21's times are unknown, so their quick read counts as from the top.
     expect(result?.lately).toEqual({ countingBuyers: 12, totalBuyers: 12 });

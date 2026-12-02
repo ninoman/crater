@@ -110,8 +110,8 @@ export async function queueStackFans(
 }
 
 /**
- * Queues up to STACK_RELEASES of the stack's releases: unread ones get their list read; ones
- * listed already (say by the seed scan) but with buyers unread get those buyers read. Returns
+ * Queues up to STACK_RELEASES of the stack's releases: unread ones get their list read first;
+ * spare places go to ones listed already (say by the seed scan) but with buyers unread. Returns
  * how many.
  */
 async function queueReleases(
@@ -124,14 +124,16 @@ async function queueReleases(
     db,
     releases.map((release) => release.itemKey),
   );
-  const picked: StackRelease[] = [];
+  const reads = await Promise.all(
+    releases.map((release) => releaseRead(db, release, listedAt, now)),
+  );
+  // Unread first: topping up read releases' stragglers mustn't use every place.
+  const picked = releases.filter((_, i) => reads[i] === 'unread').slice(0, STACK_RELEASES);
   let buyersQueued = 0;
-  for (const release of releases) {
-    if (picked.length + buyersQueued === STACK_RELEASES) break;
-    const read = await releaseRead(db, release, listedAt, now);
-    if (read === 'unread') picked.push(release);
-    else if (
-      read === 'ready' &&
+  for (const [i, release] of releases.entries()) {
+    if (picked.length + buyersQueued >= STACK_RELEASES) break;
+    if (
+      reads[i] === 'ready' &&
       (await queueStackFans(db, release.itemKey, stackId, BACKGROUND, now, now)) > 0
     ) {
       buyersQueued += 1;
