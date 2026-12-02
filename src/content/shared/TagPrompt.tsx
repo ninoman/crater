@@ -39,6 +39,7 @@ export function HeartTagPrompt({ prompt, close }: { prompt: WishlistPrompt; clos
       close={close}
       itemKey={prompt.itemKey}
       name={prompt.name}
+      optimistic
     />
   );
 }
@@ -64,12 +65,18 @@ function FanCardPicker({
 interface ItemPromptPickerProps extends ReturnType<typeof useTagPrompt> {
   itemKey: ItemKey;
   name: string;
+  /** Opens before the add is saved, as untagged until its tags load. */
+  optimistic?: boolean;
 }
 
-function ItemPromptPicker({ view, close, itemKey, name }: ItemPromptPickerProps) {
+function ItemPromptPicker({ view, close, itemKey, name, optimistic }: ItemPromptPickerProps) {
   const item = useItemTags(itemKey);
-  const own: QueryView<number[] | null> =
-    item.state === 'ready' ? { state: 'ready', data: item.data?.tagIds ?? null } : item;
+  const tagIds = item.state === 'ready' ? (item.data?.tagIds ?? null) : null;
+  const own: QueryView<number[] | null> = optimistic
+    ? { state: 'ready', data: tagIds ?? [] }
+    : item.state === 'ready'
+      ? { state: 'ready', data: tagIds }
+      : item;
   const itemKeys: ItemKey[] = [itemKey];
   return (
     <PromptPicker
