@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.24.0](https://github.com/ninoman/crater/compare/v0.23.0...v0.24.0) (2026-12-02)
+
+
+### Features
+
+* **heard:** a release is heard once every track is ([#94](https://github.com/ninoman/crater/issues/94)) ([7f888d7](https://github.com/ninoman/crater/commit/7f888d7d190dc60047466ca3fa6110a75b973952))
+* **stacks:** Hide heard checkbox on the Stack tab ([#95](https://github.com/ninoman/crater/issues/95)) ([30c0840](https://github.com/ninoman/crater/commit/30c0840ea03f8d5637dfd60e7d7a4a6db0098365))
+* **stacks:** New stack reads as an action; drop the Preview tooltip ([#90](https://github.com/ninoman/crater/issues/90)) ([233bdf5](https://github.com/ninoman/crater/commit/233bdf5c1ac7d07668e4322c50d4bc3484ea65fb))
+* **wishlist:** open the tag picker as soon as a heart adds ([#93](https://github.com/ninoman/crater/issues/93)) ([d34751d](https://github.com/ninoman/crater/commit/d34751d6dd5a0496c9bd77fb0fbb5209fe83616d))
+
 ## [0.23.0](https://github.com/ninoman/crater/compare/v0.22.0...v0.23.0) (2026-11-30)
 
 
