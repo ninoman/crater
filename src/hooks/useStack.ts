@@ -30,9 +30,10 @@ export interface StackControls extends RowActions {
 /**
  * One stack's picks, following the worker's `stackPicks` pushes for it. Runs only while `enabled`
  * (the Stack tab is on screen), and marks the stack opened so it doesn't sink in the picker.
- * As in Also bought, pushes re-sort the rows until a row plays or the list scrolls.
+ * As in Also bought, pushes re-sort the rows until a row plays or the list scrolls. Pushes are
+ * scored with heard releases in, so while `hideHeard` is on each one is asked for again.
  */
-export function useStack(stackId: number, enabled: boolean): StackControls {
+export function useStack(stackId: number, enabled: boolean, hideHeard: boolean): StackControls {
   const [view, setView] = useState<StackView>({ state: 'loading' });
   const [ranked, setRanked] = useState<readonly ItemKey[]>([]);
   const held = useRef(false);
@@ -59,15 +60,17 @@ export function useStack(stackId: number, enabled: boolean): StackControls {
     [],
   );
   const load = useCallback(
-    () => sendMessage('getStackPicks', { stackId }).then(show, fail),
-    [stackId, show, fail],
+    () => sendMessage('getStackPicks', { stackId, hideHeard }).then(show, fail),
+    [stackId, hideHeard, show, fail],
   );
 
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
     const unsubscribe = onWorkerEvent('stackPicks', (result) => {
-      if (!cancelled && result.stackId === stackId) show(result);
+      if (cancelled || result.stackId !== stackId) return;
+      if (hideHeard) void load();
+      else show(result);
     });
     const offEdits = onStacksEdited(() => void load());
     // Scoring takes seconds, so the last picks show until fresh ones land.
@@ -88,7 +91,7 @@ export function useStack(stackId: number, enabled: boolean): StackControls {
       unsubscribe();
       offEdits();
     };
-  }, [stackId, enabled, load, show, fail]);
+  }, [stackId, enabled, hideHeard, load, show, fail]);
 
   const actions = useRowActions<StackPickRow, StackView>(setView, load, fail);
   const edit = useCallback((sent: Promise<unknown>) => sent.then(load, fail), [load, fail]);

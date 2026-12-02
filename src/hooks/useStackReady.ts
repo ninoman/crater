@@ -44,7 +44,7 @@ export function useStackReady(
     if (next.join() !== watched.join()) setWatched(next);
     if (!found) return;
     let cancelled = false;
-    sendMessage('getStackPicks', { stackId: found.id }).then(
+    sendMessage('getStackPicks', { stackId: found.id, hideHeard: false }).then(
       (result) => {
         if (cancelled) return;
         if (result && result.rows.length > 0) {
