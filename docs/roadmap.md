@@ -5,7 +5,6 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## Data & scanning
 
 - Dogfood a full sync and scan in Firefox (D26).
-- Sync the collection on every own-profile visit so redeemed codes show up (D39).
 
 ## Recommendations
 

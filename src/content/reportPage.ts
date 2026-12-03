@@ -24,7 +24,5 @@ export function reportPage(kind: PageKind): void {
     viewer: readViewer(),
     purchaseConfirmation,
     ownProfile: kind === 'own-fan',
-  }).catch((error: unknown) =>
-    console.warn('crater: worker unreachable', error),
-  );
+  }).catch((error: unknown) => console.warn('crater: worker unreachable', error));
 }
