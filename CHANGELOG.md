@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.0](https://github.com/ninoman/crater/compare/v0.24.0...v0.25.0) (2026-12-03)
+
+
+### Features
+
+* **sync:** sync your own collection on every profile visit (D39) ([#98](https://github.com/ninoman/crater/issues/98)) ([35902bc](https://github.com/ninoman/crater/commit/35902bcc89516eb2d11af33742fb0395e5f916c6))
+
 ## [0.24.0](https://github.com/ninoman/crater/compare/v0.23.0...v0.24.0) (2026-12-02)
 
 
