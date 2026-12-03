@@ -13,6 +13,9 @@ import { syncMe } from './syncMe';
 /** A page view re-syncs incrementally when the last sync is older than this. */
 const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
 
+/** Opening your own profile re-syncs incrementally unless the last sync is newer than this (decisions §39). */
+const VISIT_AFTER_MS = 5 * 60 * 1000;
+
 /** What a finished sync did, for whoever acts on it (the scanner seeds from it). */
 export interface SyncResult {
   me: MeRecord;
@@ -92,7 +95,11 @@ async function runSync(requested: SyncMode): Promise<void> {
 }
 
 /** A Bandcamp tab reported who is logged in and whether it's a purchase confirmation. */
-export async function onPageSeen(viewer: Viewer | null, purchaseConfirmation: boolean) {
+export async function onPageSeen(
+  viewer: Viewer | null,
+  purchaseConfirmation: boolean,
+  ownProfile: boolean,
+) {
   if (!viewer) {
     if (purchaseConfirmation) void startSync('incremental');
     return;
@@ -101,7 +108,10 @@ export async function onPageSeen(viewer: Viewer | null, purchaseConfirmation: bo
   const me = await saveViewer(db, viewer);
   if (before?.fanId !== me.fanId || me.syncedAt === null) {
     void startSync('full');
-  } else if (purchaseConfirmation || Date.now() - me.syncedAt > STALE_AFTER_MS) {
+  } else if (
+    purchaseConfirmation ||
+    Date.now() - me.syncedAt > (ownProfile ? VISIT_AFTER_MS : STALE_AFTER_MS)
+  ) {
     void startSync('incremental');
   }
 }

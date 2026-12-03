@@ -34,8 +34,8 @@ import { stackDeps } from './stacks';
 
 export const handlers: MessageHandlers = {
   ping: () => ({ version: chrome.runtime.getManifest().version }),
-  pageSeen: async ({ viewer, purchaseConfirmation }) => {
-    await onPageSeen(viewer, purchaseConfirmation);
+  pageSeen: async ({ viewer, purchaseConfirmation, ownProfile }) => {
+    await onPageSeen(viewer, purchaseConfirmation, ownProfile);
     return null;
   },
   getSyncStatus: () => getSyncStatus(),

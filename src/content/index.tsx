@@ -18,10 +18,9 @@ import { pageTheme } from './shared/pageTheme';
 import { TaggingProvider } from './shared/tagging';
 import { loadSettings } from '../shared/settings';
 
-reportPage();
-reportCart();
-
 const kind = detectPageKind(document);
+reportPage(kind);
+reportCart();
 loadSettings()
   .catch((error: unknown) => {
     console.warn('crater: could not read settings; tags stay on', error);
