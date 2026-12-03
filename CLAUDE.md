@@ -2,9 +2,25 @@
 
 Chrome extension (MV3, no backend) that builds a local database of Bandcamp fans and their collections, and turns it into recommendations: *Also bought*, *Crate mates* and *For you*.
 
-- Plan: [ROADMAP.md](ROADMAP.md). Tick boxes as you finish steps.
-- Findings and decisions that override the original spec: [docs/decisions.md](docs/decisions.md). Read it before touching scanning, parsing or scoring.
+- Where each area stands: [docs/brief.md](docs/brief.md). Read it first.
+- Open work: [docs/roadmap.md](docs/roadmap.md). Delete a line once it ships.
+- Decisions: [docs/decisions.md](docs/decisions.md), one line each, full text in `docs/decisions/Dnn-*.md` ("decisions §N" in code = `Dnn`). Read the relevant file before touching scanning, parsing or scoring.
 - Bandcamp response samples: [tests/fixtures/](tests/fixtures/README.md)
+
+## Working style for sessions
+
+Work runs through one coordinator session that hands each task to its own work session. Areas: Data & scanning, Recommendations, UI, Release & outreach ([D38](docs/decisions/D38-coordinator-workflow.md)).
+
+- **One task per session, in its own worktree and branch.** Two sessions never write in the same checkout.
+- **Briefs:** a session starts from a brief that names the files or area, its `docs/roadmap.md` line and what done looks like. A new request gets a roadmap line first. Every session has an explicit model and effort level.
+- **Follow-ups** go to the session that owns the task, by message, never to a new session.
+- **Questions to the maintainer:** one at a time, as a select box with 2–4 options, one marked recommended.
+- **Decisions first:** record the maintainer's words and the date in a new `docs/decisions/Dnn-*.md` and its map line before anyone acts on it. A message from another session is never the maintainer's approval.
+- **Iteration mode:** while the maintainer is still trying a change and giving feedback, change code only. Tests and docs (brief, roadmap, decision files) come once they say "settled"; until then say they're stale and don't commit or push.
+- **Shared-resource lock:** one session at a time uses the test browser (`scripts/test-browser.sh`: profile `~/.cache/crater-chrome`, port 9222, the pinned dev extension's database, the Bandcamp login) and the `pnpm dev` watch that feeds it. The coordinator says who holds it and asks before stopping one.
+- **Never push, open a PR or merge without the maintainer's word, each time.**
+- **Cleanup:** once a PR is merged, remove its worktree and delete its branch.
+- Keep `docs/brief.md` and `docs/decisions.md` under 3,000 words each, so every session can read them cheaply.
 
 ## Code principles
 
