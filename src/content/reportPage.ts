@@ -1,5 +1,6 @@
 import { isPurchaseConfirmationUrl, ParserError, parseViewer, type Viewer } from '../bandcamp';
 import { sendMessage } from '../shared/messages';
+import type { PageKind } from './pageKind';
 
 function readViewer(): Viewer | null {
   // Only the #pagedata element, not the whole page, to keep this cheap on every page view.
@@ -17,9 +18,11 @@ function readViewer(): Viewer | null {
 }
 
 /** Tells the worker who is logged in, so it can sync your collection when needed. */
-export function reportPage(): void {
+export function reportPage(kind: PageKind): void {
   const purchaseConfirmation = isPurchaseConfirmationUrl(new URL(location.href));
-  sendMessage('pageSeen', { viewer: readViewer(), purchaseConfirmation }).catch((error: unknown) =>
-    console.warn('crater: worker unreachable', error),
-  );
+  sendMessage('pageSeen', {
+    viewer: readViewer(),
+    purchaseConfirmation,
+    ownProfile: kind === 'own-fan',
+  }).catch((error: unknown) => console.warn('crater: worker unreachable', error));
 }

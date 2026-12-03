@@ -52,7 +52,7 @@ export interface MessageMap {
   ping: { request: NoPayload; response: { version: string } };
   /** Sent by the content script on every Bandcamp page. */
   pageSeen: {
-    request: { viewer: Viewer | null; purchaseConfirmation: boolean };
+    request: { viewer: Viewer | null; purchaseConfirmation: boolean; ownProfile: boolean };
     response: null;
   };
   getSyncStatus: { request: NoPayload; response: SyncStatus };
