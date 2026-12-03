@@ -20,7 +20,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D20](decisions/D20-crate-mates.md) Rename to "crate mates": tables and settings renamed in schema v13.
 - [D23](decisions/D23-new-from-your-follows-and-notifications.md) New from your follows: mobile API as the source, schema v15, digest order, mute set, notifications.
 - [D27](decisions/D27-ownership-packed-one-record-per-fan.md) Ownership packed one record per fan (schema v21), with a migration and identical-results proof.
-- [D39](decisions/D39-sync-collection-on-visit.md) Sync your collection in the background whenever you open your own profile (incremental, 5 min debounce), so redeemed codes show up.
+- [D39](decisions/D39-sync-collection-on-visit.md) Sync your collection in the background whenever you open your own profile (incremental, every visit), so redeemed codes show up.
 
 ## Recommendations
 
