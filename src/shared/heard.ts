@@ -3,9 +3,6 @@
 /** Where a heard mark came from: our preview player, Bandcamp's own player, or a click. */
 export type HeardSource = 'preview' | 'bandcamp' | 'manual';
 
-/** Seconds of actual listening to one track before it counts as heard. */
-export const HEARD_AFTER_SECONDS = 30;
-
 /**
  * A larger jump between two time updates is a seek, not listening. Browsers fire `timeupdate`
  * every 250 ms or so, and a busy tab can stretch that.
@@ -34,11 +31,15 @@ export function stoppedListening(state: Listening): Listening {
 }
 
 /**
- * Whether a track counts as heard: 30 s of listening, or it just ended after at least half its
- * length was listened to, for short tracks. Seeking to the end of a track doesn't count.
+ * Whether a track counts as heard: `afterSeconds` of listening (the *Heard after* setting), or it
+ * just ended after at least half its length was listened to, for short tracks. Seeking to the end of a track doesn't count.
  */
-export function isHeard(state: Listening, endedTrackSeconds?: number): boolean {
-  if (state.seconds >= HEARD_AFTER_SECONDS) return true;
+export function isHeard(
+  state: Listening,
+  afterSeconds: number,
+  endedTrackSeconds?: number,
+): boolean {
+  if (state.seconds >= afterSeconds) return true;
   return (
     endedTrackSeconds !== undefined &&
     endedTrackSeconds > 0 &&

@@ -12,6 +12,8 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 ## UI
 
+- Heard threshold setting: seconds before a track counts as heard (D40). Code done; tests and brief wait for "settled".
+
 ## Release & outreach
 
 - Add `web-ext sign` to CI for AMO; uploads to Chrome Web Store and AMO are still manual (`docs/releasing.md`).
