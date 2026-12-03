@@ -99,8 +99,9 @@ pnpm build:dev   # one-off build for the test browser (scripts/test-browser.sh)
 
 Dev builds carry a fixed extension ID; see [docs/releasing.md](docs/releasing.md#dev-extension-id).
 
-- [ROADMAP.md](ROADMAP.md): the build plan and what's done
-- [docs/decisions.md](docs/decisions.md): findings and design decisions
+- [docs/brief.md](docs/brief.md): where each area stands
+- [docs/roadmap.md](docs/roadmap.md): open work
+- [docs/decisions.md](docs/decisions.md): findings and design decisions, one line each
 - [docs/releasing.md](docs/releasing.md): how releases are cut
 
 ## License
