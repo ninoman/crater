@@ -12,8 +12,6 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 ## UI
 
-- Live check of features built and tested only on fixtures. Each decision file says what was not yet tried: D15 (badges on Discover and the feed), D28 (cart and heart on custom domains), D30 (comeback nudge), D31 (tags off), D32 (previews past the intro), D37 (tags in the release sidebar, whether Bandcamp answers a scripted click). Needs the test-browser lock.
-
 ## Release & outreach
 
 - Add `web-ext sign` to CI for AMO; uploads to Chrome Web Store and AMO are still manual (`docs/releasing.md`).
