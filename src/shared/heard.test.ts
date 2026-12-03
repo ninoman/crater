@@ -29,4 +29,13 @@ describe('listening', () => {
     expect(isHeard(play(NOT_LISTENING, [0, 1, 19]), 30, 20)).toBe(false);
     expect(isHeard(NOT_LISTENING, 30, 0)).toBe(false);
   });
+
+  it('follows a custom threshold, with the half-a-track rule at small values', () => {
+    const steps = (seconds: number) => Array.from({ length: seconds + 1 }, (_, i) => i);
+    expect(isHeard(play(NOT_LISTENING, steps(1)), 2)).toBe(false);
+    expect(isHeard(play(NOT_LISTENING, steps(2)), 2)).toBe(true);
+    // A 6 s track is over after 3 s listened (half), though the threshold is 5 s.
+    expect(isHeard(play(NOT_LISTENING, steps(3)), 5, 6)).toBe(true);
+    expect(isHeard(play(NOT_LISTENING, steps(2)), 5, 6)).toBe(false);
+  });
 });
