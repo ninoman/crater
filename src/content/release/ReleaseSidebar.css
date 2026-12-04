@@ -77,9 +77,12 @@
   color: var(--dh-color-muted);
 }
 
+/* Chip height, and pinned to the first chip line when the chips wrap. */
 .dh-release-tags__label {
   display: inline-flex;
   align-items: center;
+  align-self: start;
+  height: var(--dh-chip-height);
   gap: var(--dh-space-1);
 }
 
