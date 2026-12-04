@@ -12,14 +12,16 @@ import { validate } from './validate';
 const INFO_ITEMS = /<ol class="info-items"\s*>([\s\S]*?)<\/ol>/;
 const GENRE_LINE = /<li class="genre-wrapper">([\s\S]*?)<\/li>/;
 /**
- * "Electronic, 8 items in common", or without the genre, in whatever language Bandcamp is set to
- * ("Jazz, 1 article en commun", "Metal、1件のアイテムが共通"). The genre is everything before the
- * first comma (ASCII, fullwidth or ideographic) and never starts with a digit, so an English
- * "1,234 items" isn't split at its thousands separator. The count is the first number after it,
- * whatever words come before, with its thousands separators (comma, dot or space) left in for
- * the caller.
+ * The line is "<genre><separator> <count phrase>" in the viewer's language ("Electronic, 8 items
+ * in common", "Electronic、8件のアイテムが共通"); the genre may be left out. The separator is a
+ * comma of any script, but not one that groups digits ("1,234 items").
  */
-const IN_COMMON = /^(?:[^,，、\d][^,，、]*[,，、]\s*)?\D*(\d+(?:[,.\s\u00a0\u202f]\d{3})*)(?!\d)/;
+const SEPARATOR = /[,，、،](?!\d{3}(?!\d))/;
+/**
+ * The count: digits with optional thousands groups (comma, dot, space), not glued to a Latin
+ * letter, so a genre like "2000s" isn't one. Other languages put words or "件" right after it.
+ */
+const COUNT = /(\d+(?:[,.\s\u00a0\u202f]\d{3})*)(?![\dA-Za-z])/;
 
 function text(html: string): string {
   return decodeEntities(html.replace(/<[^>]*>/g, ' '))
@@ -29,15 +31,22 @@ function text(html: string): string {
 
 /**
  * Reads the count from the header's genre line. Bandcamp leaves the count out when it's 0, so
- * a line without a number means 0.
+ * a bare genre means 0. A separator with no number after it is text we don't know, and must not
+ * be read as 0 (decisions §12).
  */
 function inCommonFromHeader(html: string): number {
   const items = html.match(INFO_ITEMS);
   if (!items?.[1]) throw new ParserError('fan page', 'no info-items in the header');
   const line = items[1].match(GENRE_LINE);
   if (!line?.[1]) return 0;
-  const count = text(line[1]).match(IN_COMMON)?.[1];
-  return count === undefined ? 0 : Number(count.replace(/\D/g, ''));
+  // NFKC turns fullwidth digits and commas into ASCII ones.
+  const value = text(line[1]).normalize('NFKC');
+  const separator = value.match(SEPARATOR);
+  const phrase = separator ? value.slice((separator.index ?? 0) + 1) : value;
+  const count = phrase.match(COUNT)?.[1];
+  if (count !== undefined) return Number(count.replace(/\D/g, ''));
+  if (separator) throw new ParserError('fan page', `unrecognised in-common line "${value}"`);
+  return 0;
 }
 
 /** Parses a fan profile page (bandcamp.com/<username>) for pass 1. */

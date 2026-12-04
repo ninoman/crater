@@ -71,5 +71,5 @@ Built 2026-10-21. Code: `src/scoring/alsoBought.ts` (`wilsonLower`, `voteWeight`
 
 ## Done before building
 
-- Saved a signed-in fan page as a fixture with personal data scrubbed (`fan-page-in-common.html`) and parsed the count from it. Text with a number in it that isn't the English pattern, or that mentions "common" without a count, throws `ParserError` rather than reading 0.
+- Saved a signed-in fan page as a fixture with personal data scrubbed (`fan-page-in-common.html`) and parsed the count from it. The count is read in any language (changed 2026-12-04): Bandcamp offers en, de, es, fr, pt and ja only, and the genre stays English; only the words change and Japanese uses `、` for the comma (captured in `fan-in-common-lines.json`). `parseFanProfile` splits at the first comma of any script that doesn't group digits, takes the first number after it (not one glued to a Latin letter, so a genre like "2000s" is skipped), and a bare genre line is 0. A separator with no number after it throws `ParserError` rather than reading 0.
 - **Still unchecked live:** how the line reads for a fan with no favourite genre. The parser accepts "8 items in common" without the genre, and "1 item in common", both covered by synthetic tests; capture a real one when it turns up.

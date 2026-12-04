@@ -41,16 +41,42 @@ describe('parseFanProfile', () => {
     expect(parseFanProfile(withGenreLine(null)).inCommon).toBe(0);
   });
 
-  it('reads the count whatever language the line is in', () => {
-    const count = (line: string) => parseFanProfile(withGenreLine(line)).inCommon;
-    expect(count('Hip-Hop/Rap, 1 article en commun')).toBe(1);
-    expect(count('World, 2 articles en commun')).toBe(2);
-    expect(count('Electrónica, 8 artículos en común')).toBe(8);
-    expect(count('Jazz, 1 234 articles en commun')).toBe(1234);
+  // Real header lines captured 2026-12-04 in every language Bandcamp offers (no Arabic or Chinese).
+  const lines: Record<string, Record<string, string>> = JSON.parse(
+    fixtureText('fan-in-common-lines.json'),
+  );
+  const expected = { nine: 9, one: 1, two: 2, noneWithGenre: 0, noneHipHop: 0 };
+  const count = (line: string) => parseFanProfile(withGenreLine(line)).inCommon;
+
+  it.each(Object.entries(expected))('reads "%s" in every language Bandcamp offers', (name, n) => {
+    for (const [lang, line] of Object.entries(lines[name] ?? {})) {
+      expect(count(line), `${lang}: ${line}`).toBe(n);
+    }
+    expect(Object.keys(lines[name] ?? {})).toHaveLength(6);
+  });
+
+  it('reads languages we have not captured: other separators, grouping, no genre', () => {
+    expect(count('Jazz, 1 234 articles en commun')).toBe(1234);
+    expect(count('Jazz, 1.234 gemeinsame Artikel')).toBe(1234);
     expect(count('1,234 items in common')).toBe(1234);
-    expect(count('Metal、1件のアイテムが共通')).toBe(1);
+    expect(count('1 234 articles en commun')).toBe(1234);
+    expect(count('Metal、1,234件のアイテムが共通')).toBe(1234);
     expect(count('Metal，1 件共同物品')).toBe(1);
-    expect(count('Metal，abc 23,400 def')).toBe(23400);
+    expect(count('Metal، 9 عناصر مشتركة')).toBe(9);
+    expect(count('Metal，１２件')).toBe(12);
+    expect(count('9件のアイテムが共通')).toBe(9);
+  });
+
+  it('skips a number in the genre', () => {
+    expect(count('2000s, 5 items in common')).toBe(5);
+    expect(count('80s Rock, 3 articles en commun')).toBe(3);
+    expect(count('80s Rock、3件のアイテムが共通')).toBe(3);
+    expect(count('2000s Rock')).toBe(0);
+  });
+
+  it('throws on a line with a count position but no count, rather than reading 0', () => {
+    expect(() => count('Electronic, in common with you')).toThrow(ParserError);
+    expect(() => count('Electronic、共通のアイテム')).toThrow(ParserError);
   });
 
   it('throws when the header is missing rather than reading 0', () => {

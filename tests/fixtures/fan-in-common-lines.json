@@ -1,0 +1,42 @@
+{
+  "nine": {
+    "en": "Electronic, 9 items in common",
+    "de": "Electronic, 9 gemeinsame Artikel",
+    "es": "Electronic, 9 artículos en común",
+    "fr": "Electronic, 9 articles en commun",
+    "pt": "Electronic, 9 itens em comum",
+    "ja": "Electronic、9件のアイテムが共通"
+  },
+  "one": {
+    "en": "Electronic, 1 item in common",
+    "de": "Electronic, 1 gemeinsamer Artikel",
+    "es": "Electronic, 1 artículo en común",
+    "fr": "Electronic, 1 article en commun",
+    "pt": "Electronic, 1 item em comum",
+    "ja": "Electronic、1件のアイテムが共通"
+  },
+  "two": {
+    "en": "Electronic, 2 items in common",
+    "de": "Electronic, 2 gemeinsame Artikel",
+    "es": "Electronic, 2 artículos en común",
+    "fr": "Electronic, 2 articles en commun",
+    "pt": "Electronic, 2 itens em comum",
+    "ja": "Electronic、2件のアイテムが共通"
+  },
+  "noneWithGenre": {
+    "en": "Electronic",
+    "de": "Electronic",
+    "es": "Electronic",
+    "fr": "Electronic",
+    "pt": "Electronic",
+    "ja": "Electronic"
+  },
+  "noneHipHop": {
+    "en": "Hip-Hop/Rap",
+    "de": "Hip-Hop/Rap",
+    "es": "Hip-Hop/Rap",
+    "fr": "Hip-Hop/Rap",
+    "pt": "Hip-Hop/Rap",
+    "ja": "Hip-Hop/Rap"
+  }
+}
