@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.26.0](https://github.com/ninoman/crater/compare/v0.25.0...v0.26.0) (2026-12-04)
+
+
+### Features
+
+* **heard:** setting for how many seconds count a track as heard (D40) ([#100](https://github.com/ninoman/crater/issues/100)) ([3222127](https://github.com/ninoman/crater/commit/3222127ff6e6836ec89daf7d3cadc219f0233cfd))
+* **ui:** cart and wishlist heart on the wishlist player (D41) ([#104](https://github.com/ninoman/crater/issues/104)) ([64925f6](https://github.com/ninoman/crater/commit/64925f65714aead9eedf3eb1f3b6df8f49d8aa65))
+
+
+### Bug Fixes
+
+* **cart:** add at the price on offer (minimum_price_nonzero) ([#105](https://github.com/ninoman/crater/issues/105)) ([7b6103f](https://github.com/ninoman/crater/commit/7b6103f1c5c6387f30521f703bb7b61f3cf8446a))
+* **cart:** stop album-only tracks from wiping the cart (D42) ([#101](https://github.com/ninoman/crater/issues/101)) ([3cc4a7b](https://github.com/ninoman/crater/commit/3cc4a7ba6e5949fb34e4a5c120930037bd625f08))
+* **ui:** pin release tag labels to the first chip line ([#103](https://github.com/ninoman/crater/issues/103)) ([2dbd1a6](https://github.com/ninoman/crater/commit/2dbd1a674eb6cb3f6d11392bea4aa31568474612))
+
 ## [0.25.0](https://github.com/ninoman/crater/compare/v0.24.0...v0.25.0) (2026-12-03)
 
 
