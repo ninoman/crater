@@ -75,7 +75,10 @@ function parseCartPage(html: string, pageUrl: string): CartPage {
   const json = readDataAttribute(html, 'tralbum');
   if (json === null) throw new ParserError('release page', 'no data-tralbum attribute');
   const tralbum = validate(rawTralbum, json, 'data-tralbum');
-  const price = tralbum.current.minimum_price ?? null;
+  // minimum_price is the undiscounted floor (Spacelab: 9, asking 4) and set_price can be stale
+  // (Promises: 9, asking 9.99); minimum_price_nonzero is the offer. 0 still means free.
+  const { minimum_price: floor, minimum_price_nonzero: asking } = tralbum.current;
+  const price = floor ? (asking ?? floor) : (floor ?? null);
   return {
     item: {
       itemKey: itemKey(tralbum.item_type === 'album' ? 'a' : 't', tralbum.id),

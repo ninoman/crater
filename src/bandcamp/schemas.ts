@@ -101,8 +101,10 @@ export const rawTralbum = z.object({
     title: z.string(),
     band_id: z.number(),
     album_id: z.number().nullish(),
-    /** The digital price in the seller's currency; the floor when it's name-your-price. */
+    /** 0 when it's free or name-your-price from nothing; otherwise not always the price on offer (a discount). */
     minimum_price: z.number().nullish(),
+    /** The price the page actually asks, discounts applied; matches the page's JSON-LD offer. */
+    minimum_price_nonzero: z.number().nullish(),
   }),
   /** A track's own artist line: null on a normal album, set per track on a compilation. */
   trackinfo: z

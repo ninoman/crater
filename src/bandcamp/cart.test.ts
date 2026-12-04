@@ -71,7 +71,7 @@ describe('parseCart', () => {
 });
 
 describe('setInCart', () => {
-  it('adds the digital release at its minimum price, to bandcamp.com', async () => {
+  it('adds the digital release at its asking price, to bandcamp.com', async () => {
     const f = fetchers({ [ALBUM_URL]: ALBUM }, [fixtureJson('cart_cb-add.json')]);
 
     const result = await setInCart(f, ALBUM_URL, {
@@ -98,6 +98,30 @@ describe('setInCart', () => {
       fan_id: '7',
       local_id: '0.5',
     });
+  });
+
+  it('adds a discounted release at its offer, not the undiscounted minimum', async () => {
+    const sale = ALBUM.replace('minimum_price&quot;:9.99', 'minimum_price&quot;:12.0').replace(
+      'minimum_price_nonzero&quot;:9.99',
+      'minimum_price_nonzero&quot;:4.0',
+    );
+    const f = fetchers({ [ALBUM_URL]: sale }, [fixtureJson('cart_cb-add.json')]);
+
+    await setInCart(f, ALBUM_URL, { ...change, wanted: album.itemKey, inCart: true });
+
+    expect(body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest).get('unit_price')).toBe('4');
+  });
+
+  it('adds a fixed-price release above its floor at the page price (MXN 108 floor, 160 asked)', async () => {
+    const fixed = ALBUM.replace('minimum_price&quot;:9.99', 'minimum_price&quot;:108.0').replace(
+      'minimum_price_nonzero&quot;:9.99',
+      'minimum_price_nonzero&quot;:160.0',
+    );
+    const f = fetchers({ [ALBUM_URL]: fixed }, [fixtureJson('cart_cb-add.json')]);
+
+    await setInCart(f, ALBUM_URL, { ...change, wanted: album.itemKey, inCart: true });
+
+    expect(body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest).get('unit_price')).toBe('160');
   });
 
   it('retries a stale add with the cart Bandcamp answers', async () => {
@@ -156,6 +180,7 @@ describe('setInCart', () => {
     const sent = body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest);
     expect([sent.get('item_type'), sent.get('item_id')]).toEqual(['t', wanted.slice(1)]);
     expect(result.status === 'done' && result.cart.items[0]?.itemKey).toBe(wanted);
+    expect(sent.get('unit_price')).toBe('2')
   });
 
   it('opens the page instead of adding a release with nothing to pay', async () => {
