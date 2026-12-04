@@ -206,7 +206,8 @@ export interface MessageMap {
    */
   setInCart: {
     request: { url: string; itemKey: ItemKey; inCart: boolean };
-    response: { status: 'done' } | { status: 'free'; url: string };
+    /** `albumOnly`: the worker opened the album's page in a background tab instead. */
+    response: { status: 'done' } | { status: 'albumOnly' } | { status: 'free'; url: string };
   };
   /** The cart a Bandcamp page shows, so lists leave out what's in it. */
   cartSeen: { request: { cart: Cart }; response: null };

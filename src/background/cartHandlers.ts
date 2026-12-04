@@ -21,7 +21,7 @@ export function cartHandlers(
   fetchText: FetchText,
 ): Pick<MessageHandlers, 'setInCart' | 'cartSeen'> {
   return {
-    setInCart: async ({ url, itemKey, inCart }) => {
+    setInCart: async ({ url, itemKey, inCart }, sender) => {
       const fetchers = { fetchText, fetchJson };
       const me = await getMe(db);
       const wanted = {
@@ -44,6 +44,16 @@ export function cartHandlers(
           { url, sellerId, cart: await loadCart() },
           wanted,
         );
+      }
+      if (change.status === 'albumOnly') {
+        // Behind the page you're on, so you can keep going through the list (§42).
+        const tab = sender.tab;
+        await chrome.tabs.create({
+          url: change.url,
+          active: false,
+          ...(tab?.id === undefined ? {} : { openerTabId: tab.id, index: tab.index + 1 }),
+        });
+        return { status: 'albumOnly' };
       }
       if (change.status === 'free') return change;
       await saveCart(change.cart);

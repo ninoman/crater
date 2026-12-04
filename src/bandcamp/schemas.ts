@@ -112,6 +112,8 @@ export const rawTralbum = z.object({
         track_id: z.number().nullish(),
         /** Relative to the band's host: "/track/movement-1". */
         title_link: z.string().nullish(),
+        /** False on a track sold only with its album (decisions §42). */
+        is_downloadable: z.boolean().nullish(),
       }),
     )
     .nullish(),

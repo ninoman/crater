@@ -64,6 +64,8 @@ interface CartPage {
   price: number | null;
   /** On a track of an album, the album's page. */
   albumUrl: string | null;
+  /** A track sold only with its album: adding it wipes the whole cart (decisions §42). */
+  albumOnly: boolean;
   /** On an album, its tracks' pages. */
   trackUrls: ReadonlyMap<ItemKey, string>;
   cart: Cart;
@@ -84,6 +86,7 @@ function parseCartPage(html: string, pageUrl: string): CartPage {
     },
     price,
     albumUrl: tralbum.album_url ? new URL(tralbum.album_url, pageUrl).href : null,
+    albumOnly: tralbum.item_type === 'track' && tralbum.trackinfo?.[0]?.is_downloadable === false,
     trackUrls: new Map(
       (tralbum.trackinfo ?? []).flatMap(({ track_id: id, title_link: link }) =>
         id != null && link ? [[itemKey('t', id), new URL(link, pageUrl).href] as const] : [],
@@ -96,7 +99,9 @@ function parseCartPage(html: string, pageUrl: string): CartPage {
 export type CartChange =
   | { status: 'done'; cart: Cart }
   /** Nothing to pay: open its page instead. */
-  | { status: 'free'; url: string };
+  | { status: 'free'; url: string }
+  /** A track sold only with its album: open the album's page instead. */
+  | { status: 'albumOnly'; url: string };
 
 type Fetchers = { fetchText: FetchText; fetchJson: FetchJson };
 
@@ -132,6 +137,10 @@ async function sendSynced(
   let current = cart;
   let response = await send(current);
   if (response?.resync && response.cart_data) {
+    // A default cart (no sync_num) for one we knew had lines: Bandcamp threw it away (§42).
+    if (current.items.length > 0 && response.cart_data.sync_num == null) {
+      throw new BandcampApiError('cart/cb');
+    }
     current = toCart(response.cart_data, 'cart_data');
     response = await send(current);
   }
@@ -166,6 +175,7 @@ async function addLine(
   pageUrl: string,
   change: Change,
 ): Promise<CartChange> {
+  if (page.albumOnly) return { status: 'albumOnly', url: page.albumUrl ?? pageUrl };
   if (!page.price) return { status: 'free', url: pageUrl };
   const add = { ...page.item, fanId: change.fanId, localId: change.localId() };
   const { response, cart } = await sendSynced(fetchers, page.cart, (current) =>
@@ -216,6 +226,8 @@ function parseApiCartPage(json: unknown, cart: Cart): { page: CartPage; url: str
       price,
       albumUrl: null,
       trackUrls: new Map(),
+      // shortcut: unchecked whether tralbum_details marks album-only tracks; check live (§42).
+      albumOnly: false,
       cart,
     },
     url: data.bandcamp_url,

@@ -1,0 +1,10 @@
+# D42. Album-only tracks and the cart
+
+Decided 2026-12-04. Maintainer, on finding the cart wiped: "seems I found the bug, when I try to add a track from crater also bought which is only available as a full release, the cart clears". On the proposed fix (no price for an album-only track, no retry on a default-cart resync): "yes, but can you open a release in a new page and show a message in the original one?"
+
+- **Cause, checked live 2026-12-04:** a track page of a track sold only with its album still carries `current.minimum_price`, but its trackinfo has `is_downloadable: false` (and `download_pref` null). Our add for it gets `resync` with a default cart (`is_default`, no `sync_num`), and Bandcamp has thrown the whole cart away. One request is enough; our retry isn't the cause.
+- **Now:** a track whose page says `is_downloadable: false` is album-only. Its cart button sends nothing, opens the album's page in a background tab next to yours and says so beside the button ("Sold only with its album. Opened it in a new tab"). Maintainer, after trying it: "cart fix works now, … but can you open the new tab but keep focus on the old one?"
+- **Guard:** an add that answers a default-cart `resync` while we knew the cart had lines is not retried; it fails like any refused change. It can't undo the wipe, which already happened on the first add; it only keeps us from adding into the fresh cart as if nothing happened.
+- **Settled 2026-12-04** after a live check: "works, done with the browser, update the tests and docs and open PR". Code: `bandcamp/cart.ts` (`albumOnly`), `background/cartHandlers.ts` (the background tab), `hooks/useCartLines.ts`, `ui/CartButton.tsx`. Fixture: `track-page-album-only.html`.
+- **Not checked:** the custom-domain path (`setInCartFromApi`) prices from `tralbum_details`, which isn't known to mark album-only tracks; it still treats every track as sold alone.
+- Amends [D28](D28-wishlist-and-cart-from-recommendations.md) ("A track Bandcamp sells only with its album should have no price, so its page opens").
