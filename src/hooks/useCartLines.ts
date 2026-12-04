@@ -15,6 +15,9 @@ export interface CartLines {
 /** Lines start out of the cart: lists leave out what's already in it. */
 const OUT: CartLine = { inCart: false, status: 'idle' };
 
+/** How long the "sold only with its album" message stays beside the button. */
+const ALBUM_ONLY_NOTE_MS = 5000;
+
 /** `inCart`: what's in your cart already, where the page says so (a release page's own cart). */
 export function useCartLines(inCart: readonly ItemKey[] = []): CartLines {
   const [lines, setLines] = useState<ReadonlyMap<ItemKey, CartLine>>(
@@ -36,6 +39,11 @@ export function useCartLines(inCart: readonly ItemKey[] = []): CartLines {
         (change) => {
           if (change.status === 'done') {
             setLine(itemKey, { inCart: !inCart, status: 'idle' });
+            return;
+          }
+          if (change.status === 'albumOnly') {
+            setLine(itemKey, { inCart: false, status: 'albumOnly' });
+            setTimeout(() => setLine(itemKey, OUT), ALBUM_ONLY_NOTE_MS);
             return;
           }
           setLine(itemKey, OUT);

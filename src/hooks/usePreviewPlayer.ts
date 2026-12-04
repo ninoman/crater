@@ -9,6 +9,7 @@ import {
 } from '../shared/heard';
 import { sendMessage } from '../shared/messages';
 import { DEFAULT_SETTINGS, loadSettings } from '../shared/settings';
+import { useHeardAfter } from './useHeardAfter';
 
 export type PreviewPlayerView =
   | { state: 'idle' }
@@ -81,6 +82,7 @@ export function usePreviewPlayer(
   });
   // Of the current track. A release is heard once every track is, maybe over several listens.
   const listening = useRef<Listening>(NOT_LISTENING);
+  const heardAfter = useHeardAfter();
   const trackHeard = useRef(false);
   // Where the current track started, so the half-a-track rule counts only what could be heard.
   const trackStart = useRef(0);
@@ -129,7 +131,7 @@ export function usePreviewPlayer(
   useEffect(() => {
     const markIfHeard = (endedTrackSeconds?: number) => {
       if (trackHeard.current || matchKey === null || !tracks) return;
-      if (!isHeard(listening.current, endedTrackSeconds)) return;
+      if (!isHeard(listening.current, heardAfter.current, endedTrackSeconds)) return;
       trackHeard.current = true;
       const trackKey = tracks[index]?.itemKey ?? `#${index}`;
       sendMessage('markTrackHeard', {
@@ -185,7 +187,7 @@ export function usePreviewPlayer(
       audio.removeEventListener('error', onError);
       audio.removeEventListener('ended', onTrackEnded);
     };
-  }, [audio, tracks, index, matchKey, releaseTrackCount]);
+  }, [audio, tracks, index, matchKey, releaseTrackCount, heardAfter]);
 
   useEffect(() => {
     if (!track) return;

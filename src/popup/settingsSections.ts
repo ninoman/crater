@@ -78,6 +78,13 @@ export const MAIN_SECTIONS: SettingSection[] = [
         description:
           'Previews of recommendations skip this far into each track. Your collection and wishlist always play from the start. 0 turns it off.',
       },
+      {
+        kind: 'number',
+        key: 'heardAfterSeconds',
+        label: 'Count a track as heard after (s)',
+        description:
+          'Seconds of listening before a track is marked heard, in our previews and in Bandcamp’s player. Skimming? Set it low. A track shorter than twice this counts once half of it has played. A release is heard when all its tracks are.',
+      },
     ],
   },
   {

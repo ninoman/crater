@@ -12,7 +12,6 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 ## UI
 
-- Release sidebar tag rows: label sits on the first chip line at chip height, not centred against wrapped chips (2026-12-03 request).
 
 ## Release & outreach
 

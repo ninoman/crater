@@ -43,6 +43,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D24](decisions/D24-wishlist-and-collection-tools.md) Wishlist and collection tools: one takeover for both tabs, CSV export; sort, notes, ratings and prices removed 2026-10-24.
 - [D25](decisions/D25-filters-on-recommendation-lists.md) Filters on recommendation lists: built and removed 2026-10-24.
 - [D28](decisions/D28-wishlist-and-cart-from-recommendations.md) Wishlist and cart from recommendation rows and the player, incl. custom domains.
+- [D42](decisions/D42-album-only-tracks-and-the-cart.md) Album-only tracks: the cart button opens the album and says why; adding one wiped the cart (2026-12-04).
 - [D29](decisions/D29-collection-order-and-drag-to-reorder.md) Keep Bandcamp's collection order; drag to reorder.
 - [D30](decisions/D30-comeback-nudge-on-the-collapsed-sidebar.md) Comeback nudge on the collapsed sidebar once picks are strong.
 - [D31](decisions/D31-turning-tags-off.md) Setting to turn tags off; Bandcamp's own tabs come back, tags are kept.
@@ -51,6 +52,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D34](decisions/D34-collection-cards-keep-bandcamp-s-card-parts.md) Collection cards keep Bandcamp's card parts (notes, collectors).
 - [D35](decisions/D35-hidden-items-and-gifts-given-as-sub-tabs-of-the-collection.md) Hidden items and gifts given as sub-tabs of the collection.
 - [D37](decisions/D37-tags-in-the-release-sidebar.md) Tag the release and its artist from the release sidebar.
+- [D40](decisions/D40-heard-threshold-setting.md) Setting for the seconds of listening that count a track as heard (default 30).
 
 ## Release & outreach
 

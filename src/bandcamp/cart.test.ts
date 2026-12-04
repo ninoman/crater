@@ -172,6 +172,30 @@ describe('setInCart', () => {
     expect(f.fetchJson).not.toHaveBeenCalled();
   });
 
+  // Adding one wipes the whole cart on Bandcamp's side (decisions §42).
+  it("opens the album instead of adding a track it doesn't sell alone", async () => {
+    const trackUrl = 'https://spacelab.bandcamp.com/track/dusk';
+    const f = fetchers({ [trackUrl]: fixtureText('track-page-album-only.html') }, []);
+
+    const result = await setInCart(f, trackUrl, { ...change, wanted: 't3968645973', inCart: true });
+
+    expect(result).toEqual({
+      status: 'albumOnly',
+      url: 'https://spacelab.bandcamp.com/album/dusk-illusions',
+    });
+    expect(f.fetchJson).not.toHaveBeenCalled();
+  });
+
+  it("doesn't retry when Bandcamp answers a fresh cart for one that had lines", async () => {
+    const withLine = withAttribute(ALBUM, 'cart', { sync_num: 2, items: [line(9, 't', 42)] });
+    const f = fetchers({ [ALBUM_URL]: withLine }, [fixtureJson('cart_cb-resync.json')]);
+
+    await expect(
+      setInCart(f, ALBUM_URL, { ...change, wanted: album.itemKey, inCart: true }),
+    ).rejects.toBeInstanceOf(BandcampApiError);
+    expect(f.fetchJson).toHaveBeenCalledTimes(1);
+  });
+
   it('removes the release by its cart line', async () => {
     const id = Number(album.itemKey.slice(1));
     const page = withAttribute(ALBUM, 'cart', {

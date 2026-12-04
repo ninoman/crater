@@ -8,6 +8,7 @@ import {
   stoppedListening,
 } from '../shared/heard';
 import { sendMessage } from '../shared/messages';
+import { useHeardAfter } from './useHeardAfter';
 
 /** A stream URL's path names the track; its query is a token that changes. */
 function streamPath(url: string): string | null {
@@ -28,6 +29,7 @@ export function useBandcampPlays(
   { matchKey, tracks, trackCount }: ReleasePreview,
   root: Document = document,
 ): void {
+  const heardAfter = useHeardAfter();
   useEffect(() => {
     if (matchKey === null) return;
     const trackKeys = new Map(
@@ -47,7 +49,7 @@ export function useBandcampPlays(
       marked = false;
     };
     const markIfHeard = (audio: HTMLMediaElement, endedTrackSeconds?: number) => {
-      if (marked || !isHeard(listening, endedTrackSeconds)) return;
+      if (marked || !isHeard(listening, heardAfter.current, endedTrackSeconds)) return;
       marked = true;
       // A track we can't place isn't counted: guessing could mark a release heard too soon.
       const trackKey = trackKeys.get(streamPath(audio.currentSrc));
@@ -84,5 +86,5 @@ export function useBandcampPlays(
       for (const type of breaks) root.removeEventListener(type, onBreak, true);
       root.removeEventListener('ended', onEnded, true);
     };
-  }, [matchKey, tracks, trackCount, root]);
+  }, [matchKey, tracks, trackCount, root, heardAfter]);
 }

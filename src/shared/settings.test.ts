@@ -34,6 +34,21 @@ describe('validateSettings', () => {
   });
 });
 
+describe('heardAfterSeconds', () => {
+  it('defaults to 30 and allows 1 to 60', () => {
+    expect(DEFAULT_SETTINGS.heardAfterSeconds).toBe(30);
+    for (const heardAfterSeconds of [1, 5, 60]) {
+      expect(validateSettings({ ...DEFAULT_SETTINGS, heardAfterSeconds })).toEqual({});
+    }
+    for (const heardAfterSeconds of [0, 61]) {
+      expect(validateSettings({ ...DEFAULT_SETTINGS, heardAfterSeconds })).toEqual({
+        heardAfterSeconds: 'Between 1 and 60',
+      });
+    }
+    expect(sanitizeSettings({ heardAfterSeconds: 90 }).heardAfterSeconds).toBe(30);
+  });
+});
+
 describe('sanitizeSettings', () => {
   it('fills in defaults for anything missing', () => {
     expect(sanitizeSettings(undefined)).toEqual(DEFAULT_SETTINGS);
