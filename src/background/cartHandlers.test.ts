@@ -47,6 +47,7 @@ describe('cart handlers', () => {
     await h.cartSeen({ cart: { syncNum: 3, items: [{ lineId: 1, itemKey: 'a9' }] } }, sender);
 
     expect([...(await cartKeys())]).toEqual(['a9']);
+    expect(await h.cartKeys({}, sender)).toEqual(['a9']);
   });
 
   it('keeps the cart as it stands after an add', async () => {

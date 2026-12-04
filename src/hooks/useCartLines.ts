@@ -14,31 +14,34 @@ export interface CartLines {
 
 /** Lines start out of the cart: lists leave out what's already in it. */
 const OUT: CartLine = { inCart: false, status: 'idle' };
+const IN: CartLine = { inCart: true, status: 'idle' };
 
 /** How long the "sold only with its album" message stays beside the button. */
 const ALBUM_ONLY_NOTE_MS = 5000;
 
 /** `inCart`: what's in your cart already, where the page says so (a release page's own cart). */
 export function useCartLines(inCart: readonly ItemKey[] = []): CartLines {
-  const [lines, setLines] = useState<ReadonlyMap<ItemKey, CartLine>>(
-    () => new Map(inCart.map((key) => [key, { inCart: true, status: 'idle' }])),
-  );
+  const [lines, setLines] = useState<ReadonlyMap<ItemKey, CartLine>>(new Map());
 
   const setLine = useCallback((key: ItemKey, line: CartLine) => {
     setLines((current) => new Map(current).set(key, line));
   }, []);
 
-  const line = useCallback((key: ItemKey) => lines.get(key) ?? OUT, [lines]);
+  // What you've changed here wins over the page's cart, which can arrive after the first render.
+  const line = useCallback(
+    (key: ItemKey) => lines.get(key) ?? (inCart.includes(key) ? IN : OUT),
+    [lines, inCart],
+  );
 
   const toggle = useCallback(
     (itemKey: ItemKey, url: string) => {
-      const { inCart, status } = lines.get(itemKey) ?? OUT;
+      const { inCart: wasIn, status } = line(itemKey);
       if (status === 'saving') return;
-      setLine(itemKey, { inCart: !inCart, status: 'saving' });
-      sendMessage('setInCart', { url, itemKey, inCart: !inCart }).then(
+      setLine(itemKey, { inCart: !wasIn, status: 'saving' });
+      sendMessage('setInCart', { url, itemKey, inCart: !wasIn }).then(
         (change) => {
           if (change.status === 'done') {
-            setLine(itemKey, { inCart: !inCart, status: 'idle' });
+            setLine(itemKey, { inCart: !wasIn, status: 'idle' });
             return;
           }
           if (change.status === 'albumOnly') {
@@ -51,11 +54,11 @@ export function useCartLines(inCart: readonly ItemKey[] = []): CartLines {
         },
         (error: unknown) => {
           console.warn('crater: could not change your cart', error);
-          setLine(itemKey, { inCart, status: 'error' });
+          setLine(itemKey, { inCart: wasIn, status: 'error' });
         },
       );
     },
-    [lines, setLine],
+    [line, setLine],
   );
 
   return { line, toggle };

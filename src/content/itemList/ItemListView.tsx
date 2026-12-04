@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type ItemKey, MAX_REORDER_ITEMS } from '../../bandcamp';
 import { notifyFollowingChanged } from '../../hooks/followingChanges';
+import { useCartKeys } from '../../hooks/useCartKeys';
 import { useCartLines } from '../../hooks/useCartLines';
 import { useWishlistHearts } from '../../hooks/useWishlistHearts';
 import { useCollectionReorder } from '../../hooks/useCollectionReorder';
@@ -86,7 +87,7 @@ export function ItemListView({
   const sync = useSyncReload(open, list.countOf);
   const stillSyncing = sync.state === 'ready' && syncingStep(sync.status, list.step);
 
-  const cart = useCartLines();
+  const cart = useCartLines(useCartKeys());
   // The wishlist's own releases start filled; tracks of them start empty.
   const wishlisted = useMemo(
     () => (source === 'wishlist' ? new Set(loaded.map(itemKeyOf)) : undefined),
@@ -148,7 +149,13 @@ export function ItemListView({
   const picked = actionable(selected, visible);
   const common = commonItemTagIds(items, picked);
   // From the whole list, so a preview keeps playing when a filter hides its card.
-  const nowPlaying = previewing ? items.find((item) => item.itemKey === previewing) : undefined;
+  // A release you un-heart from the player leaves the list but keeps playing, so it can be re-added.
+  const lastPlaying = useRef<ListedItem | undefined>(undefined);
+  const listed = previewing ? items.find((item) => item.itemKey === previewing) : undefined;
+  if (listed) lastPlaying.current = listed;
+  const nowPlaying =
+    listed ??
+    (previewing && lastPlaying.current?.itemKey === previewing ? lastPlaying.current : undefined);
 
   function emptyShown() {
     if (shown.length === 0) {

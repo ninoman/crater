@@ -3,6 +3,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { ItemKey } from '../bandcamp';
 import { useCartLines } from './useCartLines';
 
 let container: HTMLElement;
@@ -11,8 +12,9 @@ let latest: ReturnType<typeof useCartLines>;
 let answer: (result: { ok: boolean; data?: unknown; error?: string }) => void;
 const URL = 'https://x.bandcamp.com/album/one';
 
+let seeded: readonly ItemKey[] = [];
 function Probe() {
-  latest = useCartLines();
+  latest = useCartLines(seeded);
   return null;
 }
 
@@ -81,4 +83,14 @@ it('says why for a track sold only with its album, then clears the note', async 
   act(() => vi.advanceTimersByTime(5000));
   expect(latest.line('t1')).toEqual({ inCart: false, status: 'idle' });
   vi.useRealTimers();
+});
+
+it('shows what the cart already holds, until you change it', async () => {
+  seeded = ['a1'];
+  await act(async () => root.render(<Probe />));
+  expect(latest.line('a1')).toEqual({ inCart: true, status: 'idle' });
+
+  act(() => latest.toggle('a1', URL));
+  expect(latest.line('a1')).toEqual({ inCart: false, status: 'saving' });
+  seeded = [];
 });

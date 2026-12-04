@@ -211,6 +211,8 @@ export interface MessageMap {
   };
   /** The cart a Bandcamp page shows, so lists leave out what's in it. */
   cartSeen: { request: { cart: Cart }; response: null };
+  /** The albums and tracks in the cart as last seen; empty before any page showed it. */
+  cartKeys: { request: NoPayload; response: ItemKey[] };
   exportTags: { request: NoPayload; response: TagBackup };
   importTags: { request: { backup: TagBackup }; response: TagImportSummary };
   /** Writes a full backup to the staging file (shared/backupStaging.ts); the popup saves it. */
