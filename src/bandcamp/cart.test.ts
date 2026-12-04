@@ -180,7 +180,7 @@ describe('setInCart', () => {
     const sent = body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest);
     expect([sent.get('item_type'), sent.get('item_id')]).toEqual(['t', wanted.slice(1)]);
     expect(result.status === 'done' && result.cart.items[0]?.itemKey).toBe(wanted);
-    expect(sent.get('unit_price')).toBe('2')
+    expect(sent.get('unit_price')).toBe('2');
   });
 
   it('opens the page instead of adding a release with nothing to pay', async () => {
