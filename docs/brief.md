@@ -12,7 +12,8 @@ Pure scorers in `scoring/`: Also bought (D06), Crate mates All time and Lately (
 
 ## UI
 
-Injected React UI in shadow roots: release sidebar with Also bought and Stack tabs, profile tabs (Crate mates, For you), Bandcamp's following, wishlist and collection tabs taken over with tags, ordering, hide and sub-tabs (D08, D14, D24, D29, D33–35), page badges (D15), list player with heard marks, wishlist and cart (D22, D28), and the popup with progress, settings, backup and CSV export. Shared components in `src/ui/`.
+Injected React UI in shadow roots: release sidebar with Also bought and Stack tabs, profile tabs (Crate mates, For you), Bandcamp's following, wishlist and collection tabs taken over with tags, ordering, hide and sub-tabs (D08, D14, D24, D29, D33–35), page badges (D15), list player with heard marks (a track counts after a set number of seconds, default 30, D22, D40), wishlist and cart (D22, D28; album-only tracks open their album instead, D42), and the popup with progress, settings, backup and CSV export. Shared components in `src/ui/`.
+
 ## Release & outreach
 
 release-please opens the release PR; CI (`.github/workflows/release.yml`) attaches the zip to the GitHub release. Store and AMO uploads are manual ([releasing.md](releasing.md)). `site/` is the GitHub Pages site (`pages.yml`); `docs/store-listing.md` and `docs/privacy.md` back the listings; `docs/social/` has the Instagram carousel style guide. Open: `web-ext sign` in CI, dogfooding with friends.

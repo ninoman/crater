@@ -69,3 +69,16 @@ it('opens the page of a release with nothing to pay', async () => {
   expect(latest.line('a1')).toEqual({ inCart: false, status: 'idle' });
   expect(open).toHaveBeenCalledWith(URL, '_blank', 'noopener');
 });
+
+it('says why for a track sold only with its album, then clears the note', async () => {
+  vi.useFakeTimers();
+  const open = vi.spyOn(window, 'open').mockReturnValue(null);
+  act(() => latest.toggle('t1', URL));
+  await act(async () => answer({ ok: true, data: { status: 'albumOnly' } }));
+
+  expect(latest.line('t1')).toEqual({ inCart: false, status: 'albumOnly' });
+  expect(open).not.toHaveBeenCalled(); // the worker opened it, in the background
+  act(() => vi.advanceTimersByTime(5000));
+  expect(latest.line('t1')).toEqual({ inCart: false, status: 'idle' });
+  vi.useRealTimers();
+});

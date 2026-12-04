@@ -15,10 +15,13 @@ const URL = 'https://floatingpoints.bandcamp.com/album/promises';
 const album = parseReleasePage(ALBUM).item;
 
 let db: CraterDb;
+let createTab: ReturnType<typeof vi.fn>;
 
 beforeEach(async () => {
   const session = new Map<string, unknown>();
+  createTab = vi.fn(async () => ({}));
   vi.stubGlobal('chrome', {
+    tabs: { create: createTab },
     storage: {
       session: {
         get: async (key: string) => (session.has(key) ? { [key]: session.get(key) } : {}),
@@ -58,6 +61,28 @@ describe('cart handlers', () => {
       status: 'done',
     });
     expect([...(await cartKeys())]).toEqual([album.itemKey]);
+  });
+
+  it("opens the album behind the page for a track it doesn't sell alone", async () => {
+    const trackUrl = 'https://spacelab.bandcamp.com/track/dusk';
+    const fetchJson = vi.fn<FetchJson>();
+    const h = cartHandlers(
+      db,
+      fetchJson,
+      vi.fn<FetchText>(async () => fixtureText('track-page-album-only.html')),
+    );
+    const fromTab = { tab: { id: 5, index: 2 } } as chrome.runtime.MessageSender;
+
+    expect(
+      await h.setInCart({ url: trackUrl, itemKey: 't3968645973', inCart: true }, fromTab),
+    ).toEqual({ status: 'albumOnly' });
+    expect(createTab).toHaveBeenCalledWith({
+      url: 'https://spacelab.bandcamp.com/album/dusk-illusions',
+      active: false,
+      openerTabId: 5,
+      index: 3,
+    });
+    expect(fetchJson).not.toHaveBeenCalled();
   });
 
   it('adds a custom-domain release from bandcamp.com, never fetching the domain', async () => {

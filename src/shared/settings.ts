@@ -41,6 +41,8 @@ export interface Settings {
   followNotifications: boolean;
   /** Preview tracks start this far in, as a percent of their length, to skip slow intros. */
   previewStartPercent: number;
+  /** Seconds of listening to a track before it counts as heard (decisions §40). */
+  heardAfterSeconds: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -70,6 +72,7 @@ export const DEFAULT_SETTINGS: Settings = {
   // Needs an optional permission, asked for when it's turned on.
   followNotifications: false,
   previewStartPercent: 0,
+  heardAfterSeconds: 30,
 };
 
 /** Whether a heart should open the tag picker: only while tags are on at all. */
@@ -105,6 +108,7 @@ export const SETTING_LIMITS: Record<NumericSetting, { min: number; max: number }
   latelyRescanDays: { min: 1, max: 30 },
   deepCutMaxSupporters: { min: 5, max: 1000 },
   previewStartPercent: { min: 0, max: 90 },
+  heardAfterSeconds: { min: 1, max: 60 },
 };
 
 export type SettingsErrors = Partial<Record<keyof Settings, string>>;
