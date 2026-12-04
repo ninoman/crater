@@ -12,6 +12,8 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 ## UI
 
+- Cart button with in-cart state on the wishlist grid's player (D41).
+
 ## Release & outreach
 
 - Add `web-ext sign` to CI for AMO; uploads to Chrome Web Store and AMO are still manual (`docs/releasing.md`).

@@ -18,7 +18,8 @@ export interface PlayingRelease {
 export interface PlayerActionsProps {
   view: PreviewPlayerView;
   release: PlayingRelease;
-  hearts: WishlistHearts;
+  /** Left out where the release is already wishlisted (the wishlist list itself). */
+  hearts?: WishlistHearts;
   cart: CartLines;
   /** False where the row by the player has the release's heart and cart, so only a track gets them. */
   forRelease: boolean;
@@ -46,13 +47,15 @@ export function PlayerActions({ view, release, hearts, cart, forRelease }: Playe
   const { itemKey } = item.release;
   return (
     <>
-      <WishlistButton
-        name={item.name}
-        heart={hearts.heart(itemKey)}
-        onToggle={(anchor) =>
-          hearts.toggle({ ...item, rowKey: release.matchKey, url: release.url }, anchor)
-        }
-      />
+      {hearts && (
+        <WishlistButton
+          name={item.name}
+          heart={hearts.heart(itemKey)}
+          onToggle={(anchor) =>
+            hearts.toggle({ ...item, rowKey: release.matchKey, url: release.url }, anchor)
+          }
+        />
+      )}
       {/* The album's page leads the worker to the track's. */}
       <CartButton
         name={item.name}

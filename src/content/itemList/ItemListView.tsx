@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { type ItemKey, MAX_REORDER_ITEMS } from '../../bandcamp';
 import { notifyFollowingChanged } from '../../hooks/followingChanges';
+import { useCartLines } from '../../hooks/useCartLines';
 import { useCollectionReorder } from '../../hooks/useCollectionReorder';
 import type { ListItemsView } from '../../hooks/useListItems';
 import { isBoolean, PROFILE_SIDEBAR_KEY, useSharedValue } from '../../hooks/useSharedValue';
@@ -83,6 +84,7 @@ export function ItemListView({
   const sync = useSyncReload(open, list.countOf);
   const stillSyncing = sync.state === 'ready' && syncingStep(sync.status, list.step);
 
+  const cart = useCartLines();
   const stacks = useStacks();
   // The profile's Stack sidebar is another shadow root: it follows this key.
   const [, setStackOpen] = useSharedValue(PROFILE_SIDEBAR_KEY, false, isBoolean);
@@ -282,6 +284,20 @@ export function ItemListView({
                 key={nowPlaying.itemKey}
                 url={nowPlaying.url}
                 name={`${nowPlaying.artist} – ${nowPlaying.title}`}
+                // Going through a wishlist: buy from the player (D41). Nothing to buy in a collection.
+                shop={
+                  source === 'wishlist'
+                    ? {
+                        release: {
+                          matchKey: nowPlaying.itemKey,
+                          url: nowPlaying.url,
+                          artist: nowPlaying.artist,
+                          title: nowPlaying.title,
+                        },
+                        cart,
+                      }
+                    : undefined
+                }
               />
             </NowPlaying>
           )}

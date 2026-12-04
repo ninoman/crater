@@ -10,8 +10,8 @@ export interface ReleasePreviewProps {
   name: string;
   /** Listening passed the heard threshold; the mark itself is already saved. */
   onHeard?: () => void;
-  /** Gives the player a heart and a cart button, beside the track title. */
-  shop?: { release: PlayingRelease; hearts: WishlistHearts; cart: CartLines };
+  /** Gives the player a cart button (and a heart, given `hearts`), beside the track title. */
+  shop?: { release: PlayingRelease; hearts?: WishlistHearts; cart: CartLines };
   /** Start past the intro, per the *Start tracks at* setting. */
   skipIntro?: boolean;
 }
