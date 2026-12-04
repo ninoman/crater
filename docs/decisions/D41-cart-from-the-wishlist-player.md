@@ -1,5 +1,5 @@
-# D41. Cart from the wishlist player
+# D41. Cart and heart on the wishlist player
 
-Decided 2026-12-04. Maintainer: "can we have add to card from this player (with in cart state as well)? it will be really good for going through your whishlist".
+Decided 2026-12-04. Maintainer: "can we have add to card from this player (with in cart state as well)? it will be really good for going through your whishlist". Added the same day: "it should also show heart button, for adding/removing from whishlist".
 
-The player docked over the wishlist grid (`NowPlaying` + `ReleasePreview` in `ItemListView`) gets the cart button of [D28](D28-wishlist-and-cart-from-recommendations.md), with its in-cart state: the playing track, or the release when it has one track. No heart: everything on the wishlist is already hearted. The collection's player gets neither (you own it). No new cart logic: `useCartLines`, `PlayerActions`, `CartButton`. Like every list, the button starts out of the cart (D28); it shows *in cart* after you add.
+The player docked over the wishlist grid (`NowPlaying` + `ReleasePreview` in `ItemListView`) gets the heart and cart buttons of [D28](D28-wishlist-and-cart-from-recommendations.md), the cart with its in-cart state: the playing track, or the release when it has one track. The heart starts filled for wishlist releases (a track of one starts empty); clicking it takes the release off the wishlist, and a re-add opens the D21 tag picker as elsewhere. The collection's player gets neither (you own it). No new cart logic: `useWishlistHearts` (given the list's keys to start filled), `useCartLines`, `PlayerActions`, `CartButton`. Like every list, the button starts out of the cart (D28); it shows *in cart* after you add.

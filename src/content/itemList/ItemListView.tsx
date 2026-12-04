@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { type ItemKey, MAX_REORDER_ITEMS } from '../../bandcamp';
 import { notifyFollowingChanged } from '../../hooks/followingChanges';
 import { useCartLines } from '../../hooks/useCartLines';
+import { useWishlistHearts } from '../../hooks/useWishlistHearts';
 import { useCollectionReorder } from '../../hooks/useCollectionReorder';
 import type { ListItemsView } from '../../hooks/useListItems';
 import { isBoolean, PROFILE_SIDEBAR_KEY, useSharedValue } from '../../hooks/useSharedValue';
@@ -22,6 +23,7 @@ import {
 } from '../../ui';
 import { BulkBar } from '../shared/BulkBar';
 import { FilterControls } from '../shared/FilterControls';
+import { HeartTagPrompt } from '../shared/TagPrompt';
 import { ReleasePreview } from '../shared/ReleasePreview';
 import { bulkStackItems } from '../shared/stackMenu';
 import { syncingStep } from '../shared/syncEmpty';
@@ -85,6 +87,12 @@ export function ItemListView({
   const stillSyncing = sync.state === 'ready' && syncingStep(sync.status, list.step);
 
   const cart = useCartLines();
+  // The wishlist's own releases start filled; tracks of them start empty.
+  const wishlisted = useMemo(
+    () => (source === 'wishlist' ? new Set(loaded.map(itemKeyOf)) : undefined),
+    [source, loaded],
+  );
+  const hearts = useWishlistHearts(wishlisted);
   const stacks = useStacks();
   // The profile's Stack sidebar is another shadow root: it follows this key.
   const [, setStackOpen] = useSharedValue(PROFILE_SIDEBAR_KEY, false, isBoolean);
@@ -284,7 +292,7 @@ export function ItemListView({
                 key={nowPlaying.itemKey}
                 url={nowPlaying.url}
                 name={`${nowPlaying.artist} – ${nowPlaying.title}`}
-                // Going through a wishlist: buy from the player (D41). Nothing to buy in a collection.
+                // Going through a wishlist: heart or buy from the player (D41). Nothing to do in a collection.
                 shop={
                   source === 'wishlist'
                     ? {
@@ -294,6 +302,7 @@ export function ItemListView({
                           artist: nowPlaying.artist,
                           title: nowPlaying.title,
                         },
+                        hearts,
                         cart,
                       }
                     : undefined
@@ -303,6 +312,7 @@ export function ItemListView({
           )}
         </Dock>
       )}
+      {hearts.prompt && <HeartTagPrompt prompt={hearts.prompt} close={hearts.closePrompt} />}
     </>
   );
 }

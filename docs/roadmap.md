@@ -12,7 +12,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 ## UI
 
-- Cart button with in-cart state on the wishlist grid's player (D41).
+- Heart and cart button with in-cart state on the wishlist grid's player (D41).
 
 ## Release & outreach
 

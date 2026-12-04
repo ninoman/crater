@@ -18,7 +18,7 @@ export interface PlayingRelease {
 export interface PlayerActionsProps {
   view: PreviewPlayerView;
   release: PlayingRelease;
-  /** Left out where the release is already wishlisted (the wishlist list itself). */
+  /** Left out where the player has no heart (a collection's). */
   hearts?: WishlistHearts;
   cart: CartLines;
   /** False where the row by the player has the release's heart and cart, so only a track gets them. */
