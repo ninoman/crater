@@ -52,6 +52,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D34](decisions/D34-collection-cards-keep-bandcamp-s-card-parts.md) Collection cards keep Bandcamp's card parts (notes, collectors).
 - [D35](decisions/D35-hidden-items-and-gifts-given-as-sub-tabs-of-the-collection.md) Hidden items and gifts given as sub-tabs of the collection.
 - [D37](decisions/D37-tags-in-the-release-sidebar.md) Tag the release and its artist from the release sidebar.
+- [D40](decisions/D40-heard-threshold-setting.md) Setting for the seconds of listening that count a track as heard (default 30).
 
 ## Release & outreach
 
