@@ -71,7 +71,7 @@ describe('parseCart', () => {
 });
 
 describe('setInCart', () => {
-  it('adds the digital release at its set price (below minimum_price), to bandcamp.com', async () => {
+  it('adds the digital release at its asking price, to bandcamp.com', async () => {
     const f = fetchers({ [ALBUM_URL]: ALBUM }, [fixtureJson('cart_cb-add.json')]);
 
     const result = await setInCart(f, ALBUM_URL, {
@@ -91,13 +91,25 @@ describe('setInCart', () => {
       req: 'add',
       item_type: 'a',
       item_id: album.itemKey.slice(1),
-      unit_price: '9',
+      unit_price: '9.99',
       band_id: String(album.bandId),
       sync_num: '1',
       cart_length: '0',
       fan_id: '7',
       local_id: '0.5',
     });
+  });
+
+  it('adds a discounted release at its offer, not the undiscounted minimum', async () => {
+    const sale = ALBUM.replace('minimum_price&quot;:9.99', 'minimum_price&quot;:12.0').replace(
+      'minimum_price_nonzero&quot;:9.99',
+      'minimum_price_nonzero&quot;:4.0',
+    );
+    const f = fetchers({ [ALBUM_URL]: sale }, [fixtureJson('cart_cb-add.json')]);
+
+    await setInCart(f, ALBUM_URL, { ...change, wanted: album.itemKey, inCart: true });
+
+    expect(body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest).get('unit_price')).toBe('4');
   });
 
   it('retries a stale add with the cart Bandcamp answers', async () => {
@@ -140,7 +152,7 @@ describe('setInCart', () => {
     await setInCart(f, trackUrl, { ...change, wanted: wanted ?? 'a0', inCart: true });
 
     expect(f.fetchText.mock.calls.map(([request]) => request.url)).toEqual([trackUrl, ALBUM_URL]);
-    expect(body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest).get('unit_price')).toBe('9');
+    expect(body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest).get('unit_price')).toBe('9.99');
   });
 
   it("reads the track's page when the link is its album", async () => {
@@ -156,7 +168,7 @@ describe('setInCart', () => {
     const sent = body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest);
     expect([sent.get('item_type'), sent.get('item_id')]).toEqual(['t', wanted.slice(1)]);
     expect(result.status === 'done' && result.cart.items[0]?.itemKey).toBe(wanted);
-    expect(sent.get('unit_price')).toBe('1.5'); // set_price; minimum_price is 2
+    expect(sent.get('unit_price')).toBe('2')
   });
 
   it('opens the page instead of adding a release with nothing to pay', async () => {
