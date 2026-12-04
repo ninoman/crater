@@ -30,15 +30,11 @@ function profileHtml(fanId: number, fan: FakeFan): string {
     collection_data: { item_count: fan.items },
     identities: { fan: fan.inCommon === null ? null : { id: ME, username: 'me' } },
   };
-  const line =
-    fan.profile === 'unreadable'
-      ? 'Rock, 8 artículos en común'
-      : fan.inCommon
-        ? `Rock, ${fan.inCommon} items in common`
-        : 'Rock';
+  const line = fan.inCommon ? `Rock, ${fan.inCommon} items in common` : 'Rock';
+  const list = fan.profile === 'unreadable' ? 'facts' : 'info-items';
   const blob = JSON.stringify(pagedata).replace(/"/g, '&quot;');
   return `<div id="pagedata" data-blob="${blob}"></div>
-    <ol class="info-items" ><li class="genre-wrapper">${line}</li></ol>`;
+    <ol class="${list}" ><li class="genre-wrapper">${line}</li></ol>`;
 }
 
 function rawAlbum(fanId: number, position: number) {

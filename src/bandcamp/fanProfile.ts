@@ -11,8 +11,15 @@ import { validate } from './validate';
 
 const INFO_ITEMS = /<ol class="info-items"\s*>([\s\S]*?)<\/ol>/;
 const GENRE_LINE = /<li class="genre-wrapper">([\s\S]*?)<\/li>/;
-/** "Electronic, 8 items in common", or without the genre. */
-const IN_COMMON = /^(?:.+?,\s*)?(\d{1,3}(?:,\d{3})+|\d+) items? in common$/;
+/**
+ * "Electronic, 8 items in common", or without the genre, in whatever language Bandcamp is set to
+ * ("Jazz, 1 article en commun", "Metal、1件のアイテムが共通"). The genre is everything before the
+ * first comma (ASCII, fullwidth or ideographic) and never starts with a digit, so an English
+ * "1,234 items" isn't split at its thousands separator. The count is the first number after it,
+ * whatever words come before, with its thousands separators (comma, dot or space) left in for
+ * the caller.
+ */
+const IN_COMMON = /^(?:[^,，、\d][^,，、]*[,，、]\s*)?\D*(\d+(?:[,.\s\u00a0\u202f]\d{3})*)(?!\d)/;
 
 function text(html: string): string {
   return decodeEntities(html.replace(/<[^>]*>/g, ' '))
@@ -22,21 +29,15 @@ function text(html: string): string {
 
 /**
  * Reads the count from the header's genre line. Bandcamp leaves the count out when it's 0, so
- * a line that is only a genre means 0. Anything else with a number in it is text we don't
- * know (changed or localized), and must not be read as 0.
+ * a line without a number means 0.
  */
 function inCommonFromHeader(html: string): number {
   const items = html.match(INFO_ITEMS);
   if (!items?.[1]) throw new ParserError('fan page', 'no info-items in the header');
   const line = items[1].match(GENRE_LINE);
   if (!line?.[1]) return 0;
-  const value = text(line[1]);
-  const count = value.match(IN_COMMON)?.[1];
-  if (count !== undefined) return Number(count.replace(/,/g, ''));
-  if (/\d/.test(value) || /common/i.test(value)) {
-    throw new ParserError('fan page', `unrecognised in-common line "${value}"`);
-  }
-  return 0;
+  const count = text(line[1]).match(IN_COMMON)?.[1];
+  return count === undefined ? 0 : Number(count.replace(/\D/g, ''));
 }
 
 /** Parses a fan profile page (bandcamp.com/<username>) for pass 1. */

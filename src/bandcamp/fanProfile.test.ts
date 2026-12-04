@@ -41,13 +41,19 @@ describe('parseFanProfile', () => {
     expect(parseFanProfile(withGenreLine(null)).inCommon).toBe(0);
   });
 
-  it('throws on text it does not recognise rather than reading 0', () => {
-    expect(() => parseFanProfile(withGenreLine('Electrónica, 8 artículos en común'))).toThrow(
-      ParserError,
-    );
-    expect(() => parseFanProfile(withGenreLine('Electronic, in common with you'))).toThrow(
-      ParserError,
-    );
+  it('reads the count whatever language the line is in', () => {
+    const count = (line: string) => parseFanProfile(withGenreLine(line)).inCommon;
+    expect(count('Hip-Hop/Rap, 1 article en commun')).toBe(1);
+    expect(count('World, 2 articles en commun')).toBe(2);
+    expect(count('Electrónica, 8 artículos en común')).toBe(8);
+    expect(count('Jazz, 1 234 articles en commun')).toBe(1234);
+    expect(count('1,234 items in common')).toBe(1234);
+    expect(count('Metal、1件のアイテムが共通')).toBe(1);
+    expect(count('Metal，1 件共同物品')).toBe(1);
+    expect(count('Metal，abc 23,400 def')).toBe(23400);
+  });
+
+  it('throws when the header is missing rather than reading 0', () => {
     const noHeader = signedIn.replace(/<ol class="info-items"/, '<ol class="facts"');
     expect(() => parseFanProfile(noHeader)).toThrow(ParserError);
   });
