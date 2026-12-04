@@ -11,7 +11,7 @@ import {
 } from '../bandcamp';
 import { type CraterDb, getMe } from '../db';
 import type { MessageHandlers } from '../shared/messages';
-import { loadCart, saveCart } from './cartStore';
+import { cartKeys, loadCart, saveCart } from './cartStore';
 import { sellerOf } from './sellerOf';
 import { ensureSessionOrigin } from './sessionOrigin';
 
@@ -19,7 +19,7 @@ export function cartHandlers(
   db: CraterDb,
   fetchJson: FetchJson,
   fetchText: FetchText,
-): Pick<MessageHandlers, 'setInCart' | 'cartSeen'> {
+): Pick<MessageHandlers, 'setInCart' | 'cartSeen' | 'cartKeys'> {
   return {
     setInCart: async ({ url, itemKey, inCart }, sender) => {
       const fetchers = { fetchText, fetchJson };
@@ -59,6 +59,7 @@ export function cartHandlers(
       await saveCart(change.cart);
       return { status: 'done' };
     },
+    cartKeys: async () => [...(await cartKeys())],
     cartSeen: async ({ cart }) => {
       await saveCart(cart);
       return null;

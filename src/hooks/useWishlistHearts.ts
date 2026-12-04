@@ -68,8 +68,13 @@ async function undoAdd(target: HeartTarget, wishlisted: boolean) {
   notifyFollowingChanged();
 }
 
-/** Hearts start off: lists leave out what's already in your wishlist. */
-export function useWishlistHearts(): WishlistHearts {
+const ON: WishlistHeart = { on: true, status: 'idle' };
+
+/**
+ * Hearts start off: lists leave out what's already in your wishlist. `wishlisted`: keys that
+ * start filled, for the wishlist list itself.
+ */
+export function useWishlistHearts(wishlisted?: ReadonlySet<ItemKey>): WishlistHearts {
   const [hearts, setHearts] = useState<ReadonlyMap<ItemKey, WishlistHeart>>(new Map());
   const [prompt, setPrompt] = useState<WishlistPrompt | null>(null);
 
@@ -77,12 +82,15 @@ export function useWishlistHearts(): WishlistHearts {
     setHearts((current) => new Map(current).set(key, heart));
   }, []);
 
-  const heart = useCallback((key: ItemKey) => hearts.get(key) ?? OFF, [hearts]);
+  const heart = useCallback(
+    (key: ItemKey) => hearts.get(key) ?? (wishlisted?.has(key) ? ON : OFF),
+    [hearts, wishlisted],
+  );
 
   const toggle = useCallback(
     (target: HeartTarget, anchor: HTMLElement) => {
       const key = target.release.itemKey;
-      const { on, status } = hearts.get(key) ?? OFF;
+      const { on, status } = heart(key);
       if (status === 'saving') return;
       const wishlisted = !on;
       setHeart(key, { on: wishlisted, status: 'saving' });
@@ -114,7 +122,7 @@ export function useWishlistHearts(): WishlistHearts {
         },
       );
     },
-    [hearts, setHeart],
+    [heart, setHeart],
   );
 
   const closePrompt = useCallback(() => setPrompt(null), []);

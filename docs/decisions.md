@@ -21,6 +21,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D23](decisions/D23-new-from-your-follows-and-notifications.md) New from your follows: mobile API as the source, schema v15, digest order, mute set, notifications.
 - [D27](decisions/D27-ownership-packed-one-record-per-fan.md) Ownership packed one record per fan (schema v21), with a migration and identical-results proof.
 - [D39](decisions/D39-sync-collection-on-visit.md) Sync your collection in the background whenever you open your own profile (incremental, every visit), so redeemed codes show up.
+- [D41](decisions/D41-cart-from-the-wishlist-player.md) The player over the wishlist grid has D28's heart and cart button with their filled and in-cart states (2026-12-04).
 
 ## Recommendations
 
