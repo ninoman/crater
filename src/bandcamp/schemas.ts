@@ -101,8 +101,10 @@ export const rawTralbum = z.object({
     title: z.string(),
     band_id: z.number(),
     album_id: z.number().nullish(),
-    /** The digital price in the seller's currency; the floor when it's name-your-price. */
+    /** 0 when it's free or name-your-price from nothing; otherwise a floor that can sit above `set_price`. */
     minimum_price: z.number().nullish(),
+    /** What the page asks for, in the seller's currency (the "Buy Digital Album" price). */
+    set_price: z.number().nullish(),
   }),
   /** A track's own artist line: null on a normal album, set per track on a compilation. */
   trackinfo: z

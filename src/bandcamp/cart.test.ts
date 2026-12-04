@@ -71,7 +71,7 @@ describe('parseCart', () => {
 });
 
 describe('setInCart', () => {
-  it('adds the digital release at its minimum price, to bandcamp.com', async () => {
+  it('adds the digital release at its set price (below minimum_price), to bandcamp.com', async () => {
     const f = fetchers({ [ALBUM_URL]: ALBUM }, [fixtureJson('cart_cb-add.json')]);
 
     const result = await setInCart(f, ALBUM_URL, {
@@ -91,7 +91,7 @@ describe('setInCart', () => {
       req: 'add',
       item_type: 'a',
       item_id: album.itemKey.slice(1),
-      unit_price: '9.99',
+      unit_price: '9',
       band_id: String(album.bandId),
       sync_num: '1',
       cart_length: '0',
@@ -140,7 +140,7 @@ describe('setInCart', () => {
     await setInCart(f, trackUrl, { ...change, wanted: wanted ?? 'a0', inCart: true });
 
     expect(f.fetchText.mock.calls.map(([request]) => request.url)).toEqual([trackUrl, ALBUM_URL]);
-    expect(body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest).get('unit_price')).toBe('9.99');
+    expect(body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest).get('unit_price')).toBe('9');
   });
 
   it("reads the track's page when the link is its album", async () => {
@@ -156,6 +156,7 @@ describe('setInCart', () => {
     const sent = body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest);
     expect([sent.get('item_type'), sent.get('item_id')]).toEqual(['t', wanted.slice(1)]);
     expect(result.status === 'done' && result.cart.items[0]?.itemKey).toBe(wanted);
+    expect(sent.get('unit_price')).toBe('1.5'); // set_price; minimum_price is 2
   });
 
   it('opens the page instead of adding a release with nothing to pay', async () => {
