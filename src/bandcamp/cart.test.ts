@@ -112,6 +112,18 @@ describe('setInCart', () => {
     expect(body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest).get('unit_price')).toBe('4');
   });
 
+  it('adds a fixed-price release above its floor at the page price (MXN 108 floor, 160 asked)', async () => {
+    const fixed = ALBUM.replace('minimum_price&quot;:9.99', 'minimum_price&quot;:108.0').replace(
+      'minimum_price_nonzero&quot;:9.99',
+      'minimum_price_nonzero&quot;:160.0',
+    );
+    const f = fetchers({ [ALBUM_URL]: fixed }, [fixtureJson('cart_cb-add.json')]);
+
+    await setInCart(f, ALBUM_URL, { ...change, wanted: album.itemKey, inCart: true });
+
+    expect(body(f.fetchJson.mock.calls[0]?.[0] as BandcampRequest).get('unit_price')).toBe('160');
+  });
+
   it('retries a stale add with the cart Bandcamp answers', async () => {
     const resync = {
       ...(fixtureJson('cart_cb-resync.json') as object),

@@ -20,4 +20,3 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## Backlog (roughly by value)
 
 - Export picks as M3U-style text for DJ library tools (CSV export already exists, D24).
-- Cart: check on a live page that the add now sends `minimum_price_nonzero` (spacelab "Dusk Illusions" £4, was 9) and that `tralbum_details` `price` (custom domains) is the asking price too, not a floor.
