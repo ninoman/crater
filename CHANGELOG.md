@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.1](https://github.com/ninoman/crater/compare/v0.26.0...v0.26.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **fan-page:** read the in-common count in any language ([#107](https://github.com/ninoman/crater/issues/107)) ([7541d27](https://github.com/ninoman/crater/commit/7541d2743aeed56c53329d728e6035b5f53b6f3b))
+
 ## [0.26.0](https://github.com/ninoman/crater/compare/v0.25.0...v0.26.0) (2026-12-04)
 
 
