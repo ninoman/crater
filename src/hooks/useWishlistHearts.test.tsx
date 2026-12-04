@@ -4,6 +4,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { ItemKey } from '../bandcamp';
 import { type HeartTarget, useWishlistHearts } from './useWishlistHearts';
 
 let container: HTMLElement;
@@ -21,6 +22,12 @@ const target: HeartTarget = {
 
 function Probe() {
   latest = useWishlistHearts();
+  return null;
+}
+
+const WISHLISTED = new Set<ItemKey>(['a1']);
+function StartsFilled() {
+  latest = useWishlistHearts(WISHLISTED);
   return null;
 }
 
@@ -89,4 +96,13 @@ it('ignores clicks while a change is saving', async () => {
   await click();
 
   expect(sent.filter((message) => message.type === 'setWishlisted')).toHaveLength(1);
+});
+
+it('starts filled for the keys the wishlist already holds, and unwishlists from there', async () => {
+  await act(async () => root.render(<StartsFilled />));
+  expect(latest.heart('a1')).toEqual({ on: true, status: 'idle' });
+  expect(latest.heart('t9')).toEqual({ on: false, status: 'idle' });
+
+  act(() => latest.toggle(target, container));
+  expect(latest.heart('a1')).toEqual({ on: false, status: 'saving' });
 });
