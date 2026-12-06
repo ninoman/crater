@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { subGenre } from './genreTags';
 import { context, item, on, shown, YEAR } from './testData';
-import { yourSound } from './yourSound';
+import { topSound, yourSound } from './yourSound';
 
 describe('subGenre', () => {
   it('merges spellings and drops what isn’t a genre', () => {
@@ -10,6 +10,17 @@ describe('subGenre', () => {
     expect(subGenre('United Kingdom')).toBeNull();
     expect(subGenre('chill')).toBeNull();
     expect(subGenre('cassette')).toBeNull();
+  });
+});
+
+describe('topSound', () => {
+  it('names the most-bought sub-genre, else the top genre, else nothing', () => {
+    const techno = item({ genre: 'Electronic', tags: ['techno'] });
+    expect(topSound([techno, techno, item({ genre: 'Electronic', tags: ['house'] })])).toBe(
+      'techno',
+    );
+    expect(topSound([item({ genre: 'Rock' }), item({ genre: 'Rock' })])).toBe('Rock');
+    expect(topSound([])).toBeNull();
   });
 });
 

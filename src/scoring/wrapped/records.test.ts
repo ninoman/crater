@@ -55,25 +55,36 @@ describe('deepestCut', () => {
 });
 
 describe('earlySupporter', () => {
-  it('places you among buyers when Crater read them all, and skips partial lists', () => {
+  it('counts the first ten buyers, or the first share of a big crowd, once others followed', () => {
     const early = item({ supporterCount: 5, addedAt: on(2, 10) });
+    // Crater read 2 of Bandcamp's 300 owners: the place counts, the owners are Bandcamp's.
     const partial = item({ supporterCount: 300, addedAt: on(2, 10) });
-    const late = item({ supporterCount: 3, addedAt: on(2, 10) });
+    // Last of the three: nobody followed you yet.
+    const last = item({ supporterCount: 3, addedAt: on(2, 10) });
+    const crowd = (place: number) =>
+      Array.from({ length: 199 }, (_, n) => (n < place - 1 ? on(0, 1 + (n % 28)) : on(11, 1)));
+    // #15 of 200 is past the first ten but inside the first share; #60 is not.
+    const inCrowd = item({ supporterCount: 200, addedAt: on(2, 10) });
+    const lateInCrowd = item({ supporterCount: 200, addedAt: on(2, 10) });
     const slide = shown(
       earlySupporter(
         context({
-          buys: [early, partial, late],
+          buys: [early, partial, last, inCrowd, lateInCrowd],
           otherBuyers: new Map([
             [early.matchKey, [on(2, 1), on(4, 1), on(5, 1), on(6, 1)]],
             [partial.matchKey, [on(4, 1)]],
-            [late.matchKey, [on(0, 1), on(1, 1)]],
+            [last.matchKey, [on(0, 1), on(1, 1)]],
+            [inCrowd.matchKey, crowd(15)],
+            [lateInCrowd.matchKey, crowd(60)],
           ]),
         }),
       ),
     );
-    expect(slide.count).toBe(1);
-    expect(slide.picks).toEqual([
-      { release: expect.objectContaining({ itemKey: early.itemKey }), position: 2, ownersNow: 5 },
+    expect(slide.count).toBe(3);
+    expect(slide.picks.map(({ position, ownersNow }) => [position, ownersNow])).toEqual([
+      [1, 300],
+      [2, 5],
+      [15, 200],
     ]);
   });
 

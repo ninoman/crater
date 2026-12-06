@@ -213,7 +213,7 @@ export interface FoundThroughCraterSlide extends Shown<'found-through-crater'> {
 
 export interface MonthCell {
   buys: number;
-  /** The month's top genre; null without buys or genres. */
+  /** The month's top sub-genre, else its top genre; null without buys or genres. */
   topGenre: string | null;
 }
 
@@ -225,7 +225,7 @@ export interface SeasonCard {
   months: [number, number];
   name: SeasonName | null;
   buys: number;
-  /** Null with fewer than 3 buys. */
+  /** Top sub-genre, else top genre; null with fewer than 3 buys. */
   topGenre: string | null;
   /** The rarest buy, else the most-bought artist's, else the first. Null when quiet. */
   standout: WrappedRelease | null;
@@ -262,8 +262,9 @@ export interface PlaceCount {
 
 /** 13. Where the artists and labels you follow are. */
 export interface FollowsSlide extends Shown<'follows'> {
+  /** Fans, artists and labels you followed this year. */
   newFollows: number;
-  /** At most 3 each. */
+  /** Among this year's new artist and label follows with a location; at most 3 each. */
   topCities: PlaceCount[];
   /** Country names in English, at most 3, with ISO 3166 codes for flags. */
   topCountries: (PlaceCount & { code: string })[];

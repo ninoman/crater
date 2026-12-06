@@ -39,13 +39,16 @@ export function topGenres(buys: readonly WrappedItem[]): GenreCount[] {
   );
 }
 
-/** Last year's top sub-genre, else its top genre, for "from X to Y". */
-function lastYearTop(input: WrappedContext['input']): string | null {
-  const buys = buysIn(input.buys, input.year - 1);
+/** The most-bought sub-genre, else the top genre: what a set of buys sounds like, in one name. */
+export function topSound(buys: readonly WrappedItem[]): string | null {
   return (
     counted(buys.flatMap(subGenresOf), buys.length)[0]?.name ?? topGenres(buys)[0]?.name ?? null
   );
 }
+
+/** Last year's top sound, for "from X to Y". */
+const lastYearTop = (input: WrappedContext['input']) =>
+  topSound(buysIn(input.buys, input.year - 1));
 
 export function yourSound({ input, buys }: WrappedContext): Scored<YourSoundSlide> {
   const genres = topGenres(buys).slice(0, TOP);

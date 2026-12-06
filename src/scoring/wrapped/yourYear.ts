@@ -5,7 +5,7 @@ import { byRarity, ranked, tally, type WrappedContext } from './context';
 import { longestWeekRun, monthOf } from './dates';
 import { seasonOf } from './hemisphere';
 import { type Candidate, hidden, type SlideDraft, type WrappedItem } from './types';
-import { topGenres } from './yourSound';
+import { topSound } from './yourSound';
 
 /** Under this many buys in the year the season cards are skipped: the strip alone. */
 export const MIN_SEASON_BUYS = 10;
@@ -48,7 +48,7 @@ function seasonCards(context: WrappedContext): SeasonDraft[] {
       months: [quarter * 3, quarter * 3 + 2],
       name: seasonOf(quarter, context.input.timeZone),
       buys: items.length,
-      topGenre: items.length >= MIN_GENRE_BUYS ? (topGenres(items)[0]?.name ?? null) : null,
+      topGenre: items.length >= MIN_GENRE_BUYS ? topSound(items) : null,
       standout: picks[0] ? context.credits.release(picks[0]) : null,
       candidates: picks,
     });
@@ -64,7 +64,7 @@ export function yourYear(context: WrappedContext): YourYearDraft | ReturnType<ty
   );
   const months: MonthCell[] = byMonth.map((items) => ({
     buys: items.length,
-    topGenre: topGenres(items)[0]?.name ?? null,
+    topGenre: topSound(items),
   }));
   const busiestMonth = months.reduce(
     (best, cell, month) => (cell.buys > (months[best]?.buys ?? 0) ? month : best),

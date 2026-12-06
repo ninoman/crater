@@ -830,43 +830,43 @@
       "months": [
         {
           "buys": 2,
-          "topGenre": "ambient"
+          "topGenre": "drone"
         },
         {
           "buys": 2,
-          "topGenre": "ambient"
+          "topGenre": "drone"
         },
         {
           "buys": 1,
-          "topGenre": "ambient"
+          "topGenre": "drone"
         },
         {
           "buys": 1,
-          "topGenre": "ambient"
+          "topGenre": "drone"
         },
         {
           "buys": 1,
-          "topGenre": "electronic"
+          "topGenre": "techno"
         },
         {
           "buys": 1,
-          "topGenre": "electronic"
+          "topGenre": "techno"
         },
         {
           "buys": 1,
-          "topGenre": "electronic"
+          "topGenre": "techno"
         },
         {
           "buys": 1,
-          "topGenre": "electronic"
+          "topGenre": "techno"
         },
         {
           "buys": 1,
-          "topGenre": "electronic"
+          "topGenre": "dub techno"
         },
         {
           "buys": 1,
-          "topGenre": "electronic"
+          "topGenre": "dub techno"
         },
         {
           "buys": 1,
@@ -913,7 +913,7 @@
           ],
           "name": "winter",
           "buys": 5,
-          "topGenre": "ambient",
+          "topGenre": "drone",
           "standout": {
             "itemKey": "a1",
             "title": "Release 1",
@@ -975,7 +975,7 @@
           ],
           "name": "spring",
           "buys": 3,
-          "topGenre": "electronic",
+          "topGenre": "techno",
           "standout": {
             "itemKey": "a4",
             "title": "Release 4",
@@ -1023,7 +1023,7 @@
           ],
           "name": "summer",
           "buys": 3,
-          "topGenre": "electronic",
+          "topGenre": "techno",
           "standout": {
             "itemKey": "a7",
             "title": "Release 7",
@@ -1078,7 +1078,7 @@
           ],
           "name": "autumn",
           "buys": 3,
-          "topGenre": "rock",
+          "topGenre": "dub techno",
           "standout": {
             "itemKey": "a11",
             "title": "Release 11",

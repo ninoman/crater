@@ -1,5 +1,5 @@
-// Slide 13: your new follows, and the top cities and countries of the artists and labels you
-// follow. Only band accounts carry a location.
+// Slide 13: your new follows this year, and the top cities and countries of the artists and
+// labels among them. Only band accounts carry a location.
 
 import type { FollowsSlide, PlaceCount } from '../../shared/wrapped';
 import type { WrappedContext } from './context';
@@ -17,14 +17,14 @@ function top(counts: Map<string, number>): PlaceCount[] {
 }
 
 export function follows({ input }: WrappedContext): Scored<FollowsSlide> {
-  const newFollows = input.follows.filter(
-    (follow) => yearOf(follow.followedAt) === input.year,
-  ).length;
+  // Places count only this year's new follows, so they add up to at most `newFollows`.
+  const fresh = input.follows.filter((follow) => yearOf(follow.followedAt) === input.year);
+  const newFollows = fresh.length;
   const cities = new Map<string, number>();
   const countries = new Map<string, number>();
   const cityBands = new Map<string, number[]>();
   let somewhere = 0;
-  for (const follow of input.follows) {
+  for (const follow of fresh) {
     if (follow.kind !== 'band' || !follow.location) continue;
     const place = parseLocation(follow.location);
     if (!place?.country) {
