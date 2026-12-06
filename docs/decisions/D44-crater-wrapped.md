@@ -1,6 +1,6 @@
 # D44. Crater Wrapped
 
-Decided 2026-12-06, in part. The coordinator asked the maintainer in select boxes, after the placement research (`docs/research/wrapped-placement.md`). Not built yet. Roadmap: *Crater Wrapped*.
+Decided 2026-12-06, in part. The coordinator asked the maintainer in select boxes, after the placement research (`docs/research/wrapped-placement.md`). Built behind `?wrapped=1`; the look settled 2026-12-07. Roadmap: *Crater Wrapped*.
 
 ## Where the story plays
 
@@ -121,6 +121,32 @@ The maintainer's words, 2026-12-07, after the playthrough with sound: "make that
 - **15 s per slide:** every slide moves on by itself after 15 s, short ones included.
 - **A shared track plays on:** when consecutive slides keep the same track, it keeps playing without a restart; the maintainer liked that.
 
+## Music, motion and the end card (rounds 8–12, 2026-12-07)
+
+The maintainer's feedback, relayed by the coordinator in look rounds 8–12:
+
+- **End of a slide:** its track fades out over the last 1.8 s when the next slide brings another track; a shared track plays on. Next or back mid-slide crossfades quickly, and a pause holds a fade where it is. The end card's track fades out over 4 s, 20 s in (`useWrappedAudio`).
+- **Now playing:** "Title — Artist" in the header while a track sounds, next to a mute button.
+- **Money:** "You put €N back into the music", then "N artists · N labels", as support going to them rather than spending.
+- **Slower and alive:** entrances run 1.35× slower (`--wr-tempo`), and placed pieces keep a slow idle sway, bob or spin.
+- **Labels:** each label shows its own profile picture: the one stored with your follow, else the account's `bio_image_id` from band_details (at most five requests, kept in memory), else a release cover.
+- **End card:** fades in over about 2 s; Replay shows only after the last fact has landed.
+- **Loading:** the first open plays the crate's three flips to the end (3.2 s) before Start; later data shows Start at once; reduced motion doesn't wait.
+
+## The profile's way in (rounds 14–15, 2026-12-07)
+
+The maintainer on the first glossy tab and in-page card: "duude this is awful 😃".
+
+- **A pill, not a tab:** "wrapped" sits at the end of Bandcamp's tab row in Bandcamp's link blue with white text and an open-in-new-tab icon. It's a button ("Open Crater Wrapped in a new tab") that opens the story in a new browser tab; Bandcamp's selected tab stays.
+- **Native text, steady size:** the label takes Bandcamp's tab-title font, size, weight and spacing. Hover only darkens the blue; Bandcamp's hover underline and border are cancelled so nothing moves.
+
+## Settled
+
+The maintainer, 2026-12-07: "application itself should be open PR with all the changes." The look and behaviour above are settled for the first PR.
+
 ## Still open
 
-- **Visual direction and tier,** apart from the animation library above.
+- **Cover-art permission:** `useArtPermission` exists, but Start doesn't ask for `f4.bcbits.com` yet.
+- **Release-page callout:** built, not yet checked on a live release page.
+- **Label pictures:** the cache of looked-up pictures is in memory, so a restarted worker asks again.
+- **Saving each slide** as an image.

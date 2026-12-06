@@ -16,7 +16,7 @@ Injected React UI in shadow roots: release sidebar with Also bought and Stack ta
 
 ## Crater Wrapped
 
-A yearly story on Crater's own extension page, behind `?wrapped=1` until it ships (D44). The worker builds a `WrappedSummary` (`src/shared/wrapped.ts`) from pure scorers in `scoring/wrapped/`; the page (`src/wrapped/`) plays Start, 13 slides, a cover mosaic and an end-card poster in a 9:16 frame. Slides are built from Wrapped's own pieces in `src/wrapped/ui/` (sleeves, crate, stickers, cover backgrounds) on CSS-only motion, with a still final frame for reduced motion and export. The look is settled (2026-12-07). Open: per-slide music, saving each slide, the entry points and the season gating.
+A yearly story on Crater's own extension page, behind `?wrapped=1` until it ships (D44). The worker builds a `WrappedSummary` (`src/shared/wrapped.ts`) from pure scorers in `scoring/wrapped/`; the page (`src/wrapped/`) plays Start, 13 slides, a cover mosaic and an end-card poster in a 9:16 frame. Slides are built from Wrapped's own pieces in `src/wrapped/ui/` (sleeves, crate, stickers, cover backgrounds) on CSS-only motion, with a still final frame for reduced motion and export. Each slide plays one of its releases' tracks from about 38 % in, with fades and a mute button (`useWrappedAudio`). Ways in: a blue "wrapped" pill on your profile's tab row and a popup card, both opening the page in a new tab, plus a release-page callout; all only in season (December to 31 January, `shared/wrappedStore.ts`). Settled 2026-12-07. Open: asking for the cover-art permission at Start, saving each slide, a live check of the release callout.
 
 ## Release & outreach
 
