@@ -6,6 +6,7 @@ import type { ItemKey } from '../../bandcamp';
 import type { BackedSlide, Money } from '../../shared/wrapped';
 import type { WrappedContext } from './context';
 import { yearOf } from './dates';
+import { BACKED_COVERS, coversOf } from './covers';
 import { bandcampFriday } from './fridays';
 import { hidden, type Scored, type WrappedPurchase } from './types';
 
@@ -110,6 +111,14 @@ export function backed(context: WrappedContext): Scored<BackedSlide> {
       bandId: topId ?? null,
       buys: top?.buys ?? 0,
       reached: money(top?.reached ?? 0),
+      covers: coversOf(
+        credits,
+        releases
+          .filter((p) => p.sellerBandId === topId)
+          .sort((a, b) => b.paidAt - a.paidAt)
+          .flatMap((p) => (p.itemKey ? (byItem.get(p.itemKey) ?? []) : [])),
+        BACKED_COVERS,
+      ),
     },
     selfReleased: [...artistKeys].filter((key) => !labelled.has(key)).length,
     candidates: [...releases]

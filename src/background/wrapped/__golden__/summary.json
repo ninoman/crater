@@ -54,6 +54,43 @@
           "url": "https://artist14.bandcamp.com/album/r14",
           "artId": 14
         }
+      ],
+      "covers": [
+        {
+          "itemKey": "a1",
+          "title": "Release 1",
+          "artist": "Artist A",
+          "url": "https://artist1.bandcamp.com/album/r1",
+          "artId": 1
+        },
+        {
+          "itemKey": "a13",
+          "title": "Release 13",
+          "artist": "Artist 13",
+          "url": "https://artist13.bandcamp.com/album/r13",
+          "artId": 13
+        },
+        {
+          "itemKey": "a2",
+          "title": "Release 2",
+          "artist": "Artist A",
+          "url": "https://artist2.bandcamp.com/album/r2",
+          "artId": 2
+        },
+        {
+          "itemKey": "a14",
+          "title": "Release 14",
+          "artist": "Artist 14",
+          "url": "https://artist14.bandcamp.com/album/r14",
+          "artId": 14
+        },
+        {
+          "itemKey": "a3",
+          "title": "Release 3",
+          "artist": "Artist A",
+          "url": "https://artist3.bandcamp.com/album/r3",
+          "artId": 3
+        }
       ]
     },
     {
@@ -102,7 +139,30 @@
         "reached": {
           "amount": 29.52,
           "currency": "EUR"
-        }
+        },
+        "covers": [
+          {
+            "itemKey": "a8",
+            "title": "Release 8",
+            "artist": "Y",
+            "url": "https://artist8.bandcamp.com/album/r8",
+            "artId": 8
+          },
+          {
+            "itemKey": "a7",
+            "title": "Release 7",
+            "artist": "X",
+            "url": "https://artist7.bandcamp.com/album/r7",
+            "artId": 7
+          },
+          {
+            "itemKey": "a6",
+            "title": "Release 6",
+            "artist": "Y",
+            "url": "https://artist6.bandcamp.com/album/r6",
+            "artId": 6
+          }
+        ]
       },
       "selfReleased": 5,
       "hidden": false,
@@ -135,6 +195,43 @@
           "url": "https://artist8.bandcamp.com/album/r8",
           "artId": 8
         }
+      ],
+      "covers": [
+        {
+          "itemKey": "a5",
+          "title": "Release 5",
+          "artist": "X",
+          "url": "https://artist5.bandcamp.com/album/r5",
+          "artId": 5
+        },
+        {
+          "itemKey": "a6",
+          "title": "Release 6",
+          "artist": "Y",
+          "url": "https://artist6.bandcamp.com/album/r6",
+          "artId": 6
+        },
+        {
+          "itemKey": "a7",
+          "title": "Release 7",
+          "artist": "X",
+          "url": "https://artist7.bandcamp.com/album/r7",
+          "artId": 7
+        },
+        {
+          "itemKey": "a8",
+          "title": "Release 8",
+          "artist": "Y",
+          "url": "https://artist8.bandcamp.com/album/r8",
+          "artId": 8
+        },
+        {
+          "itemKey": "a1",
+          "title": "Release 1",
+          "artist": "Artist A",
+          "url": "https://artist1.bandcamp.com/album/r1",
+          "artId": 1
+        }
       ]
     },
     {
@@ -150,6 +247,43 @@
       "rareShare": 1,
       "hidden": false,
       "track": [
+        {
+          "itemKey": "a11",
+          "title": "Release 11",
+          "artist": "Artist 11",
+          "url": "https://artist11.bandcamp.com/album/r11",
+          "artId": 11
+        },
+        {
+          "itemKey": "a12",
+          "title": "Release 12",
+          "artist": "Artist 12",
+          "url": "https://artist12.bandcamp.com/album/r12",
+          "artId": 12
+        },
+        {
+          "itemKey": "a13",
+          "title": "Release 13",
+          "artist": "Artist 13",
+          "url": "https://artist13.bandcamp.com/album/r13",
+          "artId": 13
+        },
+        {
+          "itemKey": "a14",
+          "title": "Release 14",
+          "artist": "Artist 14",
+          "url": "https://artist14.bandcamp.com/album/r14",
+          "artId": 14
+        }
+      ],
+      "covers": [
+        {
+          "itemKey": "a1",
+          "title": "Release 1",
+          "artist": "Artist A",
+          "url": "https://artist1.bandcamp.com/album/r1",
+          "artId": 1
+        },
         {
           "itemKey": "a11",
           "title": "Release 11",
@@ -197,7 +331,16 @@
       ],
       "count": 1,
       "hidden": false,
-      "track": []
+      "track": [],
+      "covers": [
+        {
+          "itemKey": "a1",
+          "title": "Release 1",
+          "artist": "Artist A",
+          "url": "https://artist1.bandcamp.com/album/r1",
+          "artId": 1
+        }
+      ]
     },
     {
       "kind": "labels",
@@ -209,7 +352,30 @@
           "reached": {
             "amount": 29.52,
             "currency": "EUR"
-          }
+          },
+          "covers": [
+            {
+              "itemKey": "a8",
+              "title": "Release 8",
+              "artist": "Y",
+              "url": "https://artist8.bandcamp.com/album/r8",
+              "artId": 8
+            },
+            {
+              "itemKey": "a7",
+              "title": "Release 7",
+              "artist": "X",
+              "url": "https://artist7.bandcamp.com/album/r7",
+              "artId": 7
+            },
+            {
+              "itemKey": "a6",
+              "title": "Release 6",
+              "artist": "Y",
+              "url": "https://artist6.bandcamp.com/album/r6",
+              "artId": 6
+            }
+          ]
         },
         {
           "name": "Lbl",
@@ -218,7 +384,23 @@
           "reached": {
             "amount": 13.12,
             "currency": "EUR"
-          }
+          },
+          "covers": [
+            {
+              "itemKey": "a10",
+              "title": "Release 10",
+              "artist": "Artist 10",
+              "url": "https://artist10.bandcamp.com/album/r10",
+              "artId": 10
+            },
+            {
+              "itemKey": "a9",
+              "title": "Release 9",
+              "artist": "Artist 9",
+              "url": "https://artist9.bandcamp.com/album/r9",
+              "artId": 9
+            }
+          ]
         }
       ],
       "hidden": false,
@@ -244,6 +426,36 @@
           "url": "https://artist6.bandcamp.com/album/r6",
           "artId": 6
         }
+      ],
+      "covers": [
+        {
+          "itemKey": "a8",
+          "title": "Release 8",
+          "artist": "Y",
+          "url": "https://artist8.bandcamp.com/album/r8",
+          "artId": 8
+        },
+        {
+          "itemKey": "a7",
+          "title": "Release 7",
+          "artist": "X",
+          "url": "https://artist7.bandcamp.com/album/r7",
+          "artId": 7
+        },
+        {
+          "itemKey": "a6",
+          "title": "Release 6",
+          "artist": "Y",
+          "url": "https://artist6.bandcamp.com/album/r6",
+          "artId": 6
+        },
+        {
+          "itemKey": "a5",
+          "title": "Release 5",
+          "artist": "X",
+          "url": "https://artist5.bandcamp.com/album/r5",
+          "artId": 5
+        }
       ]
     },
     {
@@ -256,7 +468,30 @@
           "reached": {
             "amount": 26.24,
             "currency": "EUR"
-          }
+          },
+          "covers": [
+            {
+              "itemKey": "a4",
+              "title": "Release 4",
+              "artist": "Artist A",
+              "url": "https://artist4.bandcamp.com/album/r4",
+              "artId": 4
+            },
+            {
+              "itemKey": "a3",
+              "title": "Release 3",
+              "artist": "Artist A",
+              "url": "https://artist3.bandcamp.com/album/r3",
+              "artId": 3
+            },
+            {
+              "itemKey": "a2",
+              "title": "Release 2",
+              "artist": "Artist A",
+              "url": "https://artist2.bandcamp.com/album/r2",
+              "artId": 2
+            }
+          ]
         },
         {
           "name": "Y",
@@ -265,7 +500,23 @@
           "reached": {
             "amount": 14.76,
             "currency": "EUR"
-          }
+          },
+          "covers": [
+            {
+              "itemKey": "a8",
+              "title": "Release 8",
+              "artist": "Y",
+              "url": "https://artist8.bandcamp.com/album/r8",
+              "artId": 8
+            },
+            {
+              "itemKey": "a6",
+              "title": "Release 6",
+              "artist": "Y",
+              "url": "https://artist6.bandcamp.com/album/r6",
+              "artId": 6
+            }
+          ]
         },
         {
           "name": "X",
@@ -274,7 +525,23 @@
           "reached": {
             "amount": 14.76,
             "currency": "EUR"
-          }
+          },
+          "covers": [
+            {
+              "itemKey": "a7",
+              "title": "Release 7",
+              "artist": "X",
+              "url": "https://artist7.bandcamp.com/album/r7",
+              "artId": 7
+            },
+            {
+              "itemKey": "a5",
+              "title": "Release 5",
+              "artist": "X",
+              "url": "https://artist5.bandcamp.com/album/r5",
+              "artId": 5
+            }
+          ]
         },
         {
           "name": "Artist 12",
@@ -283,7 +550,16 @@
           "reached": {
             "amount": 6.56,
             "currency": "EUR"
-          }
+          },
+          "covers": [
+            {
+              "itemKey": "a12",
+              "title": "Release 12",
+              "artist": "Artist 12",
+              "url": "https://artist12.bandcamp.com/album/r12",
+              "artId": 12
+            }
+          ]
         },
         {
           "name": "Artist 11",
@@ -292,11 +568,50 @@
           "reached": {
             "amount": 6.56,
             "currency": "EUR"
-          }
+          },
+          "covers": [
+            {
+              "itemKey": "a11",
+              "title": "Release 11",
+              "artist": "Artist 11",
+              "url": "https://artist11.bandcamp.com/album/r11",
+              "artId": 11
+            }
+          ]
         }
       ],
       "hidden": false,
       "track": [
+        {
+          "itemKey": "a2",
+          "title": "Release 2",
+          "artist": "Artist A",
+          "url": "https://artist2.bandcamp.com/album/r2",
+          "artId": 2
+        },
+        {
+          "itemKey": "a3",
+          "title": "Release 3",
+          "artist": "Artist A",
+          "url": "https://artist3.bandcamp.com/album/r3",
+          "artId": 3
+        },
+        {
+          "itemKey": "a4",
+          "title": "Release 4",
+          "artist": "Artist A",
+          "url": "https://artist4.bandcamp.com/album/r4",
+          "artId": 4
+        }
+      ],
+      "covers": [
+        {
+          "itemKey": "a1",
+          "title": "Release 1",
+          "artist": "Artist A",
+          "url": "https://artist1.bandcamp.com/album/r1",
+          "artId": 1
+        },
         {
           "itemKey": "a2",
           "title": "Release 2",
@@ -348,14 +663,23 @@
         {
           "name": "drone",
           "buys": 4,
-          "share": 0.2857142857142857
+          "share": 0.4
         },
         {
           "name": "techno",
           "buys": 4,
-          "share": 0.2857142857142857
+          "share": 0.4
+        },
+        {
+          "name": "dub techno",
+          "buys": 2,
+          "share": 0.2
         }
       ],
+      "coverage": {
+        "tagged": 10,
+        "buys": 14
+      },
       "lastYearTop": null,
       "ownWords": [],
       "hidden": false,
@@ -388,6 +712,43 @@
           "url": "https://artist10.bandcamp.com/album/r10",
           "artId": 10
         }
+      ],
+      "covers": [
+        {
+          "itemKey": "a5",
+          "title": "Release 5",
+          "artist": "X",
+          "url": "https://artist5.bandcamp.com/album/r5",
+          "artId": 5
+        },
+        {
+          "itemKey": "a6",
+          "title": "Release 6",
+          "artist": "Y",
+          "url": "https://artist6.bandcamp.com/album/r6",
+          "artId": 6
+        },
+        {
+          "itemKey": "a7",
+          "title": "Release 7",
+          "artist": "X",
+          "url": "https://artist7.bandcamp.com/album/r7",
+          "artId": 7
+        },
+        {
+          "itemKey": "a8",
+          "title": "Release 8",
+          "artist": "Y",
+          "url": "https://artist8.bandcamp.com/album/r8",
+          "artId": 8
+        },
+        {
+          "itemKey": "a9",
+          "title": "Release 9",
+          "artist": "Artist 9",
+          "url": "https://artist9.bandcamp.com/album/r9",
+          "artId": 9
+        }
       ]
     },
     {
@@ -416,6 +777,43 @@
           "url": "https://artist4.bandcamp.com/album/r4",
           "artId": 4
         }
+      ],
+      "covers": [
+        {
+          "itemKey": "a1",
+          "title": "Release 1",
+          "artist": "Artist A",
+          "url": "https://artist1.bandcamp.com/album/r1",
+          "artId": 1
+        },
+        {
+          "itemKey": "a2",
+          "title": "Release 2",
+          "artist": "Artist A",
+          "url": "https://artist2.bandcamp.com/album/r2",
+          "artId": 2
+        },
+        {
+          "itemKey": "a3",
+          "title": "Release 3",
+          "artist": "Artist A",
+          "url": "https://artist3.bandcamp.com/album/r3",
+          "artId": 3
+        },
+        {
+          "itemKey": "a4",
+          "title": "Release 4",
+          "artist": "Artist A",
+          "url": "https://artist4.bandcamp.com/album/r4",
+          "artId": 4
+        },
+        {
+          "itemKey": "a5",
+          "title": "Release 5",
+          "artist": "X",
+          "url": "https://artist5.bandcamp.com/album/r5",
+          "artId": 5
+        }
       ]
     },
     {
@@ -424,7 +822,8 @@
       "wishlisted": 1,
       "previewed": 1,
       "hidden": false,
-      "track": []
+      "track": [],
+      "covers": []
     },
     {
       "kind": "your-year",
@@ -490,6 +889,22 @@
           "artId": 13
         }
       ],
+      "covers": [
+        {
+          "itemKey": "a1",
+          "title": "Release 1",
+          "artist": "Artist A",
+          "url": "https://artist1.bandcamp.com/album/r1",
+          "artId": 1
+        },
+        {
+          "itemKey": "a13",
+          "title": "Release 13",
+          "artist": "Artist 13",
+          "url": "https://artist13.bandcamp.com/album/r13",
+          "artId": 13
+        }
+      ],
       "seasons": [
         {
           "months": [
@@ -513,6 +928,43 @@
               "artist": "Artist 14",
               "url": "https://artist14.bandcamp.com/album/r14",
               "artId": 14
+            }
+          ],
+          "covers": [
+            {
+              "itemKey": "a1",
+              "title": "Release 1",
+              "artist": "Artist A",
+              "url": "https://artist1.bandcamp.com/album/r1",
+              "artId": 1
+            },
+            {
+              "itemKey": "a13",
+              "title": "Release 13",
+              "artist": "Artist 13",
+              "url": "https://artist13.bandcamp.com/album/r13",
+              "artId": 13
+            },
+            {
+              "itemKey": "a14",
+              "title": "Release 14",
+              "artist": "Artist 14",
+              "url": "https://artist14.bandcamp.com/album/r14",
+              "artId": 14
+            },
+            {
+              "itemKey": "a2",
+              "title": "Release 2",
+              "artist": "Artist A",
+              "url": "https://artist2.bandcamp.com/album/r2",
+              "artId": 2
+            },
+            {
+              "itemKey": "a3",
+              "title": "Release 3",
+              "artist": "Artist A",
+              "url": "https://artist3.bandcamp.com/album/r3",
+              "artId": 3
             }
           ]
         },
@@ -539,6 +991,29 @@
               "url": "https://artist4.bandcamp.com/album/r4",
               "artId": 4
             }
+          ],
+          "covers": [
+            {
+              "itemKey": "a4",
+              "title": "Release 4",
+              "artist": "Artist A",
+              "url": "https://artist4.bandcamp.com/album/r4",
+              "artId": 4
+            },
+            {
+              "itemKey": "a5",
+              "title": "Release 5",
+              "artist": "X",
+              "url": "https://artist5.bandcamp.com/album/r5",
+              "artId": 5
+            },
+            {
+              "itemKey": "a6",
+              "title": "Release 6",
+              "artist": "Y",
+              "url": "https://artist6.bandcamp.com/album/r6",
+              "artId": 6
+            }
           ]
         },
         {
@@ -563,6 +1038,29 @@
               "artist": "X",
               "url": "https://artist7.bandcamp.com/album/r7",
               "artId": 7
+            },
+            {
+              "itemKey": "a9",
+              "title": "Release 9",
+              "artist": "Artist 9",
+              "url": "https://artist9.bandcamp.com/album/r9",
+              "artId": 9
+            }
+          ],
+          "covers": [
+            {
+              "itemKey": "a7",
+              "title": "Release 7",
+              "artist": "X",
+              "url": "https://artist7.bandcamp.com/album/r7",
+              "artId": 7
+            },
+            {
+              "itemKey": "a8",
+              "title": "Release 8",
+              "artist": "Y",
+              "url": "https://artist8.bandcamp.com/album/r8",
+              "artId": 8
             },
             {
               "itemKey": "a9",
@@ -603,6 +1101,29 @@
               "url": "https://artist10.bandcamp.com/album/r10",
               "artId": 10
             }
+          ],
+          "covers": [
+            {
+              "itemKey": "a11",
+              "title": "Release 11",
+              "artist": "Artist 11",
+              "url": "https://artist11.bandcamp.com/album/r11",
+              "artId": 11
+            },
+            {
+              "itemKey": "a12",
+              "title": "Release 12",
+              "artist": "Artist 12",
+              "url": "https://artist12.bandcamp.com/album/r12",
+              "artId": 12
+            },
+            {
+              "itemKey": "a10",
+              "title": "Release 10",
+              "artist": "Artist 10",
+              "url": "https://artist10.bandcamp.com/album/r10",
+              "artId": 10
+            }
           ]
         }
       ]
@@ -612,8 +1133,54 @@
       "fans": 3,
       "collections": 3,
       "crateMates": 1,
+      "faces": [
+        {
+          "fanId": 2,
+          "name": "Fan 2",
+          "username": "fan2",
+          "url": "https://bandcamp.com/fan2",
+          "imageId": null
+        }
+      ],
       "hidden": false,
-      "track": []
+      "track": [],
+      "covers": [
+        {
+          "itemKey": "a1",
+          "title": "Release 1",
+          "artist": "Artist A",
+          "url": "https://artist1.bandcamp.com/album/r1",
+          "artId": 1
+        },
+        {
+          "itemKey": "a2",
+          "title": "Release 2",
+          "artist": "Artist A",
+          "url": "https://artist2.bandcamp.com/album/r2",
+          "artId": 2
+        },
+        {
+          "itemKey": "a3",
+          "title": "Release 3",
+          "artist": "Artist A",
+          "url": "https://artist3.bandcamp.com/album/r3",
+          "artId": 3
+        },
+        {
+          "itemKey": "a4",
+          "title": "Release 4",
+          "artist": "Artist A",
+          "url": "https://artist4.bandcamp.com/album/r4",
+          "artId": 4
+        },
+        {
+          "itemKey": "a5",
+          "title": "Release 5",
+          "artist": "X",
+          "url": "https://artist5.bandcamp.com/album/r5",
+          "artId": 5
+        }
+      ]
     },
     {
       "kind": "follows",
@@ -635,6 +1202,15 @@
       "somewhere": 0,
       "hidden": false,
       "track": [
+        {
+          "itemKey": "a40",
+          "title": "New One",
+          "artist": "Artist A",
+          "url": "https://artista.bandcamp.com/album/new-one",
+          "artId": 40
+        }
+      ],
+      "covers": [
         {
           "itemKey": "a40",
           "title": "New One",
@@ -667,6 +1243,15 @@
           "url": "https://artist30.bandcamp.com/album/r30",
           "artId": 30
         }
+      ],
+      "covers": [
+        {
+          "itemKey": "a30",
+          "title": "Release 30",
+          "artist": "Artist 30",
+          "url": "https://artist30.bandcamp.com/album/r30",
+          "artId": 30
+        }
       ]
     },
     {
@@ -675,6 +1260,43 @@
       "type": "deep-digger",
       "share": 1,
       "track": [
+        {
+          "itemKey": "a11",
+          "title": "Release 11",
+          "artist": "Artist 11",
+          "url": "https://artist11.bandcamp.com/album/r11",
+          "artId": 11
+        },
+        {
+          "itemKey": "a12",
+          "title": "Release 12",
+          "artist": "Artist 12",
+          "url": "https://artist12.bandcamp.com/album/r12",
+          "artId": 12
+        },
+        {
+          "itemKey": "a13",
+          "title": "Release 13",
+          "artist": "Artist 13",
+          "url": "https://artist13.bandcamp.com/album/r13",
+          "artId": 13
+        },
+        {
+          "itemKey": "a14",
+          "title": "Release 14",
+          "artist": "Artist 14",
+          "url": "https://artist14.bandcamp.com/album/r14",
+          "artId": 14
+        }
+      ],
+      "covers": [
+        {
+          "itemKey": "a1",
+          "title": "Release 1",
+          "artist": "Artist A",
+          "url": "https://artist1.bandcamp.com/album/r1",
+          "artId": 1
+        },
         {
           "itemKey": "a11",
           "title": "Release 11",

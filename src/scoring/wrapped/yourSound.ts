@@ -1,5 +1,6 @@
-// Slide 8: your top genres. Bandcamp's own main genre leads; its release tags add sub-genres;
-// your own Crater tags get one line when you tagged enough (decisions §44, research §1c).
+// Slide 8: your sound. Sub-genres from release tags lead, as shares of the year's tagged buys;
+// Bandcamp's main genre is the subtitle; your own Crater tags get one line when you tagged enough
+// (decisions §44, research §1c).
 
 import type { GenreCount, YourSoundSlide } from '../../shared/wrapped';
 import { buysIn, type WrappedContext } from './context';
@@ -7,10 +8,8 @@ import { subGenre } from './genreTags';
 import { hidden, type Scored, type WrappedItem } from './types';
 
 const TOP = 5;
-/** A sub-genre shows only on this share of the year's buys... */
-const MIN_SUB_SHARE = 0.05;
-/** ...and at least this many releases. */
-const MIN_SUB_BUYS = 3;
+/** A sub-genre shows only on this share of the year's tagged buys. */
+const MIN_SUB_SHARE = 0.02;
 /** Your own tags need this many of the year's buys tagged. */
 const MIN_OWN_TAGGED = 10;
 
@@ -40,39 +39,51 @@ export function topGenres(buys: readonly WrappedItem[]): GenreCount[] {
   );
 }
 
+/** Last year's top sub-genre, else its top genre, for "from X to Y". */
+function lastYearTop(input: WrappedContext['input']): string | null {
+  const buys = buysIn(input.buys, input.year - 1);
+  return (
+    counted(buys.flatMap(subGenresOf), buys.length)[0]?.name ?? topGenres(buys)[0]?.name ?? null
+  );
+}
+
 export function yourSound({ input, buys }: WrappedContext): Scored<YourSoundSlide> {
   const genres = topGenres(buys).slice(0, TOP);
-  const [top] = genres;
-  if (!top) return hidden('your-sound', 'no-data');
-
-  const subGenres = counted(buys.flatMap(subGenresOf), buys.length, MIN_SUB_BUYS)
+  const tagged = buys.filter((item) => subGenresOf(item).length > 0);
+  const subGenres = counted(tagged.flatMap(subGenresOf), tagged.length)
     .filter((sub) => sub.share >= MIN_SUB_SHARE)
     .slice(0, TOP);
+  if (subGenres.length === 0 && genres.length === 0) return hidden('your-sound', 'no-data');
 
-  const tagged = buys.filter((item) => (input.ownTags.get(item.itemKey)?.length ?? 0) > 0);
+  const ownTagged = buys.filter((item) => (input.ownTags.get(item.itemKey)?.length ?? 0) > 0);
   const ownWords =
-    tagged.length >= MIN_OWN_TAGGED
+    ownTagged.length >= MIN_OWN_TAGGED
       ? counted(
-          tagged.flatMap((item) => input.ownTags.get(item.itemKey) ?? []),
-          tagged.length,
+          ownTagged.flatMap((item) => input.ownTags.get(item.itemKey) ?? []),
+          ownTagged.length,
         )
           .slice(0, 3)
           .map(({ name }) => name)
       : [];
 
-  // The most typical buy: the top genre, carrying the most of the top sub-genres.
+  // The most typical buys: those carrying the most of the top sub-genres, the top genre's first.
   const topSubs = new Set(subGenres.map(({ name }) => name));
+  const topGenre = genres[0]?.name;
   const typical = buys
-    .filter((item) => item.genre === top.name)
-    .map((item) => ({ item, fit: subGenresOf(item).filter((name) => topSubs.has(name)).length }))
-    .sort((a, b) => b.fit - a.fit)
+    .map((item) => ({
+      item,
+      fit: subGenresOf(item).filter((name) => topSubs.has(name)).length,
+      inGenre: item.genre === topGenre ? 1 : 0,
+    }))
+    .sort((a, b) => b.fit - a.fit || b.inGenre - a.inGenre)
     .map(({ item }) => item);
 
   return {
     kind: 'your-sound',
     genres,
     subGenres,
-    lastYearTop: topGenres(buysIn(input.buys, input.year - 1))[0]?.name ?? null,
+    coverage: { tagged: tagged.length, buys: buys.length },
+    lastYearTop: lastYearTop(input),
     ownWords,
     candidates: typical,
   };

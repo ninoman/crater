@@ -50,5 +50,10 @@ export function fridays({ input, buys }: WrappedContext): Scored<FridaysSlide> {
     fridays: dates.length,
     biggest: { date, buys: count },
     candidates: onFriday.filter((item) => bandcampFriday(item.addedAt) === date),
+    // Every Friday buy, the biggest Friday's first.
+    covers: [...onFriday].sort(
+      (a, b) =>
+        Number(bandcampFriday(b.addedAt) === date) - Number(bandcampFriday(a.addedAt) === date),
+    ),
   };
 }

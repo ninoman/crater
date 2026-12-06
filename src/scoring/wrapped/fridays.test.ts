@@ -19,12 +19,13 @@ describe('bandcampFriday', () => {
 
 describe('fridays', () => {
   it('counts Friday buys and finds the biggest Friday', () => {
+    const may = item({ addedAt: pacificNoon(4, 1) });
     const biggest = item({ addedAt: pacificNoon(9, 2) });
     const slide = shown(
       fridays(
         context({
           buys: [
-            item({ addedAt: pacificNoon(4, 1) }),
+            may,
             biggest,
             item({ itemKey: 't77', addedAt: pacificNoon(9, 2) }),
             item({ addedAt: pacificNoon(9, 3) }),
@@ -37,6 +38,8 @@ describe('fridays', () => {
     expect(slide.fridays).toBe(8);
     expect(slide.biggest).toEqual({ date: '2026-10-02', buys: 2 });
     expect(slide.candidates[0]).toBe(biggest);
+    // Every Friday buy shows, the biggest Friday's first.
+    expect(slide.covers).toEqual([biggest, slide.candidates[1], may]);
   });
 
   it('is hidden at 0 Friday buys', () => {

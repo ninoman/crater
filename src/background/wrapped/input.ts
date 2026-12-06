@@ -130,7 +130,7 @@ export function toWrappedInput(rows: WrappedRows, clock: WrappedClock): WrappedI
     crateMates: rows.crateMates.map(({ record, fan, matchIds, matchTimes }) => ({
       fan: {
         fanId: fan.fanId,
-        name: fan.name,
+        name: fan.name.trim() || fan.username,
         username: fan.username,
         url: fanPageUrl(fan.username),
         imageId: fan.imageId,

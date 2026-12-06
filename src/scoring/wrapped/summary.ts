@@ -10,6 +10,7 @@ import type {
   YourYearSlide,
 } from '../../shared/wrapped';
 import { labels, topArtists } from './backers';
+import { coversOf } from './covers';
 import { crateMate, crowd } from './crateMate';
 import { type WrappedContext, wrappedContext } from './context';
 import { deepestCut } from './deepestCut';
@@ -31,11 +32,20 @@ export const MIN_BUYS = 10;
 
 type Pick = ReturnType<typeof trackPicker>;
 
-function finish<S extends ShownSlide>(scored: Scored<S>, pick: Pick): S | HiddenSlide {
+function finish<S extends ShownSlide>(
+  scored: Scored<S>,
+  pick: Pick,
+  credits: WrappedContext['credits'],
+): S | HiddenSlide {
   if (scored.hidden === true) return scored;
-  const { candidates, ...slide } = scored;
-  // The draft is the slide minus its track: adding it back makes the slide.
-  return { ...slide, hidden: false, track: pick(candidates) } as unknown as S;
+  const { candidates, covers, ...slide } = scored;
+  // The draft is the slide minus its track and covers: adding them back makes the slide.
+  return {
+    ...slide,
+    hidden: false,
+    track: pick(candidates),
+    covers: coversOf(credits, covers ?? candidates),
+  } as unknown as S;
 }
 
 function yourYearSlide(context: WrappedContext, pick: Pick): YourYearSlide | HiddenSlide {
@@ -47,9 +57,11 @@ function yourYearSlide(context: WrappedContext, pick: Pick): YourYearSlide | Hid
     ...slide,
     hidden: false,
     track,
+    covers: coversOf(context.credits, candidates),
     seasons: seasons.map(({ candidates: seasonCandidates, ...season }) => ({
       ...season,
       track: pick(seasonCandidates),
+      covers: coversOf(context.credits, seasonCandidates),
     })),
   };
 }
@@ -58,20 +70,20 @@ export function summarizeWrapped(input: WrappedInput): WrappedSummary {
   const context = wrappedContext(input);
   const pick = trackPicker(context.credits);
   const slides: WrappedSlide[] = [
-    finish(yearInRecords(context), pick),
-    finish(backed(context), pick),
-    finish(deepestCut(context), pick),
-    finish(earlySupporter(context), pick),
-    finish(labels(context), pick),
-    finish(topArtists(context), pick),
-    finish(fridays(context), pick),
-    finish(yourSound(context), pick),
-    finish(crateMate(context), pick),
-    finish(foundThroughCrater(context), pick),
+    finish(yearInRecords(context), pick, context.credits),
+    finish(backed(context), pick, context.credits),
+    finish(deepestCut(context), pick, context.credits),
+    finish(earlySupporter(context), pick, context.credits),
+    finish(labels(context), pick, context.credits),
+    finish(topArtists(context), pick, context.credits),
+    finish(fridays(context), pick, context.credits),
+    finish(yourSound(context), pick, context.credits),
+    finish(crateMate(context), pick, context.credits),
+    finish(foundThroughCrater(context), pick, context.credits),
     yourYearSlide(context, pick),
-    finish(crowd(context), pick),
-    finish(follows(context), pick),
-    finish(wishlist(context), pick),
+    finish(crowd(context), pick, context.credits),
+    finish(follows(context), pick, context.credits),
+    finish(wishlist(context), pick, context.credits),
   ];
 
   const digger = diggerType(context);
@@ -84,6 +96,7 @@ export function summarizeWrapped(input: WrappedInput): WrappedSummary {
         type: digger.type,
         share: digger.share,
         track: repriseTrack,
+        covers: reprised && !reprised.hidden ? reprised.covers : [],
       }
     : { kind: 'digger-type', hidden: true, reason: 'no-data' };
   slides.push(closer);

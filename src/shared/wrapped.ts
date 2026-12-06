@@ -41,6 +41,8 @@ export interface Backed {
   buys: number;
   /** About how much of what you paid them reached them; null without purchase data. */
   reached: Money | null;
+  /** What you bought from them this year, most recent first, at most 3. */
+  covers: WrappedRelease[];
 }
 
 /** Why a slide sits out: no data at all (e.g. no Friday buys), or too little to say much. */
@@ -69,10 +71,18 @@ export interface HiddenSlide {
   reason: HiddenReason;
 }
 
+/** Most covers a slide or an entry carries. */
+export const MAX_COVERS = 5;
+
 interface Shown<K extends SlideKind> {
   kind: K;
   hidden: false;
   track: WrappedTrack;
+  /**
+   * The covers this slide shows, best first, at most MAX_COVERS and one per release. Unlike
+   * tracks, a release may show on several slides. Empty when there's nothing to show.
+   */
+  covers: WrappedRelease[];
 }
 
 /** 1. The opener: what you bought, and how it compares with last year. */
@@ -161,18 +171,25 @@ export interface GenreCount {
 
 /** 8. Your top genres, from Bandcamp's own genre and tags. */
 export interface YourSoundSlide extends Shown<'your-sound'> {
-  /** Bandcamp's main genres, at most 5. */
+  /** Bandcamp's main genres, at most 5, as shares of all the year's buys. The first is the subtitle. */
   genres: GenreCount[];
-  /** Cleaned Bandcamp tags under them; empty when too thin. */
+  /**
+   * The main bars: release tags through the allow-list, at most 5, each at least 2 % of the year's
+   * tagged buys. `share` is of `coverage.tagged`. Empty when no buy has a known sub-genre.
+   */
   subGenres: GenreCount[];
-  /** Last year's top genre, for "from X to Y"; null when unknown. */
+  /** "From `tagged` of your `buys` buys": how many of the year's buys carry a sub-genre. */
+  coverage: { tagged: number; buys: number };
+  /** Last year's top sub-genre (else top genre), for "from X to Y"; null when unknown. */
   lastYearTop: string | null;
   /** Your own Crater tags, shown only with enough of the year tagged. */
   ownWords: string[];
 }
 
+/** A fan as every slide shows them: display name, then @username. */
 export interface WrappedFan {
   fanId: number;
+  /** Their display name; their username when they set none. */
   name: string;
   username: string;
   url: string;
@@ -182,7 +199,7 @@ export interface WrappedFan {
 /** 9. The fan whose buying tracked yours most this year. */
 export interface CrateMateSlide extends Shown<'crate-mate'> {
   fan: WrappedFan;
-  /** Releases you both bought this year. */
+  /** Releases you both bought this year; `covers` shows up to 5 of them, rarest first. */
   shared: number;
 }
 
@@ -213,6 +230,8 @@ export interface SeasonCard {
   /** The rarest buy, else the most-bought artist's, else the first. Null when quiet. */
   standout: WrappedRelease | null;
   track: WrappedTrack;
+  /** The season's buys to show, standout first, at most MAX_COVERS. */
+  covers: WrappedRelease[];
 }
 
 /** 11. The year by month, then by season. */
@@ -232,6 +251,8 @@ export interface CrowdSlide extends Shown<'crowd'> {
   fans: number;
   collections: number;
   crateMates: number;
+  /** A sample of your crate mates, most in step first, at most 8. `covers`: buys they share. */
+  faces: WrappedFan[];
 }
 
 export interface PlaceCount {

@@ -3,6 +3,7 @@
 
 import type { Backed, LabelsSlide, TopArtistsSlide } from '../../shared/wrapped';
 import { ranked, tally, type WrappedContext } from './context';
+import { BACKED_COVERS, coversOf } from './covers';
 import { moneyView } from './money';
 import { hidden, type Scored, type WrappedItem } from './types';
 
@@ -38,6 +39,7 @@ function backers(
       reached: view
         ? { amount: Math.round((entry?.reached ?? 0) * 100) / 100, currency: view.currency }
         : null,
+      covers: coversOf(context.credits, [...(items.get(key) ?? [])].reverse(), BACKED_COVERS),
     };
   });
   return { list, itemsOf: (key) => items.get(key) ?? [], keys };

@@ -103,9 +103,11 @@ export interface WrappedInput {
 export type Candidate = WrappedItem | WrappedFollowRelease;
 
 /** A scorer's output before tracks are picked: the slide's candidates, best first. */
-export type SlideDraft<S extends ShownSlide> = Omit<S, 'track' | 'hidden'> & {
+export type SlideDraft<S extends ShownSlide> = Omit<S, 'track' | 'hidden' | 'covers'> & {
   hidden?: undefined;
   candidates: Candidate[];
+  /** What the slide shows, when it isn't its candidates. */
+  covers?: Candidate[];
 };
 
 export type Scored<S extends ShownSlide> = SlideDraft<S> | HiddenSlide;

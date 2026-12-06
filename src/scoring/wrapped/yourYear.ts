@@ -12,7 +12,7 @@ export const MIN_SEASON_BUYS = 10;
 /** A season needs this many buys to name a top genre. */
 const MIN_GENRE_BUYS = 3;
 
-export type SeasonDraft = Omit<SeasonCard, 'track'> & { candidates: Candidate[] };
+export type SeasonDraft = Omit<SeasonCard, 'track' | 'covers'> & { candidates: Candidate[] };
 export type YourYearDraft = Omit<SlideDraft<YourYearSlide>, 'seasons'> & { seasons: SeasonDraft[] };
 
 /** Rarest, else the most-bought artist's, else the first: the season's standout buys, best first. */
