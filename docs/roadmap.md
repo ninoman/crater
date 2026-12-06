@@ -13,9 +13,9 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## UI
 
 - Crater Wrapped: check the release-page callout live (D44).
-- Crater Wrapped sharing: decide on video export (research in D45).
 - Wrapped top artists and labels: rank by full releases, tracks break ties (D47).
 - Wrapped credits duo members: a buy by "A & B" also counts for A and B when known solo (D48).
+- Crater Wrapped: save a slide as a video with its music baked in, for Instagram (D46).
 
 ## Release & outreach
 
