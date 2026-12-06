@@ -1,0 +1,224 @@
+/* The page, the Start and state screens, and the story frame with its controls. */
+body {
+  margin: 0;
+}
+
+.wr-root {
+  min-height: 100svh;
+  background: var(--wr-ink);
+  color: var(--wr-paper);
+}
+
+.wr-root :focus-visible {
+  outline: 3px solid var(--wr-focus);
+  outline-offset: 2px;
+}
+
+/* Our Buttons, in Wrapped's palette: pills on the dark page. */
+.wr-root .dh-button {
+  height: auto;
+  min-height: 40px;
+  padding: var(--dh-space-2) var(--dh-space-5);
+  border-radius: var(--dh-radius-pill);
+  font-size: var(--dh-text-lg);
+}
+
+.wr-root .dh-button--icon {
+  min-height: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: var(--wr-scrim);
+  border-color: var(--wr-paper-dim);
+  color: var(--wr-paper);
+}
+
+.wr-root .dh-button--icon:hover:not(:disabled) {
+  background: var(--wr-ink);
+}
+
+.wr-root .dh-button--primary {
+  background: var(--wr-paper);
+  color: var(--wr-ink);
+}
+
+.wr-root .dh-button--primary:hover:not(:disabled) {
+  background: var(--wr-yellow);
+}
+
+/* Loading, error and not-enough states: our usual components on a paper panel. */
+.wr-state,
+.wr-start {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: var(--dh-space-5);
+  text-align: center;
+}
+
+.wr-state__panel {
+  min-width: min(360px, 90vw);
+  background: var(--wr-paper);
+  color: var(--dh-color-text);
+  border-radius: var(--dh-radius-md);
+}
+
+.wr-start {
+  gap: var(--dh-space-4);
+  font-family: var(--wr-font);
+}
+
+.wr-start .wr-kicker {
+  font-size: var(--dh-text-lg);
+}
+
+.wr-start__title {
+  margin: 0;
+  font-size: clamp(40px, 8vw, 80px);
+  line-height: 0.95;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  text-wrap: balance;
+}
+
+.wr-start__line {
+  margin: 0;
+  max-width: 36ch;
+  opacity: 0.75;
+  font-size: var(--dh-text-lg);
+}
+
+.wr-start__go {
+  margin-top: var(--dh-space-3);
+}
+
+/* The story: one 9:16 frame, centred, as big as the window allows. */
+.wr-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+}
+
+.wr-frame {
+  position: relative;
+  width: var(--wr-frame-width);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: var(--wr-radius-frame);
+  box-shadow: var(--wr-shadow-frame);
+  container-type: size;
+  user-select: none;
+}
+
+@media (max-width: 520px) {
+  .wr-frame {
+    border-radius: 0;
+  }
+}
+
+.wr-bars {
+  position: absolute;
+  top: 2.5cqw;
+  left: 3cqw;
+  right: 3cqw;
+  z-index: 6;
+  display: flex;
+  gap: 1cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-bars__bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--wr-paper-dim);
+  overflow: hidden;
+}
+
+.wr-bars__fill {
+  display: block;
+  height: 100%;
+  background: var(--wr-paper);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.wr-bars__fill[data-full] {
+  transform: none;
+}
+
+.wr-bars__fill--running {
+  animation: wr-fill var(--wr-slide-duration) linear forwards;
+}
+
+@keyframes wr-fill {
+  to {
+    transform: none;
+  }
+}
+
+.wr-tools {
+  position: absolute;
+  top: 6cqw;
+  right: 3cqw;
+  z-index: 7;
+  display: flex;
+  gap: var(--dh-space-2);
+}
+
+.wr-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+/* Above the tap zones so slide controls (Replay) take clicks; everything else lets them through. */
+.wr-stage__slide {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  animation: wr-fade 0.45s ease both;
+}
+
+@keyframes wr-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Tap zones: back on the left third, on everywhere else. */
+.wr-tap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.wr-tap--prev {
+  left: 0;
+  width: 30%;
+}
+
+.wr-tap--next {
+  right: 0;
+  width: 70%;
+}
+
+.wr-tap:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Pause holds every animation in the story, the progress bar included. */
+.wr-story[data-paused] *,
+.wr-story[data-paused] *::before,
+.wr-story[data-paused] *::after {
+  animation-play-state: paused;
+}

@@ -1,0 +1,53 @@
+/* Wrapped's own tokens: the "Crate dig" look (docs/research/wrapped-visuals.md). Ink, kraft and
+   paper with Crater's teal; every other colour comes from the covers. Sizes inside the story are
+   in container units of the 9:16 frame, so a slide scales as one picture, export included. */
+.wr-root {
+  --wr-ink: #16130f;
+  --wr-paper: #f3ebdd;
+  --wr-paper-dim: rgba(243, 235, 221, 0.3);
+  --wr-kraft: #c8955c;
+  --wr-kraft-dark: #8f5f31;
+  --wr-kraft-stamp: #3b2612;
+  --wr-teal: var(--dh-color-accent);
+  --wr-orange: #ff5a36;
+  --wr-yellow: #ffd23f;
+  --wr-scrim: rgba(22, 19, 15, 0.55);
+  --wr-shadow-sleeve: 0 1.5cqw 3.5cqw rgba(0, 0, 0, 0.4);
+  --wr-shadow-frame: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  --wr-focus: var(--wr-teal);
+
+  /* Colour fields for sleeves without art. */
+  --wr-field-1: #e2462c;
+  --wr-field-2: #2b4c7e;
+  --wr-field-3: #1e7f5c;
+  --wr-field-4: #8e5ba6;
+  --wr-field-5: #f2a541;
+  --wr-field-6: #0f6b7a;
+
+  /* One family at extreme sizes. Helvetica Neue's condensed cuts where the system has them;
+     the bundled display face is still open (visuals research). */
+  --wr-font: var(--dh-font);
+  --wr-weight-black: 900;
+  --wr-weight-bold: 700;
+  --wr-stretch-tight: condensed;
+  --wr-text-kicker: 4.2cqw;
+  --wr-text-line: 4.6cqw;
+  --wr-text-headline: 9cqw;
+  --wr-text-title: 11cqw;
+  --wr-text-big: 36cqw;
+  --wr-text-big-lg: 26cqw;
+  --wr-text-sticker: 4.4cqw;
+  --wr-text-brand: 3cqw;
+
+  /* 250 of 1920 px top and bottom stay clear for Instagram's own bars (placement research). */
+  --wr-safe-y: 13cqh;
+  --wr-gutter: 7cqw;
+  --wr-radius-frame: 18px;
+  --wr-radius-sleeve: 0.6cqw;
+  --wr-frame-width: min(100vw, calc(100svh * 9 / 16), 520px);
+
+  --wr-slide-duration: 6500ms;
+  --wr-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --wr-ease-spring: cubic-bezier(0.3, 1.25, 0.4, 1);
+  --wr-ease-stick: cubic-bezier(0.3, 1.6, 0.5, 1);
+}

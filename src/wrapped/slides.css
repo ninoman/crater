@@ -1,0 +1,673 @@
+/* Slides: the frame, the shared pieces (type, sleeve, sticker, crate, lists) and each slide's
+   scene. Animate only transform and opacity. `.wr-still` is a slide's final frame: every entrance
+   jumps to its end and loops rest, for reduced motion now and for the image export later. */
+
+.wr-slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: var(--wr-safe-y) var(--wr-gutter);
+  font-family: var(--wr-font);
+  background: var(--wr-ink);
+  color: var(--wr-paper);
+}
+
+.wr-slide--kraft {
+  background: var(--wr-kraft);
+  color: var(--wr-ink);
+}
+
+.wr-slide--teal {
+  background: var(--wr-teal);
+  color: var(--wr-ink);
+}
+
+.wr-slide--paper {
+  background: var(--wr-paper);
+  color: var(--wr-ink);
+}
+
+.wr-slide--yellow {
+  background: var(--wr-yellow);
+  color: var(--wr-ink);
+}
+
+.wr-slide__body {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2cqw;
+}
+
+.wr-brand {
+  position: absolute;
+  left: var(--wr-gutter);
+  right: var(--wr-gutter);
+  bottom: 4cqh;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--wr-text-brand);
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* Type */
+.wr-kicker,
+.wr-headline,
+.wr-big,
+.wr-line,
+.wr-title {
+  margin: 0;
+}
+
+.wr-kicker {
+  font-size: var(--wr-text-kicker);
+  font-weight: var(--wr-weight-bold);
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+}
+
+.wr-headline {
+  font-size: var(--wr-text-headline);
+  line-height: 1;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  text-wrap: balance;
+}
+
+.wr-title {
+  font-size: var(--wr-text-title);
+  line-height: 0.95;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.wr-big {
+  /* Condensed digits are about half an em wide; 150cqw / length keeps any number inside the gutters. */
+  font-size: min(var(--wr-text-big), 150cqw / var(--chars, 1));
+  line-height: 0.85;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wr-big--lg {
+  font-size: min(var(--wr-text-big-lg), 150cqw / var(--chars, 1));
+}
+
+.wr-line {
+  font-size: var(--wr-text-line);
+  line-height: 1.3;
+  max-width: 80cqw;
+}
+
+.wr-rise {
+  animation: wr-rise 0.8s var(--wr-ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+@keyframes wr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8cqw);
+  }
+}
+
+/* A sleeve pulled up out of the crate. */
+.wr-pull {
+  animation: wr-pull 1.1s var(--wr-ease-out) both;
+  animation-delay: 250ms;
+}
+
+@keyframes wr-pull {
+  from {
+    opacity: 0;
+    transform: translateY(70cqw) rotate(-7deg) scale(0.7);
+  }
+}
+
+/* Sleeve */
+.wr-sleeve {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--wr-radius-sleeve);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    var(--wr-shadow-sleeve);
+}
+
+.wr-sleeve--field {
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  background:
+    radial-gradient(circle at 70% 30%, var(--wr-paper-dim) 0 18%, transparent 19%), var(--wr-field);
+}
+
+.wr-sleeve--f1 {
+  --wr-field: var(--wr-field-1);
+}
+
+.wr-sleeve--f2 {
+  --wr-field: var(--wr-field-2);
+}
+
+.wr-sleeve--f3 {
+  --wr-field: var(--wr-field-3);
+}
+
+.wr-sleeve--f4 {
+  --wr-field: var(--wr-field-4);
+}
+
+.wr-sleeve--f5 {
+  --wr-field: var(--wr-field-5);
+}
+
+.wr-sleeve--f6 {
+  --wr-field: var(--wr-field-6);
+}
+
+.wr-sleeve__title {
+  position: absolute;
+  left: 8cqi;
+  right: 8cqi;
+  bottom: 8cqi;
+  color: var(--wr-paper);
+  font-size: 9cqi;
+  line-height: 1;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  text-wrap: balance;
+}
+
+.wr-ambient {
+  position: absolute;
+  inset: -20%;
+  opacity: 0.75;
+  filter: blur(14cqw) saturate(1.4);
+}
+
+.wr-ambient img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wr-ambient + .wr-slide__body::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--wr-safe-y)) calc(-1 * var(--wr-gutter));
+  z-index: -1;
+  background: linear-gradient(rgba(22, 19, 15, 0.2), rgba(22, 19, 15, 0.85));
+}
+
+/* Sticker */
+.wr-sticker {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30cqw;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 3cqw;
+  border-radius: 50%;
+  font-size: var(--wr-text-sticker);
+  line-height: 1.05;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  text-align: center;
+  transform: rotate(-12deg);
+  box-shadow: 0 1cqw 2cqw rgba(0, 0, 0, 0.4);
+  animation: wr-stick 0.5s var(--wr-ease-stick) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+.wr-sticker--yellow {
+  background: var(--wr-yellow);
+  color: var(--wr-ink);
+}
+
+.wr-sticker--orange {
+  background: var(--wr-orange);
+  color: var(--wr-paper);
+}
+
+.wr-sticker--ink {
+  background: var(--wr-ink);
+  color: var(--wr-paper);
+}
+
+@keyframes wr-stick {
+  from {
+    opacity: 0;
+    transform: rotate(-40deg) scale(2.2);
+  }
+}
+
+/* Crate */
+.wr-crate {
+  position: absolute;
+  display: grid;
+  place-items: end center;
+  padding: 0 4cqw 4%;
+  border-radius: 1.5cqw;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--wr-kraft) 0 31%,
+    var(--wr-kraft-dark) 31% 34.5%
+  );
+  box-shadow:
+    inset 0 -1cqw 0 rgba(0, 0, 0, 0.25),
+    0 3cqw 6cqw rgba(0, 0, 0, 0.5);
+}
+
+.wr-crate::before {
+  content: '';
+  position: absolute;
+  left: 38%;
+  right: 38%;
+  top: 12%;
+  height: 16%;
+  border-radius: var(--dh-radius-pill);
+  background: var(--wr-kraft-stamp);
+}
+
+.wr-crate__stamp {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--wr-kraft-stamp);
+  font-size: 4.4cqw;
+  font-weight: var(--wr-weight-black);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+}
+
+/* Rank list */
+.wr-rank {
+  display: grid;
+  gap: 2.4cqw;
+  margin: 3cqw 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-rank__row {
+  display: grid;
+  grid-template-columns: 7cqw 1fr auto;
+  align-items: baseline;
+  gap: 2cqw;
+  padding-bottom: 2cqw;
+  border-bottom: 1px solid currentColor;
+  border-bottom-color: color-mix(in srgb, currentColor 25%, transparent);
+  font-size: 5.6cqw;
+}
+
+.wr-rank__n {
+  font-weight: var(--wr-weight-black);
+  opacity: 0.6;
+}
+
+.wr-rank__name {
+  font-weight: var(--wr-weight-bold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-rank__detail {
+  font-size: 4cqw;
+  opacity: 0.75;
+}
+
+/* 1. Year in records: sleeves drop into the crate, then flip forward one by one. */
+.wr-year__sticker {
+  top: 24cqw;
+  right: -2cqw;
+}
+
+.wr-year__scene {
+  position: relative;
+  flex: 1;
+  perspective: 120cqw;
+}
+
+.wr-year__sleeve {
+  position: absolute;
+  left: 24cqw;
+  right: 24cqw;
+  bottom: calc(8cqw + var(--i) * 1.6cqw);
+  z-index: calc(10 - var(--i));
+  transform-origin: 50% 100%;
+  animation: wr-drop 0.9s var(--wr-ease-spring) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+.wr-year__sleeve > * {
+  transform-origin: 50% 100%;
+  animation: wr-flip 6s cubic-bezier(0.5, 0, 0.2, 1) infinite;
+  animation-delay: calc(1.8s + var(--i) * 0.35s);
+}
+
+@keyframes wr-drop {
+  from {
+    transform: translateY(-130cqw) rotate(calc((var(--i) - 2) * 4deg));
+  }
+}
+
+@keyframes wr-flip {
+  0%,
+  4% {
+    transform: none;
+  }
+  14%,
+  68% {
+    transform: rotateX(-42deg) translateY(2cqw);
+  }
+  80%,
+  100% {
+    transform: none;
+  }
+}
+
+.wr-year__crate {
+  left: 8cqw;
+  right: 8cqw;
+  bottom: 0;
+  height: 18cqw;
+  z-index: 20;
+}
+
+/* 2. Backed */
+.wr-backed__sticker {
+  right: 0;
+  bottom: 6cqw;
+  width: 36cqw;
+}
+
+/* 3. Deepest cut */
+.wr-hero {
+  position: relative;
+  width: 70cqw;
+  margin: 4cqw auto 3cqw;
+}
+
+.wr-hero__sticker {
+  right: -8cqw;
+  top: -6cqw;
+}
+
+/* 4. Early supporter */
+.wr-picks {
+  display: grid;
+  gap: 3cqw;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-picks__row {
+  display: grid;
+  grid-template-columns: 18cqw 1fr;
+  align-items: center;
+  gap: 3cqw;
+}
+
+.wr-picks__text {
+  display: grid;
+  font-size: 4.6cqw;
+  line-height: 1.2;
+}
+
+.wr-picks__text small {
+  font-size: 3.8cqw;
+  opacity: 0.7;
+}
+
+/* 7. Fridays */
+.wr-fridays__sticker {
+  right: 0;
+  bottom: 4cqw;
+}
+
+/* 8. Your sound: bars grow from the left. */
+.wr-genres {
+  display: grid;
+  gap: 3cqw;
+  margin: 4cqw 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-genres__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.2cqw 2cqw;
+  font-size: 5.4cqw;
+  font-weight: var(--wr-weight-bold);
+}
+
+.wr-genres__bar {
+  grid-column: 1 / -1;
+  height: 3.4cqw;
+  border-radius: var(--dh-radius-pill);
+  background: var(--wr-ink);
+  transform-origin: left;
+  animation: wr-grow 1s var(--wr-ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+@keyframes wr-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* 9. Crate mate: two crates slide in, shared sleeves lift out between them. */
+.wr-mates {
+  position: relative;
+  height: 62cqw;
+  margin: 2cqw 0;
+}
+
+.wr-mates__crate {
+  bottom: 0;
+  width: 40cqw;
+  height: 22cqw;
+  z-index: 3;
+  animation: wr-slide-in 0.9s var(--wr-ease-out) both;
+}
+
+.wr-mates__crate--you {
+  left: 0;
+  --from: -60cqw;
+}
+
+.wr-mates__crate--them {
+  right: 0;
+  --from: 60cqw;
+}
+
+@keyframes wr-slide-in {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+
+.wr-mates__shared {
+  position: absolute;
+  left: 50%;
+  bottom: 10cqw;
+  width: 30cqw;
+  margin-left: -15cqw;
+  z-index: 2;
+  transform: translate(var(--x), var(--y)) rotate(var(--r));
+  animation: wr-lift 1.6s var(--wr-ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+@keyframes wr-lift {
+  from {
+    opacity: 0;
+    transform: translateY(20cqw);
+  }
+}
+
+/* 10. Found through Crater */
+.wr-found__sticker {
+  right: 0;
+  top: 8cqw;
+}
+
+/* 11. Your year: a month strip, then the seasons. */
+.wr-months {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  align-items: end;
+  gap: 1.4cqw;
+  height: 42cqw;
+  margin: 4cqw 0 2cqw;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-months__bar {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  height: calc(8% + var(--h) * 92%);
+  padding-bottom: 1cqw;
+  border-radius: 1cqw 1cqw 0 0;
+  background: var(--wr-kraft);
+  font-size: 3cqw;
+  font-weight: var(--wr-weight-bold);
+  transform-origin: bottom;
+  animation: wr-rise-bar 0.9s var(--wr-ease-spring) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+.wr-months__bar--top {
+  background: var(--wr-orange);
+  color: var(--wr-paper);
+}
+
+@keyframes wr-rise-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.wr-seasons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18cqw, 1fr));
+  gap: 2cqw;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-seasons__card {
+  display: grid;
+  gap: 1cqw;
+  font-size: 3.6cqw;
+  line-height: 1.15;
+}
+
+.wr-seasons__card small {
+  opacity: 0.7;
+}
+
+/* 14. Wishlist */
+.wr-waiting {
+  position: relative;
+  width: 52cqw;
+  margin: 4cqw auto 2cqw;
+}
+
+.wr-waiting__sticker {
+  right: -12cqw;
+  bottom: -6cqw;
+}
+
+/* 15. Digger type */
+.wr-digger__sticker {
+  right: 0;
+  bottom: 6cqw;
+  width: 24cqw;
+  font-size: 6cqw;
+}
+
+/* End card: the summary poster, with Replay. */
+.wr-card {
+  position: relative;
+  margin: 6cqw 2cqw 0;
+  padding: 7cqw 6cqw;
+  border-radius: 2cqw;
+  background: var(--wr-ink);
+  color: var(--wr-paper);
+  box-shadow: 0 4cqw 8cqw rgba(0, 0, 0, 0.45);
+}
+
+.wr-card__sticker {
+  right: -5cqw;
+  top: -6cqw;
+  width: 22cqw;
+}
+
+.wr-card__title {
+  margin: 0;
+  font-size: var(--wr-text-title);
+  line-height: 1;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+}
+
+.wr-card__rows {
+  display: grid;
+  gap: 3.4cqw;
+  margin: 6cqw 0 0;
+}
+
+.wr-card__row dt {
+  font-size: 3.4cqw;
+  opacity: 0.65;
+}
+
+.wr-card__row dd {
+  margin: 0;
+  font-size: 6.4cqw;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+}
+
+.wr-actions {
+  pointer-events: auto;
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+}
+
+/* Last, so it wins over every entrance above at the same specificity. */
+.wr-still *,
+.wr-still *::before,
+.wr-still *::after {
+  animation-duration: 1ms;
+  animation-delay: 0s;
+  animation-iteration-count: 1;
+}
