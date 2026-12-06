@@ -31,7 +31,7 @@ export function CrateMate({ slide, year }: { slide: CrateMateSlide; year: number
         )}
         <span className="wr-mate__names">
           <span className="wr-mate__name">{fan.name}</span>
-          <span className="wr-mate__username">bandcamp.com/{fan.username}</span>
+          <span className="wr-mate__username">@{fan.username}</span>
         </span>
       </div>
       <div className="wr-mates" aria-hidden="true">
