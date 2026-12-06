@@ -78,6 +78,7 @@ export async function upsertCollectionItems(db: CraterDb, items: CollectionItem[
         supporterCount: fresh.supporterCount ?? old.supporterCount,
         compilation: fresh.compilation || old.compilation,
         genreId: fresh.genreId ?? old.genreId,
+        ...(old.tagsRead && { tagsRead: true }),
       };
     });
     await storeItems(db, records);
@@ -98,6 +99,7 @@ export async function upsertReleasePageItem(db: CraterDb, item: ReleasePageItem)
         label: old?.label ?? null,
         labelId: old?.labelId ?? null,
         genreId: old?.genreId,
+        tagsRead: true,
       },
     ]);
   });

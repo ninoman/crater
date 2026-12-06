@@ -73,6 +73,7 @@ export function storeItem(
   if (item.tags.length > 0) stored.tags = item.tags;
   if (item.compilation) stored.compilation = true;
   if (item.genreId != null) stored.genreId = item.genreId;
+  if (item.tagsRead) stored.tagsRead = true;
   return { stored, band };
 }
 
@@ -91,6 +92,7 @@ export function readItemFields(row: StoredItem): ItemFields {
     supporterCount: row.supporterCount ?? null,
     compilation: row.compilation ?? false,
     ...(row.genreId != null && { genreId: row.genreId }),
+    ...(row.tagsRead && { tagsRead: true }),
   };
 }
 

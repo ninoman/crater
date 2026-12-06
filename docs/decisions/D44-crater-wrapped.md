@@ -87,6 +87,12 @@ The maintainer answered the open questions, 2026-12-06:
 - **Store Bandcamp's genre:** the maintainer approved keeping `genre_id` (relayed by the coordinator, 2026-12-06). Collection and wishlist pages carry it per item; `items.genreId` keeps it, for anyone's collection a scan reads. `bandcamp/genres.ts` names the ids: no published table, so it was sampled from Bandcamp's discover API and checked against the fixtures (0 = none; 8 never seen; 27 podcasts, 28 audiobooks).
 - **Backfill without extra requests:** `me.genresRead` is set by a full own sync. Without it the next sync runs in full once, which fills in the genres of everything you already own or wishlisted.
 
+## Sub-genres from release tags (decided 2026-12-06)
+
+- **Which buys:** asked which purchases should get sub-genres (release-page tags), the maintainer chose **"This year's buys"** (relayed by the coordinator, 2026-12-06).
+- **How:** after each own sync, `scanner/tagReads.ts` queues a `release` job at `TAG_READS` (3.1) for each of this year's buys whose page was never read (no tags, no `tagsRead` mark, no supporter list). The job reads the page alone (one request, the existing parser) and stops; it never pages supporters. It sits in the D05 queue under the daily budget: after anything opened (1–2.75) and the seed lists (3), before seed fans (3.25) and follow reads (3.5). With seeding on, the seed job reads the same page first and the tag read is never queued apart from it. A heavy year costs at most one request per buy, once (≈300), then one per new purchase.
+- **Your sound:** Bandcamp's genre leads; the top sub-genres sit under it, cleaned through the allow-list in `scoring/wrapped/genreTags.ts`, which drops location and mood tags.
+
 ## Still open
 
 - **Visual direction and tier,** apart from the animation library above.

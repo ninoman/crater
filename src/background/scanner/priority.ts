@@ -18,6 +18,12 @@ export const SEED_FIRST_FANS = 2.75;
 /** Your own releases' supporter lists, queued after each sync of your collection. */
 export const SEED = 3;
 /**
+ * Release pages of this year's buys with no tags yet, read for Wrapped's sub-genres (decisions
+ * §44): the page alone, one request each. After the seed lists, before their fans. With seeding
+ * on, the seed job reads the same page first and this one is never queued apart from it.
+ */
+export const TAG_READS = 3.1;
+/**
  * Their supporters' scans, after every seed list is in (decisions §5): horizontal, ranked across
  * all your releases at once instead of release by release.
  */

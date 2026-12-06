@@ -30,6 +30,8 @@ export interface ItemRecord {
    * unknown: the artist set none, or only a release page was read.
    */
   genreId?: number | null;
+  /** Its release page was read, so `tags` are Bandcamp's, even when empty (decisions §44). */
+  tagsRead?: true;
 }
 
 /** Everything about an item but its URL: what scoring reads, without looking up its band. */
@@ -59,6 +61,7 @@ export interface StoredItem {
   tags?: string[];
   compilation?: boolean;
   genreId?: number | null;
+  tagsRead?: true;
 }
 
 /**

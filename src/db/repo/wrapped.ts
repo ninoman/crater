@@ -19,6 +19,7 @@ import { type HiddenSets, hiddenSets } from './hidden';
 import { getItems } from './items';
 import { fanRows, matchRows } from './ownershipStore';
 import { purchasesOf } from './purchases';
+import { listedReleases } from './releaseSupporters';
 import { multiArtistSellers } from './sellers';
 
 export interface WrappedCrateMateRows {
@@ -193,4 +194,31 @@ async function ownTagNames(db: CraterDb): Promise<Map<ItemKey, string[]>> {
       }),
     ]),
   );
+}
+
+export interface TagRead {
+  itemKey: ItemKey;
+  url: string;
+  addedAt: number;
+}
+
+/**
+ * Your buys from `from` on whose release page was never read, so their tags are unknown. A
+ * release with a supporter list was read with it, from before items marked it.
+ */
+export async function unreadBuysSince(
+  db: CraterDb,
+  fanId: number,
+  from: number,
+): Promise<TagRead[]> {
+  const rows = (await fanRows(db, fanId)).filter(
+    (row) => row.source === 'collection' && row.addedAt !== null && row.addedAt >= from,
+  );
+  const keys = rows.map((row) => row.itemKey);
+  const [items, listed] = await Promise.all([getItems(db, keys), listedReleases(db, keys)]);
+  return rows.flatMap((row) => {
+    const item = items.get(row.itemKey);
+    if (!item || item.tagsRead || item.tags.length > 0 || listed.has(row.itemKey)) return [];
+    return [{ itemKey: row.itemKey, url: item.url, addedAt: row.addedAt ?? 0 }];
+  });
 }

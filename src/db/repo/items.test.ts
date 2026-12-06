@@ -67,6 +67,12 @@ describe('genre on items', () => {
     expect((await getItem(db, comp.itemKey))?.genreId).toBe(23);
   });
 
+  it('marks a release page read, and keeps the mark through a collection page', async () => {
+    await upsertReleasePageItem(db, { ...comp, tags: [] });
+    await upsertCollectionItems(db, [seenInCollection(false)]);
+    expect((await getItem(db, comp.itemKey))?.tagsRead).toBe(true);
+  });
+
   it('keeps a known genre when a page leaves it out', async () => {
     await upsertCollectionItems(db, [{ ...seenInCollection(false), genreId: 23 }]);
     await upsertCollectionItems(db, [seenInCollection(false)]);
