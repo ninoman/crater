@@ -1,0 +1,483 @@
+/* The page, the Start and state screens, and the story frame with its controls. */
+body {
+  margin: 0;
+}
+
+.wr-root {
+  min-height: 100svh;
+  /* Two large, faint glows behind the frame, warm top left and teal bottom right; static. */
+  background:
+    radial-gradient(
+      70vmax 70vmax at 12% 18%,
+      color-mix(in oklab, var(--wr-kraft) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      80vmax 80vmax at 90% 88%,
+      color-mix(in oklab, var(--wr-teal) 12%, transparent),
+      transparent 70%
+    ),
+    var(--wr-ink);
+  color: var(--wr-paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wr-root :focus-visible {
+  outline: 3px solid var(--wr-focus);
+  outline-offset: 2px;
+}
+
+/* Our Buttons, in Wrapped's palette: pills on the dark page. */
+.wr-root .dh-button {
+  height: auto;
+  min-height: 40px;
+  padding: var(--dh-space-2) var(--dh-space-5);
+  border-radius: var(--dh-radius-pill);
+  font-size: var(--dh-text-lg);
+}
+
+/* A small press, so taps on the story's buttons feel physical. */
+.wr-root .dh-button {
+  transition:
+    background-color var(--dh-duration),
+    border-color var(--dh-duration),
+    scale 120ms var(--wr-ease-out);
+}
+
+.wr-root .dh-button:active:not(:disabled) {
+  scale: 0.96;
+}
+
+.wr-root .dh-button--icon {
+  min-height: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: var(--wr-scrim);
+  border-color: var(--wr-paper-dim);
+  color: var(--wr-paper);
+}
+
+.wr-root .dh-button--icon:hover:not(:disabled) {
+  background: var(--wr-ink);
+}
+
+.wr-root .dh-button--primary {
+  background: var(--wr-paper);
+  color: var(--wr-ink);
+}
+
+.wr-root .dh-button--primary:hover:not(:disabled) {
+  background: var(--wr-yellow);
+}
+
+/* Start and the states before it share one centred column. */
+/* Both fill the story frame, sized in its container units like a slide. */
+.wr-state,
+.wr-start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4cqw;
+  padding: var(--wr-gutter);
+  font-family: var(--wr-font);
+  text-align: center;
+}
+
+.wr-state .wr-kicker,
+.wr-start .wr-kicker {
+  font-size: 4.6cqw;
+}
+
+.wr-state__title {
+  margin: 0;
+  max-width: 16ch;
+  font-size: 11cqw;
+  line-height: 0.95;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  text-wrap: balance;
+}
+
+.wr-state--error .wr-state__title {
+  color: var(--wr-orange);
+}
+
+.wr-state__line {
+  margin: 0;
+  max-width: 40ch;
+  opacity: 0.75;
+  font-size: 4.2cqw;
+  overflow-wrap: anywhere;
+}
+
+/* A small crate of three sleeves; they flip in turn while loading. Sized in frame units. */
+.wr-state__crate {
+  position: relative;
+  width: 40cqw;
+  height: 36cqw;
+  margin-bottom: 3cqw;
+  perspective: 90cqw;
+}
+
+/* Scoped under the crate so it wins over .wr-sleeve--field's own position. */
+.wr-state__crate .wr-state__sleeve {
+  position: absolute;
+  left: 6.5cqw;
+  z-index: calc(10 - var(--i, 0));
+  width: 27cqw;
+  height: 27cqw;
+  bottom: calc(5cqw + var(--i, 0) * 1.2cqw);
+  border-radius: var(--wr-radius-sleeve);
+  transform-origin: 50% 100%;
+}
+
+.wr-state__sleeve:nth-child(1) {
+  --i: 2;
+}
+
+.wr-state__sleeve:nth-child(2) {
+  --i: 1;
+}
+
+.wr-state--busy .wr-state__sleeve {
+  /* DIG_PASS_MS in WrappedApp.tsx matches the duration. Back sleeve first, from rest. */
+  animation: wr-flip 3.2s cubic-bezier(0.5, 0, 0.2, 1) infinite;
+  animation-delay: calc((2 - var(--i, 0)) * 0.4s);
+}
+
+.wr-state__box {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 13cqw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-state--busy .wr-state__sleeve {
+    animation: none;
+  }
+}
+
+/* Start: a soft, slowly breathing glow behind the title, in Crater's teal. */
+.wr-start {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.wr-start::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 130cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--wr-teal) 45%, transparent) 0%,
+    color-mix(in oklab, var(--wr-kraft) 18%, transparent) 38%,
+    transparent 68%
+  );
+  animation: wr-breathe 6s ease-in-out infinite alternate;
+}
+
+@keyframes wr-breathe {
+  from {
+    opacity: 0.7;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    scale: 1.05;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-start::before {
+    animation: none;
+  }
+}
+
+.wr-start__title {
+  margin: 0;
+  font-size: 15cqw;
+  line-height: 0.95;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  text-wrap: balance;
+}
+
+.wr-start__line {
+  margin: 0;
+  max-width: 36ch;
+  opacity: 0.8;
+  font-size: 4.2cqw;
+}
+
+.wr-root .wr-start__go {
+  margin-top: 4cqw;
+  min-height: 48px;
+  padding: 2.6cqw 11cqw;
+  font-size: 5cqw;
+  font-weight: var(--wr-weight-black);
+  box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--wr-teal) 70%, transparent);
+}
+
+/* The story: one 9:16 frame, centred, as big as the window allows. */
+.wr-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+}
+
+.wr-frame {
+  position: relative;
+  width: var(--wr-frame-width);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: var(--wr-radius-frame);
+  box-shadow: var(--wr-shadow-frame);
+  container-type: size;
+  user-select: none;
+}
+
+@media (max-width: 520px) {
+  .wr-frame {
+    border-radius: 0;
+  }
+}
+
+.wr-bars {
+  position: absolute;
+  top: 2.5cqw;
+  /* The chrome lines up with the slide's content edges. */
+  left: var(--wr-gutter);
+  right: var(--wr-gutter);
+  z-index: 6;
+  display: flex;
+  gap: 1cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-bars__bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--wr-bar-track, var(--wr-paper-dim));
+  overflow: hidden;
+}
+
+.wr-bars__fill {
+  display: block;
+  height: 100%;
+  background: var(--wr-bar, var(--wr-paper));
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+/* On light slides the bars are ink, so they stay visible. */
+.wr-frame:has(.wr-slide:not(.wr-slide--ink)) {
+  --wr-bar: var(--wr-ink);
+  --wr-bar-track: rgba(22, 19, 15, 0.2);
+}
+
+.wr-bars__fill[data-full] {
+  transform: none;
+}
+
+.wr-bars__fill--running {
+  animation: wr-fill var(--wr-slide-duration) linear forwards;
+}
+
+/* A soft light runs along the filling bar, so the clock reads as alive. */
+.wr-bars__fill--running {
+  position: relative;
+  overflow: hidden;
+}
+
+.wr-bars__fill--running::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  translate: -100% 0;
+  animation: wr-shimmer 2.6s ease-in-out 1s infinite;
+}
+
+@keyframes wr-shimmer {
+  to {
+    translate: 350% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-bars__fill--running::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+@keyframes wr-fill {
+  to {
+    transform: none;
+  }
+}
+
+.wr-tools {
+  position: absolute;
+  top: 6cqw;
+  right: var(--wr-gutter);
+  z-index: 7;
+  display: flex;
+  gap: var(--dh-space-2);
+}
+
+/* The track's name, left of the buttons and as tall as them, in the bars' colour. */
+.wr-playing {
+  position: absolute;
+  top: 6cqw;
+  left: var(--wr-gutter);
+  /* Clear of the three buttons on the right. */
+  right: calc(var(--wr-gutter) + 30cqw);
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 1.8cqw;
+  height: 8cqw;
+  margin: 0;
+  color: var(--wr-bar, var(--wr-paper));
+  font-size: var(--wr-text-brand);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.wr-playing__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+  animation: wr-playing-in 600ms var(--wr-ease-out) both;
+}
+
+@keyframes wr-playing-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.8cqw);
+    filter: blur(0.4cqw);
+  }
+}
+
+.wr-playing__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5cqw;
+  flex-shrink: 0;
+  height: 2.6cqw;
+}
+
+.wr-playing__bars > span {
+  width: 0.6cqw;
+  height: 100%;
+  border-radius: 0.3cqw;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: wr-eq 1.1s ease-in-out infinite alternate;
+}
+
+.wr-playing__bars > span:nth-child(2) {
+  animation-duration: 0.8s;
+  animation-delay: -0.4s;
+}
+
+.wr-playing__bars > span:nth-child(3) {
+  animation-duration: 1.3s;
+  animation-delay: -0.9s;
+}
+
+@keyframes wr-eq {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Muted, the bars lie flat; the name stays so you still know what it is. */
+.wr-playing[data-muted] .wr-playing__bars > span {
+  animation: none;
+  transform: scaleY(0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-playing__bars > span,
+  .wr-playing__name {
+    animation: none;
+  }
+  .wr-playing__bars > span {
+    transform: scaleY(0.6);
+  }
+}
+
+.wr-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+/* Above the tap zones so slide controls (Replay) take clicks; everything else lets them through. */
+.wr-stage__slide {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  animation: wr-fade 0.4s var(--wr-ease-out) both;
+}
+
+@keyframes wr-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Tap zones: back on the left third, on everywhere else. */
+.wr-tap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.wr-tap--prev {
+  left: 0;
+  width: 30%;
+}
+
+.wr-tap--next {
+  right: 0;
+  width: 70%;
+}
+
+.wr-tap:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Pause holds every animation in the story, the progress bar included. */
+.wr-story[data-paused] *,
+.wr-story[data-paused] *::before,
+.wr-story[data-paused] *::after {
+  animation-play-state: paused;
+}

@@ -1,0 +1,84 @@
+import { useState } from 'react';
+import { useElapsed } from '../hooks/useElapsed';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useWrapped } from '../hooks/useWrapped';
+import { Button } from '../ui';
+import { formatCount, plural } from './format';
+import { FramePage } from './FramePage';
+import { shownSlides } from './shownSlides';
+import { StateScreen } from './StateScreen';
+import { WrappedStory } from './WrappedStory';
+
+/** One pass of the loading crate's three flips (story.css). */
+const DIG_PASS_MS = 3200;
+
+/** The Wrapped page for this year: loading, not enough data and error, then Start, then the story. */
+export function WrappedApp() {
+  const year = new Date().getFullYear();
+  const { view, reload } = useWrapped(year);
+  const reducedMotion = useReducedMotion();
+  const [started, setStarted] = useState(false);
+  // Data that arrives early waits for the dig to finish its pass; later data shows at once.
+  const dug = useElapsed(reducedMotion ? 0 : DIG_PASS_MS);
+
+  if (view.state === 'loading' || !dug)
+    return <StateScreen year={year} busy title="Digging through your year…" />;
+  if (view.state === 'error')
+    return (
+      <StateScreen
+        year={year}
+        tone="error"
+        title="Wrapped couldn't load"
+        line={view.error}
+        action={
+          <Button variant="primary" onClick={reload}>
+            Try again
+          </Button>
+        }
+      />
+    );
+  if (view.state === 'not-enough-data')
+    return view.reason === 'not-synced' ? (
+      <StateScreen
+        year={year}
+        title="Crater hasn't read your collection yet"
+        line="Open your Bandcamp profile while signed in. Crater syncs your collection there, then your year is ready here."
+      />
+    ) : (
+      <StateScreen
+        year={year}
+        title={`Not enough in ${year} for a story yet`}
+        line={`${plural(view.buys, 'buy', 'buys')} so far. Wrapped needs ${formatCount(view.needed)} to tell a story.`}
+      />
+    );
+
+  const { summary } = view;
+  const slides = shownSlides(summary);
+  if (slides.length === 0)
+    return <StateScreen year={year} title={`Not enough in ${year} for a story yet`} />;
+
+  if (!started)
+    return (
+      <FramePage>
+        <div className="wr-start">
+          <p className="wr-kicker">Crater Wrapped</p>
+          <h1 className="wr-start__title">Your {summary.year} in records</h1>
+          <p className="wr-start__line">
+            {slides.length} slides about what you dug up this year. Arrow keys or taps move, Space
+            pauses.
+          </p>
+          {/* Step 2: this click also unlocks audio and asks for the cover-art permission (D44). */}
+          <Button
+            variant="primary"
+            className="wr-start__go"
+            onClick={() => setStarted(true)}
+            autoFocus
+          >
+            Start
+          </Button>
+        </div>
+      </FramePage>
+    );
+
+  return <WrappedStory summary={summary} slides={slides} reducedMotion={reducedMotion} />;
+}

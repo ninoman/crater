@@ -357,9 +357,9 @@ export function fanProfileRequest(username: string): BandcampRequest {
   return { url: fanPageUrl(username), init: { credentials: 'include' } };
 }
 
-/** A fan's avatar (`image_id`), 50×50 as on Bandcamp's supporter thumbnails. */
-export function fanImageUrl(imageId: number): string {
-  return `https://f4.bcbits.com/img/${String(imageId).padStart(10, '0')}_42.jpg`;
+/** A fan's avatar (`image_id`): 50×50 as on Bandcamp's supporter thumbnails, or 350×350 (`2`). */
+export function fanImageUrl(imageId: number, size: 42 | 2 = 42): string {
+  return `https://f4.bcbits.com/img/${String(imageId).padStart(10, '0')}_${size}.jpg`;
 }
 
 /** Cover image URL. Sizes in px: 7 → 150, 2 → 350, 5 → 700, 10 → 1200. */
@@ -379,6 +379,11 @@ const MOBILE_API = `${API}/mobile/24`;
 function publicPostJson(url: string, body: object): BandcampRequest {
   const request = postJson(url, body);
   return { url, init: { ...request.init, credentials: 'omit' } };
+}
+
+/** A band or label account's profile picture, 350×350. */
+export function bandImageUrl(imageId: number): string {
+  return `https://f4.bcbits.com/img/${String(imageId).padStart(10, '0')}_2.jpg`;
 }
 
 /** Everything a band account sells, with release dates: its own releases and, for a label, its artists'. */

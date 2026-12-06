@@ -37,7 +37,7 @@ describe('follows', () => {
     followedAt,
   });
 
-  it('ranks cities and countries and plays the top city’s newest release', () => {
+  it('ranks this year’s cities and countries and plays the top city’s newest release', () => {
     const newest = {
       release: { itemKey: 'a5' as const, title: 'New', artist: 'Band 1', url: '', artId: null },
       matchKey: 'a5' as const,
@@ -49,6 +49,8 @@ describe('follows', () => {
         context({
           follows: [
             band(1, 'Leeds, UK'),
+            band(6, 'Leeds, UK'),
+            // Followed last year: not a new follow, so not counted in the places either.
             band(2, 'Leeds, UK', on(1, 1, YEAR - 1)),
             band(3, 'Berlin, Germany'),
             band(4, 'Nowhere Special'),
@@ -58,7 +60,7 @@ describe('follows', () => {
         }),
       ),
     );
-    expect(slide.newFollows).toBe(4);
+    expect(slide.newFollows).toBe(5);
     expect(slide.topCities).toEqual([
       { name: 'Leeds', follows: 2 },
       { name: 'Berlin', follows: 1 },

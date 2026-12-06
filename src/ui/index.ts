@@ -20,10 +20,12 @@ export {
   CloseIcon,
   DiscIcon,
   MoreIcon,
+  MutedIcon,
   PersonIcon,
   PauseIcon,
   PlayIcon,
   ReorderIcon,
+  SoundIcon,
   StopIcon,
 } from './icons';
 export { CartButton, type CartButtonProps, type CartLine } from './CartButton';
@@ -89,5 +91,6 @@ export { Toast, type ToastProps } from './Toast';
 export { Toggle, type ToggleProps } from './Toggle';
 export { WorkingState, type WorkingStateProps } from './WorkingState';
 export { Toolbar, ToolbarGroup } from './Toolbar';
+export { WrappedCard, type WrappedCardProps } from './WrappedCard';
 export { Tooltip, type TooltipProps } from './Tooltip';
 export { TruncatedText, type TruncatedTextProps } from './TruncatedText';

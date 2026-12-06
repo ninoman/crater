@@ -46,6 +46,8 @@ import type {
 import type { CrateMatesLatestResult } from './crateMatesLatest';
 import type { FollowsDigestResult, FollowsDigestVisit } from './followsDigest';
 import type { StackMode, StackPicksResult, StackSummary } from './stacks';
+import type { WrappedRelease } from './wrapped';
+import type { WrappedAudio } from './wrappedAudio';
 import type { WrappedResult } from './wrappedResult';
 
 type NoPayload = Record<string, never>;
@@ -104,6 +106,19 @@ export interface MessageMap {
   };
   /** Your Crater Wrapped for a calendar year (decisions §44), for the Wrapped page. */
   getWrapped: { request: { year: number }; response: WrappedResult };
+  /**
+   * A stream for one Wrapped slide: the first of its `releases` with a track not in `avoid` (the
+   * story's earlier picks). Read fresh because stream URLs expire.
+   */
+  getWrappedAudio: {
+    request: { releases: WrappedRelease[]; avoid: string[] };
+    response: WrappedAudio;
+  };
+  /** Profile pictures of band or label accounts, for Wrapped's labels; null where there's none. */
+  getBandImages: {
+    request: { bandIds: number[] };
+    response: { bandId: number; url: string | null }[];
+  };
   /** What your top crate mates bought lately that you don't own, for Crate mates' latest on your profile. */
   getCrateMatesLatest: {
     request: { hideHeard: boolean };
@@ -271,6 +286,8 @@ export interface MessageMap {
   openTagStack: { request: { tagId: number }; response: StackSummary | null };
   /** "Read these": reads the stack's unread releases within the caps. Null when it's gone. */
   readStack: { request: { stackId: number }; response: StackReadStatus | null };
+  /** Opens the Wrapped page in a new tab and ends its promotion (decisions §44). */
+  openWrapped: { request: NoPayload; response: null };
 }
 
 export type MessageType = keyof MessageMap;

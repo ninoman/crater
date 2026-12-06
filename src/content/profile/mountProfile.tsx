@@ -9,16 +9,29 @@ import { tagBarStyles } from '../shared/tagStyles';
 import { mountItemList } from '../itemList/mountItemList';
 import { COLLECTION, WISHLIST } from '../itemList/lists';
 import profileCss from './Profile.css?inline';
+import { loadWrappedEntry } from '../../shared/wrappedStore';
+import { sendMessage } from '../../shared/messages';
 import { PROFILE_TABS, ProfileApp } from './ProfileApp';
 import { injectProfileTabs } from './profileTabs';
+import { injectWrappedTab } from './wrappedTab';
 
 /**
  * Adds our tabs to your own fan page, with their content under Bandcamp's tab bar. Bandcamp's
  * following, wishlist and collection tabs are taken over only while tags are on: without them,
  * ours add too little over Bandcamp's own (decisions §31).
  */
-export function mountProfile(doc: Document, tagging: boolean): void {
+export async function mountProfile(doc: Document, tagging: boolean): Promise<void> {
+  const wrapped = await loadWrappedEntry().then(
+    (entry) => entry !== null,
+    () => false,
+  );
   const tabs = injectProfileTabs(doc, PROFILE_TABS);
+  if (wrapped)
+    injectWrappedTab(doc, () =>
+      sendMessage('openWrapped', {}).catch((error: unknown) =>
+        console.warn('crater: could not open Wrapped', error),
+      ),
+    );
   if (tabs) {
     mountShadow(
       tabs.contentSlot,

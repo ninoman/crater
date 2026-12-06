@@ -72,6 +72,28 @@ it('reads crate mates, early buys, previews and follows through', async () => {
   ]);
 });
 
+it('carries the covers each slide shows', async () => {
+  const { slides } = await summary();
+  const keys = (covers: { itemKey: string }[]) => covers.map((cover) => cover.itemKey);
+  for (const shown of slides) if (!shown.hidden) expect(shown.covers.length).toBeLessThanOrEqual(5);
+
+  const mate = slide(slides, 'crate-mate');
+  expect(mate.fan).toMatchObject({ name: 'Fan 2', username: 'fan2' });
+  expect(mate.covers).toHaveLength(5);
+  // Label Six got the most; your newest buys from it first.
+  expect(keys(slide(slides, 'backed').mostBacked.covers)).toEqual(['a8', 'a7', 'a6']);
+  expect(keys(slide(slides, 'top-artists').artists[0]?.covers ?? [])).toEqual(['a4', 'a3', 'a2']);
+  const crowd = slide(slides, 'crowd');
+  expect(crowd.faces.map((fan) => fan.username)).toEqual(['fan2']);
+  expect(keys(crowd.covers)).toEqual(expect.arrayContaining(['a1']));
+});
+
+it('names a fan by username when they set no display name', async () => {
+  await db.fans.update(2, { name: ' ' });
+  const { slides } = await summary();
+  expect(slide(slides, 'crate-mate').fan.name).toBe('fan2');
+});
+
 describe('not enough data', () => {
   it('says so before the first sync', async () => {
     await db.me.update('self', { syncedAt: null });

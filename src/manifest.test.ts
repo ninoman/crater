@@ -11,4 +11,14 @@ describe('manifestFor', () => {
   it('never gives the Firefox build a key', () => {
     expect(manifestFor('firefox', true)).not.toHaveProperty('key');
   });
+
+  it('asks for Wrapped cover art only as an optional host permission', () => {
+    for (const browser of ['chrome', 'firefox'] as const) {
+      const manifest = manifestFor(browser);
+      expect(manifest).toMatchObject({ optional_host_permissions: ['https://f4.bcbits.com/*'] });
+      expect(manifest).not.toMatchObject({
+        host_permissions: expect.arrayContaining(['https://f4.bcbits.com/*']),
+      });
+    }
+  });
 });

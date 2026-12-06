@@ -9,7 +9,7 @@ import type { BandReleaseRecord, CraterDb } from '../schema';
  */
 export async function saveDiscography(
   db: CraterDb,
-  { bandId, releases }: Discography,
+  { bandId, releases }: Omit<Discography, 'imageId'>,
   now: number,
 ): Promise<BandReleaseRecord[]> {
   return db.transaction('rw', db.bandReleases, db.bandReads, async () => {

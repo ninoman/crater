@@ -14,6 +14,10 @@ Pure scorers in `scoring/`: Also bought (D06), Crate mates All time and Lately (
 
 Injected React UI in shadow roots: release sidebar with Also bought and Stack tabs, profile tabs (Crate mates, For you), Bandcamp's following, wishlist and collection tabs taken over with tags, ordering, hide and sub-tabs (D08, D14, D24, D29, D33–35), page badges (D15), list player with heard marks (a track counts after a set number of seconds, default 30, D22, D40), wishlist and cart (D22, D28; album-only tracks open their album instead, D42; the wishlist's player has both, D41), and the popup with progress, settings, backup and CSV export. Shared components in `src/ui/`.
 
+## Crater Wrapped
+
+A yearly story on Crater's own extension page, behind `?wrapped=1` until it ships (D44). The worker builds a `WrappedSummary` (`src/shared/wrapped.ts`) from pure scorers in `scoring/wrapped/`; the page (`src/wrapped/`) plays Start, 13 slides, a cover mosaic and an end-card poster in a 9:16 frame. Slides are built from Wrapped's own pieces in `src/wrapped/ui/` (sleeves, crate, stickers, cover backgrounds) on CSS-only motion, with a still final frame for reduced motion and export. Each slide plays one of its releases' tracks from about 38 % in, with fades and a mute button (`useWrappedAudio`). Ways in: a blue "wrapped" pill on your profile's tab row and a popup card, both opening the page in a new tab, plus a release-page callout; all only in season (December to 31 January, `shared/wrappedStore.ts`). Settled 2026-12-07. Open: asking for the cover-art permission at Start, saving each slide, a live check of the release callout.
+
 ## Release & outreach
 
 release-please opens the release PR; CI (`.github/workflows/release.yml`) attaches the zip to the GitHub release. Store and AMO uploads are manual ([releasing.md](releasing.md)). `site/` is the GitHub Pages site (`pages.yml`); `docs/store-listing.md` and `docs/privacy.md` back the listings; `docs/social/` has the Instagram carousel style guide. Open: `web-ext sign` in CI, dogfooding with friends.

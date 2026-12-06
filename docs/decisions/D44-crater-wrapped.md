@@ -1,6 +1,6 @@
 # D44. Crater Wrapped
 
-Decided 2026-12-06, in part. The coordinator asked the maintainer in select boxes, after the placement research (`docs/research/wrapped-placement.md`). Not built yet. Roadmap: *Crater Wrapped*.
+Decided 2026-12-06, in part. The coordinator asked the maintainer in select boxes, after the placement research (`docs/research/wrapped-placement.md`). Built behind `?wrapped=1`; the look settled 2026-12-07. Roadmap: *Crater Wrapped*.
 
 ## Where the story plays
 
@@ -91,8 +91,62 @@ The maintainer answered the open questions, 2026-12-06:
 
 - **Which buys:** asked which purchases should get sub-genres (release-page tags), the maintainer chose **"This year's buys"** (relayed by the coordinator, 2026-12-06).
 - **How:** after each own sync, `scanner/tagReads.ts` queues a `release` job at `TAG_READS` (3.1) for each of this year's buys whose page was never read (no tags, no `tagsRead` mark, no supporter list). The job reads the page alone (one request, the existing parser) and stops; it never pages supporters. It sits in the D05 queue under the daily budget: after anything opened (1–2.75) and the seed lists (3), before seed fans (3.25) and follow reads (3.5). With seeding on, the seed job reads the same page first and the tag read is never queued apart from it. A heavy year costs at most one request per buy, once (≈300), then one per new purchase.
-- **Your sound:** Bandcamp's genre leads; the top sub-genres sit under it, cleaned through the allow-list in `scoring/wrapped/genreTags.ts`, which drops location and mood tags.
+- **Your sound:** the top sub-genres lead, cleaned through the allow-list in `scoring/wrapped/genreTags.ts`, which drops location and mood tags; Bandcamp's broad genre is the line under them, with a coverage line. With no sub-genre known, the genres lead.
+
+## Slides and scoring after the look rounds (2026-12-06)
+
+The maintainer's feedback on real-data captures, relayed by the coordinator in rounds 4–7 (2026-12-06), settled on 2026-12-07 ("all good, let's continue"):
+
+- **Slides removed,** so the story plays 13 slides, then the collage and the end card. The data is still computed (`shownSlides.ts` leaves them out):
+  - the intro: "it feels weird and empty. If there's no strong idea for it, remove it";
+  - previewed in Crater: "Remove the 'releases previewed in Crater' slide, since Crater is too new". Its low numbers weren't a bug: it counts only plays in Crater's own player long enough to count as heard;
+  - the oldest wishlist item: "Remove the oldest-wishlist-item slide unless it has something meaningful to show". It had nothing beyond a count.
+- **Early supporter, softened:** it "shows only 5 ... feels too low ... Soften it so the number means something". A buy counts when you were among the first 10 buyers Crater knows of, or within the first 10% of a bigger crowd, and at least one buyer came after you. Crater no longer needs to have read nearly all of Bandcamp's owners. The owner count shown is the larger of Bandcamp's and Crater's (`scoring/wrapped/earlySupporter.ts`). The maintainer confirmed the share on 2026-12-07, asked 10 % or a quarter: "Keep 10%" (`EARLY_SHARE = 0.1`).
+- **Follows count only this year:** "It says '146 new follows', but the table shows Germany 125, UK 77, France 55, which add up to more than 146". Cities and countries now count only this year's new artist and label follows with a location, so they add up to at most the headline.
+- **Months by sub-genre:** "Months slide: show sub-genres instead of genres". Each month's and season's sound is its top sub-genre, else its top genre (`topSound` in `scoring/wrapped/yourSound.ts`).
+- **The collage:** the maintainer picked "Mosaic from the middle" from four options (2026-12-06). Covers bloom in from the grid's centre while the board tilts flat.
+
+## Where the music starts
+
+The maintainer's words, 2026-12-06: "make sure that the track is not playing from the beginning... it should play from around the middle or something... If you have better ideas, please go ahead."
+
+- **Start point:** each slide's track starts at about 38 % of its length, past most intros, and early enough that the excerpt runs to the end of the slide (`scoring/wrapped/audio.ts`). Tracks too short for that start at 0.
+- **Fades:** a fade-in of about 0.8 s, and a crossfade between slides.
+- **No analysis:** whole tracks are never downloaded to find a loud part.
+
+## How long a slide stays
+
+The maintainer's words, 2026-12-07, after the playthrough with sound: "make that auto sliding a bit longer, so people will can hear their tracks at least several seconds... I think 15 seconds is good."
+
+- **15 s per slide:** every slide moves on by itself after 15 s, short ones included.
+- **A shared track plays on:** when consecutive slides keep the same track, it keeps playing without a restart; the maintainer liked that.
+
+## Music, motion and the end card (rounds 8–12, 2026-12-07)
+
+The maintainer's feedback, relayed by the coordinator in look rounds 8–12:
+
+- **End of a slide:** its track fades out over the last 1.8 s when the next slide brings another track; a shared track plays on. Next or back mid-slide crossfades quickly, and a pause holds a fade where it is. The end card's track fades out over 4 s, 20 s in (`useWrappedAudio`).
+- **Now playing:** "Title — Artist" in the header while a track sounds, next to a mute button.
+- **Money:** "You put €N back into the music", then "N artists · N labels", as support going to them rather than spending.
+- **Slower and alive:** entrances run 1.35× slower (`--wr-tempo`), and placed pieces keep a slow idle sway, bob or spin.
+- **Labels:** each label shows its own profile picture: the one stored with your follow, else the account's `bio_image_id` from band_details (at most five requests, kept in memory), else a release cover.
+- **End card:** fades in over about 2 s; Replay shows only after the last fact has landed.
+- **Loading:** the first open plays the crate's three flips to the end (3.2 s) before Start; later data shows Start at once; reduced motion doesn't wait.
+
+## The profile's way in (rounds 14–15, 2026-12-07)
+
+The maintainer on the first glossy tab and in-page card: "duude this is awful 😃".
+
+- **A pill, not a tab:** "wrapped" sits at the end of Bandcamp's tab row in Bandcamp's link blue with white text and an open-in-new-tab icon. It's a button ("Open Crater Wrapped in a new tab") that opens the story in a new browser tab; Bandcamp's selected tab stays.
+- **Native text, steady size:** the label takes Bandcamp's tab-title font, size, weight and spacing. Hover only darkens the blue; Bandcamp's hover underline and border are cancelled so nothing moves.
+
+## Settled
+
+The maintainer, 2026-12-07: "application itself should be open PR with all the changes." The look and behaviour above are settled for the first PR.
 
 ## Still open
 
-- **Visual direction and tier,** apart from the animation library above.
+- **Cover-art permission:** `useArtPermission` exists, but Start doesn't ask for `f4.bcbits.com` yet.
+- **Release-page callout:** built, not yet checked on a live release page.
+- **Label pictures:** the cache of looked-up pictures is in memory, so a restarted worker asks again.
+- **Saving each slide** as an image.

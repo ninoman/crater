@@ -10,6 +10,7 @@ import { useStacks } from '../../hooks/useStacks';
 import { useSidebarNudgeTimes } from '../../hooks/useSidebarNudgeTimes';
 import { useStoredFlag } from '../../hooks/useStoredFlag';
 import { useTimePassed } from '../../hooks/useTimePassed';
+import { useWrappedCallout } from '../../hooks/useWrappedCallout';
 import { useWorkerStatus, type WorkerStatus } from '../../hooks/useWorkerStatus';
 import { Button, EmptyState, Panel, StatusDot, Tabs } from '../../ui';
 import { useTagging } from '../shared/tagging';
@@ -23,6 +24,7 @@ import { ReleasePageTags } from './ReleasePageTags';
 import { ReorderButton } from './ReorderButton';
 import { ScanHeader } from './ScanHeader';
 import { useCurrentRelease } from './useCurrentRelease';
+import { WrappedCallout } from './WrappedCallout';
 
 /** The sidebar checks the queue's health less often than the popup does. */
 const SCANNER_POLL_MS = 5000;
@@ -192,6 +194,8 @@ function SidebarShell({
   // Fixed per page, so the times recorded here (later than this) keep the nudge hidden.
   const [now] = useState(Date.now);
   const worker = useWorkerStatus();
+  // Here, not in the callout, so collapsing or opening the sidebar doesn't count another show.
+  const wrapped = useWrappedCallout();
 
   if (!open) {
     const ready = stackReady?.ready ?? null;
@@ -220,6 +224,7 @@ function SidebarShell({
         {nudge && (
           <ComebackNudge picks={picks.count} onOpen={() => setOpen(true)} onDismiss={markNudged} />
         )}
+        <WrappedCallout callout={wrapped} docked={false} />
       </div>
     );
   }
@@ -247,6 +252,7 @@ function SidebarShell({
       footer={<WorkerFooter status={worker} />}
       onBodyScroll={onBodyScroll}
     >
+      <WrappedCallout callout={wrapped} docked />
       {children}
     </Panel>
   );

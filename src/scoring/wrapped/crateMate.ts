@@ -7,6 +7,9 @@ import { byRarity, type WrappedContext } from './context';
 import { yearOf } from './dates';
 import { hidden, type Scored, type WrappedCrateMate, type WrappedItem } from './types';
 
+/** Crate mates' faces on the crowd slide. */
+const FACES = 8;
+
 /** Fewer shared buys than this says nothing about the year. */
 const MIN_SHARED = 2;
 
@@ -58,6 +61,10 @@ export function crowd({ input, buys }: WrappedContext): Scored<CrowdSlide> {
     fans: input.crowd.fans,
     collections: input.crowd.collections,
     crateMates: input.crateMates.length,
+    faces: [...input.crateMates]
+      .sort((a, b) => (b.lately ?? -1) - (a.lately ?? -1))
+      .slice(0, FACES)
+      .map((mate) => mate.fan),
     candidates: common,
   };
 }

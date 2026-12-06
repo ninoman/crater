@@ -1,6 +1,7 @@
 import { useSyncStatus } from '../hooks/useSyncStatus';
 import { useTaggingOn } from '../hooks/useTaggingOn';
 import { useWorkerStatus } from '../hooks/useWorkerStatus';
+import { useWrappedEntry } from '../hooks/useWrappedEntry';
 import { EmptyState, StatusDot, Tabs } from '../ui';
 import { ClearData } from './ClearData';
 import { CsvExport } from './CsvExport';
@@ -12,6 +13,7 @@ import { TagBackup } from './TagBackup';
 import { ScannerSummary } from './ScannerSummary';
 import { SettingsPanel } from './SettingsPanel';
 import { SyncSummary } from './SyncSummary';
+import { WrappedPromoCard, WrappedReplayRow } from './WrappedEntry';
 
 function SyncBody() {
   const { view, resync } = useSyncStatus();
@@ -41,10 +43,13 @@ function SyncBody() {
 }
 
 function StatusTab({ connected }: { connected: boolean }) {
+  const wrapped = useWrappedEntry();
   return (
     <>
+      {wrapped.state === 'on' && <WrappedPromoCard entry={wrapped} />}
       <SyncBody />
       {connected && <ScannerSummary />}
+      {wrapped.state === 'on' && <WrappedReplayRow entry={wrapped} />}
     </>
   );
 }

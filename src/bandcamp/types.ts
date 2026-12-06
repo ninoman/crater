@@ -241,6 +241,8 @@ export interface DiscographyRelease {
 export interface Discography {
   bandId: number;
   name: string;
+  /** The account's profile picture (an image id, not art); null when it has none. */
+  imageId: number | null;
   releases: DiscographyRelease[];
 }
 

@@ -70,6 +70,15 @@ export function countFollowing(db: CraterDb): Promise<number> {
   return db.following.count();
 }
 
+/** The profile pictures of the given band accounts you follow, by band id. */
+export async function followedBandImages(
+  db: CraterDb,
+  bandIds: readonly number[],
+): Promise<Map<number, number>> {
+  const rows = await db.following.bulkGet(bandIds.map((id): FollowingKey => ['band', id]));
+  return new Map(rows.flatMap((row) => (row?.imageId ? [[row.id, row.imageId]] : [])));
+}
+
 export function getFollowing(
   db: CraterDb,
   key: FollowingKey,
