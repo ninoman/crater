@@ -146,7 +146,7 @@ The maintainer, 2026-12-07: "application itself should be open PR with all the c
 
 ## Still open
 
-- **Cover-art permission:** `useArtPermission` exists, but Start doesn't ask for `f4.bcbits.com` yet.
+The cover-art permission on Start and saving each slide as an image moved to D45 (2026-12-07).
+
 - **Release-page callout:** built, not yet checked on a live release page.
 - **Label pictures:** the cache of looked-up pictures is in memory, so a restarted worker asks again.
-- **Saving each slide** as an image.

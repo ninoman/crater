@@ -18,6 +18,7 @@ export {
   ChevronIcon,
   ExternalIcon,
   CloseIcon,
+  DownloadIcon,
   DiscIcon,
   MoreIcon,
   MutedIcon,

@@ -65,6 +65,13 @@ export const ExternalIcon = () => (
   </Icon>
 );
 
+/** An arrow into a tray: saves a file. */
+export const DownloadIcon = () => (
+  <Icon>
+    <path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M2.5 11v2.5h11V11" />
+  </Icon>
+);
+
 /** An ×: closes a panel, or hides a row. */
 export const CloseIcon = () => (
   <Icon>

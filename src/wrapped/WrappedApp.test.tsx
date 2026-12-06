@@ -8,6 +8,9 @@ import { WrappedApp } from './WrappedApp';
 
 const motion = vi.hoisted(() => ({ reduced: false }));
 vi.mock('../hooks/useReducedMotion', () => ({ useReducedMotion: () => motion.reduced }));
+vi.mock('../hooks/useArtPermission', () => ({
+  useArtPermission: () => ({ granted: null, askOnce: async () => false }),
+}));
 vi.mock('../hooks/useWrapped', () => ({
   useWrapped: () => ({ view: { state: 'ready', summary: sampleSummary }, reload: () => {} }),
 }));
