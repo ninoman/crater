@@ -64,7 +64,7 @@ export function useForYou(
     (error: unknown) => setView({ state: 'unreachable', error: String(error) }),
     [],
   );
-  const actions = useRowActions(setView, load, fail);
+  const actions = useRowActions('for-you', setView, load, fail);
 
   return { view, reload, refresh, ...actions };
 }

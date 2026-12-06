@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureJson, fixtureText } from '../../tests/fixtures';
 import { type FetchJson, type FetchText, parseReleasePage } from '../bandcamp';
-import { CraterDb, upsertCollectionItems } from '../db';
+import { CraterDb, listActionsSince, upsertCollectionItems } from '../db';
 import { cartHandlers } from './cartHandlers';
 import { cartKeys } from './cartStore';
 
@@ -58,10 +58,18 @@ describe('cart handlers', () => {
       vi.fn<FetchText>(async () => ALBUM),
     );
 
-    expect(await h.setInCart({ url: URL, itemKey: album.itemKey, inCart: true }, sender)).toEqual({
+    expect(
+      await h.setInCart(
+        { url: URL, itemKey: album.itemKey, inCart: true, source: 'for-you' },
+        sender,
+      ),
+    ).toEqual({
       status: 'done',
     });
     expect([...(await cartKeys())]).toEqual([album.itemKey]);
+    expect(await listActionsSince(db, 0)).toMatchObject([
+      { itemKey: album.itemKey, source: 'for-you', action: 'cart' },
+    ]);
   });
 
   it("opens the album behind the page for a track it doesn't sell alone", async () => {
@@ -75,7 +83,10 @@ describe('cart handlers', () => {
     const fromTab = { tab: { id: 5, index: 2 } } as chrome.runtime.MessageSender;
 
     expect(
-      await h.setInCart({ url: trackUrl, itemKey: 't3968645973', inCart: true }, fromTab),
+      await h.setInCart(
+        { url: trackUrl, itemKey: 't3968645973', inCart: true, source: 'for-you' },
+        fromTab,
+      ),
     ).toEqual({ status: 'albumOnly' });
     expect(createTab).toHaveBeenCalledWith({
       url: 'https://spacelab.bandcamp.com/album/dusk-illusions',
@@ -116,9 +127,12 @@ describe('cart handlers', () => {
       fetchText,
     );
 
-    expect(await h.setInCart({ url: custom, itemKey: 'a450307620', inCart: true }, sender)).toEqual(
-      { status: 'done' },
-    );
+    expect(
+      await h.setInCart(
+        { url: custom, itemKey: 'a450307620', inCart: true, source: 'for-you' },
+        sender,
+      ),
+    ).toEqual({ status: 'done' });
     expect(fetchText).not.toHaveBeenCalled();
     expect([...(await cartKeys())]).toEqual(['a450307620']);
   });
@@ -128,7 +142,9 @@ describe('cart handlers', () => {
     const h = cartHandlers(db, fetchJson, vi.fn<FetchText>());
     const custom = 'https://craigieknowes.com/album/sidewinder-ep';
 
-    expect(await h.setInCart({ url: custom, itemKey: 'a1', inCart: true }, sender)).toEqual({
+    expect(
+      await h.setInCart({ url: custom, itemKey: 'a1', inCart: true, source: 'for-you' }, sender),
+    ).toEqual({
       status: 'free',
       url: custom,
     });

@@ -16,6 +16,8 @@ import {
   putCollectionOrder,
   putOwnerList,
   ownedItemKeys,
+  keepWishlistMarks,
+  wishlistedSince,
   pruneItemData,
   putOwnership,
   removeOwnershipExcept,
@@ -25,6 +27,7 @@ import {
 } from '../db';
 import type { SyncMode, SyncStep } from '../shared/sync';
 import { syncFollowing } from './syncFollowing';
+import { syncPurchases } from './syncPurchases';
 
 export interface SyncDeps {
   db: CraterDb;
@@ -62,6 +65,11 @@ export async function syncMe(deps: SyncDeps, me: MeRecord, mode: SyncMode): Prom
       console.error(`crater: ${list} sync failed`, error),
     );
   }
+  // After the collection, so a new purchase finds its release's owner count. Its own failure
+  // leaves the purchases as they were.
+  await syncPurchases(deps, me, mode).catch((error: unknown) =>
+    console.error('crater: purchases sync failed', error),
+  );
   // After both lists: a wishlisted item bought since is in the collection now and keeps its tags.
   if (mode === 'full') await pruneItemData(deps.db, me.fanId);
   await markSynced(deps.db, deps.now());
@@ -137,6 +145,10 @@ async function syncList(
         return { fetched, order };
       }
       await upsertCollectionItems(db, page.items);
+      // Before the rows turn from wishlist to collection: how long it was wished for (§44).
+      if (list === 'collection') {
+        await keepWishlistMarks(db, fanId, await wishlistedSince(db, fanId, keys));
+      }
       await putOwnership(db, fanId, page.items, list);
       for (const key of keys) seen.add(key);
       fetched += page.items.length;

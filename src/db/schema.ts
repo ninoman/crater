@@ -1,8 +1,9 @@
 // IndexedDB schema, owned by the service worker. Settings live in chrome.storage, not here.
 
 import Dexie, { type EntityTable, type Table } from 'dexie';
-import { type CollectionOrderEntry, isCompilation, type ItemKey } from '../bandcamp';
+import { type CollectionOrderEntry, isCompilation, type ItemKey, type Purchase } from '../bandcamp';
 import type { HeardSource, HeardTracks } from '../shared/heard';
+import type { ListActionSource } from '../shared/listActionSource';
 import { buildMatchIndex, fanMatchLists } from './matchIndex';
 import { readItem, readOwnership, storeItem } from './storage';
 
@@ -405,6 +406,46 @@ export interface FollowMuteRecord {
   mutedAt: number;
 }
 
+/** A line of your own Purchases page (decisions §44), for Wrapped's money slide. */
+export interface PurchaseRecord extends Purchase {
+  fanId: number;
+  /**
+   * The release's owner count when a sync first saw the purchase, for "bought it at N owners"
+   * (Wrapped 2027). Null when unknown, or when first seen over a week after paying.
+   */
+  ownersAtPurchase: number | null;
+}
+
+/** Since when a release was on your wishlist, kept once it moves into your collection (§44). */
+export interface WishlistMarkRecord {
+  fanId: number;
+  itemKey: ItemKey;
+  since: number;
+}
+
+/** What the scanner did in a calendar year (local time), for Wrapped 2027 (decisions §44). */
+export interface ScanYearRecord {
+  year: number;
+  /** Requests the scanner sent. */
+  requests: number;
+  /** Fans first seen on a supporter list. */
+  fansDiscovered: number;
+  /** Fan collections read to the end (`done`, `partial` or `private`). */
+  fansScanned: number;
+  /** Release supporter lists read to the end. */
+  releasesScanned: number;
+}
+
+/** A wishlist or cart change made from a Crater list, for Wrapped 2027 (decisions §44). */
+export interface ListActionRecord {
+  /** Auto-incremented, so optional only when adding. */
+  id: number;
+  itemKey: ItemKey;
+  source: ListActionSource;
+  action: 'wishlist' | 'unwishlist' | 'cart' | 'uncart';
+  at: number;
+}
+
 /** Blanks the v7 fields on a crate mate stored before them, until the next recompute fills them. */
 export function blankLately(crateMate: CrateMateRecord): void {
   crateMate.lately ??= null;
@@ -472,6 +513,10 @@ export const TABLES_ADDED: Readonly<Record<string, number>> = {
   collectionOrder: 22,
   stacks: 23,
   heardTracks: 24,
+  purchases: 25,
+  wishlistMarks: 25,
+  scanYears: 25,
+  listActions: 25,
 };
 
 /**
@@ -519,6 +564,10 @@ export class CraterDb extends Dexie {
   followMutes!: EntityTable<FollowMuteRecord, 'bandId'>;
   collectionOrder!: EntityTable<CollectionOrderRecord, 'fanId'>;
   stacks!: Table<StackRecord, number>; // not EntityTable: Dexie's InsertType breaks on unions
+  purchases!: EntityTable<PurchaseRecord, 'saleItemId'>;
+  wishlistMarks!: Table<WishlistMarkRecord, [number, ItemKey]>;
+  scanYears!: EntityTable<ScanYearRecord, 'year'>;
+  listActions!: EntityTable<ListActionRecord, 'id'>;
 
   // Stays 'dighead', the working name: renaming the IndexedDB would orphan every existing local database.
   constructor(name = 'dighead') {
@@ -670,6 +719,14 @@ export class CraterDb extends Dexie {
     this.version(23).stores({ stacks: '++id, &tagId, updatedAt' });
     // v24: tracks heard of releases not yet heard in full (decisions §22). A new table.
     this.version(24).stores({ heardTracks: 'matchKey' });
+    // v25: records for Crater Wrapped (decisions §44): your purchases, wishlist-since marks,
+    // yearly scan counters and where list actions came from. New tables, so nothing to migrate.
+    this.version(25).stores({
+      purchases: 'saleItemId, fanId',
+      wishlistMarks: '[fanId+itemKey]',
+      scanYears: 'year',
+      listActions: '++id, at',
+    });
   }
 }
 

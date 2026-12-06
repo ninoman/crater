@@ -356,7 +356,8 @@ describe('refused files', () => {
     await expect(
       importDatabase(
         db,
-        new Blob([text.slice(0, Math.floor(text.length * 0.8))]),
+        // Halfway lands inside the rows; the empty tables at the end make up the last fifth.
+        new Blob([text.slice(0, Math.floor(text.length * 0.5))]),
         memorySnapshot().store,
         noPhase,
       ),

@@ -9,7 +9,7 @@ import {
   setInCart,
   setInCartFromApi,
 } from '../bandcamp';
-import { type CraterDb, getMe } from '../db';
+import { type CraterDb, getMe, recordListAction } from '../db';
 import type { MessageHandlers } from '../shared/messages';
 import { cartKeys, loadCart, saveCart } from './cartStore';
 import { sellerOf } from './sellerOf';
@@ -21,7 +21,7 @@ export function cartHandlers(
   fetchText: FetchText,
 ): Pick<MessageHandlers, 'setInCart' | 'cartSeen' | 'cartKeys'> {
   return {
-    setInCart: async ({ url, itemKey, inCart }, sender) => {
+    setInCart: async ({ url, itemKey, inCart, source }, sender) => {
       const fetchers = { fetchText, fetchJson };
       const me = await getMe(db);
       const wanted = {
@@ -57,6 +57,12 @@ export function cartHandlers(
       }
       if (change.status === 'free') return change;
       await saveCart(change.cart);
+      await recordListAction(db, {
+        itemKey,
+        source,
+        action: inCart ? 'cart' : 'uncart',
+        at: Date.now(),
+      });
       return { status: 'done' };
     },
     cartKeys: async () => [...(await cartKeys())],

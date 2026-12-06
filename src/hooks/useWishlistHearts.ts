@@ -4,6 +4,7 @@
 
 import { useCallback, useState } from 'react';
 import type { ItemKey, ReleaseInfo } from '../bandcamp';
+import type { ListActionSource } from '../shared/listActionSource';
 import { sendMessage } from '../shared/messages';
 import { asksForTags, loadSettings } from '../shared/settings';
 import type { WishlistHeart } from '../ui';
@@ -43,7 +44,7 @@ const OFF: WishlistHeart = { on: false, status: 'idle' };
  * add takes it out again, leaving any tags for a re-add (decisions §14). A removal is saved only
  * once Bandcamp confirms it.
  */
-async function save(target: HeartTarget, wishlisted: boolean) {
+async function save(target: HeartTarget, wishlisted: boolean, source: ListActionSource) {
   if (wishlisted && (await sendMessage('markWishlisted', { release: target.release }))) {
     notifyFollowingChanged();
   }
@@ -52,6 +53,7 @@ async function save(target: HeartTarget, wishlisted: boolean) {
       url: target.url,
       release: target.release,
       wishlisted,
+      source,
     });
     if (status === 'done') return status;
     await undoAdd(target, wishlisted);
@@ -72,9 +74,12 @@ const ON: WishlistHeart = { on: true, status: 'idle' };
 
 /**
  * Hearts start off: lists leave out what's already in your wishlist. `wishlisted`: keys that
- * start filled, for the wishlist list itself.
+ * start filled, for the wishlist list itself. `source`: the list the hearts are on.
  */
-export function useWishlistHearts(wishlisted?: ReadonlySet<ItemKey>): WishlistHearts {
+export function useWishlistHearts(
+  source: ListActionSource,
+  wishlisted?: ReadonlySet<ItemKey>,
+): WishlistHearts {
   const [hearts, setHearts] = useState<ReadonlyMap<ItemKey, WishlistHeart>>(new Map());
   const [prompt, setPrompt] = useState<WishlistPrompt | null>(null);
 
@@ -106,7 +111,7 @@ export function useWishlistHearts(wishlisted?: ReadonlySet<ItemKey>): WishlistHe
         });
       }
 
-      save(target, wishlisted).then(
+      save(target, wishlisted, source).then(
         (result) => {
           if (result === 'done') {
             setHeart(key, { on: wishlisted, status: 'idle' });
@@ -122,7 +127,7 @@ export function useWishlistHearts(wishlisted?: ReadonlySet<ItemKey>): WishlistHe
         },
       );
     },
-    [heart, setHeart],
+    [heart, setHeart, source],
   );
 
   const closePrompt = useCallback(() => setPrompt(null), []);

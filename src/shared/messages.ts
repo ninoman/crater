@@ -16,6 +16,7 @@ import type { Diagnostics } from './diagnostics';
 import type { ForYouMode, ForYouResult } from './forYou';
 import type { HeardSource } from './heard';
 import type { HiddenEntry, HideTarget } from './hide';
+import type { ListActionSource } from './listActionSource';
 import type {
   Following,
   FollowingKey,
@@ -196,6 +197,7 @@ export interface MessageMap {
       url: string;
       release: Pick<ReleasePageItem, 'itemKey' | 'albumKey'>;
       wishlisted: boolean;
+      source: ListActionSource;
     };
     response: { status: 'done' | 'signed-out' | 'unavailable' };
   };
@@ -205,7 +207,7 @@ export interface MessageMap {
    * page instead.
    */
   setInCart: {
-    request: { url: string; itemKey: ItemKey; inCart: boolean };
+    request: { url: string; itemKey: ItemKey; inCart: boolean; source: ListActionSource };
     /** `albumOnly`: the worker opened the album's page in a background tab instead. */
     response: { status: 'done' } | { status: 'albumOnly' } | { status: 'free'; url: string };
   };

@@ -14,7 +14,7 @@ const URL = 'https://x.bandcamp.com/album/one';
 
 let seeded: readonly ItemKey[] = [];
 function Probe() {
-  latest = useCartLines(seeded);
+  latest = useCartLines('for-you', seeded);
   return null;
 }
 

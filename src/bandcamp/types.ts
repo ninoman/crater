@@ -251,3 +251,35 @@ export interface ReleaseDetails {
   releasedAt: number | null;
   preorder: boolean;
 }
+
+/** What a line on your Purchases page bought. `other`: a type we haven't seen yet. */
+export type PurchaseKind = 'album' | 'track' | 'gift-card' | 'merch' | 'other';
+
+/**
+ * One line of your Purchases page (decisions §44). Payer, card, address, email and download
+ * fields are dropped here and never leave `bandcamp/`.
+ */
+export interface Purchase {
+  saleItemId: number;
+  /** The album or track; null for gift cards, merch and anything that isn't a release. */
+  itemKey: ItemKey | null;
+  kind: PurchaseKind;
+  /** What you paid, in major units of `currency`: tips included, shipping and tax not. */
+  paid: number;
+  currency: string;
+  paidAt: number;
+  sellerBandId: number;
+  sellerName: string;
+  /** Bought for someone else. */
+  gift: boolean;
+  preorder: boolean;
+  subscription: boolean;
+  /** Amount refunded, 0 when none. */
+  refunded: number;
+}
+
+export interface PurchasesPage {
+  purchases: Purchase[];
+  /** Null on the page past the last purchase. */
+  nextToken: string | null;
+}

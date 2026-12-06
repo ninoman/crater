@@ -97,7 +97,7 @@ export function useFollowsDigest(hideHeard: boolean): RowActions & {
     [update, load, fail],
   );
 
-  const actions = useRowActions(setView, load, fail);
+  const actions = useRowActions('follows', setView, load, fail);
 
   return { view, reload, mute, ...actions };
 }

@@ -87,13 +87,13 @@ export function ItemListView({
   const sync = useSyncReload(open, list.countOf);
   const stillSyncing = sync.state === 'ready' && syncingStep(sync.status, list.step);
 
-  const cart = useCartLines(useCartKeys());
+  const cart = useCartLines('profile-list', useCartKeys());
   // The wishlist's own releases start filled; tracks of them start empty.
   const wishlisted = useMemo(
     () => (source === 'wishlist' ? new Set(loaded.map(itemKeyOf)) : undefined),
     [source, loaded],
   );
-  const hearts = useWishlistHearts(wishlisted);
+  const hearts = useWishlistHearts('profile-list', wishlisted);
   const stacks = useStacks();
   // The profile's Stack sidebar is another shadow root: it follows this key.
   const [, setStackOpen] = useSharedValue(PROFILE_SIDEBAR_KEY, false, isBoolean);

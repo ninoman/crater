@@ -4,6 +4,7 @@
 
 import { useCallback, useState } from 'react';
 import type { ItemKey } from '../bandcamp';
+import type { ListActionSource } from '../shared/listActionSource';
 import { sendMessage } from '../shared/messages';
 import type { CartLine } from '../ui';
 
@@ -19,8 +20,11 @@ const IN: CartLine = { inCart: true, status: 'idle' };
 /** How long the "sold only with its album" message stays beside the button. */
 const ALBUM_ONLY_NOTE_MS = 5000;
 
-/** `inCart`: what's in your cart already, where the page says so (a release page's own cart). */
-export function useCartLines(inCart: readonly ItemKey[] = []): CartLines {
+/**
+ * `source`: the list the buttons are on. `inCart`: what's in your cart already, where the page
+ * says so (a release page's own cart).
+ */
+export function useCartLines(source: ListActionSource, inCart: readonly ItemKey[] = []): CartLines {
   const [lines, setLines] = useState<ReadonlyMap<ItemKey, CartLine>>(new Map());
 
   const setLine = useCallback((key: ItemKey, line: CartLine) => {
@@ -38,7 +42,7 @@ export function useCartLines(inCart: readonly ItemKey[] = []): CartLines {
       const { inCart: wasIn, status } = line(itemKey);
       if (status === 'saving') return;
       setLine(itemKey, { inCart: !wasIn, status: 'saving' });
-      sendMessage('setInCart', { url, itemKey, inCart: !wasIn }).then(
+      sendMessage('setInCart', { url, itemKey, inCart: !wasIn, source }).then(
         (change) => {
           if (change.status === 'done') {
             setLine(itemKey, { inCart: !wasIn, status: 'idle' });
@@ -58,7 +62,7 @@ export function useCartLines(inCart: readonly ItemKey[] = []): CartLines {
         },
       );
     },
-    [line, setLine],
+    [line, setLine, source],
   );
 
   return { line, toggle };

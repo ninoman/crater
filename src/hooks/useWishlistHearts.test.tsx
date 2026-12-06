@@ -21,13 +21,13 @@ const target: HeartTarget = {
 };
 
 function Probe() {
-  latest = useWishlistHearts();
+  latest = useWishlistHearts('for-you');
   return null;
 }
 
 const WISHLISTED = new Set<ItemKey>(['a1']);
 function StartsFilled() {
-  latest = useWishlistHearts(WISHLISTED);
+  latest = useWishlistHearts('profile-list', WISHLISTED);
   return null;
 }
 

@@ -281,3 +281,32 @@ export const rawCartResponse = z.looseObject({
   unexpected_error: z.unknown().optional(),
   cart_data: rawCart.nullish(),
 });
+
+/** A line of your Purchases page. Only what Purchase keeps; payer and card fields are ignored. */
+const rawOrderHistoryItem = z.object({
+  sale_item_id: z.number(),
+  item_id: z.number().nullish(),
+  /** 'a' album, 't' track, 'g' gift card; merch also carries `merch_id`. */
+  sale_item_type: z.string(),
+  unit_price: z.number(),
+  quantity: z.number().nullish(),
+  currency: z.string(),
+  payment_date: z.string(),
+  selling_band_id: z.number().nullish(),
+  seller_name: z.string().nullish(),
+  merch_id: z.number().nullish(),
+  preorder: z.boolean().nullish(),
+  subscription_title: z.string().nullish(),
+  gift_recipient_id: z.number().nullish(),
+  gift_recipient_email: z.string().nullish(),
+  refund_amount: z.number().nullish(),
+});
+
+export type RawOrderHistoryItem = z.infer<typeof rawOrderHistoryItem>;
+
+/** `api/orderhistory/1/get_items`. A stale or missing crumb answers with a fresh one. */
+export const rawOrderHistoryResponse = z.union([
+  z.object({ error: z.literal('invalid_crumb'), crumb: z.string() }),
+  apiError,
+  z.object({ items: z.array(rawOrderHistoryItem), last_token: z.string().nullable() }),
+]);
