@@ -21,10 +21,11 @@ export function EndCard({
   const artists = find(slides, 'top-artists');
   const sound = find(slides, 'your-sound');
   const digger = find(slides, 'digger-type');
+  const topSound = sound && (sound.subGenres[0] ?? sound.genres[0]);
   const rows = [
     records && ['Bought', formatCount(totalBuys(records.buys))],
     artists?.artists[0] && ['Top artist', artists.artists[0].name],
-    sound?.genres[0] && ['Top genre', genreName(sound.genres[0].name)],
+    topSound && ['Top sound', genreName(topSound.name)],
     digger && ['Digger type', DIGGER_TYPES[digger.type].name],
   ].filter((row): row is string[] => Boolean(row));
   return (

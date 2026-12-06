@@ -41,3 +41,9 @@ export const formatDay = (date: string) =>
 /** "DE" → 🇩🇪, from the regional-indicator letters. */
 export const flag = (code: string) =>
   String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
+
+/** "€" for EUR, in the browser's locale; the code itself when it has no symbol. */
+export const currencySymbol = (currency: string) =>
+  new Intl.NumberFormat(undefined, { style: 'currency', currency })
+    .formatToParts(0)
+    .find((part) => part.type === 'currency')?.value ?? currency;

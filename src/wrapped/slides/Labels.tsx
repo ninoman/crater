@@ -6,7 +6,7 @@ export function Labels({ slide, year }: { slide: LabelsSlide; year: number }) {
   const [top] = slide.labels;
   if (!top) return null;
   return (
-    <SlideFrame tone="kraft" label="Labels you supported" year={year}>
+    <SlideFrame tone="kraft" label="Labels you supported" year={year} covers={slide.covers}>
       <Kicker>Labels you supported</Kicker>
       <Headline>
         You backed {top.name} {plural(top.buys, 'time', 'times')}

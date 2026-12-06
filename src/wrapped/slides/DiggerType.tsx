@@ -33,7 +33,7 @@ export const DIGGER_TYPES: Record<Type, { name: string; why: (share: string) => 
 export function DiggerType({ slide, year }: { slide: DiggerTypeSlide; year: number }) {
   const type = DIGGER_TYPES[slide.type];
   return (
-    <SlideFrame tone="yellow" label="Your digger type" year={year}>
+    <SlideFrame tone="yellow" label="Your digger type" year={year} covers={slide.covers}>
       <Kicker>Your digger type</Kicker>
       <Headline at={200}>This year you were a</Headline>
       <Title at={600}>{type.name}</Title>

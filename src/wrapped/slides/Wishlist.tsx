@@ -5,7 +5,7 @@ import { BigNumber, delay, Headline, Kicker, Line, Sleeve, SlideFrame, Sticker }
 export function Wishlist({ slide, year }: { slide: WishlistSlide; year: number }) {
   const waiting = slide.longestWaiting;
   return (
-    <SlideFrame tone="paper" label="Your wishlist" year={year}>
+    <SlideFrame tone="paper" label="Your wishlist" year={year} covers={slide.covers}>
       <Kicker>Your wishlist</Kicker>
       <BigNumber size="lg" value={slide.adds} />
       <Headline at={400}>

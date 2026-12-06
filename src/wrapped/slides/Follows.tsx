@@ -4,7 +4,7 @@ import { BigNumber, Headline, Kicker, Line, RankList, SlideFrame } from '../ui';
 
 export function Follows({ slide, year }: { slide: FollowsSlide; year: number }) {
   return (
-    <SlideFrame tone="kraft" label="Where your follows are" year={year}>
+    <SlideFrame tone="kraft" label="Where your follows are" year={year} covers={slide.covers}>
       <Kicker>Where your follows are</Kicker>
       <BigNumber size="lg" value={slide.newFollows} />
       <Headline at={400}>

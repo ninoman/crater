@@ -12,7 +12,7 @@ describe('shownSlides', () => {
       ...sampleSummary,
       slides: [
         { kind: 'fridays' as const, hidden: true as const, reason: 'no-data' as const },
-        { kind: 'labels' as const, hidden: false as const, track: [], labels: [] },
+        { kind: 'labels' as const, hidden: false as const, track: [], covers: [], labels: [] },
         ...sampleSummary.slides.slice(0, 1),
       ],
     };

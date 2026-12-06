@@ -17,11 +17,9 @@ const fanned = (i: number, n: number) => {
 
 export function CrateMate({ slide, year }: { slide: CrateMateSlide; year: number }) {
   const { fan } = slide;
-  // shortcut: the slide's track is its shared buys, rarest first; a `sharedReleases` field on the
-  // summary would stop this leaning on what plays. Upgrade when the Stats contract adds it.
-  const shared = slide.track.slice(0, MAX_SLEEVES);
+  const shared = slide.covers.slice(0, MAX_SLEEVES);
   return (
-    <SlideFrame tone="teal" label="Crate mate of the year" year={year}>
+    <SlideFrame tone="teal" label="Crate mate of the year" year={year} covers={slide.covers}>
       <Kicker>Your crate mate of the year</Kicker>
       <div className="wr-mate wr-rise" style={delay(150)}>
         {fan.imageId ? (

@@ -4,7 +4,12 @@ import { Ambient, Kicker, Line, Sleeve, SlideFrame, Sticker, Title } from '../ui
 
 export function DeepestCut({ slide, year }: { slide: DeepestCutSlide; year: number }) {
   return (
-    <SlideFrame label="Your deepest cut" year={year} backdrop={<Ambient release={slide.release} />}>
+    <SlideFrame
+      label="Your deepest cut"
+      year={year}
+      covers={slide.covers}
+      backdrop={<Ambient release={slide.release} />}
+    >
       <Kicker>Your deepest cut</Kicker>
       <div className="wr-hero">
         <Sleeve release={slide.release} className="wr-pull" />

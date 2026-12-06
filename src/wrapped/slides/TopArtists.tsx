@@ -6,7 +6,7 @@ export function TopArtists({ slide, year }: { slide: TopArtistsSlide; year: numb
   const [top, ...rest] = slide.artists;
   if (!top) return null;
   return (
-    <SlideFrame label="Your most-bought artists" year={year}>
+    <SlideFrame label="Your most-bought artists" year={year} covers={slide.covers}>
       <Kicker>Your most-bought artist</Kicker>
       <Title at={200}>{top.name}</Title>
       <Line at={400}>{plural(top.buys, 'buy', 'buys')} this year</Line>

@@ -1,3 +1,4 @@
+export { CoverWall } from './CoverWall';
 export { Crate } from './Crate';
 export { CountUp, delay, type SlideMotion, SlideMotionContext, useSlideMotion } from './motion';
 export { type RankItem, RankList } from './RankList';

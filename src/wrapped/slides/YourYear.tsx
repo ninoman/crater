@@ -11,7 +11,7 @@ const seasonLabel = (season: SeasonCard) =>
 export function YourYear({ slide, year }: { slide: YourYearSlide; year: number }) {
   const most = Math.max(1, ...slide.months.map((m) => m.buys));
   return (
-    <SlideFrame tone="paper" label="Your year, month by month" year={year}>
+    <SlideFrame tone="paper" label="Your year, month by month" year={year} covers={slide.covers}>
       <Kicker>Your year</Kicker>
       <Headline>{monthName(slide.busiestMonth)} was your busiest month</Headline>
       <ol className="wr-months" aria-label="Buys per month">
