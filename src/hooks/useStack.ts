@@ -93,7 +93,7 @@ export function useStack(stackId: number, enabled: boolean, hideHeard: boolean):
     };
   }, [stackId, enabled, hideHeard, load, show, fail]);
 
-  const actions = useRowActions<StackPickRow, StackView>(setView, load, fail);
+  const actions = useRowActions<StackPickRow, StackView>('stack', setView, load, fail);
   const edit = useCallback((sent: Promise<unknown>) => sent.then(load, fail), [load, fail]);
 
   const setMode = useCallback(

@@ -35,6 +35,7 @@ import {
   putCollectionOrder,
   reorderEntries,
   putNote,
+  recordListAction,
   type CraterDb,
   type OwnedRow,
 } from '../db';
@@ -221,7 +222,7 @@ export function itemListHandlers(
       if (me) await markUnwishlisted(db, me.fanId, itemKey);
       return null;
     },
-    setWishlisted: async ({ url, release, wishlisted }) => {
+    setWishlisted: async ({ url, release, wishlisted, source }) => {
       const me = await getMe(db);
       if (!me) return { status: 'signed-out' };
       const fetchers = { fetchText, fetchJson };
@@ -245,6 +246,12 @@ export function itemListHandlers(
       if (change.status === 'signed-out') return change;
       if (wishlisted) await markWishlisted(db, me.fanId, release, Date.now());
       else await markUnwishlisted(db, me.fanId, release.itemKey);
+      await recordListAction(db, {
+        itemKey: release.itemKey,
+        source,
+        action: wishlisted ? 'wishlist' : 'unwishlist',
+        at: Date.now(),
+      });
       return change;
     },
   };

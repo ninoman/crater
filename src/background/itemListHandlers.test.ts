@@ -7,6 +7,7 @@ import {
   CraterDb,
   getCollectionOrder,
   getOwnerList,
+  listActionsSince,
   ownedItemKeys,
   putCollectionOrder,
   putOwnerList,
@@ -372,19 +373,27 @@ describe('item list handlers', () => {
     });
 
     it('records the wishlist change once Bandcamp makes it', async () => {
-      expect(await h.setWishlisted({ url, release, wishlisted: true }, sender)).toEqual({
+      expect(
+        await h.setWishlisted({ url, release, wishlisted: true, source: 'also-bought' }, sender),
+      ).toEqual({
         status: 'done',
       });
       expect((await h.getItemTags({ itemKey: 'a2' }, sender))?.tagIds).toEqual([]);
 
-      await h.setWishlisted({ url, release, wishlisted: false }, sender);
+      await h.setWishlisted({ url, release, wishlisted: false, source: 'also-bought' }, sender);
       expect(await h.getItemTags({ itemKey: 'a2' }, sender)).toBeNull();
+      expect(await listActionsSince(db, 0)).toMatchObject([
+        { itemKey: 'a2', source: 'also-bought', action: 'wishlist' },
+        { itemKey: 'a2', source: 'also-bought', action: 'unwishlist' },
+      ]);
     });
 
     it('records nothing when Bandcamp has no session for you', async () => {
       fetchText.mockResolvedValue(fixtureText('album-page.html'));
 
-      expect(await h.setWishlisted({ url, release, wishlisted: true }, sender)).toEqual({
+      expect(
+        await h.setWishlisted({ url, release, wishlisted: true, source: 'also-bought' }, sender),
+      ).toEqual({
         status: 'signed-out',
       });
       expect(await h.getItemTags({ itemKey: 'a2' }, sender)).toBeNull();
@@ -401,7 +410,12 @@ describe('item list handlers', () => {
 
         expect(
           await h.setWishlisted(
-            { url: custom, release: { itemKey: 'a3', albumKey: null }, wishlisted: true },
+            {
+              url: custom,
+              release: { itemKey: 'a3', albumKey: null },
+              wishlisted: true,
+              source: 'also-bought',
+            },
             sender,
           ),
         ).toEqual({ status: 'done' });
@@ -416,7 +430,12 @@ describe('item list handlers', () => {
       it('refuses, sending nothing, when the seller is unknown', async () => {
         expect(
           await h.setWishlisted(
-            { url: custom, release: { itemKey: 'a3', albumKey: null }, wishlisted: true },
+            {
+              url: custom,
+              release: { itemKey: 'a3', albumKey: null },
+              wishlisted: true,
+              source: 'also-bought',
+            },
             sender,
           ),
         ).toEqual({ status: 'unavailable' });

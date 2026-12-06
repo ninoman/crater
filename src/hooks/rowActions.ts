@@ -4,6 +4,7 @@
 import { type Dispatch, type SetStateAction, useCallback } from 'react';
 import type { ItemKey } from '../bandcamp';
 import type { HideScopes, HideTarget } from '../shared/hide';
+import type { ListActionSource } from '../shared/listActionSource';
 import { sendMessage } from '../shared/messages';
 import { type CartLines, useCartLines } from './useCartLines';
 import { useWishlistHearts, type WishlistHearts } from './useWishlistHearts';
@@ -51,7 +52,9 @@ export interface RowActions {
   cart: CartLines;
 }
 
+/** `source`: the list the rows are on, recorded with each wishlist and cart change (§44). */
 export function useRowActions<R extends ActionableRow, V extends RowsView<R>>(
+  source: ListActionSource,
   setView: Dispatch<SetStateAction<V>>,
   reload: () => unknown,
   onError: (error: unknown) => void,
@@ -82,8 +85,8 @@ export function useRowActions<R extends ActionableRow, V extends RowsView<R>>(
     [setView, onError],
   );
 
-  const wishlist = useWishlistHearts();
-  const cart = useCartLines();
+  const wishlist = useWishlistHearts(source);
+  const cart = useCartLines(source);
 
   return { hide, setHeard, wishlist, cart };
 }

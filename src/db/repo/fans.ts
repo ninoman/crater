@@ -3,6 +3,7 @@ import { fanFromSupporter } from '../mappers';
 import type { CraterDb, FanRecord, FanStatus } from '../schema';
 import { editFans, ownershipTables } from './ownershipStore';
 import { refreshFanMatches } from './matchIndex';
+import { bumpScanYear } from './wrappedRecords';
 
 const FULLY_READ: FanStatus[] = ['done', 'partial'];
 const READ: FanStatus[] = [...FULLY_READ, 'quick'];
@@ -32,8 +33,10 @@ export async function upsertSupporterFans(
   supporters: Supporter[],
   now: number,
 ): Promise<FanRecord[]> {
-  return db.transaction('rw', db.fans, async () => {
+  let discovered = 0;
+  const records = await db.transaction('rw', db.fans, async () => {
     const existing = await db.fans.bulkGet(supporters.map((s) => s.fanId));
+    discovered = existing.filter((fan) => !fan).length;
     const records = supporters.map((supporter, i): FanRecord => {
       const fresh = fanFromSupporter(supporter, now);
       const old = existing[i];
@@ -50,6 +53,8 @@ export async function upsertSupporterFans(
     await db.fans.bulkPut(records);
     return records;
   });
+  if (discovered > 0) await bumpScanYear(db, now, { fansDiscovered: discovered });
+  return records;
 }
 
 /** How many fans' collections we've fully read: the pool crate mates draw from. */
@@ -87,6 +92,7 @@ export async function finishFanScan(
     collectionFetchedAt: now,
     ...(status === 'done' ? { collectionSize: scannedItems } : {}),
   });
+  await bumpScanYear(db, now, { fansScanned: 1 });
 }
 
 /**

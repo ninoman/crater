@@ -21,6 +21,23 @@ function postJson(url: string, body: object): BandcampRequest {
   };
 }
 
+/**
+ * Ten lines of your Purchases page, older than `lastToken` (the newest without one). Signed in.
+ * Needs the endpoint's crumb, which an answer without a valid one supplies (decisions §44).
+ */
+export function orderHistoryRequest(
+  username: string,
+  lastToken: string | null,
+  crumb: string | null,
+): BandcampRequest {
+  return postJson(`${API}/orderhistory/1/get_items`, {
+    username,
+    ...(lastToken && { last_token: lastToken }),
+    platform: 'other',
+    ...(crumb && { crumb }),
+  });
+}
+
 /** A token that starts a collection or wishlist from the newest item (decisions §1). */
 export function firstPageToken(now = Date.now()): string {
   return `${Math.floor(now / 1000)}::a::`;

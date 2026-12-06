@@ -40,7 +40,7 @@ export function useCrateMatesLatest(
     (error: unknown) => setView({ state: 'unreachable', error: String(error) }),
     [],
   );
-  const actions = useRowActions(setView, load, fail);
+  const actions = useRowActions('crate-mates', setView, load, fail);
 
   const refresh = useCallback(() => void load(), [load]);
 

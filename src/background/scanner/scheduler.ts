@@ -4,6 +4,7 @@
 import { ParserError, type FetchJson, type FetchText } from '../../bandcamp';
 import {
   completeJob,
+  bumpScanYear,
   failJob,
   nextJob,
   saveProgress,
@@ -90,6 +91,7 @@ export async function drainQueue(deps: SchedulerDeps): Promise<StopReason> {
         lastRequestAt: now,
         pace: paceAfterRequest(state.pace),
       });
+      await bumpScanYear(db, now, { requests: 1 });
       const ctx = { db, fetchJson: deps.fetchJson, fetchText: deps.fetchText, settings, now };
       state = await runJob(deps, job, ctx, state);
     }
@@ -122,6 +124,9 @@ async function runJob(
 
   if (result.next) await saveProgress(ctx.db, job, result.next);
   else await completeJob(ctx.db, job);
+  if (!result.next && job.kind === 'release') {
+    await bumpScanYear(ctx.db, ctx.now, { releasesScanned: 1 });
+  }
   await deps.onStep(job, result.event);
 
   const skipped = result.skippedParserError;

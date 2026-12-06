@@ -68,7 +68,7 @@ export function useAlsoBought(
     [],
   );
   // The re-score after a hide brings in the next rows.
-  const actions = useRowActions(setView, refresh, fail);
+  const actions = useRowActions('also-bought', setView, refresh, fail);
 
   const reorder = useCallback(
     () =>

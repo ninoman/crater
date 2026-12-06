@@ -294,6 +294,40 @@ describe('CraterDb', () => {
     await upgraded.delete();
   });
 
+  it('keeps v24 data when adding the Wrapped tables in v25', async () => {
+    const name = `test-${crypto.randomUUID()}`;
+    const old = new Dexie(name);
+    old.version(24).stores({ heardTracks: 'matchKey', me: 'id' });
+    await old.table('me').put({ id: 'self', fanId: 7, username: 'me', syncedAt: 5 });
+    old.close();
+
+    const upgraded = new CraterDb(name);
+    await upgraded.open();
+    expect((await upgraded.me.get('self'))?.syncedAt).toBe(5);
+    expect(await upgraded.purchases.count()).toBe(0);
+    await upgraded.purchases.put({
+      saleItemId: 1,
+      fanId: 7,
+      itemKey: 'a1',
+      kind: 'album',
+      paid: 9,
+      currency: 'EUR',
+      paidAt: 1,
+      sellerBandId: 2,
+      sellerName: 'Label',
+      gift: false,
+      preorder: false,
+      subscription: false,
+      refunded: 0,
+      ownersAtPurchase: null,
+    });
+    expect(await upgraded.purchases.where('fanId').equals(7).count()).toBe(1);
+    expect(await upgraded.wishlistMarks.count()).toBe(0);
+    expect(await upgraded.scanYears.count()).toBe(0);
+    expect(await upgraded.listActions.count()).toBe(0);
+    await upgraded.delete();
+  });
+
   it('moves weekly follow reads behind the seed backlog in v19', async () => {
     const name = `test-${crypto.randomUUID()}`;
     const old = new Dexie(name);

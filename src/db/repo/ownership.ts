@@ -171,3 +171,17 @@ export async function knownItemKeys(
   const rows = await fanRowsFor(db, fanId, itemKeys);
   return new Set(rows.flatMap((row) => (row ? [row.itemKey] : [])));
 }
+
+/** Since when each of these items has been on a fan's wishlist; items not on it are left out. */
+export async function wishlistedSince(
+  db: CraterDb,
+  fanId: number,
+  itemKeys: readonly ItemKey[],
+): Promise<{ itemKey: ItemKey; since: number }[]> {
+  const rows = await fanRowsFor(db, fanId, itemKeys);
+  return rows.flatMap((row) =>
+    row?.source === 'wishlist' && row.addedAt !== null
+      ? [{ itemKey: row.itemKey, since: row.addedAt }]
+      : [],
+  );
+}

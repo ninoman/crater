@@ -13,6 +13,7 @@ import {
   ownedItemKeys,
   saveViewer,
   type MeRecord,
+  wishlistMarksOf,
 } from '../db';
 import { syncMe, type SyncDeps } from './syncMe';
 
@@ -329,6 +330,15 @@ describe('syncMe', () => {
 
     expect(await ownedItemKeys(db, FAN, 'collection')).toContain('a10');
     expect(added).toEqual(['a10']);
+    // Since when it was wished for outlives the wishlist row (decisions §44).
+    expect(await wishlistMarksOf(db, FAN)).toEqual([
+      { fanId: FAN, itemKey: 'a10', since: Date.UTC(2026, 9, 19, 17, 18, 45) },
+    ]);
+  });
+
+  it('marks nothing for a purchase that was never on your wishlist', async () => {
+    await syncMe(deps(fakeBandcamp({ collection: [1], wishlist: [] }).fetchJson), me, 'full');
+    expect(await wishlistMarksOf(db, FAN)).toEqual([]);
   });
 
   it('keeps the tags of a wishlist item once you own it', async () => {

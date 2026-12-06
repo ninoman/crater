@@ -46,7 +46,7 @@ export function ReleasePageTags({ item, accountName }: ReleasePageTagsProps) {
   const own = useItemTags(item.itemKey);
   const follow = useFollowTags('band', item.bandId);
   const [inCart] = useState(pageCartKeys);
-  const cart = useCartLines(inCart);
+  const cart = useCartLines('release-page', inCart);
   const { create, assign, assignItems } = all;
   const mutations = useMemo(() => ({ create, assign, assignItems }), [create, assign, assignItems]);
 

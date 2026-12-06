@@ -74,6 +74,14 @@ The maintainer answered the open questions, 2026-12-06:
 - **Money:** "add parser". Add a parser for Bandcamp's Purchases page, to get the amount actually paid.
 - **Slides:** "lets deliver all". All 15 slides from the content research.
 
+## Data (built 2026-12-06, step 1)
+
+- **Purchases** (`bandcamp/purchases.ts`, `db.purchases`, `background/syncPurchases.ts`): `POST api/orderhistory/1/get_items` with `{username, last_token, platform, crumb}`, 10 lines a page, newest first, from the worker with no Origin rule. No page fetch: a call without a valid crumb answers `{"error":"invalid_crumb","crumb":…}`, and the sync retries once with it. An empty `items` with `last_token: null` ends the list.
+- Per line: `unit_price` × `quantity` is what was paid, tips included (`base_price` is null on older orders). The item key is `sale_item_type` + `item_id` for `a`/`t`; `g` is a gift card. Payer, card, email, address and download fields never leave `bandcamp/`.
+- **Sync:** after the collection and its side lists in every own sync (D04, D39). An incremental one stops at the first page whose lines are all stored, so a visit with nothing new costs 2 requests (crumb, first page); a full one reads everything again, for refunds. Paced like the rest, outside the budget. Its failure leaves the other lists synced.
+- Checked live 2026-12-06: 1,194 purchases in 121 pages (74 albums, 1,111 tracks, 9 gift cards, 1 gift, 1 pre-order); the 20 newest matched the Purchases page's totals.
+- **2027 records** (schema v25, no UI): `listActions` (item, source list, wishlist/unwishlist/cart/uncart, time; from D28's handlers once Bandcamp confirms), `wishlistMarks` (the wishlist row's date when a sync moves the item into the collection; the earliest wins), `scanYears` (requests, fans discovered, fan scans finished, supporter lists finished, per local calendar year), and `purchases.ownersAtPurchase` (the item's `supporterCount` when the sync first sees a purchase made in the last 7 days; null otherwise, so the first backfill doesn't record today's counts as then). Crate mates found per year isn't recorded.
+
 ## Still open
 
 - **Visual direction and tier,** apart from the animation library above.

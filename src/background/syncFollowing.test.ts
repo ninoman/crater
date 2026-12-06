@@ -186,7 +186,7 @@ describe('syncMe with followings', () => {
     await expect(syncMe(deps(fetchJson), me, 'full')).resolves.toEqual([]);
   });
 
-  it('syncs the wishlist, then followings, then the collection and its side lists', async () => {
+  it('syncs the wishlist, then followings, then the collection, its side lists and purchases', async () => {
     const me = await saveViewer(db, { fanId: FAN, username: 'me' });
     const steps: string[] = [];
     const requests: string[] = [];
@@ -207,6 +207,7 @@ describe('syncMe with followings', () => {
       'collection_items',
       'hidden_items',
       'gifts_given_items',
+      'get_items',
     ]);
   });
 });

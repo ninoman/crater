@@ -188,8 +188,8 @@ export function CrateMatesBoard({
   const [query, setQuery] = useState('');
   const [sortedBy, setSortedBy] = useState<CrateMateSort>(DEFAULT_SORT.all);
   const [playing, setPlaying] = useState<Playing | null>(null);
-  const hearts = useWishlistHearts();
-  const cart = useCartLines();
+  const hearts = useWishlistHearts('crate-mates');
+  const cart = useCartLines('crate-mates');
   const boardRows = board === 'all' ? result.rows : result.latelyRows;
   const rows = useMemo(
     () => sortCrateMates(filterCrateMates(boardRows, query), sortedBy),
