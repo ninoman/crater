@@ -12,6 +12,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 ## UI
 
+- Crater Wrapped: research placement, content and visuals (3 parallel sessions), then decide.
 
 ## Release & outreach
 
