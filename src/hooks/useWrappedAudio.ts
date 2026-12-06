@@ -86,7 +86,8 @@ export function useWrappedAudio({
     const started = performance.now();
     const tick = (now: number) => {
       fades.current.delete(frame);
-      const progress = Math.min(1, (now - started) / FADE_MS);
+      // A frame's timestamp can predate `started`; volume outside 0–1 throws and kills the fade.
+      const progress = Math.min(1, Math.max(0, (now - started) / FADE_MS));
       audio.volume = from + (to - from) * progress;
       if (progress < 1) {
         frame = requestAnimationFrame(tick);

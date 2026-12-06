@@ -119,3 +119,20 @@ it('mutes both players, on by default', async () => {
   expect(controls.muted).toBe(true);
   expect(audios.every((audio) => audio.muted)).toBe(true);
 });
+
+it('fades the old track out on a frame stamped before the crossfade began', async () => {
+  const frames: FrameRequestCallback[] = [];
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback));
+  vi.stubGlobal('cancelAnimationFrame', () => undefined);
+  await render({ index: 0, playing: true });
+  const first = audios.find((audio) => audio.src.endsWith('/tR0'));
+  if (!first) throw new Error('no first track');
+  first.volume = 1;
+  await render({ index: 2, playing: true });
+  const fadeOut = frames.splice(0).at(-1);
+  if (!fadeOut) throw new Error('no fade-out');
+  // A frame's timestamp is when the frame began, which can be just before the fade started.
+  expect(() => fadeOut(performance.now() - 5)).not.toThrow();
+  frames.splice(0).at(-1)?.(performance.now() + 1000);
+  expect(first.volume).toBe(0);
+});
