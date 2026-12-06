@@ -12,7 +12,8 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 ## UI
 
-- Crater Wrapped: ask for the cover-art permission on Start, save each slide as an image, check the release-page callout live (D44).
+- Crater Wrapped: ask for the cover-art permission on Start, check the release-page callout live (D44).
+- Crater Wrapped sharing: save each slide as a 1080×1920 PNG for Instagram; decide on video export later (D45).
 
 ## Release & outreach
 
