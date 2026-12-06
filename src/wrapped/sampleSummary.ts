@@ -1,5 +1,5 @@
-// Placeholder summary with invented artists, for building the page before the worker sends real
-// data. No artIds, so covers show their colour-field fallback, as when the art permission is declined.
+// Placeholder summary with invented artists, for tests of the page's slide logic.
+// No artIds, so covers would show their colour-field fallback.
 
 import type { WrappedRelease, WrappedSummary } from '../shared/wrapped';
 

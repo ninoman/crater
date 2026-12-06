@@ -1,6 +1,6 @@
 import type { ShownSlide } from '../../shared/wrapped';
 import { Button } from '../../ui';
-import { formatCount, totalBuys } from '../format';
+import { formatCount, genreName, totalBuys } from '../format';
 import { delay, SlideFrame, Sticker } from '../ui';
 import { DIGGER_TYPES } from './DiggerType';
 
@@ -24,7 +24,7 @@ export function EndCard({
   const rows = [
     records && ['Bought', formatCount(totalBuys(records.buys))],
     artists?.artists[0] && ['Top artist', artists.artists[0].name],
-    sound?.genres[0] && ['Top genre', sound.genres[0].name],
+    sound?.genres[0] && ['Top genre', genreName(sound.genres[0].name)],
     digger && ['Digger type', DIGGER_TYPES[digger.type].name],
   ].filter((row): row is string[] => Boolean(row));
   return (

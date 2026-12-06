@@ -46,31 +46,98 @@ body {
   background: var(--wr-yellow);
 }
 
-/* Loading, error and not-enough states: our usual components on a paper panel. */
+/* Start and the states before it share one centred column. */
 .wr-state,
 .wr-start {
   min-height: 100svh;
   display: grid;
   place-content: center;
   justify-items: center;
+  gap: var(--dh-space-4);
   padding: var(--dh-space-5);
+  font-family: var(--wr-font);
   text-align: center;
 }
 
-.wr-state__panel {
-  min-width: min(360px, 90vw);
-  background: var(--wr-paper);
-  color: var(--dh-color-text);
-  border-radius: var(--dh-radius-md);
-}
-
-.wr-start {
-  gap: var(--dh-space-4);
-  font-family: var(--wr-font);
-}
-
+.wr-state .wr-kicker,
 .wr-start .wr-kicker {
   font-size: var(--dh-text-lg);
+}
+
+.wr-state__title {
+  margin: 0;
+  max-width: 16ch;
+  font-size: clamp(32px, 6vw, 56px);
+  line-height: 0.95;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  text-wrap: balance;
+}
+
+.wr-state--error .wr-state__title {
+  color: var(--wr-orange);
+}
+
+.wr-state__line {
+  margin: 0;
+  max-width: 40ch;
+  opacity: 0.75;
+  font-size: var(--dh-text-lg);
+  overflow-wrap: anywhere;
+}
+
+/* A small crate of three sleeves; they flip in turn while loading. */
+.wr-state__crate {
+  position: relative;
+  width: 140px;
+  height: 120px;
+  margin-bottom: var(--dh-space-3);
+  perspective: 300px;
+  container-type: inline-size;
+}
+
+.wr-state__sleeve {
+  position: absolute;
+  left: 22px;
+  width: 96px;
+  height: 96px;
+  bottom: calc(26px + var(--i, 0) * 4px);
+  border-radius: var(--wr-radius-sleeve);
+  transform-origin: 50% 100%;
+}
+
+.wr-state__sleeve:nth-child(1) {
+  --i: 2;
+}
+
+.wr-state__sleeve:nth-child(2) {
+  --i: 1;
+}
+
+.wr-state--busy .wr-state__sleeve {
+  animation: wr-flip 2.4s cubic-bezier(0.5, 0, 0.2, 1) infinite;
+  animation-delay: calc(var(--i, 0) * -0.4s);
+}
+
+.wr-state__box {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--wr-kraft) 0 31%,
+    var(--wr-kraft-dark) 31% 34.5%
+  );
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-state--busy .wr-state__sleeve {
+    animation: none;
+  }
 }
 
 .wr-start__title {

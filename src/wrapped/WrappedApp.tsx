@@ -1,47 +1,54 @@
 import { useState } from 'react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { useWrappedSummary } from '../hooks/useWrappedSummary';
-import { Button, EmptyState, WorkingState } from '../ui';
-import { WrappedStory } from './WrappedStory';
+import { useWrapped } from '../hooks/useWrapped';
+import { Button } from '../ui';
+import { formatCount, plural } from './format';
 import { shownSlides } from './shownSlides';
-import { totalBuys } from './format';
+import { StateScreen } from './StateScreen';
+import { WrappedStory } from './WrappedStory';
 
-/** The Wrapped page: loading, error and not-enough states, then Start, then the story. */
+/** The Wrapped page for this year: loading, not enough data and error, then Start, then the story. */
 export function WrappedApp() {
-  const view = useWrappedSummary();
+  const year = new Date().getFullYear();
+  const { view, reload } = useWrapped(year);
   const reducedMotion = useReducedMotion();
   const [started, setStarted] = useState(false);
 
-  if (view.status === 'loading')
+  if (view.state === 'loading')
+    return <StateScreen year={year} busy title="Digging through your year…" />;
+  if (view.state === 'error')
     return (
-      <StateScreen>
-        <WorkingState title="Wrapping your year…" />
-      </StateScreen>
+      <StateScreen
+        year={year}
+        tone="error"
+        title="Wrapped couldn't load"
+        line={view.error}
+        action={
+          <Button variant="primary" onClick={reload}>
+            Try again
+          </Button>
+        }
+      />
     );
-  if (view.status === 'error')
-    return (
-      <StateScreen>
-        <EmptyState tone="error" title="Wrapped couldn't load" description={view.message} />
-      </StateScreen>
+  if (view.state === 'not-enough-data')
+    return view.reason === 'not-synced' ? (
+      <StateScreen
+        year={year}
+        title="Crater hasn't read your collection yet"
+        line="Open your Bandcamp profile while signed in. Crater syncs your collection there, then your year is ready here."
+      />
+    ) : (
+      <StateScreen
+        year={year}
+        title={`Not enough in ${year} for a story yet`}
+        line={`${plural(view.buys, 'buy', 'buys')} so far. Wrapped needs ${formatCount(view.needed)} to tell a story.`}
+      />
     );
 
   const { summary } = view;
   const slides = shownSlides(summary);
-  if (!summary.eligible || slides.length === 0) {
-    const records = slides.find((s) => s.kind === 'year-in-records');
-    return (
-      <StateScreen>
-        <EmptyState
-          title={`Not enough in ${summary.year} for a story yet`}
-          description={
-            records
-              ? `${totalBuys(records.buys)} buys so far. Wrapped needs at least 10 to tell a story.`
-              : 'Wrapped needs at least 10 buys this year to tell a story.'
-          }
-        />
-      </StateScreen>
-    );
-  }
+  if (slides.length === 0)
+    return <StateScreen year={year} title={`Not enough in ${year} for a story yet`} />;
 
   if (!started)
     return (
@@ -66,9 +73,3 @@ export function WrappedApp() {
 
   return <WrappedStory summary={summary} slides={slides} reducedMotion={reducedMotion} />;
 }
-
-const StateScreen = ({ children }: { children: React.ReactNode }) => (
-  <main className="wr-state">
-    <div className="wr-state__panel">{children}</div>
-  </main>
-);

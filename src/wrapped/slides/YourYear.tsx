@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { SeasonCard, YourYearSlide } from '../../shared/wrapped';
-import { monthName, plural } from '../format';
+import { genreName, monthName, plural } from '../format';
 import { delay, Headline, Kicker, Line, Sleeve, SlideFrame } from '../ui';
 
 const seasonLabel = (season: SeasonCard) =>
@@ -45,7 +45,7 @@ export function YourYear({ slide, year }: { slide: YourYearSlide; year: number }
               )}
               <b>{seasonLabel(season)}</b>
               <small>
-                {season.topGenre ??
+                {(season.topGenre && genreName(season.topGenre)) ??
                   (season.buys === 0 ? 'quiet' : plural(season.buys, 'buy', 'buys'))}
               </small>
             </li>

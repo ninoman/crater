@@ -9,7 +9,9 @@ export function Wishlist({ slide, year }: { slide: WishlistSlide; year: number }
       <Kicker>Your wishlist</Kicker>
       <BigNumber size="lg" value={slide.adds} />
       <Headline at={400}>
-        wishes added, {formatCount(slide.fromFollows)} of them from your follows
+        {slide.fromFollows > 0
+          ? `wishes added, ${formatCount(slide.fromFollows)} of them from your follows`
+          : 'wishes added this year'}
       </Headline>
       {waiting && (
         <div className="wr-waiting wr-rise" style={delay(800)}>

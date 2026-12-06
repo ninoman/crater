@@ -1,5 +1,5 @@
 import type { YourSoundSlide } from '../../shared/wrapped';
-import { formatShare } from '../format';
+import { formatShare, genreName } from '../format';
 import { delay, Headline, Kicker, Line, SlideFrame } from '../ui';
 
 export function YourSound({ slide, year }: { slide: YourSoundSlide; year: number }) {
@@ -11,13 +11,13 @@ export function YourSound({ slide, year }: { slide: YourSoundSlide; year: number
       <Kicker>Your sound</Kicker>
       <Headline>
         {slide.lastYearTop && slide.lastYearTop !== top.name
-          ? `From ${slide.lastYearTop} to ${top.name}`
-          : `${top.name}, again and again`}
+          ? `From ${genreName(slide.lastYearTop)} to ${genreName(top.name)}`
+          : `${genreName(top.name)}, again and again`}
       </Headline>
       <ul className="wr-genres">
         {slide.genres.map((genre, n) => (
           <li key={genre.name} className="wr-genres__row" style={delay(400 + n * 140)}>
-            <span className="wr-genres__name">{genre.name}</span>
+            <span className="wr-genres__name">{genreName(genre.name)}</span>
             <span className="wr-genres__share">{formatShare(genre.share)}</span>
             <span
               className="wr-genres__bar"

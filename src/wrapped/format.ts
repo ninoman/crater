@@ -12,6 +12,9 @@ export const formatMoney = (money: Money) => (n: number) =>
     maximumFractionDigits: 0,
   }).format(n);
 
+/** Bandcamp's genre names are lowercase; slides set them as names. */
+export const genreName = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+
 export const formatShare = (share: number) => `${Math.round(share * 100)}%`;
 
 export const totalBuys = (buys: BuyCount) => buys.albums + buys.tracks;
