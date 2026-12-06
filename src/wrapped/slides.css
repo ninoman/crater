@@ -479,19 +479,66 @@
   }
 }
 
-/* 9. Crate mate: two crates slide in, shared sleeves lift out between them. */
+/* 9. Crate mate: who they are, then your shared sleeves fanned out above your two crates. */
+.wr-mate {
+  display: grid;
+  grid-template-columns: 20cqw 1fr;
+  align-items: center;
+  gap: 4cqw;
+  margin-top: 2cqw;
+}
+
+.wr-mate__avatar {
+  width: 20cqw;
+  height: 20cqw;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--wr-shadow-sleeve);
+}
+
+.wr-mate__avatar--empty {
+  display: grid;
+  place-items: center;
+  background: var(--wr-ink);
+  color: var(--wr-paper);
+  font-size: 10cqw;
+  font-weight: var(--wr-weight-black);
+}
+
+.wr-mate__names {
+  display: grid;
+  gap: 1cqw;
+}
+
+.wr-mate__name {
+  font-size: var(--wr-text-title);
+  line-height: 0.95;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  overflow-wrap: anywhere;
+}
+
+.wr-mate__username {
+  font-size: 3.8cqw;
+  opacity: 0.75;
+}
+
 .wr-mates {
   position: relative;
-  height: 62cqw;
+  height: 54cqw;
   margin: 2cqw 0;
 }
 
 .wr-mates__crate {
   bottom: 0;
-  width: 40cqw;
-  height: 22cqw;
+  width: 42cqw;
+  height: 20cqw;
   z-index: 3;
   animation: wr-slide-in 0.9s var(--wr-ease-out) both;
+}
+
+.wr-mates__crate .wr-crate__stamp {
+  font-size: 5cqw;
 }
 
 .wr-mates__crate--you {
@@ -513,10 +560,11 @@
 .wr-mates__shared {
   position: absolute;
   left: 50%;
-  bottom: 10cqw;
-  width: 30cqw;
-  margin-left: -15cqw;
+  bottom: 16cqw;
+  width: 28cqw;
+  margin-left: -14cqw;
   z-index: 2;
+  transform-origin: 50% 100%;
   transform: translate(var(--x), var(--y)) rotate(var(--r));
   animation: wr-lift 1.6s var(--wr-ease-out) both;
   animation-delay: calc(var(--d, 0) * 1ms);

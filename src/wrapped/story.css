@@ -96,7 +96,8 @@ body {
   container-type: inline-size;
 }
 
-.wr-state__sleeve {
+/* Scoped under the crate so it wins over .wr-sleeve--field's own position. */
+.wr-state__crate .wr-state__sleeve {
   position: absolute;
   left: 22px;
   width: 96px;
