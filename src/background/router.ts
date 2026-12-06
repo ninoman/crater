@@ -32,10 +32,12 @@ import { itemListHandlers } from './itemListHandlers';
 import { stackHandlers } from './stackHandlers';
 import { stackDeps } from './stacks';
 import { getWrappedAudio } from './wrapped/audio';
+import { bandImages } from './wrapped/bandImages';
 import { wrappedBuilder } from './wrapped/build';
 import { openWrapped } from './wrapped/entry';
 
 const wrapped = wrappedBuilder(db, Date.now);
+const getBandImages = bandImages(db, fetchJson);
 
 export const handlers: MessageHandlers = {
   ping: () => ({ version: chrome.runtime.getManifest().version }),
@@ -63,6 +65,7 @@ export const handlers: MessageHandlers = {
   getWrapped: ({ year }) => wrapped.get(year),
   getWrappedAudio: ({ releases, avoid }) =>
     getWrappedAudio((url) => getReleasePreview(db, { fetchJson, fetchText }, url), releases, avoid),
+  getBandImages: ({ bandIds }) => getBandImages(bandIds),
   getCrateMatesLatest: ({ hideHeard }) => getCrateMatesLatest(hideHeard),
   ...followingHandlers(db, stackDeps.forgetStacks),
   ...cartHandlers(db, fetchJson, fetchText),

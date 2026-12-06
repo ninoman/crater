@@ -381,6 +381,11 @@ function publicPostJson(url: string, body: object): BandcampRequest {
   return { url, init: { ...request.init, credentials: 'omit' } };
 }
 
+/** A band or label account's profile picture, 350×350. */
+export function bandImageUrl(imageId: number): string {
+  return `https://f4.bcbits.com/img/${String(imageId).padStart(10, '0')}_2.jpg`;
+}
+
 /** Everything a band account sells, with release dates: its own releases and, for a label, its artists'. */
 export function bandDetailsRequest(bandId: number): BandcampRequest {
   return publicPostJson(`${MOBILE_API}/band_details`, { band_id: bandId });

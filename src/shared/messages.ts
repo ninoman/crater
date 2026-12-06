@@ -114,6 +114,11 @@ export interface MessageMap {
     request: { releases: WrappedRelease[]; avoid: string[] };
     response: WrappedAudio;
   };
+  /** Profile pictures of band or label accounts, for Wrapped's labels; null where there's none. */
+  getBandImages: {
+    request: { bandIds: number[] };
+    response: { bandId: number; url: string | null }[];
+  };
   /** What your top crate mates bought lately that you don't own, for Crate mates' latest on your profile. */
   getCrateMatesLatest: {
     request: { hideHeard: boolean };

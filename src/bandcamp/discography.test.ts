@@ -21,8 +21,9 @@ describe('parseDiscography', () => {
   });
 
   it("keeps a label's artists as the artist line and their accounts as the seller", () => {
-    const { bandId, releases } = parseDiscography(fixtureJson('band_details-label.json'));
+    const { bandId, imageId, releases } = parseDiscography(fixtureJson('band_details-label.json'));
     expect(bandId).toBe(3648395603);
+    expect(imageId).toBe(13000818);
     const sellers = new Set(releases.map((release) => release.sellerId));
     expect(sellers.size).toBeGreaterThan(1);
     expect(sellers.has(3648395603)).toBe(true);

@@ -25,6 +25,8 @@ export const rawBandDetailsResponse = z.union([
   z.object({
     id: z.number(),
     name: z.string(),
+    /** The account's profile picture, as on its page and in follow lists. */
+    bio_image_id: z.number().nullish(),
     discography: z.array(rawDiscographyItem),
   }),
 ]);

@@ -37,6 +37,7 @@ export function parseDiscography(json: unknown): Discography {
   return {
     bandId: data.id,
     name: data.name,
+    imageId: data.bio_image_id ?? null,
     releases: data.discography.flatMap((raw) => toDiscographyRelease(raw) ?? []),
   };
 }
