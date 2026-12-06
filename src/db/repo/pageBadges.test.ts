@@ -24,6 +24,7 @@ function item(itemKey: ItemKey, albumKey: ItemKey | null = null): CollectionItem
     purchaseKind: itemKey[0] === 'a' ? 'album' : 'track',
     label: null,
     labelId: null,
+    genreId: null,
     otherOwners: null,
     addedAt: null,
     compilation: false,

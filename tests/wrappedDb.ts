@@ -104,12 +104,16 @@ export async function putOwned(
  */
 export async function seedYear(db: CraterDb): Promise<void> {
   const items = [
-    ...[1, 2, 3, 4].map((id) => item(id, { bandId: 500, artist: 'Artist A', tags: ['ambient'] })),
-    ...[5, 6, 7, 8].map((id) =>
-      item(id, { bandId: 600, artist: id % 2 ? 'X' : 'Y', tags: ['techno'] }),
+    ...[1, 2, 3, 4].map((id) =>
+      item(id, { bandId: 500, artist: 'Artist A', tags: ['ambient', 'drone'], genreId: 3 }),
     ),
-    ...[9, 10].map((id) => item(id, { label: 'Lbl', labelId: 900, tags: ['dub techno'] })),
-    ...[11, 12, 13, 14].map((id) => item(id, { supporterCount: 3 + id })),
+    ...[5, 6, 7, 8].map((id) =>
+      item(id, { bandId: 600, artist: id % 2 ? 'X' : 'Y', tags: ['techno'], genreId: 10 }),
+    ),
+    ...[9, 10].map((id) =>
+      item(id, { label: 'Lbl', labelId: 900, tags: ['dub techno'], genreId: 10 }),
+    ),
+    ...[11, 12, 13, 14].map((id) => item(id, { supporterCount: 3 + id, genreId: 23 })),
     item(20),
     item(21),
     item(30, { tags: ['ambient'] }),

@@ -19,6 +19,7 @@ const album: CollectionItem = {
   purchaseKind: 'album',
   label: null,
   labelId: null,
+  genreId: null,
   otherOwners: 11,
   addedAt: null,
   compilation: false,

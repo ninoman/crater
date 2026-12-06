@@ -77,6 +77,7 @@ function item(itemKey: ItemKey, artist = 'Artist'): CollectionItem {
     purchaseKind: 'album',
     label: null,
     labelId: null,
+    genreId: null,
     otherOwners: 3,
     addedAt: null,
     compilation: false,

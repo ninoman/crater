@@ -72,7 +72,7 @@ export async function syncMe(deps: SyncDeps, me: MeRecord, mode: SyncMode): Prom
   );
   // After both lists: a wishlisted item bought since is in the collection now and keeps its tags.
   if (mode === 'full') await pruneItemData(deps.db, me.fanId);
-  await markSynced(deps.db, deps.now());
+  await markSynced(deps.db, deps.now(), mode === 'full');
   const after = await ownedItemKeys(deps.db, me.fanId, 'collection');
   return [...after].filter((key) => !before.has(key));
 }

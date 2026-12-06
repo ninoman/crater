@@ -31,6 +31,8 @@ export interface CollectionItem extends ReleaseInfo {
    */
   label: string | null;
   labelId: number | null;
+  /** Bandcamp's main genre id (genreName); null when the artist set none. */
+  genreId: number | null;
   /** Bandcamp's also_collected_count: how many other fans own this release. */
   otherOwners: number | null;
   /** ms since epoch; purchase date for collections, added date for wishlists. */

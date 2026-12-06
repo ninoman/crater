@@ -1,7 +1,7 @@
 // Maps the stored rows of a Wrapped year into the scorers' input. Pure: hidden releases, artists
 // and labels (decisions §22) are dropped here, as the scorers expect.
 
-import { fanPageUrl, type ItemKey, matchKey } from '../../bandcamp';
+import { fanPageUrl, genreName, type ItemKey, matchKey } from '../../bandcamp';
 import type { HiddenSets, ItemRecord, OwnershipRecord, WrappedRows } from '../../db';
 import { RATES } from '../../scoring/wrapped/rates';
 import type {
@@ -61,8 +61,7 @@ function toItem(
     tags: item.tags.map((tag) => tag.toLowerCase()),
     supporterCount: item.supporterCount,
     compilation: item.compilation,
-    // shortcut: Bandcamp's genre_id isn't stored yet, so the sound slide falls back to tags.
-    genre: null,
+    genre: genreName(item.genreId),
     // An undated row is an old one: it counts as bought before this year.
     addedAt: row.addedAt ?? 0,
   };

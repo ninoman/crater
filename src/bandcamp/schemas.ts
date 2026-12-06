@@ -22,6 +22,8 @@ export const rawCollectionItem = z.object({
   /** Set when the release is on a label but sold from the artist's own account. */
   label: z.string().nullish(),
   label_id: z.number().nullish(),
+  /** Bandcamp's main genre (bandcamp/genres.ts); null when the artist set none. */
+  genre_id: z.number().nullish(),
   also_collected_count: z.number().nullish(),
   item_art_id: z.number().nullish(),
   item_url: z.string(),

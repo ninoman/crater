@@ -60,6 +60,7 @@ beforeAll(async () => {
       bandId: 500 + (id % 400),
       artist: `Artist ${id % 400}`,
       tags: ['ambient', 'techno', 'dub'].slice(id % 3),
+      genreId: 1 + (id % 26),
       // Owner count as Crater read it, plus you for your buys.
       supporterCount: (owners.get(id) ?? 0) + (id < BUYS + OLDER ? 1 : 0),
       ...(id % 7 === 0 ? { label: `Label ${id % 30}`, labelId: 9_000 + (id % 30) } : {}),

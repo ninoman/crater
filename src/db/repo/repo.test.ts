@@ -31,6 +31,7 @@ function item(itemKey: CollectionItem['itemKey'], otherOwners: number | null = 4
     purchaseKind: 'album',
     label: null,
     labelId: null,
+    genreId: null,
     otherOwners,
     addedAt: null,
     compilation: false,
@@ -91,6 +92,16 @@ describe('me', () => {
     expect((await saveViewer(db, { fanId: 1, username: 'a' })).syncedAt).toBe(100);
     expect((await saveViewer(db, { fanId: 2, username: 'b' })).syncedAt).toBeNull();
     expect(await getMe(db)).toMatchObject({ fanId: 2, username: 'b' });
+  });
+
+  it('marks genres read after a full sync, for the same fan only', async () => {
+    await saveViewer(db, { fanId: 1, username: 'a' });
+    await markSynced(db, 100);
+    expect((await getMe(db))?.genresRead).toBeUndefined();
+
+    await markSynced(db, 200, true);
+    expect((await saveViewer(db, { fanId: 1, username: 'a' })).genresRead).toBe(true);
+    expect((await saveViewer(db, { fanId: 2, username: 'b' })).genresRead).toBeUndefined();
   });
 });
 

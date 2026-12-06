@@ -82,6 +82,11 @@ The maintainer answered the open questions, 2026-12-06:
 - Checked live 2026-12-06: 1,194 purchases in 121 pages (74 albums, 1,111 tracks, 9 gift cards, 1 gift, 1 pre-order); the 20 newest matched the Purchases page's totals.
 - **2027 records** (schema v25, no UI): `listActions` (item, source list, wishlist/unwishlist/cart/uncart, time; from D28's handlers once Bandcamp confirms), `wishlistMarks` (the wishlist row's date when a sync moves the item into the collection; the earliest wins), `scanYears` (requests, fans discovered, fan scans finished, supporter lists finished, per local calendar year), and `purchases.ownersAtPurchase` (the item's `supporterCount` when the sync first sees a purchase made in the last 7 days; null otherwise, so the first backfill doesn't record today's counts as then). Crate mates found per year isn't recorded.
 
+## Genres (decided 2026-12-06, step 2)
+
+- **Store Bandcamp's genre:** the maintainer approved keeping `genre_id` (relayed by the coordinator, 2026-12-06). Collection and wishlist pages carry it per item; `items.genreId` keeps it, for anyone's collection a scan reads. `bandcamp/genres.ts` names the ids: no published table, so it was sampled from Bandcamp's discover API and checked against the fixtures (0 = none; 8 never seen; 27 podcasts, 28 audiobooks).
+- **Backfill without extra requests:** `me.genresRead` is set by a full own sync. Without it the next sync runs in full once, which fills in the genres of everything you already own or wishlisted.
+
 ## Still open
 
 - **Visual direction and tier,** apart from the animation library above.

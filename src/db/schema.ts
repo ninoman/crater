@@ -25,6 +25,11 @@ export interface ItemRecord {
   supporterCount: number | null;
   /** A compilation: scorers ignore or down-weight it (decisions §17). */
   compilation: boolean;
+  /**
+   * Bandcamp's main genre id (bandcamp/genres.ts), from collection pages. Null or absent when
+   * unknown: the artist set none, or only a release page was read.
+   */
+  genreId?: number | null;
 }
 
 /** Everything about an item but its URL: what scoring reads, without looking up its band. */
@@ -53,6 +58,7 @@ export interface StoredItem {
   supporterCount?: number | null;
   tags?: string[];
   compilation?: boolean;
+  genreId?: number | null;
 }
 
 /**
@@ -226,6 +232,11 @@ export interface MeRecord {
   fanId: number;
   username: string;
   syncedAt: number | null;
+  /**
+   * A full sync has run since items kept their genre (decisions §44). Absent: the next sync reads
+   * your collection and wishlist in full, which fills in the genres of what you already have.
+   */
+  genresRead?: true;
 }
 
 export interface CrateMateRecord {

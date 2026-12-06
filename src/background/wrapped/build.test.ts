@@ -65,6 +65,11 @@ it('reads crate mates, early buys, previews and follows through', async () => {
   expect(slide(slides, 'early-supporter').picks[0]?.position).toBe(2);
   expect(slide(slides, 'found-through-crater').previewed).toBe(1);
   expect(slide(slides, 'follows').newFollows).toBe(1);
+  expect(slide(slides, 'your-sound').genres.map((genre) => genre.name)).toEqual([
+    'electronic',
+    'ambient',
+    'rock',
+  ]);
 });
 
 describe('not enough data', () => {

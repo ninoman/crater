@@ -48,6 +48,7 @@ const ITEM: CollectionItem = {
   purchaseKind: 'album',
   label: null,
   labelId: null,
+  genreId: null,
   otherOwners: null,
   addedAt: 1000,
   compilation: false,

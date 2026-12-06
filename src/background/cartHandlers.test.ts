@@ -111,6 +111,7 @@ describe('cart handlers', () => {
         purchaseKind: 'album',
         label: null,
         labelId: null,
+        genreId: null,
         otherOwners: null,
         addedAt: 1,
         compilation: false,

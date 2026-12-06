@@ -327,8 +327,68 @@
     },
     {
       "kind": "your-sound",
-      "hidden": true,
-      "reason": "no-data"
+      "genres": [
+        {
+          "name": "electronic",
+          "buys": 6,
+          "share": 0.42857142857142855
+        },
+        {
+          "name": "ambient",
+          "buys": 4,
+          "share": 0.2857142857142857
+        },
+        {
+          "name": "rock",
+          "buys": 4,
+          "share": 0.2857142857142857
+        }
+      ],
+      "subGenres": [
+        {
+          "name": "drone",
+          "buys": 4,
+          "share": 0.2857142857142857
+        },
+        {
+          "name": "techno",
+          "buys": 4,
+          "share": 0.2857142857142857
+        }
+      ],
+      "lastYearTop": null,
+      "ownWords": [],
+      "hidden": false,
+      "track": [
+        {
+          "itemKey": "a6",
+          "title": "Release 6",
+          "artist": "Y",
+          "url": "https://artist6.bandcamp.com/album/r6",
+          "artId": 6
+        },
+        {
+          "itemKey": "a7",
+          "title": "Release 7",
+          "artist": "X",
+          "url": "https://artist7.bandcamp.com/album/r7",
+          "artId": 7
+        },
+        {
+          "itemKey": "a9",
+          "title": "Release 9",
+          "artist": "Artist 9",
+          "url": "https://artist9.bandcamp.com/album/r9",
+          "artId": 9
+        },
+        {
+          "itemKey": "a10",
+          "title": "Release 10",
+          "artist": "Artist 10",
+          "url": "https://artist10.bandcamp.com/album/r10",
+          "artId": 10
+        }
+      ]
     },
     {
       "kind": "crate-mate",
@@ -355,13 +415,6 @@
           "artist": "Artist A",
           "url": "https://artist4.bandcamp.com/album/r4",
           "artId": 4
-        },
-        {
-          "itemKey": "a6",
-          "title": "Release 6",
-          "artist": "Y",
-          "url": "https://artist6.bandcamp.com/album/r6",
-          "artId": 6
         }
       ]
     },
@@ -378,51 +431,51 @@
       "months": [
         {
           "buys": 2,
-          "topGenre": null
+          "topGenre": "ambient"
         },
         {
           "buys": 2,
-          "topGenre": null
+          "topGenre": "ambient"
         },
         {
           "buys": 1,
-          "topGenre": null
+          "topGenre": "ambient"
         },
         {
           "buys": 1,
-          "topGenre": null
+          "topGenre": "ambient"
         },
         {
           "buys": 1,
-          "topGenre": null
+          "topGenre": "electronic"
         },
         {
           "buys": 1,
-          "topGenre": null
+          "topGenre": "electronic"
         },
         {
           "buys": 1,
-          "topGenre": null
+          "topGenre": "electronic"
         },
         {
           "buys": 1,
-          "topGenre": null
+          "topGenre": "electronic"
         },
         {
           "buys": 1,
-          "topGenre": null
+          "topGenre": "electronic"
         },
         {
           "buys": 1,
-          "topGenre": null
+          "topGenre": "electronic"
         },
         {
           "buys": 1,
-          "topGenre": null
+          "topGenre": "rock"
         },
         {
           "buys": 1,
-          "topGenre": null
+          "topGenre": "rock"
         }
       ],
       "busiestMonth": 0,
@@ -445,7 +498,7 @@
           ],
           "name": "winter",
           "buys": 5,
-          "topGenre": null,
+          "topGenre": "ambient",
           "standout": {
             "itemKey": "a1",
             "title": "Release 1",
@@ -470,7 +523,7 @@
           ],
           "name": "spring",
           "buys": 3,
-          "topGenre": null,
+          "topGenre": "electronic",
           "standout": {
             "itemKey": "a4",
             "title": "Release 4",
@@ -485,13 +538,6 @@
               "artist": "Artist A",
               "url": "https://artist4.bandcamp.com/album/r4",
               "artId": 4
-            },
-            {
-              "itemKey": "a6",
-              "title": "Release 6",
-              "artist": "Y",
-              "url": "https://artist6.bandcamp.com/album/r6",
-              "artId": 6
             }
           ]
         },
@@ -502,7 +548,7 @@
           ],
           "name": "summer",
           "buys": 3,
-          "topGenre": null,
+          "topGenre": "electronic",
           "standout": {
             "itemKey": "a7",
             "title": "Release 7",
@@ -534,7 +580,7 @@
           ],
           "name": "autumn",
           "buys": 3,
-          "topGenre": null,
+          "topGenre": "rock",
           "standout": {
             "itemKey": "a11",
             "title": "Release 11",
@@ -567,15 +613,7 @@
       "collections": 3,
       "crateMates": 1,
       "hidden": false,
-      "track": [
-        {
-          "itemKey": "a6",
-          "title": "Release 6",
-          "artist": "Y",
-          "url": "https://artist6.bandcamp.com/album/r6",
-          "artId": 6
-        }
-      ]
+      "track": []
     },
     {
       "kind": "follows",

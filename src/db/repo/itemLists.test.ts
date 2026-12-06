@@ -23,6 +23,7 @@ function item(itemKey: ItemKey, addedAt: number | null): CollectionItem {
     purchaseKind: 'album',
     label: null,
     labelId: null,
+    genreId: null,
     otherOwners: null,
     addedAt,
     compilation: false,
