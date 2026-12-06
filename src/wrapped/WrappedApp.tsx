@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useArtPermission } from '../hooks/useArtPermission';
 import { useElapsed } from '../hooks/useElapsed';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useWrapped } from '../hooks/useWrapped';
@@ -9,8 +10,8 @@ import { shownSlides } from './shownSlides';
 import { StateScreen } from './StateScreen';
 import { WrappedStory } from './WrappedStory';
 
-/** One pass of the loading crate's three flips (story.css). */
-const DIG_PASS_MS = 3200;
+/** The loading crate's sleeves stand up from face down (story.css), then Start fades in. */
+const DIG_PASS_MS = 1000;
 
 /** The Wrapped page for this year: loading, not enough data and error, then Start, then the story. */
 export function WrappedApp() {
@@ -18,6 +19,7 @@ export function WrappedApp() {
   const { view, reload } = useWrapped(year);
   const reducedMotion = useReducedMotion();
   const [started, setStarted] = useState(false);
+  const art = useArtPermission();
   // Data that arrives early waits for the dig to finish its pass; later data shows at once.
   const dug = useElapsed(reducedMotion ? 0 : DIG_PASS_MS);
 
@@ -67,11 +69,14 @@ export function WrappedApp() {
             {slides.length} slides about what you dug up this year. Arrow keys or taps move, Space
             pauses.
           </p>
-          {/* Step 2: this click also unlocks audio and asks for the cover-art permission (D44). */}
+          {/* This click also unlocks audio and asks for the cover-art permission (D44). */}
           <Button
             variant="primary"
             className="wr-start__go"
-            onClick={() => setStarted(true)}
+            onClick={() => {
+              void art.askOnce();
+              setStarted(true);
+            }}
             autoFocus
           >
             Start

@@ -4,7 +4,8 @@ import { useWrappedAudio } from '../hooks/useWrappedAudio';
 import { SLIDE_SECONDS } from '../scoring/wrapped/audio';
 import type { ShownSlide, WrappedSummary } from '../shared/wrapped';
 import { totalBuys } from './format';
-import { Button, MutedIcon, SoundIcon } from '../ui';
+import { useSlideImage } from '../hooks/useSlideImage';
+import { Button, DownloadIcon, MutedIcon, SoundIcon, Toast } from '../ui';
 import { storyTracks, yearCovers } from './shownSlides';
 import { EndCard } from './slides/EndCard';
 import { Outro } from './slides/Outro';
@@ -45,6 +46,24 @@ export function WrappedStory({
   const many = yearCovers(slides, MANY);
   const records = slides.find((s) => s.kind === 'year-in-records');
   const slide = slides[state.index];
+  const content = slide ? (
+    <Slide slide={slide} year={year} yearCovers={many} />
+  ) : state.index === slides.length ? (
+    <Outro year={year} covers={covers} buys={records ? totalBuys(records.buys) : null} />
+  ) : (
+    <EndCard
+      slides={slides}
+      covers={covers}
+      year={year}
+      onReplay={() => dispatch({ type: 'replay' })}
+    />
+  );
+  const image = useSlideImage(year);
+  const saving = image.status.state === 'saving';
+  const saveImage = () => {
+    dispatch({ type: 'pause', paused: true });
+    void image.save(content, slide?.kind ?? (state.index === slides.length ? 'collage' : 'end'));
+  };
   return (
     <main className="wr-page">
       <StoryPlayer
@@ -62,24 +81,28 @@ export function WrappedStory({
           )
         }
         tools={
-          <Button icon aria-label="Mute music" aria-pressed={muted} onClick={toggleMute}>
-            {muted ? <MutedIcon /> : <SoundIcon />}
-          </Button>
+          <>
+            <Button
+              icon
+              aria-label={saving ? 'Saving image…' : 'Save this slide as an image'}
+              aria-busy={saving}
+              disabled={saving}
+              onClick={saveImage}
+            >
+              <DownloadIcon />
+            </Button>
+            <Button icon aria-label="Mute music" aria-pressed={muted} onClick={toggleMute}>
+              {muted ? <MutedIcon /> : <SoundIcon />}
+            </Button>
+          </>
         }
       >
-        {slide ? (
-          <Slide slide={slide} year={year} yearCovers={many} />
-        ) : state.index === slides.length ? (
-          <Outro year={year} covers={covers} buys={records ? totalBuys(records.buys) : null} />
-        ) : (
-          <EndCard
-            slides={slides}
-            covers={covers}
-            year={year}
-            onReplay={() => dispatch({ type: 'replay' })}
-          />
-        )}
+        {content}
       </StoryPlayer>
+      {saving && <Toast busy>Saving image…</Toast>}
+      {image.status.state === 'error' && (
+        <Toast>Couldn't save the image: {image.status.error}</Toast>
+      )}
     </main>
   );
 }

@@ -132,6 +132,7 @@ The maintainer's feedback, relayed by the coordinator in look rounds 8–12:
 - **Labels:** each label shows its own profile picture: the one stored with your follow, else the account's `bio_image_id` from band_details (at most five requests, kept in memory), else a release cover.
 - **End card:** fades in over about 2 s; Replay shows only after the last fact has landed.
 - **Loading:** the first open plays the crate's three flips to the end (3.2 s) before Start; later data shows Start at once; reduced motion doesn't wait.
+- **Shorter loading (2026-12-07):** the maintainer: "the first animation of wrapped page is too long, the records initially should be down facing, and animate to standing and after it it should fade into the `start view`". The three sleeves now start face down and stand up, back one first (1 s in all), then Start fades in over 0.6 s; if the data is still coming, the sleeves go on flipping. Reduced motion still doesn't wait or fade.
 
 ## The profile's way in (rounds 14–15, 2026-12-07)
 
@@ -146,7 +147,7 @@ The maintainer, 2026-12-07: "application itself should be open PR with all the c
 
 ## Still open
 
-- **Cover-art permission:** `useArtPermission` exists, but Start doesn't ask for `f4.bcbits.com` yet.
+The cover-art permission on Start and saving each slide as an image moved to D45 (2026-12-07).
+
 - **Release-page callout:** built, not yet checked on a live release page.
 - **Label pictures:** the cache of looked-up pictures is in memory, so a restarted worker asks again.
-- **Saving each slide** as an image.

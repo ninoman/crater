@@ -142,10 +142,19 @@ body {
   --i: 1;
 }
 
+/* The sleeves start face down and stand up, back one first; DIG_PASS_MS in WrappedApp.tsx is when
+   the last one is up. If the data is still coming, they go on flipping. */
 .wr-state--busy .wr-state__sleeve {
-  /* DIG_PASS_MS in WrappedApp.tsx matches the duration. Back sleeve first, from rest. */
-  animation: wr-flip 3.2s cubic-bezier(0.5, 0, 0.2, 1) infinite;
-  animation-delay: calc((2 - var(--i, 0)) * 0.4s);
+  animation:
+    wr-stand 0.7s cubic-bezier(0.3, 1.25, 0.5, 1) both,
+    wr-flip 3.2s cubic-bezier(0.5, 0, 0.2, 1) 1.6s infinite;
+  animation-delay: calc((2 - var(--i, 0)) * 0.15s), 1.6s;
+}
+
+@keyframes wr-stand {
+  from {
+    transform: rotateX(-86deg);
+  }
 }
 
 .wr-state__box {
@@ -161,10 +170,12 @@ body {
   }
 }
 
-/* Start: a soft, slowly breathing glow behind the title, in Crater's teal. */
+/* Start: a soft, slowly breathing glow behind the title, in Crater's teal. It fades in over the
+   loading crate's place. */
 .wr-start {
   overflow: hidden;
   isolation: isolate;
+  animation: wr-fade 0.6s ease-out both;
 }
 
 .wr-start::before {
@@ -198,6 +209,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .wr-start,
   .wr-start::before {
     animation: none;
   }
