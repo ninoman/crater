@@ -13,8 +13,11 @@ export const useSlideMotion = () => useContext(SlideMotionContext);
 /** Entrance delay for `.wr-rise` and friends, read by the CSS as `--d` (ms); `--i` places an item in a stack. */
 export const delay = (ms: number, i?: number) => ({ '--d': ms, '--i': i }) as CSSProperties;
 
-const COUNT_MS = 1400;
-const easeOut = (p: number) => 1 - 2 ** (-10 * p);
+/** Entrances run this much slower than their written times; `--wr-tempo` in the tokens matches. */
+export const TEMPO = 1.35;
+const COUNT_MS = 1400 * TEMPO;
+// Ease-in-out: a gentle start, so the first frames don't leap past the small numbers (round 10).
+const easeInOut = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
 
 /**
  * A number that counts up from 0 after `delayMs`, pausing with the story. Screen readers get the
@@ -43,8 +46,8 @@ export function CountUp({
     const step = (now: number) => {
       elapsed.current += now - last;
       last = now;
-      const p = Math.min(1, Math.max(0, (elapsed.current - delayMs) / COUNT_MS));
-      setShown(p < 1 ? Math.round(value * easeOut(p)) : value);
+      const p = Math.min(1, Math.max(0, (elapsed.current - delayMs * TEMPO) / COUNT_MS));
+      setShown(p < 1 ? Math.round(value * easeInOut(p)) : value);
       if (p < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemKey } from '../../bandcamp';
-import { excerptStart, pickWrappedTrack } from './audio';
+import { excerptSeconds, excerptStart, pickWrappedTrack } from './audio';
 
 const URL = 'https://a.bandcamp.com/album/x';
 const track = (itemKey: string | null, duration: number) => ({
@@ -51,5 +51,23 @@ describe('excerptStart', () => {
     expect(excerptStart(30)).toBe(0);
     expect(excerptStart(0)).toBe(0);
     expect(excerptStart(Number.NaN)).toBe(0);
+  });
+});
+
+describe('excerptSeconds', () => {
+  it('covers a slide and the silent slides after it, with slack', () => {
+    const story = [['a'], [], [], ['b'], []];
+    expect(excerptSeconds(story, 0)).toBe(60);
+    expect(excerptSeconds(story, 3)).toBe(45);
+  });
+
+  it('never asks for less than the usual excerpt', () => {
+    expect(excerptSeconds([['a'], ['b']], 0)).toBe(30);
+  });
+});
+
+describe('excerptStart for a long run', () => {
+  it('starts early enough for the whole run', () => {
+    expect(excerptStart(120, 60)).toBe(45);
   });
 });

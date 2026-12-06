@@ -81,6 +81,74 @@
   }
 }
 
+/* Aurora: the opener's own look. A brighter, warmer surface from the cover tint, with three soft
+   pools of light drifting across it for the whole slide. Gradients only, no blur filter. */
+.wr-slide--aurora {
+  --wr-bg: #3a2a1c;
+  --wr-tint-mix: 62%;
+}
+
+.wr-aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.wr-aurora > span {
+  position: absolute;
+  width: 110cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  will-change: transform;
+  animation: wr-aurora var(--wr-slide-duration) ease-in-out both;
+}
+
+.wr-aurora > span:nth-child(1) {
+  --dx: 14cqw;
+  --dy: 10cqw;
+  left: -40cqw;
+  top: -30cqw;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--wr-tint, var(--wr-kraft)), white 35%) 0%,
+    transparent 68%
+  );
+  opacity: 0.75;
+}
+
+.wr-aurora > span:nth-child(2) {
+  --dx: -12cqw;
+  --dy: 16cqw;
+  right: -50cqw;
+  top: 40cqh;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--wr-yellow) 70%, transparent) 0%,
+    transparent 66%
+  );
+  opacity: 0.4;
+}
+
+.wr-aurora > span:nth-child(3) {
+  --dx: 10cqw;
+  --dy: -14cqw;
+  left: -30cqw;
+  bottom: -50cqw;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--wr-teal) 75%, transparent) 0%,
+    transparent 66%
+  );
+  opacity: 0.45;
+}
+
+@keyframes wr-aurora {
+  to {
+    translate: var(--dx) var(--dy);
+    scale: 1.15;
+  }
+}
+
 /* Drift: three big covers floating slowly at the edges. */
 .wr-drift__cover {
   position: absolute;
@@ -230,8 +298,8 @@
 }
 
 .wr-rise {
-  animation: wr-rise 0.8s var(--wr-ease-out) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation: wr-rise calc(0.8s * var(--wr-tempo)) var(--wr-ease-out) both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
 }
 
 /* A touch of blur on the way in softens the rise, so text arrives rather than slides. */
@@ -245,7 +313,7 @@
 
 /* A sleeve pulled up out of the crate. */
 .wr-pull {
-  animation: wr-pull 1.1s var(--wr-ease-out) both;
+  animation: wr-pull calc(1.1s * var(--wr-tempo)) var(--wr-ease-out) both;
   animation-delay: 250ms;
 }
 
@@ -358,8 +426,12 @@
   text-align: center;
   transform: rotate(-12deg);
   box-shadow: 0 1cqw 2cqw rgba(0, 0, 0, 0.4);
-  animation: wr-stick 0.75s cubic-bezier(0.2, 0.9, 0.25, 1.08) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation:
+    wr-stick calc(1s * var(--wr-tempo)) cubic-bezier(0.2, 0.9, 0.25, 1.08) both,
+    wr-idle-sway 6s ease-in-out infinite;
+  animation-delay:
+    calc(var(--d, 0) * var(--wr-tempo) * 1ms), calc(var(--d, 0) * var(--wr-tempo) * 1ms + 1.5s);
+  --sway: 3deg;
 }
 
 .wr-sticker--yellow {
@@ -526,7 +598,10 @@
   flex: 1;
   perspective: 120cqw;
   transform-origin: 50% 100%;
-  animation: wr-push var(--wr-slide-duration) linear both;
+  animation:
+    wr-push var(--wr-slide-duration) linear both,
+    wr-idle-sway 11s ease-in-out 3s infinite;
+  --sway: 0.8deg;
 }
 
 /* The records fall from behind the words, not across them. */
@@ -548,8 +623,8 @@
   bottom: calc(7cqw + var(--i) * 1.3cqw);
   z-index: calc(12 - var(--i));
   transform-origin: 50% 100%;
-  animation: wr-drop 1.8s linear both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation: wr-drop calc(1.8s * var(--wr-tempo)) linear both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
 }
 
 /* Per-step timing: gravity on the way down, then the landing's momentum tips it forward and it
@@ -576,16 +651,17 @@
   }
 }
 
+/* One pass: each sleeve flips within the first 60 %, then all three rest together till it loops. */
 @keyframes wr-flip {
   0%,
-  4% {
+  3% {
     transform: none;
   }
-  14%,
-  68% {
+  10.5%,
+  51% {
     transform: rotateX(-42deg) translateY(2cqw);
   }
-  80%,
+  60%,
   100% {
     transform: none;
   }
@@ -639,8 +715,8 @@
   letter-spacing: -0.04em;
   font-weight: var(--wr-weight-black);
   transform: rotate(var(--r));
-  animation: wr-coin 1.4s linear both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation: wr-coin calc(1.4s * var(--wr-tempo)) linear both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
 }
 
 /* The sign lies on the tilted face, so it is foreshortened with it. */
@@ -702,7 +778,8 @@
 .wr-picks {
   display: grid;
   gap: 3cqw;
-  margin: auto 0 0;
+  /* Right under the heading, not pushed to the foot (round 10). */
+  margin: 7cqw 0 0;
   padding: 0;
   list-style: none;
 }
@@ -753,8 +830,8 @@
   font-weight: var(--wr-weight-black);
   text-transform: uppercase;
   opacity: 0.45;
-  animation: wr-stick 0.45s var(--wr-ease-stick) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation: wr-stick calc(0.45s * var(--wr-tempo)) var(--wr-ease-stick) both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
 }
 
 .wr-fridays__day--used {
@@ -791,8 +868,8 @@
   border-radius: var(--dh-radius-pill);
   background: var(--wr-ink);
   transform-origin: left;
-  animation: wr-grow 0.7s var(--wr-ease-out) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation: wr-grow calc(0.7s * var(--wr-tempo)) var(--wr-ease-out) both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
 }
 
 @keyframes wr-grow {
@@ -861,7 +938,7 @@
 /* The parts rise, not the crate: a transform on it would make the sleeves fall outside it. */
 .wr-mates__crate > *,
 .wr-mates__crate::after {
-  animation: wr-rise 0.9s var(--wr-ease-out) both;
+  animation: wr-rise calc(0.9s * var(--wr-tempo)) var(--wr-ease-out) both;
   animation-delay: 300ms;
 }
 
@@ -879,8 +956,8 @@
   z-index: 2;
   transform-origin: 50% 100%;
   transform: translate(var(--x), var(--y)) rotate(var(--r));
-  animation: wr-lift 1.6s var(--wr-ease-out) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation: wr-lift calc(1.6s * var(--wr-tempo)) var(--wr-ease-out) both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
 }
 
 /* Lowered into the crate from above. */
@@ -917,8 +994,8 @@
   border-radius: 1cqw;
   background: var(--wr-teal);
   transform-origin: left;
-  animation: wr-grow 1s var(--wr-ease-out) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation: wr-grow calc(1s * var(--wr-tempo)) var(--wr-ease-out) both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
 }
 
 .wr-funnel__step:last-child .wr-funnel__bar {
@@ -949,8 +1026,8 @@
   position: absolute;
   translate: -50% -50%;
   border-radius: 50%;
-  animation: wr-pop 0.5s var(--wr-ease-stick) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation: wr-pop calc(0.5s * var(--wr-tempo)) var(--wr-ease-stick) both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
 }
 
 .wr-cloud__dot {
@@ -1006,8 +1083,8 @@
   font-size: 3cqw;
   font-weight: var(--wr-weight-bold);
   transform-origin: bottom;
-  animation: wr-rise-bar 0.9s var(--wr-ease-spring) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation: wr-rise-bar calc(0.9s * var(--wr-tempo)) var(--wr-ease-spring) both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
 }
 
 .wr-months__bar--top {
@@ -1065,6 +1142,23 @@
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.08),
     0 5cqw 10cqw rgba(0, 0, 0, 0.5);
+}
+
+/* The end card settles in slowly, a poster laid down rather than flung up (round 10). */
+.wr-poster.wr-pull {
+  animation: wr-poster-in calc(2.2s * var(--wr-tempo)) cubic-bezier(0.33, 1, 0.68, 1) both;
+  animation-delay: 300ms;
+}
+
+/* Opacity takes most of the run, so the card fades up rather than pops (round 12). */
+@keyframes wr-poster-in {
+  from {
+    opacity: 0;
+    transform: translateY(14cqw) rotate(-3deg) scale(0.95);
+  }
+  65% {
+    opacity: 1;
+  }
 }
 
 .wr-poster__covers {
@@ -1166,6 +1260,11 @@
   overflow-wrap: anywhere;
 }
 
+/* A label's own picture is round, like a profile, so it doesn't read as one of its releases. */
+.wr-labels__picture {
+  border-radius: 50%;
+}
+
 .wr-labels__buys {
   font-size: 4cqw;
   opacity: 0.75;
@@ -1187,8 +1286,8 @@
   top: var(--y);
   width: 26cqw;
   transform: rotate(var(--r));
-  animation: wr-toss 1.2s var(--wr-ease-out) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation: wr-toss calc(1.2s * var(--wr-tempo)) var(--wr-ease-out) both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
 }
 
 /* Digger type: the year's covers as one stack at the top, rolled out round the ring, the year
@@ -1208,8 +1307,8 @@
   width: 14cqw;
   margin: -7cqw 0 0 -7cqw;
   transform: rotate(var(--a)) translateY(-30cqw) rotate(calc(-1 * var(--a))) translate(0, 0);
-  animation: wr-ring 2.4s linear both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation: wr-ring calc(2.4s * var(--wr-tempo)) linear both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
 }
 
 /* The stack rises into place at 12 o'clock, then every cover rolls out to its spot at once, the
@@ -1245,8 +1344,11 @@
   font-stretch: var(--wr-stretch-tight);
   letter-spacing: -0.02em;
   text-shadow: 0 0 4cqw white;
-  animation: wr-glow-in 1.2s var(--wr-ease-out) both;
-  animation-delay: 2600ms;
+  /* Turns back as fast as the ring turns, so the year stays upright. */
+  animation:
+    wr-glow-in calc(1.2s * var(--wr-tempo)) var(--wr-ease-out) both,
+    wr-idle-spin 120s linear var(--spin-at) infinite reverse;
+  animation-delay: calc(2600ms * var(--wr-tempo)), var(--spin-at);
 }
 
 .wr-ring__year::before {
@@ -1262,7 +1364,7 @@
     transparent 68%
   );
   filter: blur(3cqw);
-  animation: wr-breathe 3s ease-in-out 3.8s infinite alternate both;
+  animation: wr-breathe 3s ease-in-out calc(3.8s * var(--wr-tempo)) infinite alternate both;
 }
 
 @keyframes wr-glow-in {
@@ -1281,6 +1383,20 @@
   padding-top: 7cqw;
 }
 
+/* Replay fades in once the card has settled. Hidden until then, so it can't be tabbed to or
+   tapped while invisible. */
+.wr-actions--later {
+  animation: wr-fade-in calc(0.7s * var(--wr-tempo)) ease-out both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
+}
+
+@keyframes wr-fade-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* Outro: a mosaic of the year's covers. The board tilts up flat while the tiles bloom in from
    the middle outward, sharpening as they land. */
 .wr-collage {
@@ -1289,7 +1405,10 @@
   gap: 2.5cqw;
   margin: 3cqw 0;
   transform-origin: 50% 60%;
-  animation: wr-board 2.2s cubic-bezier(0.45, 0, 0.2, 1) both;
+  animation:
+    wr-board calc(2.2s * var(--wr-tempo)) cubic-bezier(0.45, 0, 0.2, 1) both,
+    wr-idle-bob 9s ease-in-out 4s infinite;
+  --bob: 0.8cqw;
 }
 
 @keyframes wr-board {
@@ -1299,8 +1418,8 @@
 }
 
 .wr-collage__tile {
-  animation: wr-bloom 0.8s var(--wr-ease-out) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
+  animation: wr-bloom calc(0.8s * var(--wr-tempo)) var(--wr-ease-out) both;
+  animation-delay: calc(var(--d, 0) * var(--wr-tempo) * 1ms);
 }
 
 @keyframes wr-bloom {
@@ -1318,10 +1437,109 @@
   }
 }
 
-/* Last, so it wins over every entrance above at the same specificity. */
-.wr-still *,
-.wr-still *::before,
-.wr-still *::after {
+/* Idle: once a slide has arrived, its scene keeps moving a little for the rest of its 15 s.
+   Only the separate translate, rotate and scale properties move, so these stack on the entrances'
+   transforms. Each loop starts and ends at rest, and `.wr-still` runs it once: rest again. */
+@keyframes wr-idle-sway {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: var(--sway, 1deg);
+  }
+  75% {
+    rotate: calc(-1 * var(--sway, 1deg));
+  }
+}
+
+@keyframes wr-idle-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: 0 calc(-1 * var(--bob, 1cqw));
+  }
+  75% {
+    translate: 0 var(--bob, 1cqw);
+  }
+}
+
+@keyframes wr-idle-breathe {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: var(--breathe, 1.04);
+  }
+}
+
+@keyframes wr-idle-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.wr-coins,
+.wr-mates {
+  --bob: 0.6cqw;
+  animation: wr-idle-bob 8s ease-in-out 3s infinite;
+}
+
+.wr-hero {
+  --bob: 1.2cqw;
+  animation: wr-idle-bob 9s ease-in-out 2.5s infinite;
+}
+
+.wr-fridays {
+  --sway: 0.6deg;
+  animation: wr-idle-sway 10s ease-in-out 4s infinite;
+}
+
+.wr-pile {
+  --sway: 0.8deg;
+  transform-origin: 50% 70%;
+  animation: wr-idle-sway 12s ease-in-out 3s infinite;
+}
+
+.wr-cloud {
+  --sway: 1.5deg;
+  animation: wr-idle-sway 14s ease-in-out 2s infinite;
+}
+
+/* The ring of covers turns, a full turn every two minutes. */
+.wr-ring {
+  /* The moment the last cover lands: its roll-out delay (--d 700) plus its 2.4 s, at the tempo. */
+  --spin-at: calc(3100ms * var(--wr-tempo));
+  animation: wr-idle-spin 120s linear var(--spin-at) infinite;
+}
+
+/* Each cover turns back as fast as the ring turns, about its own centre, so it rides round
+   upright like a Ferris wheel gondola (maintainer, 2026-12-07). The roll-out keeps them upright
+   already. */
+.wr-ring__cover > * {
+  animation: wr-idle-spin 120s linear var(--spin-at) infinite reverse;
+}
+
+/* Covers in lists breathe out of step with their neighbours. */
+.wr-picks__cover,
+.wr-seasons__cover,
+.wr-labels__row .wr-sleeve {
+  animation: wr-idle-breathe 7s ease-in-out 3s infinite;
+}
+
+.wr-picks__row:nth-child(even) .wr-picks__cover,
+.wr-seasons__card:nth-child(even) .wr-seasons__cover,
+.wr-labels__row:nth-child(even) .wr-sleeve {
+  animation-delay: 6.5s;
+}
+
+/* Last, and two classes, so it wins over every entrance and idle loop above. */
+.wr-slide.wr-still *,
+.wr-slide.wr-still *::before,
+.wr-slide.wr-still *::after {
   animation-duration: 1ms;
   animation-delay: 0s;
   animation-iteration-count: 1;

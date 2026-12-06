@@ -31,8 +31,27 @@ function Player(input: WrappedAudioInput) {
   return null;
 }
 
-async function render(input: Omit<WrappedAudioInput, 'tracks'>) {
-  await act(async () => root.render(<Player tracks={story} {...input} />));
+async function render(
+  input: Omit<WrappedAudioInput, 'tracks' | 'fadeOutBy'> & { fadeOutBy?: number | null },
+) {
+  await act(async () => root.render(<Player tracks={story} fadeOutBy={null} {...input} />));
+}
+
+/** Animation frames run by hand; a cancelled frame doesn't run. */
+function manualFrames() {
+  const frames = new Map<number, FrameRequestCallback>();
+  let next = 0;
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frames.set(++next, callback);
+    return next;
+  });
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id));
+  return (at: number) => {
+    for (const [id, callback] of [...frames]) {
+      if (!frames.delete(id)) continue;
+      callback(at);
+    }
+  };
 }
 
 /** The element now playing gets its metadata: a 300 s track. */
@@ -135,4 +154,35 @@ it('fades the old track out on a frame stamped before the crossfade began', asyn
   expect(() => fadeOut(performance.now() - 5)).not.toThrow();
   frames.splice(0).at(-1)?.(performance.now() + 1000);
   expect(first.volume).toBe(0);
+});
+
+it("fades a slide's track with the clock before the next track, and holds the fade while paused", async () => {
+  const runFrames = manualFrames();
+  await render({ index: 0, playing: true, fadeOutBy: 15000 });
+  const first = audios.find((audio) => audio.src.endsWith('/tR0'));
+  if (!first) throw new Error('no first track');
+  // Step 1 keeps the track; step 2 changes it, so step 1's end fades.
+  await render({ index: 1, playing: true, fadeOutBy: 15000 });
+  runFrames(performance.now() + 14100);
+  expect(first.volume).toBeCloseTo(0.5);
+
+  await render({ index: 1, playing: false, fadeOutBy: 15000 });
+  runFrames(performance.now() + 5000);
+  await render({ index: 1, playing: true, fadeOutBy: 15000 });
+  runFrames(performance.now() + 450);
+  expect(first.volume).toBeCloseTo(0.25);
+});
+
+it("doesn't resume the old track when a paused story moves to a step with another", async () => {
+  await render({ index: 0, playing: true });
+  const first = audios.find((audio) => audio.src.endsWith('/tR0'));
+  if (!first) throw new Error('no first track');
+  loadMetadata(first);
+  await render({ index: 0, playing: false });
+  vi.mocked(HTMLMediaElement.prototype.play).mockClear();
+
+  // Next unpauses the story in the same render as the step change.
+  await render({ index: 2, playing: true });
+  expect(vi.mocked(HTMLMediaElement.prototype.play).mock.contexts).not.toContain(first);
+  expect(controls.nowPlaying?.title).toBe('tR2');
 });

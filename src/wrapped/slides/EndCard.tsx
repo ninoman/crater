@@ -10,6 +10,9 @@ const find = <K extends ShownSlide['kind']>(slides: ShownSlide[], kind: K) =>
 const HEADER_COVERS = 6;
 
 /** The poster that closes the story: a strip of the year's covers over its four big facts. */
+/** When fact n rises in, in the slide's delay units. */
+const factsAt = (n: number) => 1500 + n * 180;
+
 export function EndCard({
   slides,
   covers,
@@ -47,7 +50,7 @@ export function EndCard({
           {digger && <p className="wr-poster__type">{DIGGER_TYPES[digger.type].name}</p>}
           <dl className="wr-poster__facts">
             {facts.map(([label, value], n) => (
-              <div key={label} className="wr-poster__fact wr-rise" style={delay(600 + n * 120)}>
+              <div key={label} className="wr-poster__fact wr-rise" style={delay(factsAt(n))}>
                 <dt>{label}</dt>
                 <dd>{value}</dd>
               </div>
@@ -55,7 +58,11 @@ export function EndCard({
           </dl>
         </div>
       </article>
-      <div className="wr-actions">
+      {/* After the last fact has risen (its delay plus the 800 ms rise), and after the card. */}
+      <div
+        className="wr-actions wr-actions--later"
+        style={delay(Math.max(2700, factsAt(facts.length) + 800))}
+      >
         <Button variant="primary" onClick={onReplay}>
           Replay
         </Button>

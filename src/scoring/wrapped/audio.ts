@@ -2,7 +2,11 @@
 
 import type { PreviewTrack } from '../../bandcamp';
 
-/** How long an excerpt should run without hitting the track's end: a slide, paused a while. */
+/** How long a slide stays (decisions §44); `--wr-slide-duration` in the Wrapped tokens matches. */
+export const SLIDE_SECONDS = 15;
+/** Room past the last slide of a run, for a pause or a slow read. */
+const SLACK_SECONDS = 15;
+/** The least an excerpt should run without hitting the track's end. */
 export const EXCERPT_SECONDS = 30;
 /** Past most intros, before most outros. */
 export const START_SHARE = 0.38;
@@ -39,10 +43,22 @@ export function pickWrappedTrack(
 }
 
 /**
- * Where an excerpt starts, in seconds: about 38 % in, moved earlier so `EXCERPT_SECONDS` still
- * fit before the end, and 0 for a track too short or of unknown length.
+ * How long step `index`'s track must last: its slide plus the steps right after it that bring no
+ * track of their own and so keep it playing, with some slack.
+ * shortcut: a later slide whose releases turn out not to stream also keeps the track going, but
+ * that's only known when it resolves; the slack covers one such slide.
  */
-export function excerptStart(duration: number): number {
-  if (!Number.isFinite(duration) || duration <= EXCERPT_SECONDS) return 0;
-  return Math.floor(Math.min(duration * START_SHARE, duration - EXCERPT_SECONDS));
+export function excerptSeconds(tracks: readonly (readonly unknown[])[], index: number): number {
+  let run = 1;
+  while (tracks[index + run]?.length === 0) run++;
+  return Math.max(EXCERPT_SECONDS, run * SLIDE_SECONDS + SLACK_SECONDS);
+}
+
+/**
+ * Where an excerpt starts, in seconds: about 38 % in, moved earlier so `seconds` still fit before
+ * the end, and 0 for a track too short or of unknown length.
+ */
+export function excerptStart(duration: number, seconds = EXCERPT_SECONDS): number {
+  if (!Number.isFinite(duration) || duration <= seconds) return 0;
+  return Math.floor(Math.min(duration * START_SHARE, duration - seconds));
 }

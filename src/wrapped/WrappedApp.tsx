@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useElapsed } from '../hooks/useElapsed';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useWrapped } from '../hooks/useWrapped';
 import { Button } from '../ui';
@@ -8,14 +9,19 @@ import { shownSlides } from './shownSlides';
 import { StateScreen } from './StateScreen';
 import { WrappedStory } from './WrappedStory';
 
+/** One pass of the loading crate's three flips (story.css). */
+const DIG_PASS_MS = 3200;
+
 /** The Wrapped page for this year: loading, not enough data and error, then Start, then the story. */
 export function WrappedApp() {
   const year = new Date().getFullYear();
   const { view, reload } = useWrapped(year);
   const reducedMotion = useReducedMotion();
   const [started, setStarted] = useState(false);
+  // Data that arrives early waits for the dig to finish its pass; later data shows at once.
+  const dug = useElapsed(reducedMotion ? 0 : DIG_PASS_MS);
 
-  if (view.state === 'loading')
+  if (view.state === 'loading' || !dug)
     return <StateScreen year={year} busy title="Digging through your year…" />;
   if (view.state === 'error')
     return (

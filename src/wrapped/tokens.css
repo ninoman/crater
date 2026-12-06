@@ -60,9 +60,14 @@
   --wr-gutter: 7cqw;
   --wr-radius-frame: 18px;
   --wr-radius-sleeve: 0.6cqw;
-  --wr-frame-width: min(100vw, calc(100svh * 9 / 16), 520px);
+  /* Room above and below the frame on screens tall enough to need it. */
+  --wr-page-y: 4svh;
+  --wr-frame-width: min(100vw, calc((100svh - 2 * var(--wr-page-y)) * 9 / 16), 520px);
 
-  --wr-slide-duration: 6500ms;
+  /* decisions §44: 15 s, so each track is heard; SLIDE_SECONDS in scoring/wrapped/audio.ts matches. */
+  --wr-slide-duration: 15000ms;
+  /* Entrances run this much slower than their written times (round 8); TEMPO in ui/motion.tsx matches. */
+  --wr-tempo: 1.35;
   --wr-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --wr-ease-spring: cubic-bezier(0.3, 1.25, 0.4, 1);
   --wr-ease-stick: cubic-bezier(0.3, 1.6, 0.5, 1);

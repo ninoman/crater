@@ -7,3 +7,4 @@ export { Ambient, Sleeve } from './Sleeve';
 export { Sticker } from './Sticker';
 export { BigNumber } from './BigNumber';
 export { Headline, Kicker, Line, Title } from './text';
+export { NowPlayingLine } from './NowPlayingLine';

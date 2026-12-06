@@ -15,6 +15,7 @@ export function StoryPlayer({
   dispatch,
   reducedMotion,
   tools,
+  playing,
   children,
 }: {
   label: string;
@@ -23,6 +24,8 @@ export function StoryPlayer({
   reducedMotion: boolean;
   /** More buttons beside pause and close, such as the music's mute. */
   tools?: ReactNode;
+  /** What's sounding, shown small in the header. */
+  playing?: ReactNode;
   children: ReactNode;
 }) {
   const next = () => dispatch({ type: 'next' });
@@ -59,6 +62,7 @@ export function StoryPlayer({
             </li>
           ))}
         </ol>
+        {playing}
         <div className="wr-tools">
           {tools}
           <Button

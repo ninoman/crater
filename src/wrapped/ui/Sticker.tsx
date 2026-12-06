@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import { cx } from '../../ui';
-import { delay } from './motion';
+import { delay, TEMPO } from './motion';
+
+/** Stickers land this much sooner than their slide's `at` says (round 10), in real ms. */
+const LEAD_MS = 800;
 
 /** A round price sticker slapped on at an angle, landing after `at` ms. */
 export const Sticker = ({
@@ -14,7 +17,10 @@ export const Sticker = ({
   className?: string;
   children: ReactNode;
 }) => (
-  <p className={cx('wr-sticker', `wr-sticker--${tone}`, className)} style={delay(at)}>
+  <p
+    className={cx('wr-sticker', `wr-sticker--${tone}`, className)}
+    style={delay(Math.max(0, at - LEAD_MS / TEMPO))}
+  >
     {children}
   </p>
 );

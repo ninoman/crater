@@ -4,8 +4,8 @@ import { delay, Headline, Kicker, Line, SlideFrame } from '../ui';
 
 // One row at a time: its name rises in, its bar fills, then the next row starts.
 const ROW_MS = 450;
-const ROW_SLOT = 620;
-const BAR_AFTER = 220;
+const ROW_SLOT = 340;
+const BAR_AFTER = 150;
 const BAR_MS = 700;
 
 export function YourSound({ slide, year }: { slide: YourSoundSlide; year: number }) {

@@ -8,8 +8,11 @@ import { useSlideMotion } from './motion';
 
 export type SlideTone = 'ink' | 'kraft' | 'teal' | 'paper' | 'yellow';
 
-/** What sits behind the stat: the drifting cover wall, a few floating covers, or a soft glow for lists. */
-export type SlideLook = 'wall' | 'drift' | 'glow';
+/**
+ * What sits behind the stat: the drifting cover wall, a few floating covers, a soft glow for
+ * lists, or warm light drifting over a brighter tone (the opener).
+ */
+export type SlideLook = 'wall' | 'drift' | 'glow' | 'aurora';
 
 /**
  * One 9:16 slide. Content keeps to the middle; the top and bottom safe areas hold only the story
@@ -43,6 +46,7 @@ export function SlideFrame({
         'wr-slide',
         `wr-slide--${tone}`,
         look === 'glow' && 'wr-slide--glow',
+        look === 'aurora' && 'wr-slide--aurora',
         still && 'wr-still',
       )}
       style={tint ? ({ '--wr-tint': tint } as CSSProperties) : undefined}
@@ -53,6 +57,12 @@ export function SlideFrame({
           <CoverWall covers={covers} />
         ) : look === 'drift' ? (
           <CoverDrift covers={covers} />
+        ) : look === 'aurora' ? (
+          <div className="wr-aurora" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
         ) : null)}
       <div className="wr-slide__body">{children}</div>
       <p className="wr-brand" aria-hidden="true">

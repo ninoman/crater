@@ -29,14 +29,16 @@ export function Backed({ slide, year }: { slide: BackedSlide; year: number }) {
   ].map(currencySymbol);
   return (
     <SlideFrame look="drift" label="You backed the music" year={year} covers={slide.covers}>
-      <Kicker>You backed the music</Kicker>
+      {/* Wording by the maintainer, 2026-12-07: money going back into the music, not spent on it. */}
+      <Kicker>You put</Kicker>
       <BigNumber at={200} value={slide.spent.amount} format={money} delayMs={600} />
-      <Headline at={500}>
-        spent on {plural(slide.artistsBacked, 'artist', 'artists')} and{' '}
+      <Headline at={500}>back into the music</Headline>
+      <Line at={700}>
+        {plural(slide.artistsBacked, 'artist', 'artists')} ·{' '}
         {plural(slide.labelsBacked, 'label', 'labels')}
-      </Headline>
+      </Line>
       {slide.fridays && (
-        <Line at={800}>
+        <Line at={850}>
           {formatMoney(slide.fridays)(slide.fridays.amount)} of it landed on Bandcamp Fridays.
         </Line>
       )}

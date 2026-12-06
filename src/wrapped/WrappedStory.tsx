@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useStory } from '../hooks/useStory';
 import { useWrappedAudio } from '../hooks/useWrappedAudio';
+import { SLIDE_SECONDS } from '../scoring/wrapped/audio';
 import type { ShownSlide, WrappedSummary } from '../shared/wrapped';
 import { totalBuys } from './format';
 import { Button, MutedIcon, SoundIcon } from '../ui';
@@ -8,11 +9,15 @@ import { storyTracks, yearCovers } from './shownSlides';
 import { EndCard } from './slides/EndCard';
 import { Outro } from './slides/Outro';
 import { Slide } from './slides/Slide';
+import { isLast } from './story';
 import { StoryPlayer } from './StoryPlayer';
+import { NowPlayingLine } from './ui';
 
 const COLLAGE = 12;
 // The digger ring and the first slide's crate take more of the year than the collage shows.
 const MANY = 20;
+/** The end card waits for you; its music plays on a while, then fades out as the ending. */
+const END_CARD_MUSIC_MS = 20_000;
 
 /** The slides, the outro collage and the end card, played in the story frame. */
 export function WrappedStory({
@@ -28,10 +33,12 @@ export function WrappedStory({
   // The hook reads one list for its lifetime; this view mounts only after Start, which also
   // unlocks autoplay.
   const tracks = useMemo(() => storyTracks(slides), [slides]);
-  const { muted, toggleMute } = useWrappedAudio({
+  const { muted, toggleMute, nowPlaying } = useWrappedAudio({
     tracks,
     index: state.index,
     playing: !state.paused,
+    // A slide's track fades out as the slide ends; under reduced motion slides wait for a tap.
+    fadeOutBy: isLast(state) ? END_CARD_MUSIC_MS : reducedMotion ? null : SLIDE_SECONDS * 1000,
   });
   const { year } = summary;
   const covers = yearCovers(slides, COLLAGE);
@@ -45,6 +52,15 @@ export function WrappedStory({
         state={state}
         dispatch={dispatch}
         reducedMotion={reducedMotion}
+        playing={
+          nowPlaying && (
+            <NowPlayingLine
+              title={nowPlaying.title}
+              artist={nowPlaying.release.artist}
+              muted={muted}
+            />
+          )
+        }
         tools={
           <Button icon aria-label="Mute music" aria-pressed={muted} onClick={toggleMute}>
             {muted ? <MutedIcon /> : <SoundIcon />}
