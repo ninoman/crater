@@ -31,6 +31,7 @@ import { cartHandlers } from './cartHandlers';
 import { itemListHandlers } from './itemListHandlers';
 import { stackHandlers } from './stackHandlers';
 import { stackDeps } from './stacks';
+import { getWrappedAudio } from './wrapped/audio';
 import { wrappedBuilder } from './wrapped/build';
 
 const wrapped = wrappedBuilder(db, Date.now);
@@ -59,6 +60,8 @@ export const handlers: MessageHandlers = {
   getPageBadges: ({ links }) => getPageBadges(db, links),
   getForYou: ({ mode, hideHeard }) => getForYou(mode, hideHeard),
   getWrapped: ({ year }) => wrapped.get(year),
+  getWrappedAudio: ({ releases, avoid }) =>
+    getWrappedAudio((url) => getReleasePreview(db, { fetchJson, fetchText }, url), releases, avoid),
   getCrateMatesLatest: ({ hideHeard }) => getCrateMatesLatest(hideHeard),
   ...followingHandlers(db, stackDeps.forgetStacks),
   ...cartHandlers(db, fetchJson, fetchText),

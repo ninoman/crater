@@ -54,7 +54,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D35](decisions/D35-hidden-items-and-gifts-given-as-sub-tabs-of-the-collection.md) Hidden items and gifts given as sub-tabs of the collection.
 - [D37](decisions/D37-tags-in-the-release-sidebar.md) Tag the release and its artist from the release sidebar.
 - [D40](decisions/D40-heard-threshold-setting.md) Setting for the seconds of listening that count a track as heard (default 30).
-- [D44](decisions/D44-crater-wrapped.md) Crater Wrapped: Play opens Crater's own extension page; covers through an optional `f4.bcbits.com` permission; 13 slides plus collage and end card, softer early supporter, follows and months rules settled (2026-12-06/07).
+- [D44](decisions/D44-crater-wrapped.md) Crater Wrapped: Play opens Crater's own extension page; covers through an optional `f4.bcbits.com` permission; 13 slides plus collage and end card, softer early supporter, follows and months rules settled; music starts at about 38 % of each track (2026-12-06/07).
 
 ## Release & outreach
 

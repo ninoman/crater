@@ -1,0 +1,121 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { ItemKey } from '../bandcamp';
+import type { WrappedRelease, WrappedTrack } from '../shared/wrapped';
+import type { WrappedAudio } from '../shared/wrappedAudio';
+import {
+  useWrappedAudio,
+  type WrappedAudioControls,
+  type WrappedAudioInput,
+} from './useWrappedAudio';
+
+let container: HTMLElement;
+let root: Root;
+let audios: HTMLAudioElement[];
+let sent: { releases: WrappedRelease[]; avoid: string[] }[];
+let controls: WrappedAudioControls;
+
+const release = (n: number): WrappedRelease => ({
+  itemKey: `a${n}` as ItemKey,
+  title: `R${n}`,
+  artist: 'X',
+  url: `https://x.bandcamp.com/album/r${n}`,
+  artId: null,
+});
+const story: WrappedTrack[] = [[release(0)], [], [release(2)]];
+
+function Player(input: WrappedAudioInput) {
+  controls = useWrappedAudio(input);
+  return null;
+}
+
+async function render(input: Omit<WrappedAudioInput, 'tracks'>) {
+  await act(async () => root.render(<Player tracks={story} {...input} />));
+}
+
+/** The element now playing gets its metadata: a 300 s track. */
+function loadMetadata(audio: HTMLAudioElement) {
+  Object.defineProperty(audio, 'duration', { value: 300 });
+  Object.defineProperty(audio, 'readyState', { value: HTMLMediaElement.HAVE_METADATA });
+  act(() => {
+    audio.dispatchEvent(new Event('loadedmetadata'));
+  });
+}
+
+beforeEach(() => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  audios = [];
+  sent = [];
+  vi.stubGlobal(
+    'Audio',
+    vi.fn(function audio() {
+      const element = document.createElement('audio');
+      audios.push(element);
+      return element;
+    }),
+  );
+  vi.stubGlobal('chrome', {
+    runtime: {
+      sendMessage: async ({ payload }: { payload: (typeof sent)[number] }) => {
+        sent.push(payload);
+        const key = `t${payload.releases[0]?.title}`;
+        const data: WrappedAudio = {
+          status: 'ready',
+          release: payload.releases[0] ?? release(9),
+          trackKey: key,
+          title: key,
+          streamUrl: `https://stream.test/${key}`,
+          duration: 300,
+        };
+        return { ok: true, data };
+      },
+    },
+  });
+  vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+  container = document.createElement('div');
+  document.body.append(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+it('loads the first track before Start, from about 38 % in, and plays only after it', async () => {
+  await render({ index: 0, playing: false });
+  const loaded = audios.find((audio) => audio.src.endsWith('/tR0'));
+  expect(loaded).toBeDefined();
+  if (!loaded) return;
+  loadMetadata(loaded);
+  expect(loaded.currentTime).toBe(114);
+  expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+
+  await render({ index: 0, playing: true });
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+  expect(controls.nowPlaying?.title).toBe('tR0');
+});
+
+it('keeps the track through a step with no music, and avoids tracks already picked', async () => {
+  await render({ index: 0, playing: true });
+  await render({ index: 1, playing: true });
+  expect(controls.nowPlaying?.title).toBe('tR0');
+
+  await render({ index: 2, playing: true });
+  expect(sent.map((payload) => payload.avoid)).toEqual([[], ['tR0']]);
+  expect(controls.nowPlaying?.title).toBe('tR2');
+});
+
+it('mutes both players, on by default', async () => {
+  await render({ index: 0, playing: true });
+  expect(controls.muted).toBe(false);
+  act(() => controls.toggleMute());
+  expect(controls.muted).toBe(true);
+  expect(audios.every((audio) => audio.muted)).toBe(true);
+});

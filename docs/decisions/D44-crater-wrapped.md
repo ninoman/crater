@@ -106,6 +106,14 @@ The maintainer's feedback on real-data captures, relayed by the coordinator in r
 - **Months by sub-genre:** "Months slide: show sub-genres instead of genres". Each month's and season's sound is its top sub-genre, else its top genre (`topSound` in `scoring/wrapped/yourSound.ts`).
 - **The collage:** the maintainer picked "Mosaic from the middle" from four options (2026-12-06). Covers bloom in from the grid's centre while the board tilts flat.
 
+## Where the music starts
+
+The maintainer's words, 2026-12-06: "make sure that the track is not playing from the beginning... it should play from around the middle or something... If you have better ideas, please go ahead."
+
+- **Start point:** each slide's track starts at about 38 % of its length, past most intros, and early enough that the excerpt runs to the end of the slide (`scoring/wrapped/audio.ts`). Tracks too short for that start at 0.
+- **Fades:** a fade-in of about 0.8 s, and a crossfade between slides.
+- **No analysis:** whole tracks are never downloaded to find a loud part.
+
 ## Still open
 
 - **Visual direction and tier,** apart from the animation library above.
