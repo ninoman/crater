@@ -34,6 +34,7 @@ function item(itemKey: ItemKey, album: ItemKey | null = null): CollectionItem {
     purchaseKind: album ? 'track' : 'album',
     label: null,
     labelId: null,
+    genreId: null,
     otherOwners: 3,
     addedAt: null,
     compilation: false,

@@ -58,8 +58,12 @@ export async function upsertSupporterFans(
 }
 
 /** How many fans' collections we've fully read: the pool crate mates draw from. */
-export function countReadFans(db: CraterDb): Promise<number> {
-  return db.fans.where('status').anyOf(FULLY_READ).count();
+export async function countReadFans(db: CraterDb): Promise<number> {
+  // One indexed count per status: `anyOf` steps a cursor fan by fan, a minute for 20k in tests.
+  const counts = await Promise.all(
+    FULLY_READ.map((status) => db.fans.where('status').equals(status).count()),
+  );
+  return counts.reduce((sum, n) => sum + n, 0);
 }
 
 export function getFan(db: CraterDb, fanId: number): Promise<FanRecord | undefined> {

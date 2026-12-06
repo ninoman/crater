@@ -22,6 +22,7 @@ export function itemFromCollection(item: CollectionItem): ItemRecord {
     artId: item.artId,
     label: item.label,
     labelId: item.labelId,
+    genreId: item.genreId,
     tags: [],
     supporterCount: item.otherOwners === null ? null : item.otherOwners + 1,
     compilation: item.compilation,

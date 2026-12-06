@@ -43,6 +43,7 @@ import { BACKGROUND, FOLLOW_RELEASES, FOREGROUND } from './priority';
 import { drainQueue, type SchedulerDeps } from './scheduler';
 import { brokenParser, withParserSuccess, type BrokenParser } from './parserHealth';
 import { ownReleaseProgress, seedOwnReleases } from './seed';
+import { queueTagReads } from './tagReads';
 import { withImportPause } from './importPause';
 import { chromeScannerStore, pauseFor, resumePatch } from './state';
 import { closeTab, releasesInTabs, showReleaseInTab } from './releaseTabs';
@@ -262,10 +263,14 @@ export async function forgetStackReads(stackIds: readonly number[]): Promise<voi
  * sync seeds every release you own, an incremental one only what it added.
  */
 export async function seedFromSync({ me, mode, added }: SyncResult): Promise<void> {
-  if (!(await loadSettings()).seedFromCollection) return;
+  // Before the seed, which takes over the same releases at its own priority when it's on.
+  const tagReads = await queueTagReads(db, me.fanId, Date.now());
   const only = mode === 'incremental' ? new Set(added) : undefined;
-  if (only?.size === 0) return;
-  if ((await seedOwnReleases(db, me.fanId, Date.now(), only)) > 0) kickScanner();
+  const seeded =
+    (await loadSettings()).seedFromCollection && only?.size !== 0
+      ? await seedOwnReleases(db, me.fanId, Date.now(), only)
+      : 0;
+  if (tagReads + seeded > 0) kickScanner();
 }
 
 /** Queues latest reads of the top lately crate mates that are due (decisions §11). */

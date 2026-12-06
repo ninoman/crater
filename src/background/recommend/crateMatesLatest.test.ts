@@ -49,6 +49,7 @@ function item(
     purchaseKind: album ? 'track' : 'album',
     label: null,
     labelId: null,
+    genreId: null,
     otherOwners: null,
     addedAt: daysAgo === null ? null : NOW - daysAgo * DAY,
     compilation: false,

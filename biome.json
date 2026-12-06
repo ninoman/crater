@@ -10,6 +10,7 @@
       "!docs/social/template",
       "!tests/fixtures",
       "!tests/golden/*.json",
+      "!**/__golden__",
       "!pnpm-lock.yaml",
       "!.claude"
     ]

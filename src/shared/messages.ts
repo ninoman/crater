@@ -46,6 +46,7 @@ import type {
 import type { CrateMatesLatestResult } from './crateMatesLatest';
 import type { FollowsDigestResult, FollowsDigestVisit } from './followsDigest';
 import type { StackMode, StackPicksResult, StackSummary } from './stacks';
+import type { WrappedResult } from './wrappedResult';
 
 type NoPayload = Record<string, never>;
 
@@ -101,6 +102,8 @@ export interface MessageMap {
     request: { mode: ForYouMode; hideHeard: boolean };
     response: ForYouResult;
   };
+  /** Your Crater Wrapped for a calendar year (decisions §44), for the Wrapped page. */
+  getWrapped: { request: { year: number }; response: WrappedResult };
   /** What your top crate mates bought lately that you don't own, for Crate mates' latest on your profile. */
   getCrateMatesLatest: {
     request: { hideHeard: boolean };

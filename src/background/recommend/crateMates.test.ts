@@ -50,6 +50,7 @@ function item(
     purchaseKind: album ? 'track' : 'album',
     label: null,
     labelId: null,
+    genreId: null,
     otherOwners: owners,
     addedAt: null,
     compilation: false,

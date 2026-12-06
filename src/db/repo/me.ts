@@ -13,11 +13,13 @@ export async function saveViewer(db: CraterDb, viewer: Viewer): Promise<MeRecord
     fanId: viewer.fanId,
     username: viewer.username,
     syncedAt: current?.fanId === viewer.fanId ? current.syncedAt : null,
+    ...(current?.fanId === viewer.fanId && current.genresRead ? { genresRead: true } : {}),
   };
   await db.me.put(me);
   return me;
 }
 
-export async function markSynced(db: CraterDb, at: number): Promise<void> {
-  await db.me.update('self', { syncedAt: at });
+/** Records a finished sync; a full one also marks your items' genres read. */
+export async function markSynced(db: CraterDb, at: number, full = false): Promise<void> {
+  await db.me.update('self', full ? { syncedAt: at, genresRead: true } : { syncedAt: at });
 }

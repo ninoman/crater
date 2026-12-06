@@ -82,8 +82,13 @@ async function migrateChecking(target: CraterDb): Promise<void> {
   expect(await outputsOf(target)).toEqual(golden());
 }
 const v11Backup = () => new Blob([readFileSync(V11_BACKUP)]);
+// `tagsRead` (decisions §44) is newer than the v11 data and only says a release page was read.
 const outputsOf = async (target: CraterDb) =>
-  JSON.parse(JSON.stringify(await collectOutputs(target)));
+  JSON.parse(
+    JSON.stringify(await collectOutputs(target), (key, value) =>
+      key === 'tagsRead' ? undefined : value,
+    ),
+  );
 
 let db: CraterDb;
 let name: string;

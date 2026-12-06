@@ -43,13 +43,21 @@ export async function ownSyncSettled(): Promise<void> {
   await running?.catch(() => undefined);
 }
 
+/**
+ * Full without a finished sync, since there's nothing to be incremental against. Also full once
+ * for items stored before genres were kept: a full read fills theirs in, with no extra requests
+ * (decisions §44).
+ */
+export function syncModeFor(me: MeRecord, requested: SyncMode): SyncMode {
+  return me.syncedAt === null || !me.genresRead ? 'full' : requested;
+}
+
 async function runSync(requested: SyncMode): Promise<void> {
   // An import is replacing every table. Skipped, not queued: the next trigger syncs as usual.
   if ((await chromeScannerStore.load()).importing) return;
   const me = await getMe(db);
   if (!me) return;
-  // Without a finished sync there's nothing to be incremental against.
-  const mode = me.syncedAt === null ? 'full' : requested;
+  const mode = syncModeFor(me, requested);
   const settings = await loadSettings();
   activity = { state: 'syncing', mode, step: 'wishlist', itemsFetched: 0, followingFetched: 0 };
   try {

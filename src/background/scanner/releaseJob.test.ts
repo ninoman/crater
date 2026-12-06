@@ -11,7 +11,7 @@ import { CraterDb, getItem, putFollowing, upsertReleasePageItem, type ReleaseJob
 import { DEFAULT_SETTINGS } from '../../shared/settings';
 import { BlockedHostError } from '../http';
 import type { StepContext } from './context';
-import { BACKGROUND, FOREGROUND, SEED, SEED_FANS } from './priority';
+import { BACKGROUND, FOREGROUND, SEED, SEED_FANS, TAG_READS } from './priority';
 import { runReleaseStep } from './releaseJob';
 import { countMatchRows, seedOwnership } from '../../../tests/ownership';
 
@@ -64,6 +64,17 @@ function job(cursor: ReleaseJob['cursor'] = null): ReleaseJob {
 }
 
 describe('runReleaseStep', () => {
+  it('reads only the page for a tag read', async () => {
+    expect(await runReleaseStep(context(150), { ...job(), priority: TAG_READS })).toBeNull();
+
+    const item = await getItem(db, PROMISES);
+    expect(item?.tags.length).toBeGreaterThan(0);
+    expect(item?.tagsRead).toBe(true);
+    expect(requests).toEqual([]);
+    expect(await db.releaseSupporters.get(PROMISES)).toBeUndefined();
+    expect(await db.queue.count()).toBe(0);
+  });
+
   it('saves the first page, then pages thumbs up to the cap', async () => {
     const ctx = context(150);
 

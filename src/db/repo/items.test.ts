@@ -26,6 +26,7 @@ function seenInCollection(compilation: boolean): CollectionItem {
     purchaseKind: 'album',
     label: null,
     labelId: null,
+    genreId: null,
     otherOwners: 77,
     addedAt: null,
     compilation,
@@ -56,5 +57,25 @@ describe('compilation flag on items', () => {
 
     const id = keyToNumber(comp.itemKey);
     expect(await getCompilations(db, [id, 2, 5])).toEqual(new Set([id]));
+  });
+});
+
+describe('genre on items', () => {
+  it('keeps a collection page genre through a release page read', async () => {
+    await upsertCollectionItems(db, [{ ...seenInCollection(false), genreId: 23 }]);
+    await upsertReleasePageItem(db, comp);
+    expect((await getItem(db, comp.itemKey))?.genreId).toBe(23);
+  });
+
+  it('marks a release page read, and keeps the mark through a collection page', async () => {
+    await upsertReleasePageItem(db, { ...comp, tags: [] });
+    await upsertCollectionItems(db, [seenInCollection(false)]);
+    expect((await getItem(db, comp.itemKey))?.tagsRead).toBe(true);
+  });
+
+  it('keeps a known genre when a page leaves it out', async () => {
+    await upsertCollectionItems(db, [{ ...seenInCollection(false), genreId: 23 }]);
+    await upsertCollectionItems(db, [seenInCollection(false)]);
+    expect((await getItem(db, comp.itemKey))?.genreId).toBe(23);
   });
 });

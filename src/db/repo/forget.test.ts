@@ -30,6 +30,7 @@ function item(itemKey: CollectionItem['itemKey']): CollectionItem {
     purchaseKind: 'album',
     label: null,
     labelId: null,
+    genreId: null,
     otherOwners: null,
     addedAt: null,
     compilation: false,

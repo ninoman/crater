@@ -35,7 +35,7 @@ import { BlockedHostError } from '../http';
 import type { StepContext } from './context';
 import { needsFanScan, supportersAreFresh } from './freshness';
 import { rankSupporters } from './passZero';
-import { SEED, SEED_FANS } from './priority';
+import { SEED, SEED_FANS, TAG_READS } from './priority';
 import { queueStackFans } from './stacks';
 import { ownReleaseProgress } from './seed';
 import { promoteFirstSeedFans, rankSeedFansOnceListed } from './seedFans';
@@ -57,6 +57,8 @@ async function firstPage(ctx: StepContext, job: ReleaseJob): Promise<ReleaseCurs
   if (!isBandcampUrl(job.url)) return firstPageFromApi(ctx, job);
   const page = await fetchReleasePage(ctx.fetchText, job.url);
   await saveRelease(ctx, job, page);
+  // A tag read wants the page alone: its supporters wait for a seed or an opened tab.
+  if (job.priority === TAG_READS) return null;
   const supporters = page.supporters.slice(0, ctx.settings.supportersPerReleaseCap);
   await saveReleaseSupporters(
     ctx.db,
@@ -83,6 +85,7 @@ async function firstPageFromApi(ctx: StepContext, job: ReleaseJob): Promise<Rele
   const seller = await releaseSeller(ctx.db, job.target);
   if (seller === null) throw new BlockedHostError(job.url, 'its seller is unknown');
   await saveRelease(ctx, job, await fetchApiRelease(ctx.fetchJson, seller, job.target));
+  if (job.priority === TAG_READS) return null;
   await saveReleaseSupporters(ctx.db, job.target, [], ctx.now);
   return carryOn(ctx, job, {
     thumbsToken: SUPPORTERS_FIRST_TOKEN,

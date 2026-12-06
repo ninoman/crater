@@ -41,6 +41,7 @@ function item(itemKey: ItemKey, owners: number | null): CollectionItem {
     purchaseKind: 'album',
     label: null,
     labelId: null,
+    genreId: null,
     otherOwners: owners === null ? null : owners - 1,
     addedAt: null,
     compilation: false,

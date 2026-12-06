@@ -44,6 +44,7 @@ function collectionItem(itemKey: ItemKey, albumKey: ItemKey | null): CollectionI
     purchaseKind: 'album',
     label: null,
     labelId: null,
+    genreId: null,
     otherOwners: null,
     addedAt: 5,
     compilation: false,

@@ -22,6 +22,7 @@ function item(
     purchaseKind: albumKey ? 'track' : 'album',
     label: null,
     labelId: null,
+    genreId: null,
     otherOwners: null,
     addedAt: null,
     compilation,
