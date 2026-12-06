@@ -45,3 +45,7 @@ export async function putPurchases(
 export function purchasesOf(db: CraterDb, fanId: number): Promise<PurchaseRecord[]> {
   return db.purchases.where('fanId').equals(fanId).toArray();
 }
+
+export function countPurchases(db: CraterDb, fanId: number): Promise<number> {
+  return db.purchases.where('fanId').equals(fanId).count();
+}

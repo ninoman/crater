@@ -29,3 +29,4 @@ export * from './tags';
 export * from './wrappedRecords';
 export * from './crateMates';
 export * from './crateMatesLatest';
+export * from './wrapped';
