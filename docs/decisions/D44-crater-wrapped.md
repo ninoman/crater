@@ -1,0 +1,79 @@
+# D44. Crater Wrapped
+
+Decided 2026-12-06, in part. The coordinator asked the maintainer in select boxes, after the placement research (`docs/research/wrapped-placement.md`). Not built yet. Roadmap: *Crater Wrapped*.
+
+## Where the story plays
+
+Maintainer's pick: **"Profile tab opens ext. page"**.
+
+- **Entry points stay as researched:** a `wrapped` tab on your own profile (the primary one), the toolbar badge with a popup card, and the release-sidebar callout (the D30 pattern).
+- **Play opens Crater's own full-screen extension page in a new tab,** and the story plays there. It is not an overlay in a shadow root on the Bandcamp page.
+- **Why it fits:** the page is ours, so Bandcamp's CSS, key handlers and player bar can't get in the way. It can also call `chrome.permissions.request` (see below), which a content script can't.
+- **Wiring:** the content script asks the worker over the message bus, and the worker opens the page with `chrome.tabs.create`. The page is a new HTML entry in the build, like the popup. It gets its summary from the worker over the typed message bus.
+
+## Cover art in the share image
+
+Maintainer's pick: **"Ask for permission"**.
+
+- **Optional host permission `https://f4.bcbits.com/*`,** requested the first time Wrapped is opened. It's asked from the extension page, on a click, because `permissions.request` needs a user gesture. It's an optional permission, so updating Crater doesn't disable it for existing users.
+- **Granted:** the page fetches covers with that permission, so the canvas isn't tainted. Covers appear in the saved image, and slides take their colours from the art.
+- **Declined:** the saved image falls back to a plain card (type, colour and numbers), and slides use the default palette.
+- **Why a permission is needed:** `f4.bcbits.com` sends no CORS header (checked with `curl`, 2026-12-06) and isn't in `host_permissions`.
+
+## After the first view, and saving every slide
+
+Added 2026-12-06, after the maintainer looked at the placement artifact: "after user viewed it, we shouldn't, like, let's say, aggressively show that button or something again, but we need to still have the way that users can review it. And also we need the way for the user for like save or ideally share each slide, not only the end summary."
+
+- **After the first view, no more promotion.** The badge, the popup card and the sidebar callout stop for good. A quiet way back stays:
+  - the profile tab, in season;
+  - a plain **Wrapped** row in the popup, in season (no longer all year, see below);
+- **Every slide can be saved or shared,** not only the end card. Each slide has a share button. Using it pauses auto-advance, and the exported image is that slide at 1080×1920. Details are in `docs/research/wrapped-placement.md` (*Saving and sharing each slide*).
+
+## Music, genres and artists on label releases
+
+Added 2026-12-06, the maintainer's words:
+
+- **Music on every slide:** "each card should have some music playing in the background". Each slide plays a track. The content work picks the tracks, and the visual work handles playback. Browsers block sound until a click, so the extension page opens on a **Start** screen: that click unlocks audio and asks for the art permission above.
+- **Genres from Bandcamp's own tags:** "for the genres ... we need to also rely or mainly rely on the Bandcamp's own tags or genres they put on the releases". Genre stats come mainly from the tags and genre Bandcamp shows on each release.
+- **Credit the real artist on label releases:** "parse when you might buy a track from a label which was written by the artist ... and also include that into the statistics." A purchase sold from a label's account counts for the artist who made it, where the data names them (e.g. `artist_name` against `band_name`), and the stats include it.
+
+## Comments on the research artifacts
+
+The maintainer's comments, 2026-12-06:
+
+- **The tab's look:** "wrapped tab should have different look a bit glossy like in spotify and stay like that". The `wrapped` profile tab gets a glossy, Wrapped-branded look in the Wrapped palette, unlike our other tabs, and keeps it all season, not only while it's new. The visuals research sets the palette.
+- **Not all year:** "it shouldnt stay all year". Wrapped UI shows in season only; the popup row is no longer all year. Settled below: everything is gone after 31 January.
+- **Bandcamp Fridays slide:** "if its 0 dont show it". It shows only when you bought something on a Bandcamp Friday that year.
+- **Heard slide:** "no need for this". Dropped.
+- **"Where your follows are" slide:** "lets have the country too on the same slide". The country goes on the same slide.
+
+## Listening minutes, and data for later years
+
+The maintainer's words, 2026-12-06:
+
+- **No listening minutes:** "we dont need listening minutes". Minutes and the top played release are dropped, and listening seconds are never saved.
+- **Gather now, show later:** "for the data we will gather after upload we cant need to show those as we wont have enough info to show, but we can gather info for upcoming years". Four records start when Wrapped ships and are first shown in Wrapped 2027 (details in `docs/research/wrapped-content.md` §2a):
+  - where each wishlist and cart add came from;
+  - since when a release has been on your wishlist;
+  - yearly scan counters;
+  - how many owners a release had when you bought it.
+
+## Delivery, timing, animation, money and slides
+
+The maintainer answered the open questions, 2026-12-06:
+
+- **Delivery:** "can we deliver it step by step? creating the minimal version and adding extras? if so it should be under a flag (query param)".
+  - It ships in steps: a minimal version first, then the extras.
+  - All of it stays hidden behind a query-param flag until it's complete.
+- **Expiry:** "yes gone after jan 31".
+  - Wrapped disappears after 31 January, past years included: the tab, the popup row, the page and the stored summaries.
+  - There's no year switcher.
+- **Unlock:** "when full ships". It unlocks when the full version ships, not on a fixed 8 December.
+  - The story counts purchases live through 31 December, then freezes as the year's final version until 31 January.
+- **Animation:** "we can add new animation library but make sure the code is splitted with lazy loading so it loads only on that page". A new animation library is allowed. It must be code-split and lazy-loaded so only the Wrapped page loads it, not the popup or the content script.
+- **Money:** "add parser". Add a parser for Bandcamp's Purchases page, to get the amount actually paid.
+- **Slides:** "lets deliver all". All 15 slides from the content research.
+
+## Still open
+
+- **Visual direction and tier,** apart from the animation library above.
