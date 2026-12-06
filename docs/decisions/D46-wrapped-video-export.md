@@ -41,7 +41,8 @@ The maintainer, 2026-12-07: "start the session about the recording as a video. T
 
 - **Covers:** as D44/D45, the page fetches `f4.bcbits.com` with the optional permission; declined, the frame falls back to D45's plain card.
 - **Audio:** stream URLs are `https://t4.bcbits.com/stream/…` (signed, short-lived), which redirect to another `bcbits.com` host. The extension page fetches the bytes itself, the same exception D44 made for covers: it's Crater's own page, not a content script, so §5's CORS problem doesn't apply once the host is permitted, and an MP3 can't cross the message bus efficiently.
-  - **To check first in phase 2** (`curl -I` on a live stream URL): whether `t4` and its redirect target send CORS headers. If not, the export asks for one more optional host permission, `https://*.bcbits.com/*` (replacing the `f4` one), on the export click, which is a user gesture. Declined: the export makes a silent video only if the maintainer agrees; otherwise it stops with a message. Default: stop, since the ask was audio baked in.
+  - **To check first in phase 2** (`curl -I` on a live stream URL): whether `t4` and its redirect target send CORS headers. If not, the export asks for one more optional host permission, `https://*.bcbits.com/*` (replacing the `f4` one), on the export click, which is a user gesture.
+  - **Declined:** the maintainer's pick, 2026-12-07 (relayed by the coordinator), asked what happens if that permission is declined: "Stop with a message (Recommended)". The export stops, explains that the sound needs the permission and offers to ask again. It never saves a silent video.
   - The URL is resolved just before export through the existing `getWrappedAudio` (it expires), so export plays the same track the slide played.
 
 ## Size and time (estimates, to measure in phase 2)
