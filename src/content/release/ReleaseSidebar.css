@@ -31,6 +31,10 @@
   box-shadow: var(--dh-shadow-panel);
 }
 
+.dh-sidebar__callout {
+  padding: var(--dh-space-2) var(--dh-space-4) 0;
+}
+
 .dh-scan-header {
   display: flex;
   flex-direction: column;

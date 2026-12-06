@@ -24,6 +24,7 @@ import {
 } from './scanner';
 import { chromeScannerStore } from './scanner/state';
 import { onStackJobDone } from './stacks';
+import { refreshWrappedBadge, watchWrappedBadge } from './wrapped/entry';
 
 listenForMessages(handlers);
 onStackRead((stackId, release) => {
@@ -37,6 +38,7 @@ onSynced(async (result) => {
   await queueFollowReleases();
 });
 listenForNotificationClicks();
+watchWrappedBadge();
 chrome.permissions.onAdded.addListener(listenForNotificationClicks);
 
 // Opening may run a schema upgrade that takes minutes on a big database. Every other use of `db`
@@ -64,6 +66,8 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === SCANNER_ALARM) kickScanner();
   if (alarm.name === MAINTENANCE_ALARM) {
     runMaintenance().catch((error: unknown) => console.error('crater: maintenance failed', error));
+    // Daily, so the badge and Wrapped's data go when the season ends (decisions §44).
+    void refreshWrappedBadge();
   }
 });
 
@@ -81,3 +85,4 @@ void recoverInterruptedImport(db, chromeImportStateStore, opfsSnapshot, async ()
 // Every wake-up, including the one after the worker was killed, picks the queue back up.
 void ensureScannerAlarm();
 void ensureMaintenanceAlarm();
+void refreshWrappedBadge();

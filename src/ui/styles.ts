@@ -47,9 +47,12 @@ import tokens from './tokens.css?inline';
 import toolbar from './Toolbar.css?inline';
 import tooltip from './Tooltip.css?inline';
 import working from './WorkingState.css?inline';
+import wrappedCard from './WrappedCard.css?inline';
+import wrappedTokens from './wrappedTokens.css?inline';
 
 export const uiStyles = [
   tokens,
+  wrappedTokens,
   base,
   button,
   panel,
@@ -95,6 +98,7 @@ export const uiStyles = [
   playQueueBar,
   toolbar,
   toast,
+  wrappedCard,
 ].join('\n');
 
 /** Adds the UI stylesheet to a document or shadow root. */

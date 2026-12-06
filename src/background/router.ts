@@ -33,6 +33,7 @@ import { stackHandlers } from './stackHandlers';
 import { stackDeps } from './stacks';
 import { getWrappedAudio } from './wrapped/audio';
 import { wrappedBuilder } from './wrapped/build';
+import { openWrapped } from './wrapped/entry';
 
 const wrapped = wrappedBuilder(db, Date.now);
 
@@ -85,4 +86,5 @@ export const handlers: MessageHandlers = {
   },
   ...followsHandlers(db),
   ...stackHandlers(db, stackDeps),
+  openWrapped: () => openWrapped(),
 };

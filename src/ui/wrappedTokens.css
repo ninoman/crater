@@ -1,0 +1,18 @@
+/* Crater Wrapped's glossy look for its ways in (decisions §44), in the story's "Crate dig" palette
+   (docs/research/wrapped-visuals.md). */
+:root,
+:host {
+  --dh-wrapped-ink: #16130f;
+  --dh-wrapped-orange: #ff5a36;
+  --dh-wrapped-yellow: #ffd23f;
+  --dh-wrapped-teal: #1da0c3;
+  --dh-wrapped-gradient: linear-gradient(
+    120deg,
+    var(--dh-wrapped-orange),
+    var(--dh-wrapped-yellow) 55%,
+    var(--dh-wrapped-teal)
+  );
+  /* The gloss: a soft light on the top half. */
+  --dh-wrapped-gloss: linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%);
+  --dh-wrapped-shadow: 0 1px 3px rgba(22, 19, 15, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}

@@ -45,6 +45,9 @@ export const manifestFor = (browser: Browser, devKey = false) =>
     // Asked for from the popup when you turn on notifications for your follows (decisions §23).
     optional_permissions: ['notifications'],
     host_permissions: BANDCAMP_MATCHES,
+    // Cover art for Wrapped, asked for on its first open (decisions §44). Optional, so an update
+    // doesn't disable Crater for existing users.
+    optional_host_permissions: ['https://f4.bcbits.com/*'],
     content_scripts: [
       {
         matches: BANDCAMP_MATCHES,

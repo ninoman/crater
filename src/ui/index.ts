@@ -91,5 +91,6 @@ export { Toast, type ToastProps } from './Toast';
 export { Toggle, type ToggleProps } from './Toggle';
 export { WorkingState, type WorkingStateProps } from './WorkingState';
 export { Toolbar, ToolbarGroup } from './Toolbar';
+export { WrappedCard, type WrappedCardProps } from './WrappedCard';
 export { Tooltip, type TooltipProps } from './Tooltip';
 export { TruncatedText, type TruncatedTextProps } from './TruncatedText';

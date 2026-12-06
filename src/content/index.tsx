@@ -17,16 +17,22 @@ import { mountShadow } from './shared/mountShadow';
 import { pageTheme } from './shared/pageTheme';
 import { TaggingProvider } from './shared/tagging';
 import { loadSettings } from '../shared/settings';
+import { syncWrappedFlag } from '../shared/wrappedStore';
 
 const kind = detectPageKind(document);
 reportPage(kind);
 reportCart();
-loadSettings()
-  .catch((error: unknown) => {
+// The Wrapped flag is read while mounting, so record ?wrapped=1 or =0 first (decisions §44).
+const wrappedFlag = syncWrappedFlag(window.location.search).catch((error: unknown) =>
+  console.warn('crater: could not record the Wrapped flag', error),
+);
+Promise.all([
+  loadSettings().catch((error: unknown) => {
     console.warn('crater: could not read settings; tags stay on', error);
     return { tagging: true };
-  })
-  .then(({ tagging }) => mountPage(tagging));
+  }),
+  wrappedFlag,
+]).then(([{ tagging }]) => mountPage(tagging));
 
 function mountPage(tagging: boolean): void {
   switch (kind) {
@@ -46,7 +52,9 @@ function mountPage(tagging: boolean): void {
       mountBand(document, tagging);
       break;
     case 'own-fan':
-      mountProfile(document, tagging);
+      mountProfile(document, tagging).catch((error: unknown) =>
+        console.warn('crater: profile tabs failed to mount', error),
+      );
       break;
     case 'fan':
       mountFan(document, tagging);

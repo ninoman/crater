@@ -281,6 +281,8 @@ export interface MessageMap {
   openTagStack: { request: { tagId: number }; response: StackSummary | null };
   /** "Read these": reads the stack's unread releases within the caps. Null when it's gone. */
   readStack: { request: { stackId: number }; response: StackReadStatus | null };
+  /** Opens the Wrapped page in a new tab and ends its promotion (decisions §44). */
+  openWrapped: { request: NoPayload; response: null };
 }
 
 export type MessageType = keyof MessageMap;
