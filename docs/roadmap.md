@@ -21,4 +21,3 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 ## Backlog (roughly by value)
 
-- Export picks as M3U-style text for DJ library tools (CSV export already exists, D24).
