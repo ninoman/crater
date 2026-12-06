@@ -91,7 +91,20 @@ The maintainer answered the open questions, 2026-12-06:
 
 - **Which buys:** asked which purchases should get sub-genres (release-page tags), the maintainer chose **"This year's buys"** (relayed by the coordinator, 2026-12-06).
 - **How:** after each own sync, `scanner/tagReads.ts` queues a `release` job at `TAG_READS` (3.1) for each of this year's buys whose page was never read (no tags, no `tagsRead` mark, no supporter list). The job reads the page alone (one request, the existing parser) and stops; it never pages supporters. It sits in the D05 queue under the daily budget: after anything opened (1–2.75) and the seed lists (3), before seed fans (3.25) and follow reads (3.5). With seeding on, the seed job reads the same page first and the tag read is never queued apart from it. A heavy year costs at most one request per buy, once (≈300), then one per new purchase.
-- **Your sound:** Bandcamp's genre leads; the top sub-genres sit under it, cleaned through the allow-list in `scoring/wrapped/genreTags.ts`, which drops location and mood tags.
+- **Your sound:** the top sub-genres lead, cleaned through the allow-list in `scoring/wrapped/genreTags.ts`, which drops location and mood tags; Bandcamp's broad genre is the line under them, with a coverage line. With no sub-genre known, the genres lead.
+
+## Slides and scoring after the look rounds (2026-12-06)
+
+The maintainer's feedback on real-data captures, relayed by the coordinator in rounds 4–7 (2026-12-06), settled on 2026-12-07 ("all good, let's continue"):
+
+- **Slides removed,** so the story plays 13 slides, then the collage and the end card. The data is still computed (`shownSlides.ts` leaves them out):
+  - the intro: "it feels weird and empty. If there's no strong idea for it, remove it";
+  - previewed in Crater: "Remove the 'releases previewed in Crater' slide, since Crater is too new". Its low numbers weren't a bug: it counts only plays in Crater's own player long enough to count as heard;
+  - the oldest wishlist item: "Remove the oldest-wishlist-item slide unless it has something meaningful to show". It had nothing beyond a count.
+- **Early supporter, softened:** it "shows only 5 ... feels too low ... Soften it so the number means something". A buy counts when you were among the first 10 buyers Crater knows of, or within the first 10% of a bigger crowd, and at least one buyer came after you. Crater no longer needs to have read nearly all of Bandcamp's owners. The owner count shown is the larger of Bandcamp's and Crater's (`scoring/wrapped/earlySupporter.ts`).
+- **Follows count only this year:** "It says '146 new follows', but the table shows Germany 125, UK 77, France 55, which add up to more than 146". Cities and countries now count only this year's new artist and label follows with a location, so they add up to at most the headline.
+- **Months by sub-genre:** "Months slide: show sub-genres instead of genres". Each month's and season's sound is its top sub-genre, else its top genre (`topSound` in `scoring/wrapped/yourSound.ts`).
+- **The collage:** the maintainer picked "Mosaic from the middle" from four options (2026-12-06). Covers bloom in from the grid's centre while the board tilts flat.
 
 ## Still open
 
