@@ -71,5 +71,7 @@ export const rawApiReleaseResponse = z.union([
     price: z.number().nullish(),
     is_purchasable: z.boolean().nullish(),
     free_download: z.boolean().nullish(),
+    // False on a track sold only with its album (§42).
+    has_digital_download: z.boolean().nullish(),
   }),
 ]);

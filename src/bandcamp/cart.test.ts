@@ -295,6 +295,23 @@ describe('setInCartFromApi', () => {
     expect(f.fetchText).not.toHaveBeenCalled();
   });
 
+  it('opens the track page, not the cart, for a track sold only with its album', async () => {
+    const trackOnly = fixtureJson('tralbum_details-custom-domain-track-album-only.json');
+    const f = fetchers({}, [trackOnly]);
+
+    const result = await setInCartFromApi(
+      f,
+      { ...release, url: 'https://craigieknowes.com/track/afterglow' },
+      { ...change, wanted: 't2485594244', inCart: true },
+    );
+
+    expect(result).toEqual({
+      status: 'albumOnly',
+      url: 'https://craigieknowes.com/track/afterglow',
+    });
+    expect(f.fetchJson).toHaveBeenCalledTimes(1);
+  });
+
   it('with no stored cart, retries with the cart Bandcamp answers', async () => {
     const resync = {
       ...(fixtureJson('cart_cb-resync.json') as object),

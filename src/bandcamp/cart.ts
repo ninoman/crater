@@ -229,8 +229,7 @@ function parseApiCartPage(json: unknown, cart: Cart): { page: CartPage; url: str
       price,
       albumUrl: null,
       trackUrls: new Map(),
-      // shortcut: unchecked whether tralbum_details marks album-only tracks; check live (§42).
-      albumOnly: false,
+      albumOnly: data.type === 't' && data.album_id != null && data.has_digital_download === false,
       cart,
     },
     url: data.bandcamp_url,
