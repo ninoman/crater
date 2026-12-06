@@ -10,8 +10,8 @@ import { shownSlides } from './shownSlides';
 import { StateScreen } from './StateScreen';
 import { WrappedStory } from './WrappedStory';
 
-/** One pass of the loading crate's three flips (story.css). */
-const DIG_PASS_MS = 3200;
+/** The loading crate's sleeves stand up from face down (story.css), then Start fades in. */
+const DIG_PASS_MS = 1000;
 
 /** The Wrapped page for this year: loading, not enough data and error, then Start, then the story. */
 export function WrappedApp() {
