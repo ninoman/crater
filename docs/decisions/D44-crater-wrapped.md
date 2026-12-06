@@ -114,6 +114,13 @@ The maintainer's words, 2026-12-06: "make sure that the track is not playing fro
 - **Fades:** a fade-in of about 0.8 s, and a crossfade between slides.
 - **No analysis:** whole tracks are never downloaded to find a loud part.
 
+## How long a slide stays
+
+The maintainer's words, 2026-12-07, after the playthrough with sound: "make that auto sliding a bit longer, so people will can hear their tracks at least several seconds... I think 15 seconds is good."
+
+- **15 s per slide:** every slide moves on by itself after 15 s, short ones included.
+- **A shared track plays on:** when consecutive slides keep the same track, it keeps playing without a restart; the maintainer liked that.
+
 ## Still open
 
 - **Visual direction and tier,** apart from the animation library above.
