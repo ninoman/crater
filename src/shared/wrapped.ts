@@ -271,7 +271,7 @@ export type DiggerType =
 /** 15. The closer: an archetype from your own numbers, with the number that earned it. */
 export interface DiggerTypeSlide extends Shown<'digger-type'> {
   type: DiggerType;
-  /** The share (0–1) that decided it, for "62 % of your buys had under 50 owners". */
+  /** The share (0–1) that decided it, for "62 % of your buys had under 50 owners"; 0 for collector. */
   share: number;
 }
 

@@ -14,6 +14,12 @@ export {
   parseReleaseDetails,
 } from './discography';
 export { isCompilation } from './compilation';
+export {
+  artistKey,
+  type ArtistCredit,
+  type CreditableItem,
+  creditedArtists,
+} from './creditedArtists';
 export { BandcampApiError, ParserError } from './errors';
 export { followCardHtml } from './followCard';
 export { fetchFollowingPage, parseFollowingPage } from './following';
