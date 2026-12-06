@@ -27,8 +27,9 @@ const clamp = (state: StoryState, index: number) => Math.max(0, Math.min(state.c
 
 export function storyReducer(state: StoryState, action: StoryAction): StoryState {
   switch (action.type) {
+    // Moving on is a sign you want to watch again, so a paused story plays (maintainer, 2026-12-06).
     case 'next':
-      return { ...state, index: clamp(state, state.index + 1) };
+      return { ...state, index: clamp(state, state.index + 1), paused: false };
     case 'prev':
       return { ...state, index: clamp(state, state.index - 1) };
     case 'pause':

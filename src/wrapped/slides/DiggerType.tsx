@@ -1,6 +1,7 @@
-import type { DiggerType as Type, DiggerTypeSlide } from '../../shared/wrapped';
+import type { CSSProperties } from 'react';
+import type { DiggerType as Type, DiggerTypeSlide, WrappedRelease } from '../../shared/wrapped';
 import { formatShare } from '../format';
-import { Headline, Kicker, Line, SlideFrame, Sticker, Title } from '../ui';
+import { Headline, Kicker, Line, Sleeve, SlideFrame, Title } from '../ui';
 
 /** Each archetype's name and the sentence that explains it, around the share that decided it. */
 export const DIGGER_TYPES: Record<Type, { name: string; why: (share: string) => string }> = {
@@ -30,17 +31,45 @@ export const DIGGER_TYPES: Record<Type, { name: string; why: (share: string) => 
   },
 };
 
-export function DiggerType({ slide, year }: { slide: DiggerTypeSlide; year: number }) {
+/**
+ * Where cover i of n ends on the ring, clockwise from the top like months on a clock. They start
+ * as one stack at the top, first cover uppermost, and roll out together.
+ */
+const onRing = (i: number, n: number) =>
+  ({ '--a': `${(360 / n) * i}deg`, '--i': i, '--z': n - i, '--d': 700 }) as CSSProperties;
+
+export function DiggerType({
+  slide,
+  year,
+  yearCovers,
+}: {
+  slide: DiggerTypeSlide;
+  year: number;
+  yearCovers: WrappedRelease[];
+}) {
   const type = DIGGER_TYPES[slide.type];
+  const ring = yearCovers.length > 0 ? yearCovers : slide.covers;
   return (
-    <SlideFrame tone="yellow" label="Your digger type" year={year} covers={slide.covers}>
+    <SlideFrame
+      look="glow"
+      tone="yellow"
+      label="Your digger type"
+      year={year}
+      covers={slide.covers}
+    >
       <Kicker>Your digger type</Kicker>
       <Headline at={200}>This year you were a</Headline>
       <Title at={600}>{type.name}</Title>
       <Line at={1000}>{type.why(formatShare(slide.share))}</Line>
-      <Sticker tone="ink" className="wr-digger__sticker" at={1400}>
-        {year}
-      </Sticker>
+      {/* The year's covers open out into a ring, all year round. */}
+      <div className="wr-ring" aria-hidden="true">
+        {ring.map((release, i) => (
+          <span key={release.itemKey} className="wr-ring__cover" style={onRing(i, ring.length)}>
+            <Sleeve release={release} size={2} />
+          </span>
+        ))}
+        <p className="wr-ring__year">{year}</p>
+      </div>
     </SlideFrame>
   );
 }

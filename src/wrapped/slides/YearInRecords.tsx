@@ -1,4 +1,4 @@
-import type { YearInRecordsSlide } from '../../shared/wrapped';
+import type { WrappedRelease, YearInRecordsSlide } from '../../shared/wrapped';
 import { formatCount, plural, totalBuys } from '../format';
 import {
   BigNumber,
@@ -12,12 +12,26 @@ import {
   Sticker,
 } from '../ui';
 
-const BLANKS = 4;
+// Eight records in the crate: seven of the year's covers behind the first buy.
+const BLANKS = 7;
+const DROP_STEP = 170;
 
-export function YearInRecords({ slide, year }: { slide: YearInRecordsSlide; year: number }) {
+export function YearInRecords({
+  slide,
+  year,
+  yearCovers,
+}: {
+  slide: YearInRecordsSlide;
+  year: number;
+  yearCovers: WrappedRelease[];
+}) {
   const total = totalBuys(slide.buys);
   const last = slide.lastYear && totalBuys(slide.lastYear);
-  const others = slide.covers.filter((r) => r.itemKey !== slide.firstBuy.itemKey);
+  // The slide has a few covers of its own; the rest of the year's fill the crate up.
+  const others = [...slide.covers, ...yearCovers].filter(
+    (r, i, all) =>
+      r.itemKey !== slide.firstBuy.itemKey && all.findIndex((o) => o.itemKey === r.itemKey) === i,
+  );
   return (
     <SlideFrame label="Your year in records" year={year} covers={slide.covers}>
       <Kicker>Crater Wrapped {year}</Kicker>
@@ -36,8 +50,12 @@ export function YearInRecords({ slide, year }: { slide: YearInRecordsSlide; year
           // The year's covers fill the crate behind the first buy, which drops in last, in front.
           const release = others[i];
           return (
-            // biome-ignore lint/suspicious/noArrayIndexKey: fixed slots
-            <span key={i} className="wr-year__sleeve" style={delay(200 + i * 110, BLANKS - i)}>
+            <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed slots
+              key={i}
+              className="wr-year__sleeve"
+              style={delay(200 + i * DROP_STEP, BLANKS - i)}
+            >
               {release ? (
                 <Sleeve release={release} size={2} />
               ) : (
@@ -46,10 +64,10 @@ export function YearInRecords({ slide, year }: { slide: YearInRecordsSlide; year
             </span>
           );
         })}
-        <span className="wr-year__sleeve" style={delay(200 + BLANKS * 110, 0)}>
+        <span className="wr-year__sleeve" style={delay(200 + BLANKS * DROP_STEP, 0)}>
           <Sleeve release={slide.firstBuy} />
         </span>
-        <Crate stamp={`First in: ${slide.firstBuy.title}`} className="wr-year__crate" />
+        <Crate className="wr-year__crate" />
       </div>
     </SlideFrame>
   );

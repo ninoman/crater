@@ -13,6 +13,11 @@ describe('storyReducer', () => {
     expect(isLast(s)).toBe(true);
   });
 
+  it('plays again when you move on from a paused slide', () => {
+    const s = storyReducer(startStory(3), { type: 'pause', paused: true });
+    expect(storyReducer(s, { type: 'next' })).toMatchObject({ index: 1, paused: false });
+  });
+
   it('keeps the same state when pause does not change', () => {
     const s = startStory(2);
     expect(storyReducer(s, { type: 'pause', paused: false })).toBe(s);

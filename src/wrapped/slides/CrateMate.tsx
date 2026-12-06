@@ -5,13 +5,16 @@ import { BigNumber, Crate, delay, Kicker, Line, Sleeve, SlideFrame } from '../ui
 
 const MAX_SLEEVES = 5;
 
-/** Where each shared sleeve lands in the fan above the crates, from the middle out. */
-const fanned = (i: number, n: number) => {
+/**
+ * Where each shared sleeve stands in the crate: side by side, leaning out a little from the
+ * middle, all within the crate's walls.
+ */
+const standing = (i: number, n: number) => {
   const offset = i - (n - 1) / 2;
   return {
-    '--x': `${offset * 12}cqw`,
-    '--y': `${Math.abs(offset) * 3}cqw`,
-    '--r': `${offset * 7}deg`,
+    '--x': `${offset * 11.5}cqw`,
+    '--y': `${Math.abs(offset) * 1.5}cqw`,
+    '--r': `${offset * 2}deg`,
   };
 };
 
@@ -19,7 +22,13 @@ export function CrateMate({ slide, year }: { slide: CrateMateSlide; year: number
   const { fan } = slide;
   const shared = slide.covers.slice(0, MAX_SLEEVES);
   return (
-    <SlideFrame tone="teal" label="Crate mate of the year" year={year} covers={slide.covers}>
+    <SlideFrame
+      look="drift"
+      tone="teal"
+      label="Crate mate of the year"
+      year={year}
+      covers={slide.covers}
+    >
       <Kicker>Your crate mate of the year</Kicker>
       <div className="wr-mate wr-rise" style={delay(150)}>
         {fan.imageId ? (
@@ -39,16 +48,16 @@ export function CrateMate({ slide, year }: { slide: CrateMateSlide; year: number
           <span
             key={release.itemKey}
             className="wr-mates__shared"
-            style={{ ...delay(900 + i * 160), ...fanned(i, shared.length) } as CSSProperties}
+            style={{ ...delay(900 + i * 160), ...standing(i, shared.length) } as CSSProperties}
           >
             <Sleeve release={release} />
           </span>
         ))}
-        <Crate stamp="You" className="wr-mates__crate wr-mates__crate--you" />
-        <Crate stamp={fan.name} className="wr-mates__crate wr-mates__crate--them" />
+        {/* One crate you share: the same records sit in both collections. */}
+        <Crate stamp={`You & ${fan.name}`} className="wr-mates__crate" />
       </div>
       <BigNumber size="lg" at={600} value={slide.shared} delayMs={1200} />
-      <Line at={900}>releases in both your crates this year.</Line>
+      <Line at={900}>releases you both bought this year.</Line>
     </SlideFrame>
   );
 }

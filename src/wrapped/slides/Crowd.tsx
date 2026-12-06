@@ -25,7 +25,7 @@ export function Crowd({ slide, year }: { slide: CrowdSlide; year: number }) {
   const mates = Math.min(slide.crateMates, MATE_DOTS);
   const faces = new Map(slide.faces.map((fan, n) => [faceSlot(n), fan]));
   return (
-    <SlideFrame label="The crowd you dig with" year={year} covers={slide.covers}>
+    <SlideFrame look="glow" label="The crowd you dig with" year={year} covers={slide.covers}>
       <Kicker>The crowd you dig with</Kicker>
       <BigNumber value={slide.fans} />
       <Headline at={400}>fans read into your Crater</Headline>

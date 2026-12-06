@@ -42,6 +42,78 @@
   --wr-bg: var(--wr-yellow);
 }
 
+/* Glow: a plain tone with soft light, for lists and charts that need quiet behind them. */
+.wr-slide--glow {
+  background:
+    radial-gradient(
+      90cqw 70cqw at 90% 12%,
+      color-mix(in oklab, var(--wr-surface), white 20%),
+      transparent 70%
+    ),
+    radial-gradient(
+      100cqw 80cqw at 0% 100%,
+      color-mix(in oklab, var(--wr-surface), black 16%),
+      transparent 70%
+    ),
+    var(--wr-surface);
+}
+
+.wr-slide--glow::before {
+  content: '';
+  position: absolute;
+  left: 30%;
+  top: 30%;
+  width: 90cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--wr-tint, var(--wr-surface)), white 14%) 0%,
+    transparent 65%
+  );
+  opacity: 0.7;
+  animation: wr-orb var(--wr-slide-duration) ease-in-out both;
+}
+
+@keyframes wr-orb {
+  from {
+    transform: translate(-20cqw, 10cqw) scale(0.8);
+  }
+}
+
+/* Drift: three big covers floating slowly at the edges. */
+.wr-drift__cover {
+  position: absolute;
+  width: 64cqw;
+  transform: rotate(var(--r)) translateY(-3cqw);
+  will-change: transform;
+  animation: wr-float var(--wr-slide-duration) ease-in-out both;
+}
+
+.wr-drift__cover:nth-child(1) {
+  --r: -14deg;
+  left: -20cqw;
+  top: 6cqh;
+}
+
+.wr-drift__cover:nth-child(2) {
+  --r: 11deg;
+  right: -26cqw;
+  top: 36cqh;
+}
+
+.wr-drift__cover:nth-child(3) {
+  --r: -5deg;
+  left: 2cqw;
+  bottom: -10cqh;
+}
+
+@keyframes wr-float {
+  from {
+    transform: rotate(calc(var(--r) - 5deg)) translateY(6cqw);
+  }
+}
+
 /* The cover wall: tilted, oversized, drifting up for the whole slide. */
 .wr-wall {
   position: absolute;
@@ -51,6 +123,8 @@
   align-content: start;
   gap: 3cqw;
   transform: rotate(-12deg);
+  /* Its own layer: the wall moves for the whole slide and shouldn't repaint what's on top. */
+  will-change: transform;
   animation: wr-drift var(--wr-slide-duration) linear both;
 }
 
@@ -152,6 +226,7 @@
   font-size: var(--wr-text-line);
   line-height: 1.3;
   max-width: 80cqw;
+  text-wrap: pretty;
 }
 
 .wr-rise {
@@ -159,10 +234,12 @@
   animation-delay: calc(var(--d, 0) * 1ms);
 }
 
+/* A touch of blur on the way in softens the rise, so text arrives rather than slides. */
 @keyframes wr-rise {
   from {
     opacity: 0;
     transform: translateY(8cqw);
+    filter: blur(0.8cqw);
   }
 }
 
@@ -186,9 +263,11 @@
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: var(--wr-radius-sleeve);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    var(--wr-shadow-sleeve);
+  /* An inset shadow paints under an <img>'s pixels; an outline sits on top, so dark covers keep
+     their edge. */
+  outline: 1px solid rgba(255, 255, 255, 0.1);
+  outline-offset: -1px;
+  box-shadow: var(--wr-shadow-sleeve);
 }
 
 .wr-sleeve--field {
@@ -279,7 +358,7 @@
   text-align: center;
   transform: rotate(-12deg);
   box-shadow: 0 1cqw 2cqw rgba(0, 0, 0, 0.4);
-  animation: wr-stick 0.5s var(--wr-ease-stick) both;
+  animation: wr-stick 0.75s cubic-bezier(0.2, 0.9, 0.25, 1.08) both;
   animation-delay: calc(var(--d, 0) * 1ms);
 }
 
@@ -301,38 +380,89 @@
 @keyframes wr-stick {
   from {
     opacity: 0;
-    transform: rotate(-40deg) scale(2.2);
+    transform: rotate(-26deg) scale(1.35);
+  }
+  50% {
+    opacity: 1;
   }
 }
 
-/* Crate */
+/* Crate: a wooden record crate seen from slightly above. The back wall rises over the front
+   panel, its inner side walls in shade; the front is lit from above with a pale top rim, bevelled
+   sides and a handle cut through it. A soft shadow grounds it. */
 .wr-crate {
   position: absolute;
-  display: grid;
-  place-items: end center;
-  padding: 0 4cqw 4%;
-  border-radius: 1.5cqw;
-  background: repeating-linear-gradient(
-    180deg,
-    var(--wr-kraft) 0 31%,
-    var(--wr-kraft-dark) 31% 34.5%
-  );
-  box-shadow:
-    inset 0 -1cqw 0 rgba(0, 0, 0, 0.25),
-    0 3cqw 6cqw rgba(0, 0, 0, 0.5);
 }
 
-.wr-crate::before {
+.wr-crate::after {
+  content: '';
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -9%;
+  height: 34%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent);
+}
+
+.wr-crate__back {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -26%;
+  bottom: 0;
+  z-index: 1;
+  /* The back rim is a little narrower than the front one: the box seen in depth. */
+  clip-path: polygon(5% 0, 95% 0, 100% 21%, 100% 100%, 0 100%, 0 21%);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.32),
+      transparent 10%,
+      transparent 90%,
+      rgba(0, 0, 0, 0.32)
+    ),
+    var(--wr-grain),
+    linear-gradient(180deg, var(--wr-wood-inside) 0%, var(--wr-wood-inside-deep) 60%);
+  box-shadow: inset 0 0.7cqw 0 color-mix(in oklab, var(--wr-wood-rim) 70%, var(--wr-wood));
+}
+
+.wr-crate__front {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: end center;
+  padding: 0 6% 7%;
+  border-radius: 0.8cqw 0.8cqw 1.4cqw 1.4cqw;
+  background:
+    var(--wr-grain),
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 244, 222, 0.24), transparent 60%),
+    linear-gradient(180deg, var(--wr-wood-light) 0%, var(--wr-wood) 45%, var(--wr-wood-dark) 100%);
+  box-shadow:
+    inset 0 0.6cqw 0 var(--wr-wood-rim),
+    inset 0 1.2cqw 0.4cqw -0.2cqw rgba(60, 32, 10, 0.18),
+    inset 0.6cqw 0 0.4cqw -0.2cqw rgba(255, 240, 210, 0.16),
+    inset -0.6cqw 0 0.6cqw -0.2cqw rgba(50, 26, 8, 0.25),
+    inset 0 -1.2cqw 1.6cqw rgba(50, 26, 8, 0.32),
+    0 1.6cqw 3cqw -1cqw rgba(0, 0, 0, 0.55);
+}
+
+/* The handle: a slot cut through the panel, dark inside, its lower lip catching the light. */
+.wr-crate__front::before {
   content: '';
   position: absolute;
   left: 38%;
   right: 38%;
-  top: 12%;
-  height: 16%;
+  top: 17%;
+  height: 15%;
   border-radius: var(--dh-radius-pill);
-  background: var(--wr-kraft-stamp);
+  background: linear-gradient(180deg, #120b05, var(--wr-wood-inside-deep));
+  box-shadow:
+    inset 0 0.5cqw 0.7cqw rgba(0, 0, 0, 0.7),
+    0 0.35cqw 0 color-mix(in oklab, var(--wr-wood-rim) 55%, transparent);
 }
 
+/* Printed on the wood: ink that takes the grain under it. */
 .wr-crate__stamp {
   max-width: 100%;
   overflow: hidden;
@@ -342,8 +472,9 @@
   font-size: 4.4cqw;
   font-weight: var(--wr-weight-black);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.85;
+  letter-spacing: 0.08em;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
 }
 
 /* Rank list */
@@ -383,7 +514,8 @@
   opacity: 0.75;
 }
 
-/* 1. Year in records: sleeves drop into the crate, then flip forward one by one. */
+/* 1. Year in records: sleeves fall into the crate one after another, each tipping forward as it
+   lands and settling back, in one motion; the camera keeps creeping in so the scene never stops. */
 .wr-year__sticker {
   top: 24cqw;
   right: -2cqw;
@@ -393,28 +525,54 @@
   position: relative;
   flex: 1;
   perspective: 120cqw;
+  transform-origin: 50% 100%;
+  animation: wr-push var(--wr-slide-duration) linear both;
+}
+
+/* The records fall from behind the words, not across them. */
+.wr-slide__body:has(.wr-year__scene) > .wr-rise {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes wr-push {
+  to {
+    transform: scale(1.06);
+  }
 }
 
 .wr-year__sleeve {
   position: absolute;
   left: 24cqw;
   right: 24cqw;
-  bottom: calc(8cqw + var(--i) * 1.6cqw);
-  z-index: calc(10 - var(--i));
+  bottom: calc(7cqw + var(--i) * 1.3cqw);
+  z-index: calc(12 - var(--i));
   transform-origin: 50% 100%;
-  animation: wr-drop 0.9s var(--wr-ease-spring) both;
+  animation: wr-drop 1.8s linear both;
   animation-delay: calc(var(--d, 0) * 1ms);
 }
 
-.wr-year__sleeve > * {
-  transform-origin: 50% 100%;
-  animation: wr-flip 6s cubic-bezier(0.5, 0, 0.2, 1) infinite;
-  animation-delay: calc(1.8s + var(--i) * 0.35s);
-}
-
+/* Per-step timing: gravity on the way down, then the landing's momentum tips it forward and it
+   eases back upright. */
 @keyframes wr-drop {
-  from {
-    transform: translateY(-130cqw) rotate(calc((var(--i) - 2) * 4deg));
+  0% {
+    opacity: 0;
+    transform: translateY(-130cqw) rotate(calc((var(--i) - 3.5) * 3deg));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.55);
+  }
+  6% {
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(0) rotate(0);
+    animation-timing-function: cubic-bezier(0.2, 0.75, 0.35, 1);
+  }
+  68% {
+    transform: rotateX(-26deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  100% {
+    transform: none;
   }
 }
 
@@ -433,19 +591,21 @@
   }
 }
 
+/* Snug round the records, as a real LP crate is. */
 .wr-year__crate {
-  left: 8cqw;
-  right: 8cqw;
+  left: 14cqw;
+  right: 14cqw;
   bottom: 0;
-  height: 18cqw;
-  z-index: 20;
+  height: 20cqw;
 }
 
 /* 2. Backed */
+/* Low on the right, over the crate's corner, so it never reaches the lines above the coins. */
 .wr-backed__sticker {
-  right: -3cqw;
-  top: -4cqw;
-  width: 32cqw;
+  right: -4cqw;
+  bottom: 10cqw;
+  width: 30cqw;
+  z-index: 25;
 }
 
 /* Coins rain into the crate of the label or artist you backed most. */
@@ -455,35 +615,67 @@
   min-height: 46cqw;
 }
 
+/* A coin seen from above at an angle: a flat elliptical face over a solid edge of the same
+   shape, so it reads as a short cylinder, not a ball. No gloss: flat metal and one inner rim. */
 .wr-coin {
   position: absolute;
   left: var(--x);
   bottom: var(--y);
-  z-index: 1;
+  z-index: 2;
   display: grid;
   place-items: center;
-  width: 11cqw;
-  aspect-ratio: 1;
+  width: 12cqw;
+  aspect-ratio: 1 / 0.62;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff3b0 0 18%, var(--wr-yellow) 45%, #d9a400 100%);
+  background: var(--wr-coin-face);
   box-shadow:
-    inset 0 0 0 0.8cqw rgba(143, 95, 49, 0.35),
-    0 1cqw 1.5cqw rgba(0, 0, 0, 0.35);
-  color: var(--wr-kraft-stamp);
-  font-size: 5.5cqw;
+    inset 0 0 0 0.7cqw var(--wr-coin-rim),
+    0 1.3cqw 0 var(--wr-coin-edge),
+    0 2.2cqw 1.6cqw rgba(0, 0, 0, 0.3);
+  color: var(--wr-coin-sign);
+  /* Longer signs (CHF, kr) shrink to stay on the face. */
+  font-size: calc(5.4cqw / max(1, var(--len, 1) * 0.6));
+  line-height: 1;
+  letter-spacing: -0.04em;
   font-weight: var(--wr-weight-black);
   transform: rotate(var(--r));
-  animation: wr-coin 0.9s cubic-bezier(0.5, 0, 0.75, 0) both;
+  animation: wr-coin 1.4s linear both;
   animation-delay: calc(var(--d, 0) * 1ms);
 }
 
+/* The sign lies on the tilted face, so it is foreshortened with it. */
+.wr-coin__sign {
+  scale: 1 0.66;
+}
+
+/* Gravity: speeding up on the way down, a small bounce, then it settles. */
 @keyframes wr-coin {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(-120cqw) rotate(calc(var(--r) - 200deg));
+    transform: translateY(-125cqw) rotate(calc(var(--r) - 40deg));
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
   }
-  10% {
+  4% {
     opacity: 1;
+  }
+  58% {
+    transform: translateY(0) rotate(var(--r));
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  72% {
+    transform: translateY(-4cqw) rotate(calc(var(--r) + 6deg));
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  84% {
+    transform: translateY(0) rotate(var(--r));
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  92% {
+    transform: translateY(-1.2cqw) rotate(var(--r));
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  100% {
+    transform: translateY(0) rotate(var(--r));
   }
 }
 
@@ -492,7 +684,6 @@
   right: 4cqw;
   bottom: 0;
   height: 20cqw;
-  z-index: 2;
 }
 
 /* 3. Deepest cut */
@@ -572,7 +763,12 @@
   opacity: 1;
 }
 
-/* 8. Your sound: bars grow from the left. */
+/* A missed Friday is faded from its first frame: it pops in without the sticker's full-ink flash. */
+.wr-fridays__day:not(.wr-fridays__day--used) {
+  animation-name: wr-pop;
+}
+
+/* 8. Your sound: one row at a time, its name rising in and then its bar growing from the left. */
 .wr-genres {
   display: grid;
   gap: 3cqw;
@@ -595,7 +791,7 @@
   border-radius: var(--dh-radius-pill);
   background: var(--wr-ink);
   transform-origin: left;
-  animation: wr-grow 1s var(--wr-ease-out) both;
+  animation: wr-grow 0.7s var(--wr-ease-out) both;
   animation-delay: calc(var(--d, 0) * 1ms);
 }
 
@@ -605,7 +801,7 @@
   }
 }
 
-/* 9. Crate mate: who they are, then your shared sleeves fanned out above your two crates. */
+/* 9. Crate mate: who they are, then your shared sleeves fanned out above the crate you share. */
 .wr-mate {
   display: grid;
   grid-template-columns: 20cqw 1fr;
@@ -651,44 +847,35 @@
 
 .wr-mates {
   position: relative;
-  height: 54cqw;
-  margin: 2cqw 0;
+  height: 42cqw;
+  margin: 4cqw 0 2cqw;
 }
 
 .wr-mates__crate {
+  left: 4cqw;
+  right: 4cqw;
   bottom: 0;
-  width: 42cqw;
-  height: 20cqw;
-  z-index: 3;
-  animation: wr-slide-in 0.9s var(--wr-ease-out) both;
+  height: 22cqw;
+}
+
+/* The parts rise, not the crate: a transform on it would make the sleeves fall outside it. */
+.wr-mates__crate > *,
+.wr-mates__crate::after {
+  animation: wr-rise 0.9s var(--wr-ease-out) both;
+  animation-delay: 300ms;
 }
 
 .wr-mates__crate .wr-crate__stamp {
   font-size: 5cqw;
 }
 
-.wr-mates__crate--you {
-  left: 0;
-  --from: -60cqw;
-}
-
-.wr-mates__crate--them {
-  right: 0;
-  --from: 60cqw;
-}
-
-@keyframes wr-slide-in {
-  from {
-    transform: translateX(var(--from));
-  }
-}
-
+/* Standing in the crate: their feet behind the front panel, their tops above the rim. */
 .wr-mates__shared {
   position: absolute;
   left: 50%;
-  bottom: 16cqw;
-  width: 28cqw;
-  margin-left: -14cqw;
+  bottom: 13cqw;
+  width: 24cqw;
+  margin-left: -12cqw;
   z-index: 2;
   transform-origin: 50% 100%;
   transform: translate(var(--x), var(--y)) rotate(var(--r));
@@ -696,10 +883,11 @@
   animation-delay: calc(var(--d, 0) * 1ms);
 }
 
+/* Lowered into the crate from above. */
 @keyframes wr-lift {
   from {
     opacity: 0;
-    transform: translateY(20cqw);
+    transform: translate(var(--x), -26cqw) rotate(0deg);
   }
 }
 
@@ -791,7 +979,7 @@
 @keyframes wr-pop {
   from {
     opacity: 0;
-    transform: scale(0);
+    transform: scale(0.3);
   }
 }
 
@@ -866,54 +1054,223 @@
 }
 
 /* 15. Digger type */
-.wr-digger__sticker {
-  right: 0;
-  bottom: 6cqw;
-  width: 24cqw;
-  font-size: 6cqw;
-}
-
-/* End card: the summary poster, with Replay. */
-.wr-card {
-  position: relative;
-  margin: 6cqw 2cqw 0;
-  padding: 7cqw 6cqw;
-  border-radius: 2cqw;
+/* End card: a poster with a strip of covers on top and the year's four facts in a grid. */
+.wr-poster {
+  flex-shrink: 0;
+  overflow: hidden;
+  margin: 0;
+  border-radius: 3cqw;
   background: var(--wr-ink);
   color: var(--wr-paper);
-  box-shadow: 0 4cqw 8cqw rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 5cqw 10cqw rgba(0, 0, 0, 0.5);
 }
 
-.wr-card__sticker {
-  right: -5cqw;
-  top: -6cqw;
-  width: 22cqw;
-}
-
-.wr-card__title {
-  margin: 0;
-  font-size: var(--wr-text-title);
-  line-height: 1;
-  font-weight: var(--wr-weight-black);
-  font-stretch: var(--wr-stretch-tight);
-}
-
-.wr-card__rows {
+.wr-poster__covers {
   display: grid;
-  gap: 3.4cqw;
-  margin: 6cqw 0 0;
+  grid-template-columns: repeat(3, 1fr);
+  height: 30cqw;
+  overflow: hidden;
 }
 
-.wr-card__row dt {
-  font-size: 3.4cqw;
-  opacity: 0.65;
+.wr-poster__covers .wr-sleeve {
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.wr-card__row dd {
+.wr-poster__body {
+  position: relative;
+  padding: 5cqw 6cqw 6cqw;
+  background: linear-gradient(180deg, transparent, var(--wr-ink) 3cqw);
+  margin-top: -6cqw;
+}
+
+.wr-poster__kicker {
   margin: 0;
-  font-size: 6.4cqw;
+  color: var(--wr-teal);
+  font-size: 3.6cqw;
+  font-weight: var(--wr-weight-black);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wr-poster__title {
+  margin: 1cqw 0 0;
+  font-size: 10cqw;
+  line-height: 0.95;
   font-weight: var(--wr-weight-black);
   font-stretch: var(--wr-stretch-tight);
+}
+
+.wr-poster__type {
+  display: inline-block;
+  margin: 3cqw 0 0;
+  padding: 1cqw 3cqw;
+  border-radius: var(--dh-radius-pill);
+  background: var(--wr-yellow);
+  color: var(--wr-ink);
+  font-size: 4cqw;
+  font-weight: var(--wr-weight-black);
+}
+
+.wr-poster__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4cqw 4cqw;
+  margin: 5cqw 0 0;
+}
+
+.wr-poster__fact {
+  min-width: 0;
+  padding-top: 2cqw;
+  border-top: 1px solid rgba(243, 235, 221, 0.2);
+}
+
+.wr-poster__fact dt {
+  font-size: 3.2cqw;
+  opacity: 0.6;
+}
+
+.wr-poster__fact dd {
+  margin: 0.5cqw 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 7cqw;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+}
+
+/* Labels: a list, each row led by the cover of your latest buy from that label. */
+.wr-labels {
+  display: grid;
+  gap: 3cqw;
+  margin: 5cqw 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-labels__row {
+  display: grid;
+  grid-template-columns: 16cqw 1fr auto;
+  align-items: center;
+  gap: 4cqw;
+}
+
+.wr-labels__name {
+  font-size: 5.6cqw;
+  line-height: 1.05;
+  font-stretch: var(--wr-stretch-tight);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.wr-labels__buys {
+  font-size: 4cqw;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+/* Top artists: their covers tossed into a loose pile under the list. */
+.wr-pile {
+  position: relative;
+  flex: 1;
+  min-height: 46cqw;
+  margin-top: 3cqw;
+}
+
+/* Slower than a flick: each cover glides down and settles, so the eye can follow it. */
+.wr-pile__cover {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 26cqw;
+  transform: rotate(var(--r));
+  animation: wr-toss 1.2s var(--wr-ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+/* Digger type: the year's covers as one stack at the top, rolled out round the ring, the year
+   glowing softly in the middle. */
+.wr-ring {
+  position: relative;
+  flex: 1;
+  min-height: 76cqw;
+}
+
+.wr-ring__cover {
+  --stack: calc(var(--i) * 0.2cqw);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: var(--z);
+  width: 14cqw;
+  margin: -7cqw 0 0 -7cqw;
+  transform: rotate(var(--a)) translateY(-30cqw) rotate(calc(-1 * var(--a))) translate(0, 0);
+  animation: wr-ring 2.4s linear both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+/* The stack rises into place at 12 o'clock, then every cover rolls out to its spot at once, the
+   far ones travelling further and faster, like a deck fanned round a table. */
+@keyframes wr-ring {
+  0% {
+    opacity: 0;
+    transform: rotate(0deg) translateY(-24cqw) rotate(0deg)
+      translate(var(--stack), calc(-1 * var(--stack)));
+    animation-timing-function: var(--wr-ease-out);
+  }
+  22% {
+    opacity: 1;
+    transform: rotate(0deg) translateY(-30cqw) rotate(0deg)
+      translate(var(--stack), calc(-1 * var(--stack)));
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+
+/* The year as a soft light, like the one behind Start: a breathing glow with the numerals in it. */
+.wr-ring__year {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 46cqw;
+  aspect-ratio: 1;
+  margin: 0;
+  translate: -50% -50%;
+  font-size: 12cqw;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 4cqw white;
+  animation: wr-glow-in 1.2s var(--wr-ease-out) both;
+  animation-delay: 2600ms;
+}
+
+.wr-ring__year::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    white 0%,
+    color-mix(in oklab, white 55%, transparent) 35%,
+    transparent 68%
+  );
+  filter: blur(3cqw);
+  animation: wr-breathe 3s ease-in-out 3.8s infinite alternate both;
+}
+
+@keyframes wr-glow-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+    filter: blur(3cqw);
+  }
 }
 
 .wr-actions {
@@ -921,74 +1278,37 @@
   display: flex;
   justify-content: center;
   margin-top: auto;
+  padding-top: 7cqw;
 }
 
-/* Intro: the lid swings open on its hinge, then the year's first covers rise out. */
-.wr-intro {
-  position: relative;
-  flex: 1;
-  perspective: 120cqw;
-}
-
-.wr-intro__crate {
-  left: 10cqw;
-  right: 10cqw;
-  bottom: 18cqw;
-  height: 30cqw;
-  z-index: 3;
-}
-
-.wr-intro__lid {
-  position: absolute;
-  left: 10cqw;
-  right: 10cqw;
-  bottom: 48cqw;
-  z-index: 1;
-  height: 6cqw;
-  border-radius: 1cqw;
-  background: repeating-linear-gradient(90deg, var(--wr-kraft) 0 30%, var(--wr-kraft-dark) 30% 32%);
-  box-shadow: 0 1cqw 2cqw rgba(0, 0, 0, 0.4);
-  transform-origin: 100% 100%;
-  transform: rotate(-28deg);
-  animation: wr-lid 1s var(--wr-ease-spring) both;
-  animation-delay: 500ms;
-}
-
-@keyframes wr-lid {
-  from {
-    transform: none;
-  }
-}
-
-.wr-intro__sleeve {
-  position: absolute;
-  left: calc(31cqw + var(--i) * 15cqw);
-  bottom: calc(40cqw - (var(--i) * var(--i)) * 2cqw);
-  z-index: 2;
-  width: 26cqw;
-  transform: rotate(calc(var(--i) * 9deg));
-  animation: wr-rise-out 1s var(--wr-ease-spring) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
-}
-
-@keyframes wr-rise-out {
-  from {
-    transform: translateY(30cqw) rotate(0deg);
-  }
-}
-
-/* Outro: the year's covers tossed onto the table. */
+/* Outro: a mosaic of the year's covers. The board tilts up flat while the tiles bloom in from
+   the middle outward, sharpening as they land. */
 .wr-collage {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 2.5cqw;
   margin: 3cqw 0;
+  transform-origin: 50% 60%;
+  animation: wr-board 2.2s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+@keyframes wr-board {
+  from {
+    transform: perspective(140cqw) rotateX(28deg) scale(0.86);
+  }
 }
 
 .wr-collage__tile {
-  transform: rotate(var(--r));
-  animation: wr-toss 0.6s var(--wr-ease-stick) both;
+  animation: wr-bloom 0.8s var(--wr-ease-out) both;
   animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+@keyframes wr-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+    filter: blur(1.6cqw);
+  }
 }
 
 @keyframes wr-toss {

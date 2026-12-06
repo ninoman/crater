@@ -14,10 +14,17 @@ const hasContent = (slide: ShownSlide) => {
   }
 };
 
+/**
+ * Slides the story leaves out for now: Crater is too new for "found through Crater" to say much,
+ * and the wishlist slide had nothing to show beyond a count (maintainer, 2026-12-06).
+ */
+const LEFT_OUT: ReadonlySet<ShownSlide['kind']> = new Set(['found-through-crater', 'wishlist']);
+
 /** The slides the story plays: hidden ones (no data, too thin) sit out. */
 export const shownSlides = (summary: WrappedSummary): ShownSlide[] =>
   summary.slides.filter(
-    (slide: WrappedSlide): slide is ShownSlide => !slide.hidden && hasContent(slide),
+    (slide: WrappedSlide): slide is ShownSlide =>
+      !slide.hidden && !LEFT_OUT.has(slide.kind) && hasContent(slide),
   );
 
 /** Every slide's covers in story order, each release once: the intro's and outro's pictures. */

@@ -1,4 +1,4 @@
-import type { ShownSlide } from '../../shared/wrapped';
+import type { ShownSlide, WrappedRelease } from '../../shared/wrapped';
 import { Backed } from './Backed';
 import { CrateMate } from './CrateMate';
 import { Crowd } from './Crowd';
@@ -15,11 +15,19 @@ import { YearInRecords } from './YearInRecords';
 import { YourSound } from './YourSound';
 import { YourYear } from './YourYear';
 
-/** Picks the component for a slide's kind. */
-export function Slide({ slide, year }: { slide: ShownSlide; year: number }) {
+/** Picks the component for a slide's kind. `yearCovers` are the whole story's, for recaps. */
+export function Slide({
+  slide,
+  year,
+  yearCovers,
+}: {
+  slide: ShownSlide;
+  year: number;
+  yearCovers: WrappedRelease[];
+}) {
   switch (slide.kind) {
     case 'year-in-records':
-      return <YearInRecords slide={slide} year={year} />;
+      return <YearInRecords slide={slide} year={year} yearCovers={yearCovers} />;
     case 'backed':
       return <Backed slide={slide} year={year} />;
     case 'deepest-cut':
@@ -47,6 +55,6 @@ export function Slide({ slide, year }: { slide: ShownSlide; year: number }) {
     case 'wishlist':
       return <Wishlist slide={slide} year={year} />;
     case 'digger-type':
-      return <DiggerType slide={slide} year={year} />;
+      return <DiggerType slide={slide} year={year} yearCovers={yearCovers} />;
   }
 }

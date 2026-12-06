@@ -16,6 +16,22 @@
   --wr-shadow-frame: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
   --wr-focus: var(--wr-teal);
 
+  /* The crate: warm wood lit from above, a pale rim where light catches the edges, and a darker
+     inside. The grain is a fine fibre noise, not stripes. */
+  --wr-wood-light: #dcaa70;
+  --wr-wood: #bd8449;
+  --wr-wood-dark: #8a582b;
+  --wr-wood-rim: #f0c88f;
+  --wr-wood-inside: #6b4421;
+  --wr-wood-inside-deep: #3f2711;
+  --wr-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.22' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.17 0 0 0 0 0.06 0.5 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Coins: flat metal, a darker edge for thickness. */
+  --wr-coin-face: #f2c230;
+  --wr-coin-rim: #dca516;
+  --wr-coin-edge: #a8740a;
+  --wr-coin-sign: #7a4f00;
+
   /* Colour fields for sleeves without art. */
   --wr-field-1: #e2462c;
   --wr-field-2: #2b4c7e;

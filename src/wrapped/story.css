@@ -7,6 +7,7 @@ body {
   min-height: 100svh;
   background: var(--wr-ink);
   color: var(--wr-paper);
+  -webkit-font-smoothing: antialiased;
 }
 
 .wr-root :focus-visible {
@@ -21,6 +22,18 @@ body {
   padding: var(--dh-space-2) var(--dh-space-5);
   border-radius: var(--dh-radius-pill);
   font-size: var(--dh-text-lg);
+}
+
+/* A small press, so taps on the story's buttons feel physical. */
+.wr-root .dh-button {
+  transition:
+    background-color var(--dh-duration),
+    border-color var(--dh-duration),
+    scale 120ms var(--wr-ease-out);
+}
+
+.wr-root .dh-button:active:not(:disabled) {
+  scale: 0.96;
 }
 
 .wr-root .dh-button--icon {
@@ -47,27 +60,29 @@ body {
 }
 
 /* Start and the states before it share one centred column. */
+/* Both fill the story frame, sized in its container units like a slide. */
 .wr-state,
 .wr-start {
-  min-height: 100svh;
+  position: absolute;
+  inset: 0;
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: var(--dh-space-4);
-  padding: var(--dh-space-5);
+  gap: 4cqw;
+  padding: var(--wr-gutter);
   font-family: var(--wr-font);
   text-align: center;
 }
 
 .wr-state .wr-kicker,
 .wr-start .wr-kicker {
-  font-size: var(--dh-text-lg);
+  font-size: 4.6cqw;
 }
 
 .wr-state__title {
   margin: 0;
   max-width: 16ch;
-  font-size: clamp(32px, 6vw, 56px);
+  font-size: 11cqw;
   line-height: 0.95;
   font-weight: var(--wr-weight-black);
   font-stretch: var(--wr-stretch-tight);
@@ -82,27 +97,27 @@ body {
   margin: 0;
   max-width: 40ch;
   opacity: 0.75;
-  font-size: var(--dh-text-lg);
+  font-size: 4.2cqw;
   overflow-wrap: anywhere;
 }
 
-/* A small crate of three sleeves; they flip in turn while loading. */
+/* A small crate of three sleeves; they flip in turn while loading. Sized in frame units. */
 .wr-state__crate {
   position: relative;
-  width: 140px;
-  height: 120px;
-  margin-bottom: var(--dh-space-3);
-  perspective: 300px;
-  container-type: inline-size;
+  width: 40cqw;
+  height: 36cqw;
+  margin-bottom: 3cqw;
+  perspective: 90cqw;
 }
 
 /* Scoped under the crate so it wins over .wr-sleeve--field's own position. */
 .wr-state__crate .wr-state__sleeve {
   position: absolute;
-  left: 22px;
-  width: 96px;
-  height: 96px;
-  bottom: calc(26px + var(--i, 0) * 4px);
+  left: 6.5cqw;
+  z-index: calc(10 - var(--i, 0));
+  width: 27cqw;
+  height: 27cqw;
+  bottom: calc(5cqw + var(--i, 0) * 1.2cqw);
   border-radius: var(--wr-radius-sleeve);
   transform-origin: 50% 100%;
 }
@@ -121,18 +136,10 @@ body {
 }
 
 .wr-state__box {
-  position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 44px;
-  border-radius: 4px;
-  background: repeating-linear-gradient(
-    180deg,
-    var(--wr-kraft) 0 31%,
-    var(--wr-kraft-dark) 31% 34.5%
-  );
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+  height: 13cqw;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -141,9 +148,51 @@ body {
   }
 }
 
+/* Start: a soft, slowly breathing glow behind the title, in Crater's teal. */
+.wr-start {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.wr-start::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 130cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--wr-teal) 45%, transparent) 0%,
+    color-mix(in oklab, var(--wr-kraft) 18%, transparent) 38%,
+    transparent 68%
+  );
+  animation: wr-breathe 6s ease-in-out infinite alternate;
+}
+
+@keyframes wr-breathe {
+  from {
+    opacity: 0.7;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    scale: 1.05;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-start::before {
+    animation: none;
+  }
+}
+
 .wr-start__title {
   margin: 0;
-  font-size: clamp(40px, 8vw, 80px);
+  font-size: 15cqw;
   line-height: 0.95;
   font-weight: var(--wr-weight-black);
   font-stretch: var(--wr-stretch-tight);
@@ -153,12 +202,17 @@ body {
 .wr-start__line {
   margin: 0;
   max-width: 36ch;
-  opacity: 0.75;
-  font-size: var(--dh-text-lg);
+  opacity: 0.8;
+  font-size: 4.2cqw;
 }
 
-.wr-start__go {
-  margin-top: var(--dh-space-3);
+.wr-root .wr-start__go {
+  margin-top: 4cqw;
+  min-height: 48px;
+  padding: 2.6cqw 11cqw;
+  font-size: 5cqw;
+  font-weight: var(--wr-weight-black);
+  box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--wr-teal) 70%, transparent);
 }
 
 /* The story: one 9:16 frame, centred, as big as the window allows. */
@@ -255,7 +309,7 @@ body {
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  animation: wr-fade 0.45s ease both;
+  animation: wr-fade 0.4s var(--wr-ease-out) both;
 }
 
 @keyframes wr-fade {

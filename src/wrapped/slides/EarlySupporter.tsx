@@ -4,7 +4,7 @@ import { BigNumber, delay, Headline, Kicker, Sleeve, SlideFrame } from '../ui';
 
 export function EarlySupporter({ slide, year }: { slide: EarlySupporterSlide; year: number }) {
   return (
-    <SlideFrame tone="paper" label="Early supporter" year={year} covers={slide.covers}>
+    <SlideFrame look="glow" tone="paper" label="Early supporter" year={year} covers={slide.covers}>
       <Kicker>Early supporter</Kicker>
       <BigNumber size="lg" value={slide.count} />
       <Headline at={400}>times you got there before the crowd</Headline>

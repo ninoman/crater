@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { cx } from '../ui';
+import { FramePage } from './FramePage';
+import { Crate } from './ui';
 
 /**
  * The page before the story: loading, not enough data and error, in the story's own look. A small
@@ -21,21 +23,23 @@ export function StateScreen({
   action?: ReactNode;
 }) {
   return (
-    <main
-      className={cx('wr-state', busy && 'wr-state--busy', tone === 'error' && 'wr-state--error')}
-      role={tone === 'error' ? 'alert' : 'status'}
-      aria-busy={busy}
-    >
-      <div className="wr-state__crate" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <span key={i} className={`wr-state__sleeve wr-sleeve--field wr-sleeve--f${i + 1}`} />
-        ))}
-        <span className="wr-state__box" />
+    <FramePage>
+      <div
+        className={cx('wr-state', busy && 'wr-state--busy', tone === 'error' && 'wr-state--error')}
+        role={tone === 'error' ? 'alert' : 'status'}
+        aria-busy={busy}
+      >
+        <div className="wr-state__crate" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className={`wr-state__sleeve wr-sleeve--field wr-sleeve--f${i + 1}`} />
+          ))}
+          <Crate className="wr-state__box" />
+        </div>
+        <p className="wr-kicker">Crater Wrapped {year}</p>
+        <h1 className="wr-state__title">{title}</h1>
+        {line && <p className="wr-state__line">{line}</p>}
+        {action}
       </div>
-      <p className="wr-kicker">Crater Wrapped {year}</p>
-      <h1 className="wr-state__title">{title}</h1>
-      {line && <p className="wr-state__line">{line}</p>}
-      {action}
-    </main>
+    </FramePage>
   );
 }

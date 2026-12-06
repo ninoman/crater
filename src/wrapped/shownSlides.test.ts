@@ -3,8 +3,11 @@ import { sampleSummary } from './sampleSummary';
 import { shownSlides } from './shownSlides';
 
 describe('shownSlides', () => {
-  it('plays every shown slide in order', () => {
-    expect(shownSlides(sampleSummary)).toHaveLength(15);
+  it('plays every shown slide in order, leaving out found-through-Crater and the wishlist', () => {
+    const kinds = shownSlides(sampleSummary).map((s) => s.kind);
+    expect(kinds).toHaveLength(13);
+    expect(kinds).not.toContain('found-through-crater');
+    expect(kinds).not.toContain('wishlist');
   });
 
   it('leaves out hidden slides and empty top lists', () => {

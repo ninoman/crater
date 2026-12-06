@@ -2,10 +2,14 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useCoverTint } from '../../hooks/useCoverTint';
 import type { WrappedRelease } from '../../shared/wrapped';
 import { cx } from '../../ui';
+import { CoverDrift } from './CoverDrift';
 import { CoverWall } from './CoverWall';
 import { useSlideMotion } from './motion';
 
 export type SlideTone = 'ink' | 'kraft' | 'teal' | 'paper' | 'yellow';
+
+/** What sits behind the stat: the drifting cover wall, a few floating covers, or a soft glow for lists. */
+export type SlideLook = 'wall' | 'drift' | 'glow';
 
 /**
  * One 9:16 slide. Content keeps to the middle; the top and bottom safe areas hold only the story
@@ -14,6 +18,7 @@ export type SlideTone = 'ink' | 'kraft' | 'teal' | 'paper' | 'yellow';
  */
 export function SlideFrame({
   tone = 'ink',
+  look = 'wall',
   label,
   year,
   covers = [],
@@ -21,6 +26,7 @@ export function SlideFrame({
   children,
 }: {
   tone?: SlideTone;
+  look?: SlideLook;
   /** What the slide is about, for screen readers. */
   label: string;
   year: number;
@@ -33,11 +39,21 @@ export function SlideFrame({
   const tint = useCoverTint(covers[0]?.artId);
   return (
     <article
-      className={cx('wr-slide', `wr-slide--${tone}`, still && 'wr-still')}
+      className={cx(
+        'wr-slide',
+        `wr-slide--${tone}`,
+        look === 'glow' && 'wr-slide--glow',
+        still && 'wr-still',
+      )}
       style={tint ? ({ '--wr-tint': tint } as CSSProperties) : undefined}
       aria-label={label}
     >
-      {backdrop ?? <CoverWall covers={covers} />}
+      {backdrop ??
+        (look === 'wall' ? (
+          <CoverWall covers={covers} />
+        ) : look === 'drift' ? (
+          <CoverDrift covers={covers} />
+        ) : null)}
       <div className="wr-slide__body">{children}</div>
       <p className="wr-brand" aria-hidden="true">
         <span>Crater</span>

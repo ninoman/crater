@@ -42,8 +42,8 @@ export const formatDay = (date: string) =>
 export const flag = (code: string) =>
   String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
 
-/** "€" for EUR, in the browser's locale; the code itself when it has no symbol. */
+/** "€" for EUR, "kr" for SEK: the short symbol in the browser's locale, else the code. */
 export const currencySymbol = (currency: string) =>
-  new Intl.NumberFormat(undefined, { style: 'currency', currency })
+  new Intl.NumberFormat(undefined, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' })
     .formatToParts(0)
     .find((part) => part.type === 'currency')?.value ?? currency;

@@ -3,6 +3,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useWrapped } from '../hooks/useWrapped';
 import { Button } from '../ui';
 import { formatCount, plural } from './format';
+import { FramePage } from './FramePage';
 import { shownSlides } from './shownSlides';
 import { StateScreen } from './StateScreen';
 import { WrappedStory } from './WrappedStory';
@@ -52,23 +53,25 @@ export function WrappedApp() {
 
   if (!started)
     return (
-      <main className="wr-start">
-        <p className="wr-kicker">Crater Wrapped</p>
-        <h1 className="wr-start__title">Your {summary.year} in records</h1>
-        <p className="wr-start__line">
-          {slides.length} slides about what you dug up this year. Arrow keys or taps move, Space
-          pauses.
-        </p>
-        {/* Step 2: this click also unlocks audio and asks for the cover-art permission (D44). */}
-        <Button
-          variant="primary"
-          className="wr-start__go"
-          onClick={() => setStarted(true)}
-          autoFocus
-        >
-          Start
-        </Button>
-      </main>
+      <FramePage>
+        <div className="wr-start">
+          <p className="wr-kicker">Crater Wrapped</p>
+          <h1 className="wr-start__title">Your {summary.year} in records</h1>
+          <p className="wr-start__line">
+            {slides.length} slides about what you dug up this year. Arrow keys or taps move, Space
+            pauses.
+          </p>
+          {/* Step 2: this click also unlocks audio and asks for the cover-art permission (D44). */}
+          <Button
+            variant="primary"
+            className="wr-start__go"
+            onClick={() => setStarted(true)}
+            autoFocus
+          >
+            Start
+          </Button>
+        </div>
+      </FramePage>
     );
 
   return <WrappedStory summary={summary} slides={slides} reducedMotion={reducedMotion} />;

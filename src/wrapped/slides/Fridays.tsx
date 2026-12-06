@@ -2,7 +2,12 @@ import type { FridaysSlide } from '../../shared/wrapped';
 import { formatCount, formatDay, plural, totalBuys } from '../format';
 import { BigNumber, delay, Headline, Kicker, Line, SlideFrame, Sticker } from '../ui';
 
+const DAY_STEP = 120;
+const ENTRANCE_MS = 800;
+
 export function Fridays({ slide, year }: { slide: FridaysSlide; year: number }) {
+  // The sticker comes last: after the final calendar page and the line below have landed.
+  const done = Math.max(700 + slide.fridays * DAY_STEP, 900) + ENTRANCE_MS;
   return (
     <SlideFrame tone="yellow" label="Bandcamp Fridays" year={year} covers={slide.covers}>
       <Kicker>Bandcamp Fridays</Kicker>
@@ -19,7 +24,7 @@ export function Fridays({ slide, year }: { slide: FridaysSlide; year: number }) 
             className={
               i < slide.fridaysUsed ? 'wr-fridays__day wr-fridays__day--used' : 'wr-fridays__day'
             }
-            style={delay(700 + i * 120)}
+            style={delay(700 + i * DAY_STEP)}
           >
             Fri
           </li>
@@ -29,7 +34,7 @@ export function Fridays({ slide, year }: { slide: FridaysSlide; year: number }) 
         Your biggest was {formatDay(slide.biggest.date)}:{' '}
         {plural(slide.biggest.buys, 'buy', 'buys')} in one day.
       </Line>
-      <Sticker tone="orange" className="wr-fridays__sticker">
+      <Sticker tone="orange" className="wr-fridays__sticker" at={done}>
         more to the artists
       </Sticker>
     </SlideFrame>
