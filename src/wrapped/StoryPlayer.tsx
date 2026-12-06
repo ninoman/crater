@@ -14,12 +14,15 @@ export function StoryPlayer({
   state,
   dispatch,
   reducedMotion,
+  tools,
   children,
 }: {
   label: string;
   state: StoryState;
   dispatch: Dispatch<StoryAction>;
   reducedMotion: boolean;
+  /** More buttons beside pause and close, such as the music's mute. */
+  tools?: ReactNode;
   children: ReactNode;
 }) {
   const next = () => dispatch({ type: 'next' });
@@ -57,6 +60,7 @@ export function StoryPlayer({
           ))}
         </ol>
         <div className="wr-tools">
+          {tools}
           <Button
             icon
             aria-label={state.paused ? 'Play' : 'Pause'}

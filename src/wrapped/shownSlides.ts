@@ -1,4 +1,10 @@
-import type { ShownSlide, WrappedRelease, WrappedSlide, WrappedSummary } from '../shared/wrapped';
+import type {
+  ShownSlide,
+  WrappedRelease,
+  WrappedSlide,
+  WrappedSummary,
+  WrappedTrack,
+} from '../shared/wrapped';
 
 // A top list with nothing in it has no headline to show; the scorer should hide those already.
 const hasContent = (slide: ShownSlide) => {
@@ -35,3 +41,13 @@ export function yearCovers(slides: ShownSlide[], max: number): WrappedRelease[] 
     .filter((release) => !seen.has(release.itemKey) && seen.add(release.itemKey))
     .slice(0, max);
 }
+
+/**
+ * What each story step plays: every slide's track, then nothing new for the outro collage and
+ * the end card, so the closer's reprise plays on to the end. One entry per `useStory` step.
+ */
+export const storyTracks = (slides: ShownSlide[]): WrappedTrack[] => [
+  ...slides.map((slide) => slide.track),
+  [],
+  [],
+];

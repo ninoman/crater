@@ -39,6 +39,22 @@ export const PauseIcon = () => (
   </Icon>
 );
 
+/** A speaker with sound waves: sound is on. */
+export const SoundIcon = () => (
+  <Icon>
+    <path d="M2.5 6v4h2.5l3.5 3V3L5 6z" fill="currentColor" />
+    <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9" />
+  </Icon>
+);
+
+/** A speaker crossed out: sound is muted. */
+export const MutedIcon = () => (
+  <Icon>
+    <path d="M2.5 6v4h2.5l3.5 3V3L5 6z" fill="currentColor" />
+    <path d="M10.5 6l4 4M14.5 6l-4 4" />
+  </Icon>
+);
+
 export const ExternalIcon = () => (
   <Icon>
     <path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3" />

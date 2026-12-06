@@ -20,10 +20,12 @@ export {
   CloseIcon,
   DiscIcon,
   MoreIcon,
+  MutedIcon,
   PersonIcon,
   PauseIcon,
   PlayIcon,
   ReorderIcon,
+  SoundIcon,
   StopIcon,
 } from './icons';
 export { CartButton, type CartButtonProps, type CartLine } from './CartButton';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sampleSummary } from './sampleSummary';
-import { shownSlides } from './shownSlides';
+import { shownSlides, storyTracks } from './shownSlides';
 
 describe('shownSlides', () => {
   it('plays every shown slide in order, leaving out found-through-Crater and the wishlist', () => {
@@ -20,5 +20,15 @@ describe('shownSlides', () => {
       ],
     };
     expect(shownSlides(summary).map((s) => s.kind)).toEqual(['year-in-records']);
+  });
+});
+
+describe('storyTracks', () => {
+  it('gives each slide its track and keeps the closer going through the outro and end card', () => {
+    const slides = shownSlides(sampleSummary);
+    const tracks = storyTracks(slides);
+    expect(tracks).toHaveLength(slides.length + 2);
+    expect(tracks.slice(0, slides.length)).toEqual(slides.map((s) => s.track));
+    expect(tracks.slice(-2)).toEqual([[], []]);
   });
 });

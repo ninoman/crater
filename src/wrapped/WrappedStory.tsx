@@ -1,7 +1,10 @@
+import { useMemo } from 'react';
 import { useStory } from '../hooks/useStory';
+import { useWrappedAudio } from '../hooks/useWrappedAudio';
 import type { ShownSlide, WrappedSummary } from '../shared/wrapped';
 import { totalBuys } from './format';
-import { yearCovers } from './shownSlides';
+import { Button, MutedIcon, SoundIcon } from '../ui';
+import { storyTracks, yearCovers } from './shownSlides';
 import { EndCard } from './slides/EndCard';
 import { Outro } from './slides/Outro';
 import { Slide } from './slides/Slide';
@@ -22,6 +25,14 @@ export function WrappedStory({
   reducedMotion: boolean;
 }) {
   const { state, dispatch } = useStory(slides.length + 2);
+  // The hook reads one list for its lifetime; this view mounts only after Start, which also
+  // unlocks autoplay.
+  const tracks = useMemo(() => storyTracks(slides), [slides]);
+  const { muted, toggleMute } = useWrappedAudio({
+    tracks,
+    index: state.index,
+    playing: !state.paused,
+  });
   const { year } = summary;
   const covers = yearCovers(slides, COLLAGE);
   const many = yearCovers(slides, MANY);
@@ -34,6 +45,11 @@ export function WrappedStory({
         state={state}
         dispatch={dispatch}
         reducedMotion={reducedMotion}
+        tools={
+          <Button icon aria-label="Mute music" aria-pressed={muted} onClick={toggleMute}>
+            {muted ? <MutedIcon /> : <SoundIcon />}
+          </Button>
+        }
       >
         {slide ? (
           <Slide slide={slide} year={year} yearCovers={many} />
