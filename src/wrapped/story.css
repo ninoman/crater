@@ -201,16 +201,22 @@ body {
   flex: 1;
   height: 3px;
   border-radius: 2px;
-  background: var(--wr-paper-dim);
+  background: var(--wr-bar-track, var(--wr-paper-dim));
   overflow: hidden;
 }
 
 .wr-bars__fill {
   display: block;
   height: 100%;
-  background: var(--wr-paper);
+  background: var(--wr-bar, var(--wr-paper));
   transform-origin: left;
   transform: scaleX(0);
+}
+
+/* On light slides the bars are ink, so they stay visible. */
+.wr-frame:has(.wr-slide:not(.wr-slide--ink)) {
+  --wr-bar: var(--wr-ink);
+  --wr-bar-track: rgba(22, 19, 15, 0.2);
 }
 
 .wr-bars__fill[data-full] {

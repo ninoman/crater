@@ -9,7 +9,7 @@ export function DeepestCut({ slide, year }: { slide: DeepestCutSlide; year: numb
       <div className="wr-hero">
         <Sleeve release={slide.release} className="wr-pull" />
         <Sticker tone="orange" className="wr-hero__sticker">
-          one of {formatCount(slide.owners)} owners
+          {slide.owners === 1 ? 'the only owner' : `one of ${formatCount(slide.owners)} owners`}
         </Sticker>
       </div>
       <Title at={700}>{slide.release.title}</Title>
