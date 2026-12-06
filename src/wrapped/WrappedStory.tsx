@@ -5,13 +5,15 @@ import { SLIDE_SECONDS } from '../scoring/wrapped/audio';
 import type { ShownSlide, WrappedSummary } from '../shared/wrapped';
 import { totalBuys } from './format';
 import { useSlideImage } from '../hooks/useSlideImage';
-import { Button, DownloadIcon, MutedIcon, SoundIcon, Toast } from '../ui';
+import { useSlideVideo } from '../hooks/useSlideVideo';
+import { Button, DownloadIcon, MutedIcon, SoundIcon, Toast, VideoIcon } from '../ui';
 import { storyTracks, yearCovers } from './shownSlides';
 import { EndCard } from './slides/EndCard';
 import { Outro } from './slides/Outro';
 import { Slide } from './slides/Slide';
 import { isLast } from './story';
 import { StoryPlayer } from './StoryPlayer';
+import { VideoToast } from './VideoToast';
 import { NowPlayingLine } from './ui';
 
 const COLLAGE = 12;
@@ -60,9 +62,16 @@ export function WrappedStory({
   );
   const image = useSlideImage(year);
   const saving = image.status.state === 'saving';
+  const slideName = slide?.kind ?? (state.index === slides.length ? 'collage' : 'end');
   const saveImage = () => {
     dispatch({ type: 'pause', paused: true });
-    void image.save(content, slide?.kind ?? (state.index === slides.length ? 'collage' : 'end'));
+    void image.save(content, slideName);
+  };
+  const video = useSlideVideo(year);
+  const makingVideo = video.status.state === 'preparing' || video.status.state === 'rendering';
+  const saveVideo = () => {
+    dispatch({ type: 'pause', paused: true });
+    void video.save({ slide: content, name: slideName, music: nowPlaying, endCard: isLast(state) });
   };
   return (
     <main className="wr-page">
@@ -91,6 +100,15 @@ export function WrappedStory({
             >
               <DownloadIcon />
             </Button>
+            <Button
+              icon
+              aria-label={makingVideo ? 'Making video…' : 'Save this slide as a video'}
+              aria-busy={makingVideo}
+              disabled={makingVideo}
+              onClick={saveVideo}
+            >
+              <VideoIcon />
+            </Button>
             <Button icon aria-label="Mute music" aria-pressed={muted} onClick={toggleMute}>
               {muted ? <MutedIcon /> : <SoundIcon />}
             </Button>
@@ -103,6 +121,12 @@ export function WrappedStory({
       {image.status.state === 'error' && (
         <Toast>Couldn't save the image: {image.status.error}</Toast>
       )}
+      <VideoToast
+        status={video.status}
+        onCancel={video.cancel}
+        onDismiss={video.dismiss}
+        onRetry={saveVideo}
+      />
     </main>
   );
 }

@@ -12,13 +12,16 @@ describe('manifestFor', () => {
     expect(manifestFor('firefox', true)).not.toHaveProperty('key');
   });
 
-  it('asks for Wrapped cover art only as an optional host permission', () => {
+  it('asks for Wrapped cover art and music only as optional host permissions', () => {
+    const bcbits = ['https://f4.bcbits.com/*', 'https://t4.bcbits.com/*'];
     for (const browser of ['chrome', 'firefox'] as const) {
       const manifest = manifestFor(browser);
-      expect(manifest).toMatchObject({ optional_host_permissions: ['https://f4.bcbits.com/*'] });
-      expect(manifest).not.toMatchObject({
-        host_permissions: expect.arrayContaining(['https://f4.bcbits.com/*']),
-      });
+      expect(manifest).toMatchObject({ optional_host_permissions: bcbits });
+      for (const origin of bcbits) {
+        expect(manifest).not.toMatchObject({
+          host_permissions: expect.arrayContaining([origin]),
+        });
+      }
     }
   });
 });

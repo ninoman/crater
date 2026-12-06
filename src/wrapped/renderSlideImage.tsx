@@ -39,7 +39,7 @@ function dropPicture(img: HTMLImageElement, n: number): void {
 }
 
 /** An SVG image can't load anything, so every picture goes in as a data URL. */
-async function inlinePictures(root: HTMLElement, withArt: boolean): Promise<void> {
+export async function inlinePictures(root: HTMLElement, withArt: boolean): Promise<void> {
   const loaded = new Map<string, Promise<string | null>>();
   await Promise.all(
     Array.from(root.querySelectorAll('img'), async (img, n) => {
@@ -89,7 +89,7 @@ async function settledMarkup(slide: ReactNode): Promise<HTMLElement> {
 }
 
 /** The page's own stylesheets (`injectStyles`), which the SVG image needs inside it. */
-const pageCss = () =>
+export const pageCss = () =>
   Array.from(document.querySelectorAll('style'), (style) => style.textContent ?? '').join('\n');
 
 /** A 1080×1920 PNG of `slide` in its settled state, without the story's chrome (D45). */
