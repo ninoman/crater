@@ -55,7 +55,7 @@ describe('deepestCut', () => {
 });
 
 describe('earlySupporter', () => {
-  it('counts the first ten buyers, or the first share of a big crowd, once others followed', () => {
+  it('counts the first ten buyers, or the first 10 % of a big crowd, once others followed', () => {
     const early = item({ supporterCount: 5, addedAt: on(2, 10) });
     // Crater read 2 of Bandcamp's 300 owners: the place counts, the owners are Bandcamp's.
     const partial = item({ supporterCount: 300, addedAt: on(2, 10) });
@@ -63,7 +63,8 @@ describe('earlySupporter', () => {
     const last = item({ supporterCount: 3, addedAt: on(2, 10) });
     const crowd = (place: number) =>
       Array.from({ length: 199 }, (_, n) => (n < place - 1 ? on(0, 1 + (n % 28)) : on(11, 1)));
-    // #15 of 200 is past the first ten but inside the first share; #60 is not.
+    // #15 of 200 is past the first ten but inside the first 10 % (20); #25 is not, though it
+    // would be inside a quarter (maintainer kept 10 %, 2026-12-07).
     const inCrowd = item({ supporterCount: 200, addedAt: on(2, 10) });
     const lateInCrowd = item({ supporterCount: 200, addedAt: on(2, 10) });
     const slide = shown(
@@ -75,7 +76,7 @@ describe('earlySupporter', () => {
             [partial.matchKey, [on(4, 1)]],
             [last.matchKey, [on(0, 1), on(1, 1)]],
             [inCrowd.matchKey, crowd(15)],
-            [lateInCrowd.matchKey, crowd(60)],
+            [lateInCrowd.matchKey, crowd(25)],
           ]),
         }),
       ),
