@@ -13,8 +13,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## UI
 
 - Crater Wrapped: check the release-page callout live (D44).
-- Wrapped top artists and labels: rank by full releases, tracks break ties (D47).
-- Wrapped credits duo members: a buy by "A & B" also counts for A and B when known solo (D48).
+- Crater Wrapped: turn on for everyone (drop the `?wrapped=1` gate) in a later release (D49).
 
 ## Release & outreach
 
