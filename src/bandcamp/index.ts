@@ -19,6 +19,7 @@ export {
   type ArtistCredit,
   type CreditableItem,
   creditedArtists,
+  memberNames,
 } from './creditedArtists';
 export { BandcampApiError, ParserError } from './errors';
 export { followCardHtml } from './followCard';

@@ -51,6 +51,15 @@ function splitArtists(line: string, knownArtists: ReadonlySet<string>): string[]
   return [line];
 }
 
+/** The parts of a duo's name ("A & B" → A, B); empty for a single name. */
+export function memberNames(name: string): string[] {
+  const parts = name
+    .split(SPLIT)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return parts.length > 1 ? parts : [];
+}
+
 /** The artist in "Artist - Title", after any position code; null when there's none. */
 function titleArtist(title: string): string | null {
   const parts = title.replace(POSITION, '').split(SPACED_DASH);

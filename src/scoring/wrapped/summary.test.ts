@@ -15,12 +15,28 @@ describe('buildCredits', () => {
     ];
     const credits = buildCredits(buys, []);
     expect(buys.map((buy) => credits.artistsOf(buy))).toEqual([
-      [{ key: 'band:5', bandId: 5 }],
-      [{ key: 'band:5', bandId: 5 }],
-      [{ key: 'band:5', bandId: 5 }],
+      [{ key: 'band:5', bandId: 5, member: false }],
+      [{ key: 'band:5', bandId: 5, member: false }],
+      [{ key: 'band:5', bandId: 5, member: false }],
     ]);
     expect(credits.nameOf('band:5')).toBe('POB');
     expect(credits.release(buys[2] ?? item()).artist).toBe('P.O.B');
+  });
+
+  it("also credits a duo's members who are known solo, keeping the duo's own key (D48)", () => {
+    const buys = [
+      item({ artist: 'Command D', bandId: 7 }),
+      item({ artist: 'Command D & Zara', bandId: 8 }),
+      item({ artist: 'Boyd & POB' }),
+    ];
+    const credits = buildCredits(buys, []);
+    expect(credits.artistsOf(buys[1] ?? item())).toEqual([
+      { key: 'band:8', bandId: 8, member: false },
+      { key: 'band:7', bandId: 7, member: true },
+    ]);
+    // Neither Boyd nor POB is known on their own, so the duo gets no members.
+    expect(credits.artistsOf(buys[2] ?? item())).toHaveLength(1);
+    expect(credits.release(buys[1] ?? item()).artist).toBe('Command D & Zara');
   });
 });
 

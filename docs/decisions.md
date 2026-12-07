@@ -57,6 +57,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D44](decisions/D44-crater-wrapped.md) Crater Wrapped: Play opens Crater's own extension page; covers through an optional `f4.bcbits.com` permission; 13 slides plus collage and end card, softer early supporter, follows and months rules settled; music starts at about 38 % of each track; 15 s per slide; the profile's way in is a blue pill that opens a new tab; settled for the first PR (2026-12-06/07).
 - [D45](decisions/D45-wrapped-sharing.md) Sharing Wrapped: each slide saves as a 1080×1920 PNG of its settled frame, settled; video export is a research note, decided later (2026-12-07).
 - [D47](decisions/D47-wrapped-top-artists-by-releases.md) Wrapped ranks Top artists and Top labels by full releases, single tracks break ties; the slide shows both counts ("4 releases · 2 tracks"); tracks from one album stay tracks (2026-12-07).
+- [D48](decisions/D48-wrapped-credit-duo-members.md) Wrapped credits a duo's buys to each member known as a solo artist, besides the duo's own key; the duo's money share is not split with members (2026-12-07).
 
 ## Release & outreach
 

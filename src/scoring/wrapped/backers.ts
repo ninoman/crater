@@ -11,7 +11,12 @@ const TOP = 5;
 
 function backers(
   context: WrappedContext,
-  creditsOf: (item: WrappedItem) => { key: string; name: string; bandId: number | null }[],
+  creditsOf: (item: WrappedItem) => {
+    key: string;
+    name: string;
+    bandId: number | null;
+    member?: boolean;
+  }[],
 ): { list: Backed[]; itemsOf: (key: string) => WrappedItem[]; keys: string[] } {
   const view = moneyView(context);
   const counts = new Map<string, { releases: number; tracks: number; latest: number }>();
@@ -19,7 +24,9 @@ function backers(
   const info = new Map<string, { name: string; bandId: number | null; reached: number }>();
   for (const item of context.buys) {
     const credits = creditsOf(item);
-    const reached = (view?.reachedByItem.get(item.itemKey) ?? 0) / Math.max(1, credits.length);
+    // A duo's members get the duo's share (D48): only the names on the line split the money.
+    const named = credits.filter(({ member }) => !member).length;
+    const reached = (view?.reachedByItem.get(item.itemKey) ?? 0) / Math.max(1, named);
     for (const { key, name, bandId } of credits) {
       const count = counts.get(key) ?? { releases: 0, tracks: 0, latest: 0 };
       if (isTrack(item)) count.tracks += 1;
@@ -71,7 +78,9 @@ export function labels(context: WrappedContext): Scored<LabelsSlide> {
 export function topArtists(context: WrappedContext): Scored<TopArtistsSlide> {
   const { credits } = context;
   const { list, itemsOf, keys } = backers(context, (item) =>
-    credits.artistsOf(item).map(({ key, bandId }) => ({ key, bandId, name: credits.nameOf(key) })),
+    credits
+      .artistsOf(item)
+      .map(({ key, bandId, member }) => ({ key, bandId, member, name: credits.nameOf(key) })),
   );
   if (list.length === 0) return hidden('top-artists', 'no-data');
   if ((list[0]?.releases ?? 0) + (list[0]?.tracks ?? 0) < 2)
