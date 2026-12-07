@@ -135,7 +135,8 @@
       "mostBacked": {
         "name": "Label Six",
         "bandId": 600,
-        "buys": 4,
+        "releases": 4,
+        "tracks": 0,
         "reached": {
           "amount": 29.52,
           "currency": "EUR"
@@ -348,7 +349,8 @@
         {
           "name": "Label Six",
           "bandId": 600,
-          "buys": 4,
+          "releases": 4,
+          "tracks": 0,
           "reached": {
             "amount": 29.52,
             "currency": "EUR"
@@ -380,7 +382,8 @@
         {
           "name": "Lbl",
           "bandId": 900,
-          "buys": 2,
+          "releases": 2,
+          "tracks": 0,
           "reached": {
             "amount": 13.12,
             "currency": "EUR"
@@ -464,7 +467,8 @@
         {
           "name": "Artist A",
           "bandId": 500,
-          "buys": 4,
+          "releases": 4,
+          "tracks": 0,
           "reached": {
             "amount": 26.24,
             "currency": "EUR"
@@ -496,7 +500,8 @@
         {
           "name": "Y",
           "bandId": null,
-          "buys": 2,
+          "releases": 2,
+          "tracks": 0,
           "reached": {
             "amount": 14.76,
             "currency": "EUR"
@@ -521,7 +526,8 @@
         {
           "name": "X",
           "bandId": null,
-          "buys": 2,
+          "releases": 2,
+          "tracks": 0,
           "reached": {
             "amount": 14.76,
             "currency": "EUR"
@@ -546,7 +552,8 @@
         {
           "name": "Artist 12",
           "bandId": 712,
-          "buys": 1,
+          "releases": 1,
+          "tracks": 0,
           "reached": {
             "amount": 6.56,
             "currency": "EUR"
@@ -564,7 +571,8 @@
         {
           "name": "Artist 11",
           "bandId": 711,
-          "buys": 1,
+          "releases": 1,
+          "tracks": 0,
           "reached": {
             "amount": 6.56,
             "currency": "EUR"

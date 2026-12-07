@@ -1,6 +1,6 @@
 import { type CSSProperties, useState } from 'react';
 import type { TopArtistsSlide } from '../../shared/wrapped';
-import { plural } from '../format';
+import { backedCounts } from '../format';
 import { type Point, scatter } from '../scatter';
 import { Kicker, Line, RankList, Sleeve, SlideFrame, Title } from '../ui';
 
@@ -27,7 +27,7 @@ export function TopArtists({ slide, year }: { slide: TopArtistsSlide; year: numb
     <SlideFrame look="glow" label="Your most-bought artists" year={year} covers={slide.covers}>
       <Kicker>Your most-bought artist</Kicker>
       <Title at={200}>{top.name}</Title>
-      <Line at={400}>{plural(top.buys, 'buy', 'buys')} this year</Line>
+      <Line at={400}>{backedCounts(top)} this year</Line>
       {rest.length > 0 && (
         <RankList
           at={700}
@@ -35,7 +35,7 @@ export function TopArtists({ slide, year }: { slide: TopArtistsSlide; year: numb
           items={rest.map((artist) => ({
             key: artist.name,
             name: artist.name,
-            detail: plural(artist.buys, 'buy', 'buys'),
+            detail: backedCounts(artist),
           }))}
         />
       )}

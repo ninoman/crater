@@ -1,6 +1,6 @@
 import { useBandImages } from '../../hooks/useBandImages';
 import type { LabelsSlide } from '../../shared/wrapped';
-import { formatMoney, plural } from '../format';
+import { backedCounts, formatMoney, plural } from '../format';
 import { delay, Headline, Kicker, Sleeve, SlideFrame } from '../ui';
 
 export function Labels({ slide, year }: { slide: LabelsSlide; year: number }) {
@@ -17,7 +17,7 @@ export function Labels({ slide, year }: { slide: LabelsSlide; year: number }) {
     >
       <Kicker>Labels you supported</Kicker>
       <Headline>
-        You backed {top.name} {plural(top.buys, 'time', 'times')}
+        You backed {top.name} {plural(top.releases + top.tracks, 'time', 'times')}
         {top.reached && `, about ${formatMoney(top.reached)(top.reached.amount)} in all`}
       </Headline>
       {/* Each label by its own profile picture, else the cover of your latest buy from it.
@@ -36,7 +36,7 @@ export function Labels({ slide, year }: { slide: LabelsSlide; year: number }) {
                 <span className="wr-sleeve wr-sleeve--field wr-sleeve--f3" />
               )}
               <b className="wr-labels__name">{label.name}</b>
-              <small className="wr-labels__buys">{plural(label.buys, 'buy', 'buys')}</small>
+              <small className="wr-labels__buys">{backedCounts(label)}</small>
             </li>
           );
         })}
