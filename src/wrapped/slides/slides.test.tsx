@@ -11,7 +11,7 @@ import type {
   WrappedRelease,
   YearInRecordsSlide,
 } from '../../shared/wrapped';
-import { sampleSummary } from '../sampleSummary';
+import { sampleSummary } from '../sampleSummary.testdata';
 import { Backed } from './Backed';
 import { CrateMate } from './CrateMate';
 import { Wishlist } from './Wishlist';

@@ -3,7 +3,7 @@
 
 import { type CsvColumn, toCsv } from './csv';
 import type { ForYouRow } from './forYou';
-import type { Tag } from './following';
+import type { TagRecord } from './following';
 import type { ListedItem, ListSource } from './itemList';
 
 export type CsvKind = 'wishlist' | 'collection' | 'for-you';
@@ -18,7 +18,7 @@ function day(ms: number | null): string | null {
   return ms === null ? null : new Date(ms).toISOString().slice(0, 10);
 }
 
-function itemColumns(source: ListSource, tags: readonly Tag[]): CsvColumn<ListedItem>[] {
+function itemColumns(source: ListSource, tags: readonly TagRecord[]): CsvColumn<ListedItem>[] {
   const names = new Map(tags.map((tag) => [tag.id, tag.name]));
   const common: CsvColumn<ListedItem>[] = [
     { header: 'Artist', cell: (item) => item.artist },
@@ -45,7 +45,7 @@ function itemColumns(source: ListSource, tags: readonly Tag[]): CsvColumn<Listed
 export function itemsCsv(
   source: ListSource,
   items: readonly ListedItem[],
-  tags: readonly Tag[],
+  tags: readonly TagRecord[],
 ): string {
   return toCsv(itemColumns(source, tags), items);
 }

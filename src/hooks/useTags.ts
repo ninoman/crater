@@ -2,17 +2,17 @@ import { useMemo } from 'react';
 import type { ItemKey } from '../bandcamp';
 import type {
   FollowingKey,
-  Tag,
+  TagRecord,
   TagAction,
-  TagBackup,
   TagImportSummary,
   TagResult,
 } from '../shared/following';
+import type { TagBackup } from '../shared/tagBackup';
 import { sendMessage } from '../shared/messages';
 import { notifyFollowingChanged } from './followingChanges';
 import { type QueryView, useFollowingQuery } from './useFollowingQuery';
 
-export type TagsView = QueryView<Tag[]>;
+export type TagsView = QueryView<TagRecord[]>;
 
 export interface TagActions {
   create: (name: string) => Promise<TagResult>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Following } from '../../shared/following';
+import type { FollowingRecord } from '../../shared/following';
 import {
   actionable,
   commonTagIds,
@@ -10,7 +10,7 @@ import {
   visibleIds,
 } from './followingFilter';
 
-function row(id: number, name: string, tagIds: number[] = []): Following {
+function row(id: number, name: string, tagIds: number[] = []): FollowingRecord {
   return {
     kind: 'band',
     id,

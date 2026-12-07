@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CraterDb, type FollowingKey } from '../schema';
-import { parseTagBackup, type TagBackup } from '../tagBackup';
+import { parseTagBackup, type TagBackup } from '../../shared/tagBackup';
 import { getFollowing, putFollowing, setUnfollowed } from './following';
 import {
   assignTag,

@@ -4,11 +4,11 @@
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureText } from '../../../tests/fixtures';
-import type { Tag } from '../../shared/following';
+import type { TagRecord } from '../../shared/following';
 import { mountShadow } from './mountShadow';
 import { FanCardTagPrompt, FollowRecorder, WishlistTagPrompt } from './TagPrompt';
 
-const TAGS: Tag[] = [{ id: 1, name: 'dub', nameKey: 'dub' }];
+const TAGS: TagRecord[] = [{ id: 1, name: 'dub', nameKey: 'dub' }];
 let sent: { type: string; payload: unknown }[];
 let followed: boolean;
 let wishlisted: boolean;

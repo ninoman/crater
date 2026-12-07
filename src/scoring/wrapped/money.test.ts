@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { backed, moneyView } from './money';
-import { context, item, on, pacificNoon, purchase, shown, YEAR } from './testData';
+import { context, item, on, pacificNoon, purchase, shown, YEAR } from './wrapped.testdata';
 
 describe('backed', () => {
   const album = item({

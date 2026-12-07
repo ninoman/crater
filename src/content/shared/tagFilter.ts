@@ -2,7 +2,7 @@
 // Lists hide rows that don't pass rather than re-rendering, so these answer with keys.
 
 import { foldText } from '../../shared/fold';
-import { matchesTags, type TagMode } from '../../shared/following';
+import { matchesTags, type TagMode } from '../../shared/tagFilter';
 
 export interface TagFilter {
   tagIds: readonly number[];

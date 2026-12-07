@@ -18,17 +18,17 @@ import type { HeardSource } from './heard';
 import type { HiddenEntry, HideTarget } from './hide';
 import type { ListActionSource } from './listActionSource';
 import type {
-  Following,
+  FollowingRecord,
   FollowingKey,
   FollowKind,
   SyncedFollowing,
-  Tag,
+  TagRecord,
   TagAction,
-  TagBackup,
   TagImportSummary,
-  TagMode,
   TagResult,
 } from './following';
+import type { TagBackup } from './tagBackup';
+import type { TagMode } from './tagFilter';
 import type { PageBadge, ReleaseRef } from './pageBadges';
 import type { ReleaseCrateMatesResult } from './releaseCrateMates';
 import type { ScannerStatus, ScanProgress, StackReadStatus } from './scan';
@@ -144,7 +144,7 @@ export interface MessageMap {
   /** Your crate mates who own a release, for the sidebar's "Crate mates who own this" tab. */
   getReleaseCrateMates: { request: { itemKey: ItemKey }; response: ReleaseCrateMatesResult };
   /** Your tags, by name. */
-  listTags: { request: NoPayload; response: Tag[] };
+  listTags: { request: NoPayload; response: TagRecord[] };
   /** A name that already exists answers with that tag. */
   createTag: { request: { name: string }; response: TagResult };
   renameTag: { request: { id: number; name: string }; response: TagResult };
@@ -158,7 +158,7 @@ export interface MessageMap {
   /** Followings of one kind passing the tag filter, newest first. No tags selected keeps all. */
   listFollowing: {
     request: { kind: FollowKind; tagIds: number[]; mode: TagMode };
-    response: Following[];
+    response: FollowingRecord[];
   };
   /** The tag ids on an account you follow, or null when you don't follow it. */
   getFollowTags: {

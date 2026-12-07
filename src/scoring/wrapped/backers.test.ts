@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { labels, topArtists } from './backers';
-import { context, item, on, purchase, shown } from './testData';
+import { context, item, on, purchase, shown } from './wrapped.testdata';
 
 type Label = { id: number; name: string };
 

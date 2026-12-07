@@ -2,7 +2,7 @@
 // Bandcamp's delegated handler on `#fan-container .followeer .follow-unfollow` runs the follow
 // button, so the ids and data attributes below are load-bearing (decisions §8).
 
-import { followingImageUrl } from './requests';
+import { followingImageUrl } from './urls';
 import type { FollowingRow } from './types';
 
 function escapeHtml(value: string): string {

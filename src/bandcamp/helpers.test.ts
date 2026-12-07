@@ -8,7 +8,8 @@ import {
   parseItemKey,
   purchasedAtFromToken,
 } from './keys';
-import { collectionListRequest, fanImageUrl, firstPageToken } from './requests';
+import { collectionListRequest, firstPageToken } from './requests';
+import { fanImageUrl } from './urls';
 
 describe('decodeEntities', () => {
   it('decodes named and numeric entities', () => {

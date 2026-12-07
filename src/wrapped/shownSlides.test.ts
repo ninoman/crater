@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleSummary } from './sampleSummary';
+import { sampleSummary } from './sampleSummary.testdata';
 import { shownSlides, storyTracks } from './shownSlides';
 
 describe('shownSlides', () => {

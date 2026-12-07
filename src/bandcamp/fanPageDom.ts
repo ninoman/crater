@@ -3,6 +3,12 @@
 // the markup.
 
 export const FAN_PAGE_DOM = {
+  /** Marks a fan's profile page (own or someone else's). */
+  profileMarker: '#fan-banner, .fan-bio',
+  /** The element holding the page's JSON blob, on fan and release pages alike. */
+  pagedata: '#pagedata',
+  /** The fan's display name, inside `name`. */
+  nameHeading: 'h1',
   /** The name block of the profile header; the crate mate badge goes at its end, under the `<h1>`. */
   name: '.fan-bio:not(.edit) .fan-bio-inner .name',
   /** Wraps the tab bar and every grid. */

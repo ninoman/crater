@@ -1,13 +1,19 @@
-import { isPurchaseConfirmationUrl, ParserError, parseViewer, type Viewer } from '../bandcamp';
+import {
+  isPurchaseConfirmationUrl,
+  ParserError,
+  type PageKind,
+  parseViewer,
+  readPagedata,
+  type Viewer,
+} from '../bandcamp';
 import { sendMessage } from '../shared/messages';
-import type { PageKind } from './pageKind';
 
 function readViewer(): Viewer | null {
   // Only the #pagedata element, not the whole page, to keep this cheap on every page view.
-  const pagedata = document.getElementById('pagedata');
-  if (!pagedata) return null;
+  const pagedata = readPagedata(document);
+  if (pagedata === null) return null;
   try {
-    return parseViewer(pagedata.outerHTML);
+    return parseViewer(pagedata);
   } catch (error) {
     if (error instanceof ParserError) {
       console.warn('crater: cannot read the logged-in fan', error);

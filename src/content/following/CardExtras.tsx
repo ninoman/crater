@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import type { Following } from '../../shared/following';
+import type { FollowingRecord } from '../../shared/following';
 import type { CrateMateStanding } from '../../shared/crateMates';
 import type { TagOption } from '../../ui';
 import { followTagHandlers, type TagMutations } from '../shared/tagActions';
@@ -7,7 +7,7 @@ import { TagEditor } from '../shared/TagEditor';
 import { CrateMateRank } from './CrateMateRank';
 
 export interface CardExtrasProps {
-  row: Following;
+  row: FollowingRecord;
   tags: readonly TagOption[];
   mutations: TagMutations;
   onError: (message: string) => void;
