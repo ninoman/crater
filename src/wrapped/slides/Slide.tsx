@@ -43,7 +43,7 @@ export function Slide({
     case 'your-sound':
       return <YourSound slide={slide} year={year} />;
     case 'crate-mate':
-      return <CrateMate slide={slide} year={year} />;
+      return <CrateMate slide={slide} year={year} yearCovers={yearCovers} />;
     case 'found-through-crater':
       return <FoundThroughCrater slide={slide} year={year} />;
     case 'your-year':
@@ -53,7 +53,7 @@ export function Slide({
     case 'follows':
       return <Follows slide={slide} year={year} />;
     case 'wishlist':
-      return <Wishlist slide={slide} year={year} />;
+      return <Wishlist slide={slide} year={year} yearCovers={yearCovers} />;
     case 'digger-type':
       return <DiggerType slide={slide} year={year} yearCovers={yearCovers} />;
   }

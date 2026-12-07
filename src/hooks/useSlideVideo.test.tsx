@@ -38,7 +38,13 @@ const music: ReadyAudio = {
   streamUrl: 'https://t4.bcbits.com/stream/1',
   duration: 300,
 };
-const request: SlideVideoRequest = { slide: null, name: 'top-artists', music, endCard: false };
+const request: SlideVideoRequest = {
+  slide: null,
+  name: 'top-artists',
+  music,
+  overlay: null,
+  endCard: false,
+};
 
 beforeEach(async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

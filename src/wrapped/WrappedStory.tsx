@@ -6,7 +6,7 @@ import type { ShownSlide, WrappedSummary } from '../shared/wrapped';
 import { totalBuys } from './format';
 import { useSlideImage } from '../hooks/useSlideImage';
 import { useSlideVideo } from '../hooks/useSlideVideo';
-import { Button, DownloadIcon, MutedIcon, SoundIcon, Toast, VideoIcon } from '../ui';
+import { Button, DownloadIcon, Menu, MutedIcon, SoundIcon, Toast } from '../ui';
 import { storyTracks, yearCovers } from './shownSlides';
 import { EndCard } from './slides/EndCard';
 import { Outro } from './slides/Outro';
@@ -69,9 +69,18 @@ export function WrappedStory({
   };
   const video = useSlideVideo(year);
   const makingVideo = video.status.state === 'preparing' || video.status.state === 'rendering';
+  const busy = saving || makingVideo;
   const saveVideo = () => {
     dispatch({ type: 'pause', paused: true });
-    void video.save({ slide: content, name: slideName, music: nowPlaying, endCard: isLast(state) });
+    void video.save({
+      slide: content,
+      name: slideName,
+      music: nowPlaying,
+      overlay: nowPlaying && (
+        <NowPlayingLine title={nowPlaying.title} artist={nowPlaying.release.artist} muted={false} />
+      ),
+      endCard: isLast(state),
+    });
   };
   return (
     <main className="wr-page">
@@ -90,29 +99,25 @@ export function WrappedStory({
           )
         }
         tools={
-          <>
-            <Button
-              icon
-              aria-label={saving ? 'Saving image…' : 'Save this slide as an image'}
-              aria-busy={saving}
-              disabled={saving}
-              onClick={saveImage}
-            >
-              <DownloadIcon />
-            </Button>
-            <Button
-              icon
-              aria-label={makingVideo ? 'Making video…' : 'Save this slide as a video'}
-              aria-busy={makingVideo}
-              disabled={makingVideo}
-              onClick={saveVideo}
-            >
-              <VideoIcon />
-            </Button>
-            <Button icon aria-label="Mute music" aria-pressed={muted} onClick={toggleMute}>
-              {muted ? <MutedIcon /> : <SoundIcon />}
-            </Button>
-          </>
+          <Button icon aria-label="Mute music" aria-pressed={muted} onClick={toggleMute}>
+            {muted ? <MutedIcon /> : <SoundIcon />}
+          </Button>
+        }
+        save={
+          <Menu
+            hint="Save this slide"
+            side="right"
+            onOpenChange={(open) => open && dispatch({ type: 'pause', paused: true })}
+            items={[
+              { label: 'Image', onSelect: saveImage, disabled: saving },
+              { label: 'Video', onSelect: saveVideo, disabled: makingVideo },
+            ]}
+            trigger={
+              <Button icon aria-label={busy ? 'Saving…' : 'Save this slide'} aria-busy={busy}>
+                <DownloadIcon />
+              </Button>
+            }
+          />
         }
       >
         {content}

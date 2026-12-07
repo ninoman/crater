@@ -72,13 +72,6 @@ export const DownloadIcon = () => (
   </Icon>
 );
 
-/** A camera: saves a video. */
-export const VideoIcon = () => (
-  <Icon>
-    <path d="M2 4.5h8.5v7H2zM10.5 7l3.5-2v6l-3.5-2" />
-  </Icon>
-);
-
 /** An ×: closes a panel, or hides a row. */
 export const CloseIcon = () => (
   <Icon>

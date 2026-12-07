@@ -28,7 +28,6 @@ export {
   ReorderIcon,
   SoundIcon,
   StopIcon,
-  VideoIcon,
 } from './icons';
 export { CartButton, type CartButtonProps, type CartLine } from './CartButton';
 export { WishlistButton, type WishlistButtonProps, type WishlistHeart } from './WishlistButton';

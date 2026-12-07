@@ -62,6 +62,17 @@ body {
   background: var(--wr-ink);
 }
 
+/* Menus (Save) match the dark round buttons: ink surface, paper text, a faint paper highlight. */
+.wr-root .dh-menu {
+  --dh-color-bg: var(--wr-ink);
+  --dh-color-bg-hover: var(--wr-paper-faint);
+  --dh-color-text: var(--wr-paper);
+  --dh-color-muted: var(--wr-paper-dim);
+  --dh-color-subtle: var(--wr-paper-dim);
+  --dh-color-border: var(--wr-paper-dim);
+  --dh-color-focus: var(--wr-focus);
+}
+
 .wr-root .dh-button--primary {
   background: var(--wr-paper);
   color: var(--wr-ink);
@@ -343,13 +354,32 @@ body {
   }
 }
 
+/* The controls stand in a rail right of the frame, so the slide stays uncluttered. */
+.wr-story {
+  position: relative;
+}
+
 .wr-tools {
   position: absolute;
-  top: 6cqw;
-  right: var(--wr-gutter);
+  top: var(--dh-space-4);
+  left: calc(100% + var(--dh-space-3));
   z-index: 7;
   display: flex;
+  flex-direction: column;
   gap: var(--dh-space-2);
+}
+
+/* No room beside the frame: the rail sits inside its right edge, below the bars. */
+@media (max-width: 640px) {
+  .wr-tools {
+    left: auto;
+    right: var(--dh-space-3);
+    top: var(--dh-space-6);
+  }
+
+  .wr-story .wr-playing {
+    right: calc(var(--wr-gutter) + 12cqw);
+  }
 }
 
 /* The track's name, left of the buttons and as tall as them, in the bars' colour. */
@@ -357,8 +387,7 @@ body {
   position: absolute;
   top: 6cqw;
   left: var(--wr-gutter);
-  /* Clear of the three buttons on the right. */
-  right: calc(var(--wr-gutter) + 30cqw);
+  right: var(--wr-gutter);
   z-index: 7;
   display: flex;
   align-items: center;

@@ -203,6 +203,8 @@ export interface CrateMateSlide extends Shown<'crate-mate'> {
   fan: WrappedFan;
   /** Releases you both bought this year; `covers` shows up to 5 of them, rarest first. */
   shared: number;
+  /** The next few shared releases after `covers`, for the background, so none repeats the crate. */
+  moreShared: WrappedRelease[];
 }
 
 /** 10. Releases you previewed in Crater before buying or wishlisting them. */

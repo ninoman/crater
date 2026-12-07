@@ -769,6 +769,15 @@
         "imageId": null
       },
       "shared": 6,
+      "moreShared": [
+        {
+          "itemKey": "a6",
+          "title": "Release 6",
+          "artist": "Y",
+          "url": "https://artist6.bandcamp.com/album/r6",
+          "artId": 6
+        }
+      ],
       "hidden": false,
       "track": [
         {

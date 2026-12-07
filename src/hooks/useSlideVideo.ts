@@ -26,6 +26,8 @@ export interface SlideVideoRequest {
   name: string;
   /** The track sounding on this slide; null when nothing streams. */
   music: ReadyAudio | null;
+  /** Drawn over every frame: the story's now-playing line. */
+  overlay: ReactNode;
   endCard: boolean;
 }
 
@@ -37,7 +39,7 @@ export function useSlideVideo(year: number) {
   const running = useRef<AbortController | null>(null);
 
   const save = useCallback(
-    async ({ slide, name, music, endCard }: SlideVideoRequest) => {
+    async ({ slide, name, music, overlay, endCard }: SlideVideoRequest) => {
       if (running.current) return;
       if (!music) {
         setStatus({ state: 'error', error: 'this slide has no music to put in it' });
@@ -58,6 +60,7 @@ export function useSlideVideo(year: number) {
         const video = await renderSlideVideo(slide, {
           plan,
           music: await mixMusic(track, plan),
+          overlay,
           withArt,
           signal: controller.signal,
           onFrame: (frame) => setStatus({ state: 'rendering', frame, frames: plan.frames }),

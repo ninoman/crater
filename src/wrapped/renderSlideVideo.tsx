@@ -43,6 +43,8 @@ export interface SlideVideoInput {
   plan: SlideVideoPlan;
   /** Already mixed to the video's length. */
   music: AudioBuffer;
+  /** Drawn over the slide, e.g. the track's name as the story's header shows it. */
+  overlay: ReactNode;
   withArt: boolean;
   onFrame: (done: number) => void;
   signal: AbortSignal;
@@ -54,7 +56,7 @@ export interface SlideVideoInput {
  */
 export async function renderSlideVideo(
   slide: ReactNode,
-  { plan, music, withArt, onFrame, signal }: SlideVideoInput,
+  { plan, music, overlay, withArt, onFrame, signal }: SlideVideoInput,
 ): Promise<Blob> {
   const media = await import('mediabunny');
   const [video, audio] = await Promise.all([
@@ -75,6 +77,7 @@ export async function renderSlideVideo(
         <div className="wr-frame" style={{ width, height, borderRadius: 0 }}>
           <SlideMotionContext.Provider value={{ paused: false, still: false, clockMs }}>
             {slide}
+            {overlay}
           </SlideMotionContext.Provider>
         </div>,
       ),

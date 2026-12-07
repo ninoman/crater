@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { injectStyles } from '../ui';
+import { injectStyles, PortalContainerProvider } from '../ui';
 import slidesCss from './slides.css?inline';
 import storyCss from './story.css?inline';
 import tokensCss from './tokens.css?inline';
@@ -13,7 +13,9 @@ export function mount(): void {
   container.className = 'dh-root wr-root';
   createRoot(container).render(
     <StrictMode>
-      <WrappedApp />
+      <PortalContainerProvider container={container}>
+        <WrappedApp />
+      </PortalContainerProvider>
     </StrictMode>,
   );
 }
