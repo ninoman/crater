@@ -1,14 +1,7 @@
-// How `items` and `ownership` rows are stored, and back (decisions §19): a release URL becomes its
+// How `items` rows are stored, and back (decisions §19): a release URL becomes its
 // band's host plus a slug, and default values are left out. Pure; repos do the reads and writes.
 
-import type {
-  BandRecord,
-  ItemFields,
-  ItemRecord,
-  OwnershipRecord,
-  StoredItem,
-  StoredOwnership,
-} from './schema';
+import type { BandRecord, ItemFields, ItemRecord, StoredItem } from './schema';
 
 const RELEASE_URL = /^https:\/\/([^/?#]+)\/(album|track)\/([^/?#]+)$/;
 const BANDCAMP = '.bandcamp.com';
@@ -102,15 +95,4 @@ export function readItem(row: StoredItem, band: BandRecord | undefined): ItemRec
   const host = row.host ?? band?.hosts[0] ?? 'bandcamp.com';
   const url = row.url ?? `https://${fullHost(host)}/${kindOf(row)}/${row.slug}`;
   return { ...readItemFields(row), url };
-}
-
-export function storeOwnership(row: OwnershipRecord): StoredOwnership {
-  if (row.source === 'wishlist') return row;
-  const { source: _, ...rest } = row;
-  return rest;
-}
-
-/** Rows stored before v12, or loaded by the eval without migrating, still say 'collection'. */
-export function readOwnership(row: StoredOwnership): OwnershipRecord {
-  return { ...row, source: row.source ?? 'collection' };
 }

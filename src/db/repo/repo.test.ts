@@ -14,7 +14,7 @@ import {
 } from './ownership';
 import {
   appendReleaseSupporters,
-  releasesSupportedBy,
+  supportedAmong,
   saveReleaseSupporters,
 } from './releaseSupporters';
 import { ownershipRow } from '../../../tests/ownership';
@@ -158,7 +158,7 @@ describe('releaseSupporters', () => {
       fanIds: [3, 1, 2],
       fetchedAt: 20,
     });
-    expect(await releasesSupportedBy(db, 2)).toEqual(['a1', 'a2']);
+    expect(await supportedAmong(db, 2, ['a2', 'a1', 'a9'])).toEqual(['a2', 'a1']);
   });
 
   it('records supporters as owners without overwriting known rows', async () => {

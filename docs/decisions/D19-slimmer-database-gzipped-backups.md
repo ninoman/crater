@@ -89,7 +89,7 @@ Each change lists what it saves, in JSON and on disk.
   - Pass-0 ranks.
 
   It also saves that database as a v11 backup fixture.
-- **Three routes must reproduce the golden file exactly:** the same writes on the new code, the v11 fixture upgraded by Dexie, and the v11 fixture imported through `migrateRows`.
+- **Three routes must reproduce the golden file exactly:** the same writes on the new code, the v11 fixture upgraded by Dexie, and the v11 fixture imported through `migrateRows`. *Since D56 (2026-12-08) the v11 fixture is replaced by a v25 one, imported; v11 backups and upgrades no longer keep ownership.*
 - **Perf:** `pnpm perf` medians, before and after, on the same seeds:
 
   | Check | Budget | Before | After |

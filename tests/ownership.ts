@@ -9,16 +9,15 @@ import {
   matchRows,
   type OwnershipRecord,
   ownershipTables,
-  readOwnership,
   refreshFanMatches,
-  type StoredOwnership,
 } from '../src/db';
 
-type Row = OwnershipRecord | StoredOwnership;
+/** A row; `source` defaults to the collection. */
+type Row = Omit<OwnershipRecord, 'source'> & { source?: OwnershipRecord['source'] };
 
 async function writeRows(db: CraterDb, rows: readonly Row[], index: boolean): Promise<void> {
   const byFan = new Map<number, OwnershipRecord[]>();
-  for (const row of rows.map(readOwnership)) {
+  for (const row of rows.map((r) => ({ ...r, source: r.source ?? 'collection' }) as const)) {
     byFan.set(row.fanId, [...(byFan.get(row.fanId) ?? []), row]);
   }
   await db.transaction('rw', [...ownershipTables(db), db.fanMatches, db.matchOwners], async () => {

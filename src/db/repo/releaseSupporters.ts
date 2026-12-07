@@ -31,9 +31,14 @@ export async function appendReleaseSupporters(
   });
 }
 
-/** Releases whose supporter list includes this fan. */
-export async function releasesSupportedBy(db: CraterDb, fanId: number): Promise<ItemKey[]> {
-  return db.releaseSupporters.where('fanIds').equals(fanId).primaryKeys();
+/** Which of these releases list this fan among their supporters. */
+export async function supportedAmong(
+  db: CraterDb,
+  fanId: number,
+  itemKeys: ItemKey[],
+): Promise<ItemKey[]> {
+  const records = await db.releaseSupporters.bulkGet(itemKeys);
+  return itemKeys.filter((_, i) => records[i]?.fanIds.includes(fanId));
 }
 
 /** When each release's supporter list was last fetched, for the ones that have one. */

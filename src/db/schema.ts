@@ -1,11 +1,11 @@
 // IndexedDB schema, owned by the service worker. Settings live in chrome.storage, not here.
 
-import Dexie, { type EntityTable, type Table } from 'dexie';
+import Dexie, { type EntityTable, type Table, type Transaction } from 'dexie';
 import { type CollectionOrderEntry, isCompilation, type ItemKey, type Purchase } from '../bandcamp';
 import type { HeardSource, HeardTracks } from '../shared/heard';
 import type { ListActionSource } from '../shared/listActionSource';
-import { buildMatchIndex, fanMatchLists } from './matchIndex';
-import { readItem, readOwnership, storeItem } from './storage';
+import { buildMatchIndex } from './matchIndex';
+import { readItem, storeItem } from './storage';
 
 export interface ItemRecord {
   itemKey: ItemKey;
@@ -112,15 +112,6 @@ export interface OwnershipRecord {
 }
 
 /**
- * An ownership row as `ownership` stored it up to v20: `source` left out for collection rows
- * (decisions §19). From v21 the rows live packed in `fanOwnership` (decisions §27); this table
- * only holds rows still waiting for the migration.
- */
-export type StoredOwnership = Omit<OwnershipRecord, 'source'> & {
-  source?: OwnershipRecord['source'];
-};
-
-/**
  * Every ownership row of one fan, packed into aligned lists (decisions §27). One record per fan
  * instead of a row per item, with its primary key and index entries. Keys are numbers
  * (keyToNumber), in itemKey order: the order `ownership` rows always came in.
@@ -146,16 +137,6 @@ export interface MatchOwnershipRecord {
   fanIds: Float64Array;
   itemIds: Float64Array;
 }
-
-/**
- * How far moving `ownership` rows into `fanOwnership` has got (decisions §27). No record: done,
- * or never needed. `copy`: fans up to `after` are copied, and reads still use `ownership`.
- * `clear`: everything is copied and reads use the packed tables; old rows after the `after` key
- * are being deleted.
- */
-export type OwnershipMigration =
-  | { id: 'state'; phase: 'copy'; after: number }
-  | { id: 'state'; phase: 'clear'; after: [number, ItemKey] | null };
 
 /**
  * A fan's distinct collection matchKeys, kept in step with their `ownership` rows. Scoring reads
@@ -523,7 +504,6 @@ export const TABLES_ADDED: Readonly<Record<string, number>> = {
   followMutes: 15,
   fanOwnership: 21,
   matchOwnership: 21,
-  ownershipMigration: 21,
   collectionOrder: 22,
   stacks: 23,
   heardTracks: 24,
@@ -540,6 +520,8 @@ export const TABLES_ADDED: Readonly<Record<string, number>> = {
 export const TABLES_DROPPED: Readonly<Record<string, number>> = {
   itemNotes: 18,
   itemPrices: 18,
+  ownership: 26,
+  ownershipMigration: 26,
 };
 
 /** Tables renamed since the oldest restorable backup: old name to new, as of `version`. */
@@ -554,11 +536,8 @@ export class CraterDb extends Dexie {
   items!: EntityTable<StoredItem, 'itemKey'>;
   bands!: EntityTable<BandRecord, 'bandId'>;
   fans!: EntityTable<FanRecord, 'fanId'>;
-  /** Rows still to be moved into `fanOwnership` (decisions §27). Only repo/ownershipStore reads it. */
-  ownership!: Table<StoredOwnership, [number, ItemKey]>;
   fanOwnership!: EntityTable<FanOwnershipRecord, 'fanId'>;
   matchOwnership!: EntityTable<MatchOwnershipRecord, 'matchId'>;
-  ownershipMigration!: EntityTable<OwnershipMigration, 'id'>;
   releaseSupporters!: EntityTable<ReleaseSupportersRecord, 'itemKey'>;
   me!: EntityTable<MeRecord, 'id'>;
   crateMates!: EntityTable<CrateMateRecord, 'fanId'>;
@@ -639,17 +618,12 @@ export class CraterDb extends Dexie {
       tags: '++id, &nameKey',
     });
     // v6: track lists on fanMatches, so crate mate overlap can tell tracks of one album apart (§7).
-    this.version(6)
-      .stores({})
-      .upgrade((tx) => rebuildFanMatchLists(tx.table('fanMatches'), tx.table('ownership')));
+    // Its rebuild from `ownership` was removed with that table (decisions §56): v26 clears it.
+    this.version(6).stores({});
     // v7: purchase times on fanMatches and a second leaderboard for recent taste (§11).
-    // Importing an older backup does the same (migrateRows in backup.ts).
     this.version(7)
       .stores({ latelyTwins: 'fanId, lately' })
-      .upgrade(async (tx) => {
-        await rebuildFanMatchLists(tx.table('fanMatches'), tx.table('ownership'));
-        await tx.table<CrateMateRecord>('twins').toCollection().modify(blankLately);
-      });
+      .upgrade((tx) => tx.table<CrateMateRecord>('twins').toCollection().modify(blankLately));
     // v8: a rank tie-break in the queue and staged fan jobs (decisions §12). Every old job
     // gets rank 0, so the order stays as it was.
     this.version(8)
@@ -719,14 +693,13 @@ export class CraterDb extends Dexie {
     this.version(20)
       .stores({})
       .upgrade((tx) => tx.table<QueueJob>('queue').toCollection().modify(moveSeedFanToV20));
-    // v21: ownership packed one record per fan (decisions §27). The upgrade only creates the
-    // tables and flags the move; rows are copied in the background, a chunk per transaction,
-    // because rewriting 10⁷ rows in here would take minutes (§19).
-    this.version(21)
-      .stores({ fanOwnership: 'fanId', matchOwnership: 'matchId', ownershipMigration: 'id' })
-      .upgrade((tx) =>
-        startOwnershipMigration(tx.table('ownership'), tx.table('ownershipMigration')),
-      );
+    // v21: ownership packed one record per fan (decisions §27). Its background move of the old
+    // rows was removed with them (§56): v26 drops whatever it never moved.
+    this.version(21).stores({
+      fanOwnership: 'fanId',
+      matchOwnership: 'matchId',
+      ownershipMigration: 'id',
+    });
     // v22: your collection's order (decisions §29). Empty until the next sync fills it.
     this.version(22).stores({ collectionOrder: 'fanId' });
     // v23: saved stacks and tag stacks (decisions §36). A new table, so nothing to migrate.
@@ -741,38 +714,35 @@ export class CraterDb extends Dexie {
       scanYears: 'year',
       listActions: '++id, at',
     });
+    // v26: the old ownership table goes (decisions §56), with three unused indexes and the
+    // supporters-by-fan index, which every supporter page re-wrote for one small lookup.
+    this.version(26)
+      .stores({
+        fans: 'fanId, status, lastSeenAt',
+        releaseSupporters: 'itemKey',
+        bandReleases: '[bandId+itemKey], releasedAt, firstSeenAt',
+        stacks: '++id, &tagId',
+        ownership: null,
+        ownershipMigration: null,
+      })
+      .upgrade(dropUnmovedOwnership);
   }
 }
 
 /**
- * Flags `ownership` rows for the background move into `fanOwnership`, when there are any. The
- * v21 upgrade runs it, and so does importing an older backup (migrateRows).
+ * An install that never finished moving its rows into `fanOwnership` loses them with the table,
+ * so everything derived from them is cleared too, rather than left out of step. Rescans refill it.
  */
-export async function startOwnershipMigration(
-  ownership: Table<StoredOwnership, [number, ItemKey]>,
-  state: EntityTable<OwnershipMigration, 'id'>,
-): Promise<void> {
-  if ((await ownership.limit(1).primaryKeys()).length === 0) return;
-  await state.put({ id: 'state', phase: 'copy', after: -1 });
-}
-
-/**
- * Recomputes every stored fanMatches record from its fan's ownership rows. Owner counts don't
- * change, since matchIds come out the same. Used by the v6 and v7 upgrades and by importing an
- * older backup.
- */
-export async function rebuildFanMatchLists(
-  fanMatches: EntityTable<FanMatchesRecord, 'fanId'>,
-  ownership: Table<StoredOwnership, [number, ItemKey]>,
-): Promise<void> {
-  const fanIds = await fanMatches.toCollection().primaryKeys();
-  for (const fanId of fanIds) {
-    const rows = await ownership
-      .where('[fanId+itemKey]')
-      .between([fanId, Dexie.minKey], [fanId, Dexie.maxKey])
-      .toArray();
-    await fanMatches.put({ fanId, ...fanMatchLists(rows.map(readOwnership)) });
-  }
+async function dropUnmovedOwnership(tx: Transaction): Promise<void> {
+  // In the `clear` phase every row is already packed; below v21 nothing ever flagged the move.
+  const state: { phase: 'copy' | 'clear' } | undefined = await tx
+    .table('ownershipMigration')
+    .get('state');
+  if (state ? state.phase === 'clear' : (await tx.table('ownership').count()) === 0) return;
+  const derived = ['fanOwnership', 'matchOwnership', 'fanMatches', 'matchOwners'];
+  await Promise.all(
+    [...derived, 'crateMates', 'latelyCrateMates'].map((name) => tx.table(name).clear()),
+  );
 }
 
 /**

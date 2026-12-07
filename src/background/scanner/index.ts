@@ -19,7 +19,7 @@ import {
   getQueuedJob,
   getMe,
   getReleaseSupporters,
-  releasesSupportedBy,
+  supportedAmong,
   upsertReleasePageItem,
   type QueueJob,
 } from '../../db';
@@ -67,14 +67,14 @@ async function reportProgress(job: QueueJob, event: StepEvent): Promise<void> {
   const changed = event !== 'continued';
   if (job.kind === 'followReleases') return;
   try {
+    const watched = await watchedReleases();
     const releases: ItemKey[] =
       job.kind === 'release'
-        ? [job.target]
+        ? watched.filter((release) => release === job.target)
         : changed
-          ? await releasesSupportedBy(db, fanIdOf(job))
+          ? await supportedAmong(db, fanIdOf(job), watched)
           : [];
-    const watched = new Set(await watchedReleases());
-    for (const key of releases.filter((release) => watched.has(release))) {
+    for (const key of releases) {
       const progress = await releaseProgress(db, key);
       await broadcastToTabs(RELEASE_PAGE_PATTERNS, 'scanProgress', progress);
       if (changed) await onScanStep(key, job.kind, progress);

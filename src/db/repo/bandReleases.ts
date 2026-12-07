@@ -1,7 +1,18 @@
 // Releases of the band accounts you follow, when each was read, and your mutes (decisions §23).
 
+import Dexie from 'dexie';
 import type { Discography, ItemKey, ReleaseDetails } from '../../bandcamp';
 import type { BandReleaseRecord, CraterDb } from '../schema';
+
+/** Every row of these bands, by the primary key's leading bandId (v26 dropped the bandId index). */
+function ofBands(db: CraterDb, bandIds: readonly number[]) {
+  return db.bandReleases.where('[bandId+itemKey]').inAnyRange(
+    bandIds.map((bandId) => [
+      [bandId, Dexie.minKey],
+      [bandId, Dexie.maxKey],
+    ]),
+  );
+}
 
 /**
  * Saves one read of a band's discography and returns its rows now. Releases it no longer lists
@@ -15,10 +26,7 @@ export async function saveDiscography(
   return db.transaction('rw', db.bandReleases, db.bandReads, async () => {
     const baseline = (await db.bandReads.get(bandId)) === undefined;
     const stored = new Map(
-      (await db.bandReleases.where('bandId').equals(bandId).toArray()).map((row) => [
-        row.itemKey,
-        row,
-      ]),
+      (await ofBands(db, [bandId]).toArray()).map((row) => [row.itemKey, row]),
     );
     const rows = releases.map((release): BandReleaseRecord => {
       const known = stored.get(release.itemKey);
@@ -74,7 +82,7 @@ export async function bandReadTimes(db: CraterDb): Promise<Map<number, number>> 
 export async function forgetBandReleases(db: CraterDb, bandIds: readonly number[]) {
   if (bandIds.length === 0) return;
   await db.transaction('rw', db.bandReleases, db.bandReads, async () => {
-    await db.bandReleases.where('bandId').anyOf(bandIds).delete();
+    await ofBands(db, bandIds).delete();
     await db.bandReads.bulkDelete([...bandIds]);
   });
 }
@@ -101,7 +109,7 @@ export async function bandCatalogues(
   bandIds: readonly number[],
 ): Promise<Map<number, ItemKey[]>> {
   const catalogues = new Map<number, ItemKey[]>();
-  const keys = await db.bandReleases.where('bandId').anyOf(bandIds).primaryKeys();
+  const keys = await ofBands(db, bandIds).primaryKeys();
   for (const [bandId, itemKey] of keys) {
     catalogues.set(bandId, [...(catalogues.get(bandId) ?? []), itemKey]);
   }

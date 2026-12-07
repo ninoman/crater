@@ -12,22 +12,15 @@ import {
   gatherForYou,
   getShownFields,
   getOwnerCounts,
-  importDatabase,
-  migrateOwnershipStep,
-  migrationState,
   type OwnershipRecord,
   ownershipTables,
-  putItems,
   readBackup,
-  readItem,
   refreshFanMatches,
   replaceAll,
-  type SnapshotStore,
 } from '../../src/db';
-import { flagCompilation, startOwnershipMigration } from '../../src/db/schema';
 import { exclusions } from '../../src/scoring/exclusions';
 import { topCrateMates, crateMateOwnership } from '../../src/scoring/forYou';
-import { parseBackupMeta } from '../../src/shared/backupFile';
+import { assertRestorableVersion, parseBackupMeta } from '../../src/shared/backupFile';
 import { DEFAULT_SETTINGS } from '../../src/shared/settings';
 import { aggregate } from './aggregate';
 import { evaluateFold } from './evaluate';
@@ -44,63 +37,19 @@ const MIN_DATED_SHARE = 0.5;
 const LOOKUP_CHUNK = 1000;
 /** Fold fans count down from here: far below any real Bandcamp fan id. */
 const HOLDOUT_FAN_ID = -1_000_000_000;
-/**
- * From v7 on, the migrations left can skip the importer: queue ranks (v8) don't matter here,
- * item rows (v11 flags, v12 shape) are rewritten below, and ownership rows (v21) packed.
- * Ownership rows still saying 'collection' (v12 drops it) read the same.
- */
-const MIN_FAST_VERSION = 7;
-
-function memorySnapshot(): SnapshotStore {
-  let saved: Blob | null = null;
-  return {
-    save: async (file) => {
-      saved = file;
-    },
-    load: async () => saved ?? new Blob(),
-    exists: async () => saved !== null,
-    discard: async () => {
-      saved = null;
-    },
-  };
-}
 
 /**
- * Loads a full-database backup into an empty database. Small backups go through the extension's
- * own importer. Large ones skip its in-place migrations: fake-indexeddb scans every index entry
- * on each overwrite, so `modify` over 10⁵ items never finishes. They are rewritten into an
- * emptied table instead.
+ * Loads a full-database backup into an empty database. It skips the importer's verify and
+ * snapshot passes, which take minutes on a real backup; from v21 on no rows need migrating.
  */
 export async function loadBackup(db: CraterDb, backup: Blob): Promise<void> {
   const file = await readBackup(backup);
   // replaceAll first: it installs the FileReader that peakImportFile needs in Node.
   await replaceAll(db, file);
-  const meta = parseBackupMeta(await peakImportFile(file));
-  if (meta.data.databaseVersion < MIN_FAST_VERSION) {
-    await importDatabase(db, file, memorySnapshot(), async () => undefined);
-    return;
-  }
-  if (meta.data.databaseVersion < 12) {
-    const rows = await db.items.toArray();
-    for (const row of rows) flagCompilation(row);
-    await db.items.clear();
-    await putItems(
-      db,
-      rows.map((row) => readItem(row, undefined)),
-    );
-  }
-  if (meta.data.databaseVersion < 21) await packOwnership(db);
-}
-
-/**
- * Copies ownership rows into the packed tables with the worker's own migration (decisions §27),
- * then empties the old table in one go: deleting row by row never finishes in fake-indexeddb.
- */
-async function packOwnership(db: CraterDb): Promise<void> {
-  await startOwnershipMigration(db.ownership, db.ownershipMigration);
-  while ((await migrationState(db))?.phase === 'copy') await migrateOwnershipStep(db);
-  await db.ownership.clear();
-  await db.ownershipMigration.clear();
+  assertRestorableVersion(
+    parseBackupMeta(await peakImportFile(file)).data.databaseVersion,
+    db.verno,
+  );
 }
 
 export interface EvalRun {

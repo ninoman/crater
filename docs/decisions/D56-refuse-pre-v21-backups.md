@@ -13,3 +13,9 @@ Shown the review's findings, where #5 needs a product call: refuse importing bac
 - **`OLDEST_RESTORABLE_VERSION` rises to 21.** Importing an older backup is refused with a clear message (it changes D10/D19's restorable range).
 - A new schema version drops `ownership` and `ownershipMigration`, and the dual read/write path, `ownershipMigration`, `rebuildFanMatchLists`, `startOwnershipMigration` and the v7/v21 steps of `migrateRows` are deleted.
 - Not done (finding #4, maintainer excluded it): backups keep carrying the derived match tables.
+
+## Built
+
+2026-12-08, schema v26, together with the review's index drops (#2, #6). Two edges the rule left open:
+- An install that never finished v21's move would lose its unmoved rows with the table. The v26 upgrade then clears the packed and derived tables (`fanOwnership`, `matchOwnership`, `fanMatches`, `matchOwners`, both crate mate boards) so they aren't left out of step; rescans refill them.
+- A v21–v25 backup made mid-move (rows in `ownershipMigration`) is refused, since its unmoved rows would be skipped.

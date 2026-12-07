@@ -52,8 +52,11 @@ export function parseBackupMeta(json: unknown): BackupMeta {
   return parsed.data;
 }
 
-/** The oldest schema whose backups can still be imported; db/backup.ts migrates their rows. */
-export const OLDEST_RESTORABLE_VERSION = 5;
+/**
+ * The oldest schema whose backups can still be imported (decisions §56): from v21 on, rows are
+ * stored as now, so none need migrating.
+ */
+export const OLDEST_RESTORABLE_VERSION = 21;
 
 /** Throws unless a backup's schema version is one this build can restore. */
 export function assertRestorableVersion(fileVersion: number, buildVersion: number): void {
@@ -63,7 +66,9 @@ export function assertRestorableVersion(fileVersion: number, buildVersion: numbe
     );
   }
   if (fileVersion < OLDEST_RESTORABLE_VERSION) {
-    throw new Error('That backup was made by an older version of Crater and can’t be imported.');
+    throw new Error(
+      'That backup was made by a Crater version from before November 2026, which this version can’t import. Nothing was changed.',
+    );
   }
 }
 

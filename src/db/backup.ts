@@ -12,21 +12,7 @@ import {
 } from '../shared/backupFile';
 import { gzip, readBackup } from './gzip';
 import { renameTables } from './renameTables';
-import {
-  blankLately,
-  type CraterDb,
-  demoteFollowReadToV19,
-  moveSeedFanToV20,
-  flagCompilation,
-  rebuildFanMatchLists,
-  slimToV12,
-  startOwnershipMigration,
-  TABLES_ADDED,
-  TABLES_DROPPED,
-  TABLES_RENAMED,
-  upgradeHide,
-  upgradeJobToV8,
-} from './schema';
+import { type CraterDb, TABLES_ADDED, TABLES_DROPPED, TABLES_RENAMED, upgradeHide } from './schema';
 
 /** The library reads blob slices with FileReader, which service workers don't have. */
 export function ensureFileReader(): void {
@@ -85,7 +71,9 @@ async function verifyRows(db: CraterDb, file: Blob, meta: BackupMeta): Promise<v
 }
 
 const DAMAGED = 'That backup file is damaged. Nothing was changed.';
-// The version is checked by assertRestorableVersion, and older rows migrated after writing.
+const UNFINISHED_MOVE =
+  'That backup was made while Crater was still converting its data in November 2026, so it can’t be imported. Nothing was changed.';
+// The version is checked by assertRestorableVersion.
 // `hides` took over `hidden` with a new primary key in v14 (readJson renames it, upgradeRows
 // reshapes its rows), so the key the file names may differ. Tables a later version dropped are
 // skipped unread.
@@ -105,31 +93,6 @@ function upgradeRows(table: string, value: unknown): { value: unknown } {
   return {
     value: table === 'hides' ? upgradeHide(value as Parameters<typeof upgradeHide>[0]) : value,
   };
-}
-
-/** Brings rows written by an older schema up to this one, as its Dexie upgrades would have. */
-async function migrateRows(db: CraterDb, fromVersion: number): Promise<void> {
-  // v6 added track lists and v7 purchase times to fanMatches: one rebuild covers both.
-  if (fromVersion < 7) {
-    await db.transaction('rw', [db.fanMatches, db.ownership], () =>
-      rebuildFanMatchLists(db.fanMatches, db.ownership),
-    );
-    await db.crateMates.toCollection().modify(blankLately);
-  }
-  // v8 ranked queued jobs and staged fan scans.
-  if (fromVersion < 8) await db.queue.toCollection().modify(upgradeJobToV8);
-  // v11 flagged compilations on items.
-  if (fromVersion < 11) await db.items.toCollection().modify(flagCompilation);
-  // v12 slimmed items and ownership rows (decisions §19).
-  if (fromVersion < 12) {
-    await db.transaction('rw', [db.items, db.bands], () => slimToV12(db.items, db.bands));
-  }
-  // v19 put weekly follow reads behind the seed backlog.
-  if (fromVersion < 19) await db.queue.toCollection().modify(demoteFollowReadToV19);
-  // v20 put seed fan scans behind every seed supporter list.
-  if (fromVersion < 20) await db.queue.toCollection().modify(moveSeedFanToV20);
-  // v21 packs ownership one record per fan; the worker moves the rows in the background (§27).
-  if (fromVersion < 21) await startOwnershipMigration(db.ownership, db.ownershipMigration);
 }
 
 /** A backup's JSON, with tables renamed since it was made under their current names. */
@@ -181,6 +144,10 @@ export async function importDatabase(
   const meta = parseBackupMeta(await peakImportFile(file).catch(() => null));
   const fileVersion = meta.data.databaseVersion;
   assertRestorableVersion(fileVersion, db.verno);
+  // Made mid-way through v21's move into the packed tables: the unmoved rows would be skipped.
+  if (meta.data.tables.some((table) => table.name === 'ownershipMigration' && table.rowCount > 0)) {
+    throw new Error(UNFINISHED_MOVE);
+  }
   const exported = new Set(meta.data.tables.map((table) => table.name));
   const expected = db.tables.filter((table) => (TABLES_ADDED[table.name] ?? 0) <= fileVersion);
   if (expected.some((table) => !exported.has(table.name))) {
@@ -202,7 +169,6 @@ export async function importDatabase(
   await onPhase('writing');
   try {
     await replaceAll(db, file);
-    await migrateRows(db, fileVersion);
   } catch (error) {
     try {
       await replaceAll(db, await snapshot.load());

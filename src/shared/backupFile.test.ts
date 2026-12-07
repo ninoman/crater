@@ -48,16 +48,15 @@ describe('parseBackupMeta', () => {
 
 describe('assertRestorableVersion', () => {
   it('accepts the build version, and older ones back to the oldest restorable', () => {
-    expect(() => assertRestorableVersion(7, 7)).not.toThrow();
-    expect(() => assertRestorableVersion(6, 7)).not.toThrow();
-    expect(() => assertRestorableVersion(5, 7)).not.toThrow();
+    expect(() => assertRestorableVersion(26, 26)).not.toThrow();
+    expect(() => assertRestorableVersion(21, 26)).not.toThrow();
   });
 
   it('refuses a newer file with an update hint', () => {
-    expect(() => assertRestorableVersion(8, 7)).toThrow('newer version');
+    expect(() => assertRestorableVersion(27, 26)).toThrow('newer version');
   });
 
-  it('refuses a file older than any migration covers', () => {
-    expect(() => assertRestorableVersion(4, 7)).toThrow('older version');
+  it('refuses a file from before v21 (decisions §56)', () => {
+    expect(() => assertRestorableVersion(20, 26)).toThrow('before November 2026');
   });
 });
