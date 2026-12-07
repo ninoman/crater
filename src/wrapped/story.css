@@ -89,6 +89,8 @@ body {
   position: absolute;
   inset: 0;
   display: grid;
+  /* One column as wide as the frame, so a long title wraps instead of spilling off both sides. */
+  grid-template-columns: minmax(0, 1fr);
   place-content: center;
   justify-items: center;
   gap: 4cqw;
@@ -158,8 +160,57 @@ body {
 .wr-state--busy .wr-state__sleeve {
   animation:
     wr-stand 0.7s cubic-bezier(0.3, 1.25, 0.5, 1) both,
-    wr-flip 3.2s cubic-bezier(0.5, 0, 0.2, 1) 1.6s infinite;
-  animation-delay: calc((2 - var(--i, 0)) * 0.15s), 1.6s;
+    wr-dig-0 3.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  animation-delay: calc((2 - var(--i, 0)) * 0.15s), 1.2s;
+}
+
+/* Six beats of 0.6 s, one record moving at a time (maintainer, §52): front, middle, back flip
+   forward toward you; once all three are forward they flip back last first, back, middle,
+   front, as when you flick through a crate and put the records back. One loop per record. */
+.wr-state--busy .wr-state__sleeve:nth-child(2) {
+  animation-name: wr-stand, wr-dig-1;
+}
+
+.wr-state--busy .wr-state__sleeve:nth-child(1) {
+  animation-name: wr-stand, wr-dig-2;
+}
+
+@keyframes wr-dig-0 {
+  0%,
+  97.2%,
+  100% {
+    transform: none;
+  }
+  13.9%,
+  83.3% {
+    transform: rotateX(-42deg) translateY(2cqw);
+  }
+}
+
+@keyframes wr-dig-1 {
+  0%,
+  16.7%,
+  80.6%,
+  100% {
+    transform: none;
+  }
+  30.6%,
+  66.7% {
+    transform: rotateX(-42deg) translateY(2cqw);
+  }
+}
+
+@keyframes wr-dig-2 {
+  0%,
+  33.3%,
+  63.9%,
+  100% {
+    transform: none;
+  }
+  47.2%,
+  50% {
+    transform: rotateX(-42deg) translateY(2cqw);
+  }
 }
 
 @keyframes wr-stand {
@@ -179,6 +230,108 @@ body {
   .wr-state--busy .wr-state__sleeve {
     animation: none;
   }
+}
+
+/* Below the title before Start (decisions §52): steps, the time left in yellow, a thin meter and
+   a line. Every row keeps its height from the first frame, filled or not, so nothing shifts. */
+.wr-wait {
+  display: grid;
+  grid-template-rows: 5cqw 13cqw 1.4cqw calc(2 * 1.3 * 4.2cqw);
+  justify-items: center;
+  align-items: center;
+  gap: 2.5cqw;
+}
+
+.wr-wait--quiet > *,
+.wr-wait__hidden {
+  visibility: hidden;
+}
+
+.wr-wait__line {
+  margin: 0;
+  max-width: 62cqw;
+  align-self: start;
+  opacity: 0.75;
+  font-size: 4.2cqw;
+  line-height: 1.3;
+}
+
+.wr-wait__steps {
+  display: flex;
+  gap: 2.4cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 3.6cqw;
+  font-weight: var(--wr-weight-bold);
+}
+
+.wr-wait__steps li {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  opacity: 0.45;
+}
+
+.wr-wait__steps li::before {
+  content: '';
+  width: 2.4cqw;
+  height: 2.4cqw;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 0.5cqw solid currentColor;
+}
+
+.wr-wait__steps .wr-wait__step--done {
+  opacity: 0.85;
+}
+
+.wr-wait__steps .wr-wait__step--done::before {
+  background: var(--wr-teal);
+  border-color: var(--wr-teal);
+}
+
+.wr-wait__steps .wr-wait__step--now {
+  opacity: 1;
+  color: var(--wr-yellow);
+}
+
+.wr-wait__steps .wr-wait__step--now::before {
+  background: currentColor;
+}
+
+.wr-wait__eta {
+  margin: 0;
+  font-size: 13cqw;
+  line-height: 0.9;
+  font-weight: var(--wr-weight-black);
+  font-stretch: var(--wr-stretch-tight);
+  color: var(--wr-yellow);
+}
+
+.wr-wait__meter {
+  appearance: none;
+  width: 62cqw;
+  height: 1.4cqw;
+  border: 0;
+  border-radius: 1cqw;
+  overflow: hidden;
+  background: var(--wr-paper-faint);
+}
+
+.wr-wait__meter::-webkit-progress-bar {
+  background: var(--wr-paper-faint);
+}
+
+.wr-wait__meter::-webkit-progress-value {
+  background: var(--wr-yellow);
+  border-radius: 1cqw;
+  transition: width 0.6s var(--wr-ease-out);
+}
+
+.wr-wait__meter::-moz-progress-bar {
+  background: var(--wr-yellow);
+  border-radius: 1cqw;
 }
 
 /* Start: a soft, slowly breathing glow behind the title, in Crater's teal. It fades in over the

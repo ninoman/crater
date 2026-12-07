@@ -3,13 +3,12 @@ import {
   loadWrappedEntry,
   WRAPPED_FLAG_KEY,
   WRAPPED_PROMO_KEY,
-  WRAPPED_SYNCED_KEY,
   type WrappedEntry,
 } from '../shared/wrappedStore';
 
 export type WrappedEntryView =
   | { state: 'loading' }
-  /** The flag is off, it's out of season, the first sync is unfinished, or storage failed: no way into Wrapped shows. */
+  /** The flag is off, it's out of season, or storage failed: no way into Wrapped shows. */
   | { state: 'off' }
   | ({ state: 'on' } & WrappedEntry);
 
@@ -25,12 +24,7 @@ export function useWrappedEntry(): WrappedEntryView {
         () => !cancelled && setView({ state: 'off' }),
       );
     const onChanged = (changes: Record<string, unknown>, area: string) => {
-      if (
-        area === 'local' &&
-        (WRAPPED_FLAG_KEY in changes ||
-          WRAPPED_PROMO_KEY in changes ||
-          WRAPPED_SYNCED_KEY in changes)
-      ) {
+      if (area === 'local' && (WRAPPED_FLAG_KEY in changes || WRAPPED_PROMO_KEY in changes)) {
         void load();
       }
     };

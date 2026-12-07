@@ -161,6 +161,9 @@ describe('CrateMatesTab', () => {
       step: 'collection',
       itemsFetched: 640,
       followingFetched: 0,
+      steps: [],
+      collectionFetched: 0,
+      purchasesFetched: 0,
     });
     await render();
     expect(text()).toContain('640 items read so far');
@@ -174,6 +177,9 @@ describe('CrateMatesTab', () => {
       step: 'seeding',
       itemsFetched: 903,
       followingFetched: 0,
+      steps: [],
+      collectionFetched: 0,
+      purchasesFetched: 0,
     });
     await poll();
     expect(text()).toContain('Lining up your releases to scan');

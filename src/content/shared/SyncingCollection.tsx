@@ -36,6 +36,8 @@ function syncLine(activity: SyncActivity | null): string {
       return `Reading who you follow: ${activity.followingFetched} so far.`;
     case 'collection':
       return `${activity.itemsFetched} items read so far.`;
+    case 'purchases':
+      return `Reading your purchases: ${activity.purchasesFetched} so far.`;
     case 'seeding':
       return `${activity.itemsFetched} items read. Lining up your releases to scan.`;
   }

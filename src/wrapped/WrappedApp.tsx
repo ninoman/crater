@@ -3,11 +3,14 @@ import { useArtPermission } from '../hooks/useArtPermission';
 import { useElapsed } from '../hooks/useElapsed';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useWrapped } from '../hooks/useWrapped';
+import { useWrappedWait } from '../hooks/useWrappedWait';
+import { sendMessage } from '../shared/messages';
 import { Button } from '../ui';
 import { formatCount, plural } from './format';
 import { FramePage } from './FramePage';
 import { shownSlides } from './shownSlides';
 import { StateScreen } from './StateScreen';
+import { WaitScreen } from './WaitScreen';
 import { WrappedStory } from './WrappedStory';
 
 /** The loading crate's sleeves stand up from face down (story.css), then Start fades in. */
@@ -22,9 +25,20 @@ export function WrappedApp() {
   const art = useArtPermission();
   // Data that arrives early waits for the dig to finish its pass; later data shows at once.
   const dug = useElapsed(reducedMotion ? 0 : DIG_PASS_MS);
+  // Before your first full sync has finished, the page waits for it and then loads the story (§52).
+  const waiting = view.state === 'not-enough-data' && view.reason === 'not-synced';
+  const wait = useWrappedWait(waiting, reload);
 
-  if (view.state === 'loading' || !dug)
-    return <StateScreen year={year} busy title="Digging through your year…" />;
+  const retry = () => void sendMessage('resync', {});
+  // Loading and waiting are one screen, so the crate never restarts and nothing jumps (§52).
+  if (view.state === 'loading' || !dug || (waiting && wait?.state !== 'signed-out'))
+    return (
+      <WaitScreen
+        year={year}
+        wait={waiting && wait?.state !== 'ready' && wait?.state !== 'signed-out' ? wait : null}
+        onRetry={retry}
+      />
+    );
   if (view.state === 'error')
     return (
       <StateScreen
@@ -40,7 +54,7 @@ export function WrappedApp() {
       />
     );
   if (view.state === 'not-enough-data')
-    return view.reason === 'not-synced' ? (
+    return waiting ? (
       <StateScreen
         year={year}
         title="Crater hasn't read your collection yet"
