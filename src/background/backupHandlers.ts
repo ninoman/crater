@@ -8,6 +8,7 @@ import {
   stageFile,
 } from '../shared/backupStaging';
 import type { MessageHandlers } from '../shared/messages';
+import { logStepError } from './errorLog';
 import { chromeImportStateStore } from './importState';
 import { keepAliveWhile } from './keepAlive';
 import { startSync } from './meSync';
@@ -65,13 +66,15 @@ export function backupHandlers(db: CraterDb): BackupHandlers {
       // Not awaited: the popup may close long before this ends, and its message with it.
       void importStaged(db).then(
         (summary) => chromeImportStateStore.save({ outcome: { state: 'done', summary } }),
-        (error: unknown) =>
-          chromeImportStateStore.save({
+        async (error: unknown) => {
+          await logStepError('import', error);
+          await chromeImportStateStore.save({
             outcome: {
               state: 'failed',
               error: error instanceof Error ? error.message : String(error),
             },
-          }),
+          });
+        },
       );
       return null;
     },

@@ -1,5 +1,6 @@
 // Wires the scan loop to Chrome: storage, alarms, tabs and the message handlers.
 
+import { STACK_LIST_CACHE_KEY, STACK_PICKS_CACHE_KEY } from '../../shared/stacks';
 import {
   isBandcampUrl,
   RELEASE_PAGE_PATTERNS,
@@ -321,6 +322,7 @@ export async function clearScanData(): Promise<void> {
   await clearAllData(db);
   await clearWatchedReleases();
   await chromeStackLine.save([]);
+  await chrome.storage.local.remove([STACK_PICKS_CACHE_KEY, STACK_LIST_CACHE_KEY]);
   await chromeScannerStore.save({ lastError: null, parserFailures: {} });
 }
 
@@ -328,6 +330,7 @@ export async function clearScanData(): Promise<void> {
 export async function resetScanDataAfterImport(): Promise<void> {
   await clearWatchedReleases();
   await chromeStackLine.save([]);
+  await chrome.storage.local.remove([STACK_PICKS_CACHE_KEY, STACK_LIST_CACHE_KEY]);
   await chromeScannerStore.save({ lastError: null, parserFailures: {} });
 }
 

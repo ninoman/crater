@@ -19,7 +19,8 @@ export type ErrorSource =
   | 'wrapped-build'
   | 'wrapped-band-images'
   | 'wrapped-save-image'
-  | 'wrapped-save-video';
+  | 'wrapped-save-video'
+  | 'import';
 
 interface ErrorLogBase {
   at: number;
