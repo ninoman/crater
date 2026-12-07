@@ -6,14 +6,33 @@ import type { ScannerStatus } from './scan';
 /** What the scanner did about a failed request. */
 export type ErrorOutcome = 'paused' | 'offline' | 'retrying' | 'dropped' | 'skipped';
 
-export interface ErrorLogEntry {
+/** Where outside the scanner an error came from (decisions D53). */
+export type ErrorSource =
+  | 'sync'
+  | 'sync-wishlist'
+  | 'sync-following'
+  | 'sync-collection'
+  | 'sync-hidden'
+  | 'sync-giftsGiven'
+  | 'sync-purchases'
+  | 'sync-after'
+  | 'wrapped-build'
+  | 'wrapped-band-images'
+  | 'wrapped-save-image'
+  | 'wrapped-save-video';
+
+interface ErrorLogBase {
   at: number;
   /** The error's class, e.g. ParserError or HttpError. */
   name: string;
-  /** `<job kind> <target>: <error message>`. */
+  /** Scanner: `<job kind> <target>: <error message>`. Elsewhere: the error's message. */
   message: string;
-  outcome: ErrorOutcome;
 }
+
+/** A scanner entry has an `outcome`; any other has a `source`. Entries stored before D53 are scanner ones. */
+export type ErrorLogEntry =
+  | (ErrorLogBase & { outcome: ErrorOutcome; source?: undefined })
+  | (ErrorLogBase & { source: ErrorSource; outcome?: undefined });
 
 export interface Diagnostics {
   version: string;

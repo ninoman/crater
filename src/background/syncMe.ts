@@ -26,6 +26,7 @@ import {
   type MeRecord,
 } from '../db';
 import type { SyncMode, SyncStep } from '../shared/sync';
+import { logStepError } from './errorLog';
 import { syncFollowing } from './syncFollowing';
 import { syncPurchases } from './syncPurchases';
 
@@ -54,22 +55,25 @@ export async function syncMe(deps: SyncDeps, me: MeRecord, mode: SyncMode): Prom
   const { fetched } = await syncList(deps, me.fanId, 'wishlist', mode, 0);
   deps.onStep('following');
   // Its own failure leaves the followings as they were and doesn't stop the collection sync.
-  await syncFollowing(deps, me.fanId).catch((error: unknown) =>
-    console.error('crater: following sync failed', error),
-  );
+  await syncFollowing(deps, me.fanId).catch((error: unknown) => {
+    console.error('crater: following sync failed', error);
+    return logStepError('sync-following', error);
+  });
   deps.onStep('collection');
   await syncCollection(deps, me.fanId, mode, fetched);
   // After the collection: a full sync drops what it didn't see, hidden releases included.
   for (const list of ['hidden', 'giftsGiven'] as const) {
-    await syncOwnerList(deps, me.fanId, list).catch((error: unknown) =>
-      console.error(`crater: ${list} sync failed`, error),
-    );
+    await syncOwnerList(deps, me.fanId, list).catch((error: unknown) => {
+      console.error(`crater: ${list} sync failed`, error);
+      return logStepError(`sync-${list}`, error);
+    });
   }
   // After the collection, so a new purchase finds its release's owner count. Its own failure
   // leaves the purchases as they were.
-  await syncPurchases(deps, me, mode).catch((error: unknown) =>
-    console.error('crater: purchases sync failed', error),
-  );
+  await syncPurchases(deps, me, mode).catch((error: unknown) => {
+    console.error('crater: purchases sync failed', error);
+    return logStepError('sync-purchases', error);
+  });
   // After both lists: a wishlisted item bought since is in the collection now and keeps its tags.
   if (mode === 'full') await pruneItemData(deps.db, me.fanId);
   await markSynced(deps.db, deps.now(), mode === 'full');

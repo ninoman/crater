@@ -3,6 +3,7 @@
 
 import { bandImageUrl, type FetchJson, fetchDiscography } from '../../bandcamp';
 import { type CraterDb, followedBandImages } from '../../db';
+import { logStepError } from '../errorLog';
 
 /** At most this many accounts per ask: the slide shows five. */
 const MAX_BANDS = 5;
@@ -26,6 +27,7 @@ export function bandImages(db: CraterDb, fetchJson: FetchJson) {
             (band) => band.imageId,
             (error: unknown) => {
               console.warn('crater: no picture for band', bandId, error);
+              void logStepError('wrapped-band-images', error);
               return null;
             },
           );

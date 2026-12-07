@@ -3,6 +3,7 @@ import { renderSlideVideo } from '../wrapped/renderSlideVideo';
 import { slideImageName } from '../wrapped/slideImage';
 import { decodeTrack, mixMusic } from '../wrapped/slideMusic';
 import { slideVideoPlan } from '../wrapped/slideVideo';
+import { reportWrappedError } from './reportWrappedError';
 import { saveFile } from './saveFile';
 import { useArtPermission } from './useArtPermission';
 import { usePermission } from './usePermission';
@@ -68,6 +69,7 @@ export function useSlideVideo(year: number) {
         saveFile(slideImageName(year, name, 'mp4'), video);
         setStatus({ state: 'idle' });
       } catch (error) {
+        if (!controller.signal.aborted) reportWrappedError('wrapped-save-video', error);
         setStatus(
           controller.signal.aborted
             ? { state: 'idle' }

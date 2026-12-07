@@ -1,7 +1,7 @@
-// The last scanner errors, kept in chrome.storage.local so a report can include them after
+// The last scanner, profile-sync and Wrapped errors, kept in chrome.storage.local so a report can include them after
 // the worker has been killed and restarted.
 
-import type { ErrorLogEntry } from '../shared/diagnostics';
+import type { ErrorLogEntry, ErrorSource } from '../shared/diagnostics';
 
 const STORAGE_KEY = 'errorLog';
 export const ERROR_LOG_SIZE = 50;
@@ -16,6 +16,17 @@ export async function loadErrorLog(): Promise<ErrorLogEntry[]> {
   return (stored[STORAGE_KEY] as ErrorLogEntry[] | undefined) ?? [];
 }
 
+/** An entry for a failure outside the scanner. Only the error's class and message, never a request. */
+export function stepEntry(source: ErrorSource, error: unknown, at = Date.now()): ErrorLogEntry {
+  const known = error instanceof Error;
+  return {
+    at,
+    source,
+    name: known ? error.name : 'Error',
+    message: known ? error.message : String(error),
+  };
+}
+
 /** Best effort: a log that can't be written must never stop the scanner. */
 export async function logError(entry: ErrorLogEntry): Promise<void> {
   try {
@@ -23,4 +34,9 @@ export async function logError(entry: ErrorLogEntry): Promise<void> {
   } catch (error) {
     console.warn('crater: could not write the error log', error);
   }
+}
+
+/** Logs a failure outside the scanner. */
+export function logStepError(source: ErrorSource, error: unknown): Promise<void> {
+  return logError(stepEntry(source, error));
 }
