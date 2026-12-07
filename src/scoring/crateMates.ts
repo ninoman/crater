@@ -129,11 +129,6 @@ export function sharedReleasePositions(
   return shared.filter((at) => !tracksOnly.has(mine.matchIds[at.mine] as number));
 }
 
-/** The match ids of the releases you and a fan share (`sharedReleasePositions`). */
-export function sharedReleases(mine: MyCollection, theirs: CollectionLists): number[] {
-  return sharedReleasePositions(mine, theirs).map((at) => mine.matchIds[at.mine] as number);
-}
-
 /**
  * Flags a fan whose overlap with you is mostly one label they collect wholesale: a label
  * subscriber, not a taste match. Only the dominant label can pass the overlap share test.

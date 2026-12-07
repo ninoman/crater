@@ -13,8 +13,8 @@ import {
 } from '../../db';
 import type { Settings } from '../../shared/settings';
 import { LATELY_RESCAN } from './priority';
+import { DAY_MS } from '../../shared/time';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /**
  * A latest read goes back this far before the last read, so a purchase Bandcamp dated just
  * before it, but listed after, isn't missed.

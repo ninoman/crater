@@ -1,6 +1,6 @@
+import { DAY_MS } from '../../../shared/time';
 // The words on New from your follows (decisions §23).
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const days = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
 /** "today", "yesterday", "3 days ago", or for a pre-order "out in 5 days". Release dates are days. */

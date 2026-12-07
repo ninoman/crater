@@ -1,15 +1,12 @@
 import { parseTagBackup, type TagBackup, type TagImportSummary } from './following';
+import { plural } from './text';
 
 export function tagBackupFilename(date: Date): string {
   return `crater-tags-${date.toISOString().slice(0, 10)}.json`;
 }
 
-function count(n: number, noun: string): string {
-  return `${n} ${noun}${n === 1 ? '' : 's'}`;
-}
-
 export function importSummaryText({ tagsCreated, assigned, skipped }: TagImportSummary): string {
-  const text = `${count(tagsCreated, 'tag')} added, ${count(assigned, 'assignment')} applied`;
+  const text = `${plural(tagsCreated, 'tag')} added, ${plural(assigned, 'assignment')} applied`;
   return skipped > 0
     ? `${text}, ${skipped} skipped (no longer followed, wishlisted or owned)`
     : text;

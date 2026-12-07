@@ -3,8 +3,8 @@
 
 import { keyToNumber, matchKey, type ItemKey } from '../bandcamp';
 import type { Exclusions, Seller } from './exclusions';
+import { DAY_MS } from '../shared/time';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** How far back the digest goes, by when a release became news. */
 export const DIGEST_WINDOW_DAYS = 60;
 /**

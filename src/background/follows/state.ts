@@ -14,17 +14,32 @@ export interface FollowsStore {
   save(patch: Partial<FollowsState>): Promise<FollowsState>;
 }
 
-const STORAGE_KEY = 'followsDigest';
-const INITIAL: FollowsState = { lastVisitAt: null, lastNotifiedAt: null };
+// One key per field, so two overlapping saves of different fields can't overwrite each other.
+const KEYS = {
+  lastVisitAt: 'followsDigest.lastVisitAt',
+  lastNotifiedAt: 'followsDigest.lastNotifiedAt',
+} as const satisfies Record<keyof FollowsState, string>;
+/** Both fields used to live in one object under this key; read as a fallback until a field is saved. */
+const LEGACY_KEY = 'followsDigest';
 
 export const chromeFollowsStore: FollowsStore = {
   async load() {
-    const stored = await chrome.storage.local.get(STORAGE_KEY);
-    return { ...INITIAL, ...(stored[STORAGE_KEY] as Partial<FollowsState> | undefined) };
+    const stored = await chrome.storage.local.get([LEGACY_KEY, ...Object.values(KEYS)]);
+    const legacy = (stored[LEGACY_KEY] ?? {}) as Partial<FollowsState>;
+    return {
+      lastVisitAt: (stored[KEYS.lastVisitAt] ?? legacy.lastVisitAt ?? null) as number | null,
+      lastNotifiedAt: (stored[KEYS.lastNotifiedAt] ?? legacy.lastNotifiedAt ?? null) as
+        | number
+        | null,
+    };
   },
   async save(patch) {
-    const next = { ...(await this.load()), ...patch };
-    await chrome.storage.local.set({ [STORAGE_KEY]: next });
-    return next;
+    const fields = Object.fromEntries(
+      (Object.keys(KEYS) as (keyof FollowsState)[])
+        .filter((field) => patch[field] !== undefined)
+        .map((field) => [KEYS[field], patch[field]]),
+    );
+    await chrome.storage.local.set(fields);
+    return this.load();
   },
 };

@@ -10,8 +10,8 @@ import {
   readBandsNotFollowed,
   type CraterDb,
 } from '../../db';
+import { DAY_MS } from '../../shared/time';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** Each followed account is read about this often. The daily maintenance pass checks what's due. */
 export const FOLLOW_READ_DAYS = 7;
 
