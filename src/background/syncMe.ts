@@ -39,7 +39,10 @@ export interface SyncDeps {
   now: () => number;
   onProgress: (itemsFetched: number) => void;
   onFollowingProgress: (followingFetched: number) => void;
+  onPurchasesProgress: (purchasesFetched: number) => void;
   onStep: (step: SyncStep) => void;
+  /** True while the Wrapped page waits for your purchases: they go next (decisions §52). */
+  purchasesFirst: () => boolean;
 }
 
 /**
@@ -51,14 +54,31 @@ export interface SyncDeps {
  */
 export async function syncMe(deps: SyncDeps, me: MeRecord, mode: SyncMode): Promise<ItemKey[]> {
   const before = await ownedItemKeys(deps.db, me.fanId, 'collection');
+  // Last by default, so a new purchase finds its release's owner count. Its own failure leaves the
+  // purchases as they were.
+  let purchasesRead = false;
+  const purchases = async () => {
+    if (purchasesRead) return;
+    purchasesRead = true;
+    deps.onStep('purchases');
+    await syncPurchases(deps, me, mode).catch((error: unknown) => {
+      console.error('crater: purchases sync failed', error);
+      return logStepError('sync-purchases', error);
+    });
+  };
+  const purchasesIfWaitedFor = () => (deps.purchasesFirst() ? purchases() : undefined);
+
+  await purchasesIfWaitedFor();
   deps.onStep('wishlist');
   const { fetched } = await syncList(deps, me.fanId, 'wishlist', mode, 0);
+  await purchasesIfWaitedFor();
   deps.onStep('following');
   // Its own failure leaves the followings as they were and doesn't stop the collection sync.
   await syncFollowing(deps, me.fanId).catch((error: unknown) => {
     console.error('crater: following sync failed', error);
     return logStepError('sync-following', error);
   });
+  await purchasesIfWaitedFor();
   deps.onStep('collection');
   await syncCollection(deps, me.fanId, mode, fetched);
   // After the collection: a full sync drops what it didn't see, hidden releases included.
@@ -68,12 +88,7 @@ export async function syncMe(deps: SyncDeps, me: MeRecord, mode: SyncMode): Prom
       return logStepError(`sync-${list}`, error);
     });
   }
-  // After the collection, so a new purchase finds its release's owner count. Its own failure
-  // leaves the purchases as they were.
-  await syncPurchases(deps, me, mode).catch((error: unknown) => {
-    console.error('crater: purchases sync failed', error);
-    return logStepError('sync-purchases', error);
-  });
+  await purchases();
   // After both lists: a wishlisted item bought since is in the collection now and keeps its tags.
   if (mode === 'full') await pruneItemData(deps.db, me.fanId);
   await markSynced(deps.db, deps.now(), mode === 'full');

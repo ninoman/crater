@@ -8,7 +8,10 @@ import type { SyncDeps } from './syncMe';
 
 export async function syncPurchases(deps: SyncDeps, me: MeRecord, mode: SyncMode): Promise<void> {
   const known = await knownSaleItemIds(deps.db, me.fanId);
+  let fetched = 0;
   for await (const page of purchasePages(deps.fetchJson, me.username)) {
+    fetched += page.purchases.length;
+    deps.onPurchasesProgress(fetched);
     // Newest first, so a page of known purchases means everything older is known too. A full
     // sync reads on, to pick up refunds.
     if (mode === 'incremental' && page.purchases.every((p) => known.has(p.saleItemId))) return;

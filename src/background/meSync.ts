@@ -10,7 +10,8 @@ import { paceDelayMs } from './scanner/pace';
 import { chromeScannerStore } from './scanner/state';
 import { logStepError } from './errorLog';
 import { syncMe } from './syncMe';
-import { publishFirstSyncDone } from './wrapped/entry';
+import { retryWhenThrottled, syncFailure } from './syncRetry';
+import { wrappedWaiting } from './wrapped/waiting';
 
 /** A page view re-syncs incrementally when the last sync is older than this. */
 const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
@@ -61,12 +62,26 @@ async function runSync(requested: SyncMode): Promise<void> {
   if (!me) return;
   const mode = syncModeFor(me, requested);
   const settings = await loadSettings();
-  activity = { state: 'syncing', mode, step: 'wishlist', itemsFetched: 0, followingFetched: 0 };
+  activity = {
+    state: 'syncing',
+    mode,
+    step: 'wishlist',
+    steps: [],
+    itemsFetched: 0,
+    collectionFetched: 0,
+    followingFetched: 0,
+    purchasesFetched: 0,
+  };
+  // itemsFetched counts on from the wishlist; the collection's own count starts here.
+  let collectionFrom = 0;
   try {
     const added = await syncMe(
       {
         db,
-        fetchJson,
+        fetchJson: retryWhenThrottled(fetchJson, chromeScannerStore, sleep, Date.now, (retryAt) => {
+          if (activity.state === 'syncing')
+            activity = { ...activity, retryAt: retryAt ?? undefined };
+        }),
         batchSize: settings.collectionBatchSize,
         // Re-reading settings is also an extension API call, which keeps the worker alive.
         pause: async () => {
@@ -75,13 +90,25 @@ async function runSync(requested: SyncMode): Promise<void> {
         },
         now: Date.now,
         onProgress: (itemsFetched) => {
-          if (activity.state === 'syncing') activity = { ...activity, itemsFetched };
+          if (activity.state !== 'syncing') return;
+          const collectionFetched =
+            activity.step === 'collection'
+              ? itemsFetched - collectionFrom
+              : activity.collectionFetched;
+          activity = { ...activity, itemsFetched, collectionFetched };
         },
         onFollowingProgress: (followingFetched) => {
           if (activity.state === 'syncing') activity = { ...activity, followingFetched };
         },
+        onPurchasesProgress: (purchasesFetched) => {
+          if (activity.state === 'syncing') activity = { ...activity, purchasesFetched };
+        },
+        purchasesFirst: wrappedWaiting,
         onStep: (step) => {
-          if (activity.state === 'syncing') activity = { ...activity, step };
+          if (activity.state === 'syncing') {
+            if (step === 'collection') collectionFrom = activity.itemsFetched;
+            activity = { ...activity, step, steps: [...activity.steps, step] };
+          }
         },
       },
       me,
@@ -91,9 +118,6 @@ async function runSync(requested: SyncMode): Promise<void> {
     // empty, which reads as "nothing to scan".
     if (activity.state === 'syncing') activity = { ...activity, step: 'seeding' };
     refreshCrateMates();
-    await publishFirstSyncDone().catch((error: unknown) =>
-      console.warn('crater: could not publish the first sync', error),
-    );
     await afterSync({ me, mode, added }).catch((error: unknown) => {
       console.error('crater: after-sync step failed', error);
       return logStepError('sync-after', error);
@@ -109,7 +133,11 @@ async function runSync(requested: SyncMode): Promise<void> {
         ? new Error(`during ${step}: ${error instanceof Error ? error.message : String(error)}`)
         : error,
     );
-    activity = { state: 'error', message: error instanceof Error ? error.message : String(error) };
+    activity = {
+      state: 'error',
+      message: error instanceof Error ? error.message : String(error),
+      cause: syncFailure(error),
+    };
   }
 }
 

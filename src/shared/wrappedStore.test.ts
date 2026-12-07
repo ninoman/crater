@@ -7,13 +7,12 @@ import {
   syncWrappedFlag,
   updateWrappedPromo,
   WRAPPED_PROMO_KEY,
-  WRAPPED_SYNCED_KEY,
 } from './wrappedStore';
 
 let stored: Record<string, unknown>;
 
 beforeEach(() => {
-  stored = { [WRAPPED_SYNCED_KEY]: true };
+  stored = {};
   const pick = (keys: string | string[]) =>
     Object.fromEntries(
       [keys]
@@ -49,14 +48,6 @@ describe('the Wrapped flag', () => {
 });
 
 describe('loadWrappedEntry', () => {
-  it('is null until the first full sync has finished, then on', async () => {
-    delete stored[WRAPPED_SYNCED_KEY];
-    await syncWrappedFlag('?wrapped=1');
-    expect(await loadWrappedEntry(DECEMBER)).toBeNull();
-    stored[WRAPPED_SYNCED_KEY] = true;
-    expect(await loadWrappedEntry(DECEMBER)).not.toBeNull();
-  });
-
   it('is null while the flag is off or out of season', async () => {
     expect(await loadWrappedEntry(DECEMBER)).toBeNull();
     await syncWrappedFlag('?wrapped=1');

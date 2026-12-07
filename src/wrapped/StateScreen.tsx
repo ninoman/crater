@@ -14,6 +14,7 @@ export function StateScreen({
   busy = false,
   tone = 'neutral',
   action,
+  children,
 }: {
   year: number;
   title: ReactNode;
@@ -21,6 +22,8 @@ export function StateScreen({
   busy?: boolean;
   tone?: 'neutral' | 'error';
   action?: ReactNode;
+  /** Between the title and the line, e.g. the wait's steps and estimate. */
+  children?: ReactNode;
 }) {
   return (
     <FramePage>
@@ -37,6 +40,7 @@ export function StateScreen({
         </div>
         <p className="wr-kicker">Crater Wrapped {year}</p>
         <h1 className="wr-state__title">{title}</h1>
+        {children}
         {line && <p className="wr-state__line">{line}</p>}
         {action}
       </div>

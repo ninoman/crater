@@ -25,10 +25,15 @@ describe('emptyReason', () => {
           step: 'following',
           itemsFetched: 10,
           followingFetched: 42,
+          steps: [],
+          collectionFetched: 0,
+          purchasesFetched: 0,
         }),
       ),
     ).toEqual({ kind: 'syncing', itemsFetched: 10, followingFetched: 42 });
-    expect(emptyReason(known({ state: 'error', message: 'Parser broke.' }))).toEqual({
+    expect(
+      emptyReason(known({ state: 'error', message: 'Parser broke.', cause: 'other' })),
+    ).toEqual({
       kind: 'sync-failed',
       message: 'Parser broke.',
     });
@@ -46,7 +51,16 @@ describe('emptyReason', () => {
 
 describe('syncingStep', () => {
   const on = (step: SyncStep) =>
-    known({ state: 'syncing', mode: 'full', step, itemsFetched: 0, followingFetched: 0 });
+    known({
+      state: 'syncing',
+      mode: 'full',
+      step,
+      steps: [],
+      itemsFetched: 0,
+      followingFetched: 0,
+      collectionFetched: 0,
+      purchasesFetched: 0,
+    });
 
   it('is true only for the list the sync is fetching', () => {
     expect(syncingStep(on('wishlist'), 'wishlist')).toBe(true);

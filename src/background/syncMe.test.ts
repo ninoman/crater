@@ -101,7 +101,9 @@ function deps(fetchJson: SyncDeps['fetchJson'], overrides: Partial<SyncDeps> = {
     now: () => 1000,
     onProgress: () => {},
     onFollowingProgress: () => {},
+    onPurchasesProgress: () => {},
     onStep: () => {},
+    purchasesFirst: () => false,
     ...overrides,
   };
 }

@@ -59,7 +59,9 @@ function deps(fetchJson: SyncDeps['fetchJson'], pauses: number[] = []): SyncDeps
     now: () => NOW,
     onProgress: () => {},
     onFollowingProgress: () => {},
+    onPurchasesProgress: () => {},
     onStep: () => {},
+    purchasesFirst: () => false,
   };
 }
 

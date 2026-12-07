@@ -189,6 +189,9 @@ describe('the following tab', () => {
         step: 'following',
         itemsFetched: 0,
         followingFetched: 0,
+        steps: [],
+        collectionFetched: 0,
+        purchasesFetched: 0,
       },
     };
     const doc = followingTabDocument();

@@ -32,6 +32,7 @@ import { itemListHandlers } from './itemListHandlers';
 import { stackHandlers } from './stackHandlers';
 import { stackDeps } from './stacks';
 import { getWrappedAudio } from './wrapped/audio';
+import { getWrappedWait } from './wrapped/wait';
 import { bandImages } from './wrapped/bandImages';
 import { wrappedBuilder } from './wrapped/build';
 import { openWrapped } from './wrapped/entry';
@@ -68,6 +69,7 @@ export const handlers: MessageHandlers = {
       void logStepError('wrapped-build', error);
       throw error;
     }),
+  getWrappedWait: () => getWrappedWait(),
   getWrappedAudio: ({ releases, avoid }) =>
     getWrappedAudio((url) => getReleasePreview(db, { fetchJson, fetchText }, url), releases, avoid),
   getBandImages: ({ bandIds }) => getBandImages(bandIds),

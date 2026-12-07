@@ -56,3 +56,16 @@ export const currencySymbol = (currency: string) =>
   new Intl.NumberFormat(undefined, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' })
     .formatToParts(0)
     .find((part) => part.type === 'currency')?.value ?? currency;
+
+/** Time left, said loosely: whole minutes, then "about a minute", then "almost there". */
+/** A countdown such as "1:42". */
+export function formatCountdown(ms: number): string {
+  const seconds = Math.ceil(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+export function formatWait(ms: number): string {
+  if (ms < 45_000) return 'almost there';
+  if (ms < 90_000) return 'about a minute';
+  return `about ${Math.round(ms / 60_000)} min`;
+}

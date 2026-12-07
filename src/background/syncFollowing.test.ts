@@ -88,7 +88,9 @@ function deps(fetchJson: SyncDeps['fetchJson'], overrides: Partial<SyncDeps> = {
     now: () => 1000,
     onProgress: () => {},
     onFollowingProgress: () => {},
+    onPurchasesProgress: () => {},
     onStep: () => {},
+    purchasesFirst: () => false,
     ...overrides,
   };
 }
@@ -199,7 +201,7 @@ describe('syncMe with followings', () => {
 
     await syncMe(deps(fetchJson, { onStep: (step) => steps.push(step) }), me, 'full');
 
-    expect(steps).toEqual(['wishlist', 'following', 'collection']);
+    expect(steps).toEqual(['wishlist', 'following', 'collection', 'purchases']);
     expect(requests).toEqual([
       'wishlist_items',
       'following_bands',
@@ -209,5 +211,24 @@ describe('syncMe with followings', () => {
       'gifts_given_items',
       'get_items',
     ]);
+  });
+
+  it('reads purchases next while the Wrapped page waits for them (decisions §52)', async () => {
+    const me = await saveViewer(db, { fanId: FAN, username: 'me' });
+    const steps: string[] = [];
+    const fetchJson = async ({ url }: BandcampRequest) =>
+      url.includes('following_')
+        ? { followeers: [], more_available: false, last_token: null }
+        : { items: [], more_available: false, last_token: null };
+    // The page opens while the wishlist is read: purchases go before the followings.
+    let waiting = false;
+    const onStep = (step: string) => {
+      steps.push(step);
+      if (step === 'wishlist') waiting = true;
+    };
+
+    await syncMe(deps(fetchJson, { onStep, purchasesFirst: () => waiting }), me, 'full');
+
+    expect(steps).toEqual(['wishlist', 'purchases', 'following', 'collection']);
   });
 });

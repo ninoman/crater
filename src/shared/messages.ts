@@ -49,6 +49,7 @@ import type { StackMode, StackPicksResult, StackSummary } from './stacks';
 import type { WrappedRelease } from './wrapped';
 import type { WrappedAudio } from './wrappedAudio';
 import type { WrappedResult } from './wrappedResult';
+import type { WrappedWait } from './wrappedWait';
 
 type NoPayload = Record<string, never>;
 
@@ -106,6 +107,8 @@ export interface MessageMap {
   };
   /** Your Crater Wrapped for a calendar year (decisions §44), for the Wrapped page. */
   getWrapped: { request: { year: number }; response: WrappedResult };
+  /** How far your first sync is, while the Wrapped page waits for it (decisions §52). */
+  getWrappedWait: { request: NoPayload; response: WrappedWait };
   /**
    * A stream for one Wrapped slide: the first of its `releases` with a track not in `avoid` (the
    * story's earlier picks). Read fresh because stream URLs expire.

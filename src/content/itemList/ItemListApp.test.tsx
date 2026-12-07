@@ -187,6 +187,9 @@ function syncing(step: SyncStep, wishlisted: number): SyncStatus {
       step,
       itemsFetched: wishlisted,
       followingFetched: 0,
+      steps: [],
+      collectionFetched: 0,
+      purchasesFetched: 0,
     },
   };
 }
