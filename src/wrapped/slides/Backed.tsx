@@ -28,7 +28,13 @@ export function Backed({ slide, year }: { slide: BackedSlide; year: number }) {
     ...new Set([slide.spent, ...slide.byCurrency.map((c) => c.spent)].map((m) => m.currency)),
   ].map(currencySymbol);
   return (
-    <SlideFrame look="drift" label="You backed the music" year={year} covers={slide.covers}>
+    <SlideFrame
+      tone="yellow"
+      look="sunshine"
+      label="You backed the music"
+      year={year}
+      covers={slide.covers}
+    >
       {/* Wording by the maintainer, 2026-12-07: money going back into the music, not spent on it. */}
       <Kicker>You put</Kicker>
       <BigNumber at={200} value={slide.spent.amount} format={money} delayMs={600} />

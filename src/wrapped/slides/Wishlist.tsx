@@ -1,11 +1,23 @@
-import type { WishlistSlide } from '../../shared/wrapped';
+import type { WishlistSlide, WrappedRelease } from '../../shared/wrapped';
+import { backdropCovers } from '../backdropCovers';
 import { formatCount, formatMonthYear } from '../format';
 import { BigNumber, delay, Headline, Kicker, Line, Sleeve, SlideFrame, Sticker } from '../ui';
 
-export function Wishlist({ slide, year }: { slide: WishlistSlide; year: number }) {
+export function Wishlist({
+  slide,
+  year,
+  yearCovers,
+}: {
+  slide: WishlistSlide;
+  year: number;
+  yearCovers: WrappedRelease[];
+}) {
   const waiting = slide.longestWaiting;
+  // The wall leaves out the record waiting in front; your buys fill in if nothing else is left.
+  const others = backdropCovers(waiting ? [waiting.release] : [], slide.covers);
+  const background = others.length > 0 ? others : backdropCovers([], yearCovers);
   return (
-    <SlideFrame tone="paper" label="Your wishlist" year={year} covers={slide.covers}>
+    <SlideFrame tone="paper" label="Your wishlist" year={year} covers={background}>
       <Kicker>Your wishlist</Kicker>
       <BigNumber size="lg" value={slide.adds} />
       <Headline at={400}>

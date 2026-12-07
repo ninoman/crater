@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { fanImageUrl } from '../../bandcamp';
-import type { CrateMateSlide } from '../../shared/wrapped';
+import type { CrateMateSlide, WrappedRelease } from '../../shared/wrapped';
+import { backdropCovers } from '../backdropCovers';
 import { BigNumber, Crate, delay, Kicker, Line, Sleeve, SlideFrame } from '../ui';
 
 const MAX_SLEEVES = 5;
@@ -18,16 +19,26 @@ const standing = (i: number, n: number) => {
   };
 };
 
-export function CrateMate({ slide, year }: { slide: CrateMateSlide; year: number }) {
+export function CrateMate({
+  slide,
+  year,
+  yearCovers,
+}: {
+  slide: CrateMateSlide;
+  year: number;
+  yearCovers: WrappedRelease[];
+}) {
   const { fan } = slide;
   const shared = slide.covers.slice(0, MAX_SLEEVES);
+  // Behind the crate: more shared records, then your other buys, never one already in the crate.
+  const background = backdropCovers(shared, slide.moreShared, slide.covers, yearCovers);
   return (
     <SlideFrame
       look="drift"
       tone="teal"
       label="Crate mate of the year"
       year={year}
-      covers={slide.covers}
+      covers={background}
     >
       <Kicker>Your crate mate of the year</Kicker>
       <div className="wr-mate wr-rise" style={delay(150)}>

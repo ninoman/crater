@@ -33,7 +33,7 @@ export function YearInRecords({
       r.itemKey !== slide.firstBuy.itemKey && all.findIndex((o) => o.itemKey === r.itemKey) === i,
   );
   return (
-    <SlideFrame look="aurora" label="Your year in records" year={year} covers={slide.covers}>
+    <SlideFrame look="midnight" label="Your year in records" year={year} covers={slide.covers}>
       <Kicker>Crater Wrapped {year}</Kicker>
       <Headline>A good year for digging</Headline>
       <BigNumber at={300} value={total} delayMs={900} />

@@ -19,8 +19,8 @@ export const EXPORT_CSS = `.${EXPORT_CLASS} *, .${EXPORT_CLASS} *::before, .${EX
 }`;
 
 /** `crater-wrapped-2027-top-artists.png`; `slide` is a slide kind or `collage`/`end`. */
-export const slideImageName = (year: number, slide: string): string =>
-  `crater-wrapped-${year}-${slide.replace(/[^a-z0-9-]+/gi, '-').toLowerCase()}.png`;
+export const slideImageName = (year: number, slide: string, extension = 'png'): string =>
+  `crater-wrapped-${year}-${slide.replace(/[^a-z0-9-]+/gi, '-').toLowerCase()}.${extension}`;
 
 /** Serialised XHTML wrapped in an SVG `foreignObject`, as a data URL an `<img>` can draw. */
 export function svgImageUrl(xhtml: string): string {

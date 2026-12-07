@@ -81,72 +81,32 @@
   }
 }
 
-/* Aurora: the opener's own look. A brighter, warmer surface from the cover tint, with three soft
-   pools of light drifting across it for the whole slide. Gradients only, no blur filter. */
-.wr-slide--aurora {
-  --wr-bg: #3a2a1c;
-  --wr-tint-mix: 62%;
+/* Midnight: the opener. Ink with a teal glow rising from the crate and a faint one top right
+   (maintainer's pick, 2026-12-07). */
+.wr-slide--midnight {
+  background:
+    radial-gradient(
+      120cqw 90cqw at 50% 110%,
+      color-mix(in oklab, var(--wr-teal) 55%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      80cqw 60cqw at 100% 0%,
+      color-mix(in oklab, var(--wr-teal) 22%, transparent),
+      transparent 70%
+    ),
+    var(--wr-ink);
 }
 
-.wr-aurora {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.wr-aurora > span {
-  position: absolute;
-  width: 110cqw;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  will-change: transform;
-  animation: wr-aurora var(--wr-slide-duration) ease-in-out both;
-}
-
-.wr-aurora > span:nth-child(1) {
-  --dx: 14cqw;
-  --dy: 10cqw;
-  left: -40cqw;
-  top: -30cqw;
-  background: radial-gradient(
-    circle,
-    color-mix(in oklab, var(--wr-tint, var(--wr-kraft)), white 35%) 0%,
-    transparent 68%
+/* Sunshine: Backed. Yellow at the top fading to kraft, a daylight wash (maintainer's pick,
+   2026-12-07). */
+.wr-slide--sunshine {
+  background: linear-gradient(
+    180deg,
+    var(--wr-yellow) 0%,
+    color-mix(in oklab, var(--wr-yellow) 55%, var(--wr-kraft)) 55%,
+    var(--wr-kraft) 100%
   );
-  opacity: 0.75;
-}
-
-.wr-aurora > span:nth-child(2) {
-  --dx: -12cqw;
-  --dy: 16cqw;
-  right: -50cqw;
-  top: 40cqh;
-  background: radial-gradient(
-    circle,
-    color-mix(in oklab, var(--wr-yellow) 70%, transparent) 0%,
-    transparent 66%
-  );
-  opacity: 0.4;
-}
-
-.wr-aurora > span:nth-child(3) {
-  --dx: 10cqw;
-  --dy: -14cqw;
-  left: -30cqw;
-  bottom: -50cqw;
-  background: radial-gradient(
-    circle,
-    color-mix(in oklab, var(--wr-teal) 75%, transparent) 0%,
-    transparent 66%
-  );
-  opacity: 0.45;
-}
-
-@keyframes wr-aurora {
-  to {
-    translate: var(--dx) var(--dy);
-    scale: 1.15;
-  }
 }
 
 /* Drift: three big covers floating slowly at the edges. */
@@ -1543,4 +1503,20 @@
   animation-duration: 1ms;
   animation-delay: 0s;
   animation-iteration-count: 1;
+}
+
+/* On Sunshine the yellow sticker and gold coins sit on yellow: an ink ring and a firmer shadow
+   keep them apart without touching the background. */
+.wr-slide--sunshine .wr-backed__sticker {
+  box-shadow:
+    0 0 0 0.5cqw var(--wr-ink),
+    0 1.2cqw 2.4cqw rgba(0, 0, 0, 0.45);
+}
+
+.wr-slide--sunshine .wr-coin {
+  box-shadow:
+    inset 0 0 0 0.7cqw var(--wr-coin-rim),
+    0 0 0 0.3cqw color-mix(in oklab, var(--wr-ink) 55%, transparent),
+    0 1.3cqw 0 var(--wr-coin-edge),
+    0 2.2cqw 1.6cqw rgba(0, 0, 0, 0.4);
 }

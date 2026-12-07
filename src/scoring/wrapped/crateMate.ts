@@ -3,12 +3,17 @@
 
 import { keyToNumber } from '../../bandcamp';
 import type { CrateMateSlide, CrowdSlide } from '../../shared/wrapped';
+import { MAX_COVERS } from '../../shared/wrapped';
 import { byRarity, type WrappedContext } from './context';
+import { coversOf } from './covers';
 import { yearOf } from './dates';
 import { hidden, type Scored, type WrappedCrateMate, type WrappedItem } from './types';
 
 /** Crate mates' faces on the crowd slide. */
 const FACES = 8;
+
+/** Shared covers drifting behind the crate. */
+const BACKDROP = 3;
 
 /** Fewer shared buys than this says nothing about the year. */
 const MIN_SHARED = 2;
@@ -27,7 +32,7 @@ function sharedThisYear(
   return buys.filter((item) => theirs.has(keyToNumber(item.matchKey)));
 }
 
-export function crateMate({ input, buys }: WrappedContext): Scored<CrateMateSlide> {
+export function crateMate({ input, buys, credits }: WrappedContext): Scored<CrateMateSlide> {
   const best = input.crateMates
     .map((mate) => ({ mate, shared: sharedThisYear(mate, buys, input.year) }))
     .sort(
@@ -35,11 +40,13 @@ export function crateMate({ input, buys }: WrappedContext): Scored<CrateMateSlid
     )[0];
   if (!best) return hidden('crate-mate', 'no-data');
   if (best.shared.length < MIN_SHARED) return hidden('crate-mate', 'too-few');
+  const candidates = [...best.shared].sort(byRarity);
   return {
     kind: 'crate-mate',
     fan: best.mate.fan,
     shared: best.shared.length,
-    candidates: [...best.shared].sort(byRarity),
+    moreShared: coversOf(credits, candidates, MAX_COVERS + BACKDROP).slice(MAX_COVERS),
+    candidates,
   };
 }
 

@@ -126,12 +126,16 @@ The maintainer's words, 2026-12-07, after the playthrough with sound: "make that
 The maintainer's feedback, relayed by the coordinator in look rounds 8–12:
 
 - **End of a slide:** its track fades out over the last 1.8 s when the next slide brings another track; a shared track plays on. Next or back mid-slide crossfades quickly, and a pause holds a fade where it is. The end card's track fades out over 4 s, 20 s in (`useWrappedAudio`).
-- **Now playing:** "Title — Artist" in the header while a track sounds, next to a mute button.
+- **Now playing:** "Title — Artist" in the header while a track sounds; it is also burned into saved videos (D46).
 - **Money:** "You put €N back into the music", then "N artists · N labels", as support going to them rather than spending.
 - **Slower and alive:** entrances run 1.35× slower (`--wr-tempo`), and placed pieces keep a slow idle sway, bob or spin.
 - **Labels:** each label shows its own profile picture: the one stored with your follow, else the account's `bio_image_id` from band_details (at most five requests, kept in memory), else a release cover.
 - **End card:** fades in over about 2 s; Replay shows only after the last fact has landed.
 - **Loading:** the first open plays the crate's three flips to the end (3.2 s) before Start; later data shows Start at once; reduced motion doesn't wait.
+- **Controls beside the frame (2026-12-07):** the maintainer: "maybe we should move the controls out of the frame, and so they can be, let's say, vertically on the right side of the frame, as it so it won't look cluttered", then "the controls column order, top to bottom, is: Close (X icon), Mute, Pause, Save/download". On windows 640 px wide or less the column sits inside the frame's right edge. The progress bars stay in the frame.
+- **Back plays too (2026-12-07):** "when paused and we go to prev slide, it should start playing", as next already did.
+- **Backgrounds of slides 1 and 2 (2026-12-07):** picked from four options each: the opener is *Midnight* (ink with a teal glow rising from the crate), Backed is *Sunshine* (yellow fading to kraft, ink type, the sticker ringed in ink so it stands off the yellow).
+- **No cover twice on a slide (2026-12-07):** "on the background, we show the same album covers as we show in the crate. So please make sure they are not duplicated." Crate mate's background takes the next shared releases, then your other buys; Wishlist's wall leaves out the record waiting in front (`wrapped/backdropCovers.ts`).
 - **Shorter loading (2026-12-07):** the maintainer: "the first animation of wrapped page is too long, the records initially should be down facing, and animate to standing and after it it should fade into the `start view`". The three sleeves now start face down and stand up, back one first (1 s in all), then Start fades in over 0.6 s; if the data is still coming, the sleeves go on flipping. Reduced motion still doesn't wait or fade.
 
 ## The profile's way in (rounds 14–15, 2026-12-07)

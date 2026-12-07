@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { excerptSeconds, excerptStart } from '../scoring/wrapped/audio';
 import { sendMessage } from '../shared/messages';
-import type { WrappedRelease, WrappedTrack } from '../shared/wrapped';
+import type { WrappedTrack } from '../shared/wrapped';
 import type { WrappedAudio } from '../shared/wrappedAudio';
 
 /** Fade-in, fade-out and crossfade length. */
@@ -32,11 +32,11 @@ export interface WrappedAudioControls {
   /** On by default; the player shows a toggle for it. */
   muted: boolean;
   toggleMute: () => void;
-  /** What's sounding, for a credit line; null before the first track or when none streams. */
-  nowPlaying: { title: string; release: WrappedRelease } | null;
+  /** What's sounding, for a credit line and a video export; null before the first track or when none streams. */
+  nowPlaying: ReadyAudio | null;
 }
 
-type Ready = Extract<WrappedAudio, { status: 'ready' }>;
+export type ReadyAudio = Extract<WrappedAudio, { status: 'ready' }>;
 
 /**
  * Music behind Wrapped (decisions §44): each step's track from about 38 % in, faded in and
@@ -123,13 +123,13 @@ export function useWrappedAudio({
   }, []);
 
   const crossfadeTo = useCallback(
-    (audio: Ready, seconds: number) => {
+    (audio: ReadyAudio, seconds: number) => {
       stopFades();
       const { front: old, back: next } = players;
       players.front = next;
       players.back = old;
       current.current = audio.trackKey;
-      setNowPlaying({ title: audio.title, release: audio.release });
+      setNowPlaying(audio);
       fade(old, 0, () => old.pause());
       next.volume = 0;
       next.src = audio.streamUrl;

@@ -171,6 +171,7 @@ export const sampleSummary: WrappedSummary = {
         imageId: null,
       },
       shared: 38,
+      moreShared: [],
     },
     {
       kind: 'found-through-crater',
