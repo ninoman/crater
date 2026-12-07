@@ -42,29 +42,18 @@ export interface WrappedPromo {
   year: number;
   /** When the story was first opened. From then on nothing promotes it. */
   viewedAt: number | null;
-  /** The popup card's Not now is final. */
-  cardDismissed: boolean;
   /** Pages the sidebar callout has shown on. */
   calloutShows: number;
   calloutNotNowAt: number | null;
 }
 
 export function freshPromo(year: number): WrappedPromo {
-  return { year, viewedAt: null, cardDismissed: false, calloutShows: 0, calloutNotNowAt: null };
+  return { year, viewedAt: null, calloutShows: 0, calloutNotNowAt: null };
 }
 
 /** The stored promo when it is this season's; a past season's counts start over. */
 export function promoFor(stored: WrappedPromo | null, year: number): WrappedPromo {
   return stored?.year === year ? stored : freshPromo(year);
-}
-
-export interface PopupEntry {
-  /** The toolbar badge and the popup card show together, until the story is opened or the card is dismissed. */
-  promoted: boolean;
-}
-
-export function popupEntry(promo: WrappedPromo): PopupEntry {
-  return { promoted: promo.viewedAt === null && !promo.cardDismissed };
 }
 
 export function shouldShowCallout(promo: WrappedPromo, now: number): boolean {

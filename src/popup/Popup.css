@@ -160,16 +160,3 @@ body {
   align-items: center;
   gap: var(--dh-space-2);
 }
-
-.dh-popup__wrapped {
-  padding: var(--dh-space-3) var(--dh-space-4) 0;
-}
-
-.dh-popup__wrapped-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--dh-space-2) var(--dh-space-4);
-  border-top: 1px solid var(--dh-color-border);
-  font-size: var(--dh-text-sm);
-}
