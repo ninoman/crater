@@ -60,6 +60,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D47](decisions/D47-wrapped-top-artists-by-releases.md) Wrapped ranks Top artists and Top labels by full releases, single tracks break ties; the slide shows both counts ("4 releases · 2 tracks"); tracks from one album stay tracks (2026-12-07).
 - [D48](decisions/D48-wrapped-credit-duo-members.md) Wrapped credits a duo's buys to each member known as a solo artist, besides the duo's own key; the duo's money share is not split with members (2026-12-07).
 - [D49](decisions/D49-wrapped-known-gaps.md) Wrapped's known gaps before 0.27.0: the release callout stays (still to check live); the memory-only band-image cache and image save pausing in a hidden tab are accepted; Wrapped ships behind `?wrapped=1` in 0.27.0 and turns on in a later release (2026-12-07).
+- [D50](decisions/D50-wrapped-not-in-popup.md) Wrapped leaves the popup and the toolbar: no promo card, no Replay row, no NEW badge; ways in are the profile pill and the release-page callout (2026-12-07).
 
 ## Release & outreach
 
