@@ -9,6 +9,7 @@ import { refreshCrateMates } from './recommend';
 import { paceDelayMs } from './scanner/pace';
 import { chromeScannerStore } from './scanner/state';
 import { syncMe } from './syncMe';
+import { publishFirstSyncDone } from './wrapped/entry';
 
 /** A page view re-syncs incrementally when the last sync is older than this. */
 const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
@@ -89,6 +90,9 @@ async function runSync(requested: SyncMode): Promise<void> {
     // empty, which reads as "nothing to scan".
     if (activity.state === 'syncing') activity = { ...activity, step: 'seeding' };
     refreshCrateMates();
+    await publishFirstSyncDone().catch((error: unknown) =>
+      console.warn('crater: could not publish the first sync', error),
+    );
     await afterSync({ me, mode, added }).catch((error: unknown) =>
       console.error('crater: after-sync step failed', error),
     );

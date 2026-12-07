@@ -138,6 +138,8 @@ The maintainer's feedback, relayed by the coordinator in look rounds 8–12:
 - **No cover twice on a slide (2026-12-07):** "on the background, we show the same album covers as we show in the crate. So please make sure they are not duplicated." Crate mate's background takes the next shared releases, then your other buys; Wishlist's wall leaves out the record waiting in front (`wrapped/backdropCovers.ts`).
 - **Shorter loading (2026-12-07):** the maintainer: "the first animation of wrapped page is too long, the records initially should be down facing, and animate to standing and after it it should fade into the `start view`". The three sleeves now start face down and stand up, back one first (1 s in all), then Start fades in over 0.6 s; if the data is still coming, the sleeves go on flipping. Reduced motion still doesn't wait or fade.
 
+> **Ways in wait for the first full sync:** see [D51](D51-wrapped-after-first-sync.md).
+
 ## The profile's way in (rounds 14–15, 2026-12-07)
 
 The maintainer on the first glossy tab and in-page card: "duude this is awful 😃".
