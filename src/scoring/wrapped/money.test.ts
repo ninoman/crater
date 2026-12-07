@@ -36,7 +36,7 @@ describe('backed', () => {
     expect(slide.byCurrency).toHaveLength(2);
     expect(slide.giftCards).toEqual({ amount: 50, currency: 'EUR' });
     expect(slide.fridays).toEqual({ amount: 10, currency: 'EUR' });
-    expect(slide.mostBacked).toMatchObject({ name: 'Solo', bandId: 20, buys: 2 });
+    expect(slide.mostBacked).toMatchObject({ name: 'Solo', bandId: 20, releases: 2, tracks: 0 });
     expect(slide.artistsBacked).toBe(2);
     expect(slide.labelsBacked).toBe(1);
     expect(slide.selfReleased).toBe(1);

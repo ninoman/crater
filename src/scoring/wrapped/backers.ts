@@ -2,7 +2,7 @@
 // what you paid reached them when the Purchases page is synced.
 
 import type { Backed, LabelsSlide, TopArtistsSlide } from '../../shared/wrapped';
-import { ranked, tally, type WrappedContext } from './context';
+import { isTrack, type WrappedContext } from './context';
 import { BACKED_COVERS, coversOf } from './covers';
 import { moneyView } from './money';
 import { hidden, type Scored, type WrappedItem } from './types';
@@ -14,28 +14,40 @@ function backers(
   creditsOf: (item: WrappedItem) => { key: string; name: string; bandId: number | null }[],
 ): { list: Backed[]; itemsOf: (key: string) => WrappedItem[]; keys: string[] } {
   const view = moneyView(context);
-  const entries: [string, number][] = [];
+  const counts = new Map<string, { releases: number; tracks: number; latest: number }>();
   const items = new Map<string, WrappedItem[]>();
   const info = new Map<string, { name: string; bandId: number | null; reached: number }>();
   for (const item of context.buys) {
     const credits = creditsOf(item);
     const reached = (view?.reachedByItem.get(item.itemKey) ?? 0) / Math.max(1, credits.length);
     for (const { key, name, bandId } of credits) {
-      entries.push([key, item.addedAt]);
+      const count = counts.get(key) ?? { releases: 0, tracks: 0, latest: 0 };
+      if (isTrack(item)) count.tracks += 1;
+      else count.releases += 1;
+      count.latest = Math.max(count.latest, item.addedAt);
+      counts.set(key, count);
       items.set(key, [...(items.get(key) ?? []), item]);
       const entry = info.get(key) ?? { name, bandId, reached: 0 };
       entry.reached += reached;
       info.set(key, entry);
     }
   }
-  const counts = tally(entries);
-  const keys = ranked(counts);
+  // A whole release outweighs any number of single tracks.
+  const keys = [...counts.keys()].sort((a, b) => {
+    const [x, y] = [counts.get(a), counts.get(b)];
+    return (
+      (y?.releases ?? 0) - (x?.releases ?? 0) ||
+      (y?.tracks ?? 0) - (x?.tracks ?? 0) ||
+      (y?.latest ?? 0) - (x?.latest ?? 0)
+    );
+  });
   const list = keys.slice(0, TOP).map((key) => {
     const entry = info.get(key);
     return {
       name: entry?.name ?? '',
       bandId: entry?.bandId ?? null,
-      buys: counts.get(key)?.count ?? 0,
+      releases: counts.get(key)?.releases ?? 0,
+      tracks: counts.get(key)?.tracks ?? 0,
       reached: view
         ? { amount: Math.round((entry?.reached ?? 0) * 100) / 100, currency: view.currency }
         : null,
@@ -62,7 +74,8 @@ export function topArtists(context: WrappedContext): Scored<TopArtistsSlide> {
     credits.artistsOf(item).map(({ key, bandId }) => ({ key, bandId, name: credits.nameOf(key) })),
   );
   if (list.length === 0) return hidden('top-artists', 'no-data');
-  if ((list[0]?.buys ?? 0) < 2) return hidden('top-artists', 'too-few');
+  if ((list[0]?.releases ?? 0) + (list[0]?.tracks ?? 0) < 2)
+    return hidden('top-artists', 'too-few');
   // The #1 artist's first buy of the year: their way into your year.
   return { kind: 'top-artists', artists: list, candidates: itemsOf(keys[0] ?? '') };
 }

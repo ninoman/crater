@@ -37,8 +37,10 @@ export interface BuyCount {
 export interface Backed {
   name: string;
   bandId: number | null;
-  /** Releases and tracks bought from them this year. */
-  buys: number;
+  /** Full releases (albums, EPs) bought from them this year. */
+  releases: number;
+  /** Single tracks bought from them this year. */
+  tracks: number;
   /** About how much of what you paid them reached them; null without purchase data. */
   reached: Money | null;
   /** What you bought from them this year, most recent first, at most 3. */
@@ -142,7 +144,7 @@ export interface EarlySupporterSlide extends Shown<'early-supporter'> {
 
 /** 5. The labels you backed most. */
 export interface LabelsSlide extends Shown<'labels'> {
-  /** Most buys first, at most 5. */
+  /** Most releases first, then tracks; at most 5. */
   labels: Backed[];
 }
 

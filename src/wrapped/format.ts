@@ -22,6 +22,15 @@ export const totalBuys = (buys: BuyCount) => buys.albums + buys.tracks;
 export const plural = (n: number, one: string, many: string) =>
   `${formatCount(n)} ${n === 1 ? one : many}`;
 
+/** "4 releases · 2 tracks", leaving out a zero part. */
+export const backedCounts = ({ releases, tracks }: { releases: number; tracks: number }) =>
+  [
+    releases > 0 && plural(releases, 'release', 'releases'),
+    tracks > 0 && plural(tracks, 'track', 'tracks'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
 export const monthName = (month: number, width: 'narrow' | 'short' | 'long' = 'long') =>
   new Intl.DateTimeFormat(undefined, { month: width, timeZone: 'UTC' }).format(
     Date.UTC(2000, month, 1),

@@ -71,10 +71,19 @@ export function backed(context: WrappedContext): Scored<BackedSlide> {
     byCurrency.set(p.currency, entry);
   }
 
-  const sellers = new Map<number, { name: string; buys: number; reached: number }>();
+  const sellers = new Map<
+    number,
+    { name: string; releases: number; tracks: number; reached: number }
+  >();
   for (const p of releases) {
-    const seller = sellers.get(p.sellerBandId) ?? { name: p.sellerName, buys: 0, reached: 0 };
-    seller.buys += 1;
+    const seller = sellers.get(p.sellerBandId) ?? {
+      name: p.sellerName,
+      releases: 0,
+      tracks: 0,
+      reached: 0,
+    };
+    if (p.itemKey?.startsWith('t')) seller.tracks += 1;
+    else seller.releases += 1;
     seller.reached += p.reached;
     sellers.set(p.sellerBandId, seller);
   }
@@ -109,7 +118,8 @@ export function backed(context: WrappedContext): Scored<BackedSlide> {
     mostBacked: {
       name: top?.name ?? '',
       bandId: topId ?? null,
-      buys: top?.buys ?? 0,
+      releases: top?.releases ?? 0,
+      tracks: top?.tracks ?? 0,
       reached: money(top?.reached ?? 0),
       covers: coversOf(
         credits,
