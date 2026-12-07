@@ -69,11 +69,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("renders the slide's plan and saves an .mp4 named like the image", async () => {
+it("renders the slide's plan with its track line and saves an .mp4 named like the image", async () => {
   vi.mocked(renderSlideVideo).mockResolvedValue(new Blob(['mp4']));
-  await act(() => hook.save(request));
+  const overlay = <p>Track — Artist</p>;
+  await act(() => hook.save({ ...request, overlay }));
   expect(vi.mocked(renderSlideVideo).mock.calls[0]?.[1]).toMatchObject({
     plan: { frames: 450, startS: 114 },
+    overlay,
     withArt: true,
   });
   expect(saveFile).toHaveBeenCalledWith('crater-wrapped-2026-top-artists.mp4', expect.any(Blob));

@@ -10,7 +10,7 @@ Asked whether to build image, video or both, the same day: **image per slide onl
 
 ## Image per slide
 
-- **A save button on every slide,** in the story's tool row. It pauses the story and downloads a 1080×1920 PNG of that slide, named `crater-wrapped-<year>-<slide>.png`.
+- **A save button on every slide,** in the story's tool row. It pauses the story and downloads a 1080×1920 PNG of that slide, named `crater-wrapped-<year>-<slide>.png`. Since D46 (2026-12-07) it is one Save button with an Image / Video menu, in the controls beside the frame.
 - **The settled frame:** the image is the slide's final state (`.wr-still`: entrances done, count-ups at their end values), without the story chrome (progress bars, buttons, now playing). The brand mark every slide carries signs it.
 - **Covers need the D44 permission.** The page reads `f4.bcbits.com` images with the optional permission, as `useCoverTint` already does, so the canvas isn't tainted. Start asks for it once (D44); the save button asks too if it was never answered. Declined, covers become the plain colour fields that Sleeve already shows when art fails, and pictures without a fallback are left out.
 - **No new dependency:** the page's own stylesheets and the slide's markup go into an SVG `foreignObject`, which the browser draws onto a canvas.
@@ -19,7 +19,7 @@ Asked whether to build image, video or both, the same day: **image per slide onl
 
 The maintainer, 2026-12-07, after the first version and the shorter loading (D44): "merge it to main". The image export above is settled as built.
 
-## Video export (research, not decided)
+## Video export (research; decided and built in D46)
 
 What a shareable video (an Instagram story is up to 60 s, 1080×1920, H.264 with AAC) of a slide or the whole story would take:
 

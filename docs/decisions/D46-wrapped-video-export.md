@@ -41,15 +41,23 @@ The maintainer, 2026-12-07: "start the session about the recording as a video. T
 
 - **Covers:** as D44/D45, the page fetches `f4.bcbits.com` with the optional permission; declined, the frame falls back to D45's plain card.
 - **Audio:** stream URLs are `https://t4.bcbits.com/stream/…` (signed, short-lived), which redirect to another `bcbits.com` host. The extension page fetches the bytes itself, the same exception D44 made for covers: it's Crater's own page, not a content script, so §5's CORS problem doesn't apply once the host is permitted, and an MP3 can't cross the message bus efficiently.
-  - **To check first in phase 2** (`curl -I` on a live stream URL): whether `t4` and its redirect target send CORS headers. If not, the export asks for one more optional host permission, `https://*.bcbits.com/*` (replacing the `f4` one), on the export click, which is a user gesture.
+  - **Checked in phase 2** (`curl -I` on a live stream URL, 2026-12-07): `t4.bcbits.com` serves the MP3 itself (HTTP 200, `audio/mpeg`, no redirect) with no CORS header. The export asks for one more optional host permission, `https://t4.bcbits.com/*`, next to the `f4` one, on the export click, which is a user gesture. A `*.bcbits.com` wildcard was dropped: it would have asked existing users for cover art again.
   - **Declined:** the maintainer's pick, 2026-12-07 (relayed by the coordinator), asked what happens if that permission is declined: "Stop with a message (Recommended)". The export stops, explains that the sound needs the permission and offers to ask again. It never saves a silent video.
   - The URL is resolved just before export through the existing `getWrappedAudio` (it expires), so export plays the same track the slide played.
 
-## Size and time (estimates, to measure in phase 2)
+## Size and time (measured 2026-12-07)
 
-- **Size:** 6 Mbps video + 128 kbps audio ≈ 11–12 MB per 15 s slide. Instagram re-encodes anyway.
-- **Time:** 450 frames per slide. A `foreignObject` draw is about 30–100 ms for a slide with covers, encoding a few ms with hardware H.264, so roughly 15–45 s per slide, plus a 2–8 MB track download. The control shows a frame-count progress bar and can be cancelled between frames.
+- **Size:** about 10 MB per 15 s slide (H.264 High at about 5.2 Mbps, AAC-LC 44.1 kHz stereo at about 125 kbps). Instagram re-encodes anyway.
+- **Time:** about 5 s for a 15 s slide with covers in the test browser, track download included. The muxer, `mediabunny`, is a lazy-loaded chunk of about 760 KB.
+- **Sound:** a sample measured a mean volume of −10.4 dB and peaks at 0 dB with `ffmpeg volumedetect`, so the music is baked in.
 
 ## States
 
-Idle → preparing (track, covers) → rendering n / 450 (cancel) → saved (D45's save path) | error (no encoder support, track failed, permission declined, render failed). Logic lives in a hook (`useVideoExport`) and pure modules (timeline, audio envelope, frame schedule); the button and progress come from `src/ui/`.
+Idle → preparing (the track) → rendering N % (cancel) → saved (D45's save path) | no sound (permission declined: a message with "Ask again") | error (no encoder support, track failed, render failed). The logic lives in `useSlideVideo` and pure modules (`slideVideo.ts`: timeline, envelope and frame CSS; `slideMusic.ts`: decode and mix); `renderSlideVideo.tsx` draws and encodes; `VideoToast` shows the states.
+
+## As built, after the maintainer's rounds (2026-12-07)
+
+- **One Save button** opens a small menu: Image (D45) or Video. The maintainer: "instead of having two buttons, one for image and one for the video, let's just have the save button, which will open a small, like let's say, drop down where you can select video or image." The menu is `src/ui/Menu`, dark on Wrapped, opening to the right of the controls; opening it pauses the story.
+- **The track line is in the video:** "let's include that track information which we have in the header in the exported video as well." Every frame carries the now-playing line ("Title — Artist" with its bars). The PNG leaves it out: a still has no sound.
+- **Each frame** holds every CSS animation at its time (paused, delay moved back) and drives the count-ups from the same clock, then goes through D45's `foreignObject` path.
+- **Settled:** the maintainer, 2026-12-07: "settled, merge it".
