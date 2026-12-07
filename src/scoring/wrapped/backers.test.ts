@@ -85,6 +85,29 @@ describe('topArtists', () => {
     expect(slide.candidates[0]).toBe(first);
   });
 
+  it("counts a duo's buys for each member who is an artist on their own (D48)", () => {
+    const slide = shown(
+      topArtists(
+        context({
+          buys: [
+            item({ artist: 'Command D', addedAt: on(1, 1) }),
+            item({ artist: 'Command D & Zara', itemKey: 't900', addedAt: on(2, 1) }),
+            item({ artist: 'Command D & Zara', addedAt: on(3, 1) }),
+          ],
+          purchases: [purchase({ itemKey: 't900', kind: 'track', paid: 10 })],
+        }),
+      ),
+    );
+    // Zara has no solo buy or follow, so only Command D gains the duo's credits.
+    expect(slide.artists.map(({ name, releases, tracks }) => [name, releases, tracks])).toEqual([
+      ['Command D', 2, 1],
+      ['Command D & Zara', 1, 1],
+    ]);
+    // The duo's whole share goes to the duo and to the member: no money is split with a member.
+    expect(slide.artists[0]?.reached?.amount).toBeCloseTo(8.2);
+    expect(slide.artists[1]?.reached?.amount).toBeCloseTo(8.2);
+  });
+
   it('is hidden when no artist was bought twice', () => {
     expect(topArtists(context({ buys: [item(), item()] }))).toMatchObject({
       hidden: true,
