@@ -147,8 +147,13 @@ export async function collectionMatchCount(db: CraterDb, fanId: number): Promise
 }
 
 /** Fans whose scan has ended, whatever the outcome. */
-export function countScannedFans(db: CraterDb): Promise<number> {
-  return db.fans.where('status').noneOf(['queued']).count();
+export async function countScannedFans(db: CraterDb): Promise<number> {
+  // Two native counts: Dexie counts a noneOf() range by stepping a cursor over every fan.
+  const [all, queued] = await Promise.all([
+    db.fans.count(),
+    db.fans.where('status').equals('queued').count(),
+  ]);
+  return all - queued;
 }
 
 /** Fans forgotten per transaction, so one cleanup never holds a huge one. */

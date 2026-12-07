@@ -13,7 +13,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D03](decisions/D03-changes-to-the-spec-s-design.md) Changes to the spec: item key is `tralbum_type + tralbum_id`, never `item_id`, and more.
 - [D04](decisions/D04-syncing-your-own-collection.md) Syncing your own collection: identity from `#pagedata`, sync flow (Phase 2).
 - [D05](decisions/D05-network-and-the-scanner.md) Network and the scanner: all fetches in the worker, queue, pace, budget, back-off (Phase 3).
-- [D09](decisions/D09-popup-controls-and-storage.md) Popup controls, storage estimate, forgetting long-unseen fans (now 30 days, crate mates kept).
+- [D09](decisions/D09-popup-controls-and-storage.md) Popup controls, storage estimate, forgetting long-unseen fans (now 30 days, crate mates kept); their orphaned items go too since D55.
 - [D10](decisions/D10-full-database-backup.md) Full database backup and restore; import replaces everything but settings, pause and budget.
 - [D12](decisions/D12-smarter-supporter-scanning.md) Smarter supporter scanning: rank supporters first, then read, for releases you open.
 - [D19](decisions/D19-slimmer-database-gzipped-backups.md) Slimmer database rows (schema v12) and gzipped backups, with golden tests proving identical results.
@@ -22,7 +22,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D27](decisions/D27-ownership-packed-one-record-per-fan.md) Ownership packed one record per fan (schema v21), with a migration and identical-results proof.
 - [D39](decisions/D39-sync-collection-on-visit.md) Sync your collection in the background whenever you open your own profile (incremental, every visit), so redeemed codes show up.
 - [D41](decisions/D41-cart-from-the-wishlist-player.md) The player over the wishlist grid has D28's heart and cart button with their filled and in-cart states (2026-12-04).
-- [D55](decisions/D55-forget-orphaned-items.md) The daily forget also deletes items nobody owns or points at any more (reverses D09's items-stay line) (2026-12-08).
+- [D55](decisions/D55-forget-orphaned-items.md) The daily forget also deletes items nobody owns or points at any more (reverses D09's items-stay line; 578k of 2.13M on the real database) (2026-12-08).
 - [D56](decisions/D56-refuse-pre-v21-backups.md) Backups made before schema v21 are refused; the old ownership table and its migration path are dropped (2026-12-08).
 
 ## Recommendations

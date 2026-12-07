@@ -1,8 +1,17 @@
 // Once-a-day housekeeping: forget fans nobody has shown us in a long time, so the database
 // stops growing with fans that no longer matter (decisions §9), and queue the top lately crate mates'
-// re-reads that are due (§11), and the weekly reads of your follows (§23).
+// re-reads that are due (§11), and the weekly reads of your follows (§23). Then items nobody owns
+// any more go too (§55).
 
-import { crateMateFanIds, db, forgetFansNotSeenSince, getMe, queuedTargets } from '../db';
+import {
+  crateMateFanIds,
+  db,
+  forgetFansNotSeenSince,
+  forgetOrphanedItems,
+  getMe,
+  queuedTargets,
+} from '../db';
+import { keepAliveWhile } from './keepAlive';
 import { refreshCrateMates } from './recommend';
 import { queueFollowReleases, rescanLatelyCrateMates } from './scanner';
 import { FAN_FORGET_MS } from './scanner/freshness';
@@ -33,4 +42,7 @@ export async function runMaintenance(): Promise<void> {
   if (forgotten > 0) refreshCrateMates();
   await rescanLatelyCrateMates();
   await queueFollowReleases();
+  // Last, since a heavy database takes minutes; runs even when no fan went, to clear what earlier
+  // forgets left.
+  await keepAliveWhile(forgetOrphanedItems(db));
 }
