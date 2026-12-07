@@ -119,6 +119,11 @@ export interface MessageMap {
     request: { bandIds: number[] };
     response: { bandId: number; url: string | null }[];
   };
+  /** A Save → Image or Save → Video failure on the Wrapped page, for Copy diagnostics (D53). */
+  logWrappedError: {
+    request: { source: 'wrapped-save-image' | 'wrapped-save-video'; name: string; message: string };
+    response: null;
+  };
   /** What your top crate mates bought lately that you don't own, for Crate mates' latest on your profile. */
   getCrateMatesLatest: {
     request: { hideHeard: boolean };

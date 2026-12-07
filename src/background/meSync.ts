@@ -8,6 +8,7 @@ import { fetchJson } from './http';
 import { refreshCrateMates } from './recommend';
 import { paceDelayMs } from './scanner/pace';
 import { chromeScannerStore } from './scanner/state';
+import { logStepError } from './errorLog';
 import { syncMe } from './syncMe';
 import { publishFirstSyncDone } from './wrapped/entry';
 
@@ -93,12 +94,21 @@ async function runSync(requested: SyncMode): Promise<void> {
     await publishFirstSyncDone().catch((error: unknown) =>
       console.warn('crater: could not publish the first sync', error),
     );
-    await afterSync({ me, mode, added }).catch((error: unknown) =>
-      console.error('crater: after-sync step failed', error),
-    );
+    await afterSync({ me, mode, added }).catch((error: unknown) => {
+      console.error('crater: after-sync step failed', error);
+      return logStepError('sync-after', error);
+    });
     activity = { state: 'idle' };
   } catch (error) {
     console.error('crater: sync failed', error);
+    // The wishlist and collection steps have no catch of their own: this is where they land.
+    const step = activity.state === 'syncing' ? activity.step : null;
+    void logStepError(
+      'sync',
+      step
+        ? new Error(`during ${step}: ${error instanceof Error ? error.message : String(error)}`)
+        : error,
+    );
     activity = { state: 'error', message: error instanceof Error ? error.message : String(error) };
   }
 }

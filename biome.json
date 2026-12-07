@@ -7,7 +7,7 @@
       "!dist",
       "!dist-firefox",
       "!scripts",
-      "!docs/social/template",
+      "!docs/social",
       "!tests/fixtures",
       "!tests/golden/*.json",
       "!**/__golden__",

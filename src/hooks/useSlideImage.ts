@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useState } from 'react';
 import { renderSlideImage } from '../wrapped/renderSlideImage';
 import { slideImageName } from '../wrapped/slideImage';
+import { reportWrappedError } from './reportWrappedError';
 import { saveFile } from './saveFile';
 import { useArtPermission } from './useArtPermission';
 
@@ -22,6 +23,7 @@ export function useSlideImage(year: number) {
         saveFile(slideImageName(year, name), await renderSlideImage(slide, withArt));
         setStatus({ state: 'idle' });
       } catch (error) {
+        reportWrappedError('wrapped-save-image', error);
         setStatus({
           state: 'error',
           error: error instanceof Error ? error.message : String(error),

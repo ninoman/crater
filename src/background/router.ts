@@ -35,6 +35,7 @@ import { getWrappedAudio } from './wrapped/audio';
 import { bandImages } from './wrapped/bandImages';
 import { wrappedBuilder } from './wrapped/build';
 import { openWrapped } from './wrapped/entry';
+import { logError, logStepError } from './errorLog';
 
 const wrapped = wrappedBuilder(db, Date.now);
 const getBandImages = bandImages(db, fetchJson);
@@ -62,10 +63,18 @@ export const handlers: MessageHandlers = {
   getReleaseCrateMates: ({ itemKey }) => getReleaseCrateMates(itemKey),
   getPageBadges: ({ links }) => getPageBadges(db, links),
   getForYou: ({ mode, hideHeard }) => getForYou(mode, hideHeard),
-  getWrapped: ({ year }) => wrapped.get(year),
+  getWrapped: ({ year }) =>
+    wrapped.get(year).catch((error: unknown) => {
+      void logStepError('wrapped-build', error);
+      throw error;
+    }),
   getWrappedAudio: ({ releases, avoid }) =>
     getWrappedAudio((url) => getReleasePreview(db, { fetchJson, fetchText }, url), releases, avoid),
   getBandImages: ({ bandIds }) => getBandImages(bandIds),
+  logWrappedError: async ({ source, name, message }) => {
+    await logError({ at: Date.now(), source, name, message });
+    return null;
+  },
   getCrateMatesLatest: ({ hideHeard }) => getCrateMatesLatest(hideHeard),
   ...followingHandlers(db, stackDeps.forgetStacks),
   ...cartHandlers(db, fetchJson, fetchText),
