@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.29.0](https://github.com/ninoman/crater/compare/v0.28.0...v0.29.0) (2026-12-07)
+
+
+### Features
+
+* **diagnostics:** log profile-sync and Wrapped errors (D53) ([#125](https://github.com/ninoman/crater/issues/125)) ([371170d](https://github.com/ninoman/crater/commit/371170d5b292da1982aba055eb19fdfd21d226c0))
+* **wrapped:** waiting screen while your first sync reads purchases (D52) ([#127](https://github.com/ninoman/crater/issues/127)) ([82a705b](https://github.com/ninoman/crater/commit/82a705b9fb698cd59182400ccf691ad04ce680f6))
+
 ## [0.28.0](https://github.com/ninoman/crater/compare/v0.27.0...v0.28.0) (2026-12-07)
 
 
