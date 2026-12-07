@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.0](https://github.com/ninoman/crater/compare/v0.29.0...v0.30.0) (2026-12-07)
+
+
+### Features
+
+* **wrapped:** turn Wrapped on for everyone (D54) ([#128](https://github.com/ninoman/crater/issues/128)) ([00899cc](https://github.com/ninoman/crater/commit/00899cce8ddd620665fb9d5ffaa618730ae99f8d))
+
 ## [0.29.0](https://github.com/ninoman/crater/compare/v0.28.0...v0.29.0) (2026-12-07)
 
 
