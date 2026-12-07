@@ -24,7 +24,7 @@ import {
 } from './scanner';
 import { chromeScannerStore } from './scanner/state';
 import { onStackJobDone } from './stacks';
-import { forgetWrappedOutOfSeason } from './wrapped/entry';
+import { forgetWrappedOutOfSeason, publishFirstSyncDone } from './wrapped/entry';
 
 listenForMessages(handlers);
 onStackRead((stackId, release) => {
@@ -85,3 +85,6 @@ void recoverInterruptedImport(db, chromeImportStateStore, opfsSnapshot, async ()
 void ensureScannerAlarm();
 void ensureMaintenanceAlarm();
 void forgetWrappedOutOfSeason();
+void publishFirstSyncDone().catch((error: unknown) =>
+  console.warn('crater: could not publish the first sync', error),
+);

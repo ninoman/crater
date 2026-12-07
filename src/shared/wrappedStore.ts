@@ -10,6 +10,8 @@ import {
 } from './wrappedEntry';
 
 export const WRAPPED_FLAG_KEY = 'wrappedFlag';
+/** Set by the worker once your first full sync has finished; the ways in wait for it (decisions §51). */
+export const WRAPPED_SYNCED_KEY = 'wrappedFirstSyncDone';
 export const WRAPPED_PROMO_KEY = 'wrappedPromo';
 /** Whether the cover-art permission was asked for, and the answer, so it's asked only once. */
 export const WRAPPED_ART_KEY = 'wrappedArtPermission';
@@ -38,12 +40,16 @@ export interface WrappedEntry {
   promo: WrappedPromo;
 }
 
-/** This season's entry state, or null when Wrapped is off or out of season. */
+/** This season's entry state, or null when Wrapped is off, out of season or the first sync is unfinished. */
 export async function loadWrappedEntry(now = new Date()): Promise<WrappedEntry | null> {
   const season = wrappedSeason(now);
   if (!season) return null;
-  const stored = await chrome.storage.local.get([WRAPPED_FLAG_KEY, WRAPPED_PROMO_KEY]);
-  if (stored[WRAPPED_FLAG_KEY] !== true) return null;
+  const stored = await chrome.storage.local.get([
+    WRAPPED_FLAG_KEY,
+    WRAPPED_PROMO_KEY,
+    WRAPPED_SYNCED_KEY,
+  ]);
+  if (stored[WRAPPED_FLAG_KEY] !== true || stored[WRAPPED_SYNCED_KEY] !== true) return null;
   const saved: unknown = stored[WRAPPED_PROMO_KEY];
   return { season, promo: promoFor(isPromo(saved) ? saved : null, season.year) };
 }
