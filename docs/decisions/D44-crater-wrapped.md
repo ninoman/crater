@@ -6,7 +6,7 @@ Decided 2026-12-06, in part. The coordinator asked the maintainer in select boxe
 
 Maintainer's pick: **"Profile tab opens ext. page"**.
 
-- **Entry points stay as researched:** a `wrapped` tab on your own profile (the primary one), the toolbar badge with a popup card, and the release-sidebar callout (the D30 pattern).
+- **Entry points stay as researched:** a `wrapped` tab on your own profile (the primary one), the toolbar badge with a popup card, and the release-sidebar callout (D50 later removed the toolbar badge, the popup card and the popup Replay row) (the D30 pattern).
 - **Play opens Crater's own full-screen extension page in a new tab,** and the story plays there. It is not an overlay in a shadow root on the Bandcamp page.
 - **Why it fits:** the page is ours, so Bandcamp's CSS, key handlers and player bar can't get in the way. It can also call `chrome.permissions.request` (see below), which a content script can't.
 - **Wiring:** the content script asks the worker over the message bus, and the worker opens the page with `chrome.tabs.create`. The page is a new HTML entry in the build, like the popup. It gets its summary from the worker over the typed message bus.

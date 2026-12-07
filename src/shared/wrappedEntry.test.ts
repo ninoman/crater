@@ -3,7 +3,6 @@ import {
   CALLOUT_GAP_MS,
   flagFromSearch,
   freshPromo,
-  popupEntry,
   promoFor,
   shouldShowCallout,
   wrappedSeason,
@@ -44,14 +43,6 @@ describe('promoFor', () => {
     expect(promoFor(old, 2026)).toEqual(freshPromo(2026));
     expect(promoFor(old, 2025)).toBe(old);
     expect(promoFor(null, 2026)).toEqual(freshPromo(2026));
-  });
-});
-
-describe('popupEntry', () => {
-  it('promotes with the badge and card until the story is opened or the card dismissed', () => {
-    expect(popupEntry(freshPromo(2026)).promoted).toBe(true);
-    expect(popupEntry({ ...freshPromo(2026), viewedAt: 5 }).promoted).toBe(false);
-    expect(popupEntry({ ...freshPromo(2026), cardDismissed: true }).promoted).toBe(false);
   });
 });
 

@@ -54,6 +54,12 @@ describe('loadWrappedEntry', () => {
     expect(await loadWrappedEntry(new Date(2027, 1, 1))).toBeNull();
   });
 
+  it('still reads a promo stored with the retired cardDismissed field', async () => {
+    await syncWrappedFlag('?wrapped=1');
+    stored[WRAPPED_PROMO_KEY] = { ...freshPromo(2026), viewedAt: 1, cardDismissed: true };
+    expect((await loadWrappedEntry(DECEMBER))?.promo.viewedAt).toBe(1);
+  });
+
   it("gives this season's promotion once on", async () => {
     await syncWrappedFlag('?wrapped=1');
     stored[WRAPPED_PROMO_KEY] = { ...freshPromo(2025), viewedAt: 1 };
@@ -67,11 +73,11 @@ describe('loadWrappedEntry', () => {
 describe('updateWrappedPromo and forgetWrapped', () => {
   it('records changes while on, and forgets them all', async () => {
     vi.useFakeTimers({ now: DECEMBER, toFake: ['Date'] });
-    await updateWrappedPromo((p) => ({ ...p, cardDismissed: true }));
+    await updateWrappedPromo((p) => ({ ...p, calloutShows: 1 }));
     expect(stored[WRAPPED_PROMO_KEY]).toBeUndefined();
     await syncWrappedFlag('?wrapped=1');
-    await updateWrappedPromo((p) => ({ ...p, cardDismissed: true }));
-    expect(stored[WRAPPED_PROMO_KEY]).toEqual({ ...freshPromo(2026), cardDismissed: true });
+    await updateWrappedPromo((p) => ({ ...p, calloutShows: 1 }));
+    expect(stored[WRAPPED_PROMO_KEY]).toEqual({ ...freshPromo(2026), calloutShows: 1 });
     await forgetWrapped();
     expect(stored[WRAPPED_PROMO_KEY]).toBeUndefined();
     vi.useRealTimers();
