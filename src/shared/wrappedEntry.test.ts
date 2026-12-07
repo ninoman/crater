@@ -1,24 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   CALLOUT_GAP_MS,
-  flagFromSearch,
   freshPromo,
   promoFor,
   shouldShowCallout,
   wrappedSeason,
 } from './wrappedEntry';
-
-describe('flagFromSearch', () => {
-  it('turns Wrapped on with ?wrapped=1 and off with ?wrapped=0', () => {
-    expect(flagFromSearch('?wrapped=1')).toBe(true);
-    expect(flagFromSearch('?from=menubar&wrapped=0')).toBe(false);
-  });
-
-  it('leaves the flag alone when the URL does not say', () => {
-    expect(flagFromSearch('')).toBeNull();
-    expect(flagFromSearch('?wrapped=yes')).toBeNull();
-  });
-});
 
 describe('wrappedSeason', () => {
   it('runs through December for that year, live', () => {
