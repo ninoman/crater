@@ -6,7 +6,7 @@ import type { ImportNotice } from '../shared/backupFile';
 import type { ImportStateStore } from './importState';
 
 async function recover(db: CraterDb, store: ImportStateStore, snapshot: SnapshotStore) {
-  const { phase } = await store.load();
+  const { phase, outcome } = await store.load();
   const present = await snapshot.exists();
   switch (phase) {
     case 'snapshotting':
@@ -27,7 +27,9 @@ async function recover(db: CraterDb, store: ImportStateStore, snapshot: Snapshot
       return 'rolled-back';
     case null:
       // A restore that failed earlier. Reported, not retried, so startup can't loop on it.
-      return present ? 'snapshot-left' : null;
+      if (present) return 'snapshot-left';
+      // Died while still checking the file, before anything was written.
+      return outcome?.state === 'running' ? 'cancelled' : null;
   }
 }
 
@@ -42,7 +44,10 @@ export async function recoverInterruptedImport(
   clearPause: () => Promise<void>,
 ): Promise<ImportNotice | null> {
   const notice = await recover(db, store, snapshot).catch((): ImportNotice => 'restore-failed');
-  await store.save(notice ? { phase: null, notice } : { phase: null });
+  // A run left 'running' by a dead worker is over; the notice says how it ended.
+  const { outcome } = await store.load();
+  const ended = outcome?.state === 'running' ? { outcome: null } : {};
+  await store.save(notice ? { phase: null, notice, ...ended } : { phase: null, ...ended });
   await clearPause();
   return notice;
 }

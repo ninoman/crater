@@ -16,7 +16,7 @@ import { resetScanDataAfterImport, whileScannerPausedForImport } from './scanner
 
 export type BackupHandlers = Pick<
   MessageHandlers,
-  'exportBackup' | 'importBackup' | 'getImportNotice' | 'dismissImportNotice'
+  'exportBackup' | 'importBackup' | 'getImportRun' | 'getImportNotice' | 'dismissImportNotice'
 >;
 
 export const opfsSnapshot: SnapshotStore = {
@@ -26,6 +26,30 @@ export const opfsSnapshot: SnapshotStore = {
   discard: () => discardStagedFile('snapshot'),
 };
 
+async function importStaged(db: CraterDb) {
+  try {
+    // Kept alive throughout, waits included: no popup message holds the worker any more.
+    const summary = await keepAliveWhile(
+      whileScannerPausedForImport(async () => {
+        const summary = await importDatabase(
+          db,
+          await readStagedFile('import'),
+          opfsSnapshot,
+          (phase) => chromeImportStateStore.save({ phase, notice: null }),
+        );
+        await resetScanDataAfterImport();
+        return summary;
+      }),
+    );
+    // The backup's sync state comes from another browser and may predate your purchases.
+    void startSync('incremental');
+    return summary;
+  } finally {
+    await discardStagedFile('import');
+    refreshCrateMates();
+  }
+}
+
 export function backupHandlers(db: CraterDb): BackupHandlers {
   return {
     exportBackup: async () => {
@@ -34,23 +58,29 @@ export function backupHandlers(db: CraterDb): BackupHandlers {
       return summary;
     },
     importBackup: async () => {
-      try {
-        const summary = await whileScannerPausedForImport(async () => {
-          const summary = await keepAliveWhile(
-            importDatabase(db, await readStagedFile('import'), opfsSnapshot, (phase) =>
-              chromeImportStateStore.save({ phase, notice: null }),
-            ),
-          );
-          await resetScanDataAfterImport();
-          return summary;
-        });
-        // The backup's sync state comes from another browser and may predate your purchases.
-        void startSync('incremental');
-        return summary;
-      } finally {
-        await discardStagedFile('import');
-        refreshCrateMates();
+      if ((await chromeImportStateStore.load()).outcome?.state === 'running') {
+        throw new Error('An import is already running.');
       }
+      await chromeImportStateStore.save({ outcome: { state: 'running' } });
+      // Not awaited: the popup may close long before this ends, and its message with it.
+      void importStaged(db).then(
+        (summary) => chromeImportStateStore.save({ outcome: { state: 'done', summary } }),
+        (error: unknown) =>
+          chromeImportStateStore.save({
+            outcome: {
+              state: 'failed',
+              error: error instanceof Error ? error.message : String(error),
+            },
+          }),
+      );
+      return null;
+    },
+    getImportRun: async () => {
+      const { phase, outcome } = await chromeImportStateStore.load();
+      if (!outcome) return null;
+      if (outcome.state === 'running') return { state: 'running', phase };
+      await chromeImportStateStore.save({ outcome: null });
+      return outcome;
     },
     getImportNotice: async () => (await chromeImportStateStore.load()).notice,
     dismissImportNotice: async () => {

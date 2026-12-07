@@ -5,7 +5,6 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## Data & scanning
 
 - Dogfood a full sync and scan in Firefox (D26).
-- Backup import keeps running when the popup closes (it is cancelled today).
 
 ## Recommendations
 
