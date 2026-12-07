@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.0](https://github.com/ninoman/crater/compare/v0.27.0...v0.28.0) (2026-12-07)
+
+
+### Features
+
+* **wrapped:** show its ways in only after the first full sync (D51) ([#122](https://github.com/ninoman/crater/issues/122)) ([f02b598](https://github.com/ninoman/crater/commit/f02b598c640d45a618134ac2e4691737144a130d))
+
 ## [0.27.0](https://github.com/ninoman/crater/compare/v0.26.1...v0.27.0) (2026-12-07)
 
 
