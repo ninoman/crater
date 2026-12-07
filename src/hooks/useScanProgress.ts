@@ -6,7 +6,7 @@ import type { ScanProgress } from '../shared/scan';
 export type ScanProgressView =
   | { state: 'loading' }
   | { state: 'ready'; progress: ScanProgress }
-  | { state: 'unreachable'; error: string };
+  | { state: 'error'; error: string };
 
 /** Tells the worker this release is open (so it's scanned first) and follows its progress. */
 export function useScanProgress(item: ReleasePageItem): ScanProgressView {
@@ -21,7 +21,7 @@ export function useScanProgress(item: ReleasePageItem): ScanProgressView {
       // An event may have arrived first with newer numbers; keep it.
       (progress) =>
         !cancelled && setView((v) => (v.state === 'ready' ? v : { state: 'ready', progress })),
-      (error: unknown) => !cancelled && setView({ state: 'unreachable', error: String(error) }),
+      (error: unknown) => !cancelled && setView({ state: 'error', error: String(error) }),
     );
     return () => {
       cancelled = true;

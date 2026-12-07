@@ -4,14 +4,12 @@ import type { AlsoBoughtPrefs, AlsoBoughtResult, AlsoBoughtRow } from '../shared
 import { onWorkerEvent, sendMessage } from '../shared/messages';
 import { inRankOrder, isOutOfOrder, keepOrder } from './keptOrder';
 import { type RowActions, useRowActions, withRows } from './rowActions';
+import { type QueryView, useWorkerQuery } from './useWorkerQuery';
 
-export type AlsoBoughtView =
-  | { state: 'loading' }
-  | { state: 'ready'; result: AlsoBoughtResult }
-  | { state: 'unreachable'; error: string };
+export type AlsoBoughtView = QueryView<AlsoBoughtResult>;
 
 /**
- * Fetches the Also-bought list for a release and follows the worker's re-scores. Waits for
+ * Fetches the Also-bought list for a release and asks again after the worker's re-scores. Waits for
  * `enabled`, so the worker has saved the open release before the first score. Re-scores pushed
  * to tabs use the worker's defaults, so while the switches differ the list is asked for again.
  * Until `holdOrder` (a row played or the list scrolled), re-scores re-sort the list. After it
@@ -22,50 +20,41 @@ export function useAlsoBought(
   enabled: boolean,
   { hideHeard, albumBuyers }: Required<AlsoBoughtPrefs>,
 ): RowActions & { view: AlsoBoughtView; reorder: (() => void) | null; holdOrder: () => void } {
-  const [view, setView] = useState<AlsoBoughtView>({ state: 'loading' });
   const [ranked, setRanked] = useState<readonly ItemKey[]>([]);
-  // A ref, so holding doesn't re-subscribe and refetch.
+  // Refs, so holding doesn't re-subscribe and refetch.
   const held = useRef(false);
   const holdOrder = useCallback(() => {
     held.current = true;
   }, []);
+  const shown = useRef<readonly AlsoBoughtRow[]>([]);
 
-  const show = useCallback((result: AlsoBoughtResult) => {
+  // The newest rows, in the shown order once held.
+  const arrange = useCallback((result: AlsoBoughtResult) => {
     setRanked(result.rows.map((row) => row.matchKey));
-    setView((current) => {
-      if (!held.current) return { state: 'ready', result };
-      const shown = current.state === 'ready' ? current.result.rows : [];
-      return { state: 'ready', result: { ...result, rows: keepOrder(shown, result.rows) } };
-    });
+    return held.current ? { ...result, rows: keepOrder(shown.current, result.rows) } : result;
   }, []);
 
-  const refresh = useCallback(
-    () =>
-      sendMessage('getAlsoBought', { itemKey: releaseKey, hideHeard, albumBuyers }).then(
-        show,
-        (error: unknown) => setView({ state: 'unreachable', error: String(error) }),
-      ),
-    [releaseKey, hideHeard, albumBuyers, show],
+  const { view, refresh, supply, setView } = useWorkerQuery(
+    `${releaseKey}:${hideHeard}:${albumBuyers}`,
+    async () =>
+      arrange(await sendMessage('getAlsoBought', { itemKey: releaseKey, hideHeard, albumBuyers })),
+    { enabled },
   );
 
+  // Re-scores pushed to tabs use the worker's defaults, so while the switches differ, ask again.
   useEffect(() => {
     if (!enabled) return;
-    let cancelled = false;
-    const unsubscribe = onWorkerEvent('alsoBought', (result) => {
-      if (cancelled || result.releaseKey !== releaseKey) return;
-      if (!hideHeard && albumBuyers) show(result);
-      else void refresh();
+    return onWorkerEvent('alsoBought', (result) => {
+      if (result.releaseKey !== releaseKey) return;
+      if (!hideHeard && albumBuyers) supply(arrange(result));
+      else refresh();
     });
-    void refresh();
-    return () => {
-      cancelled = true;
-      unsubscribe();
-    };
-  }, [releaseKey, enabled, hideHeard, albumBuyers, refresh, show]);
+  }, [releaseKey, enabled, hideHeard, albumBuyers, arrange, supply, refresh]);
+  shown.current = view.state === 'ready' ? view.data.rows : [];
 
   const fail = useCallback(
-    (error: unknown) => setView({ state: 'unreachable', error: String(error) }),
-    [],
+    (error: unknown) => setView({ state: 'error', error: String(error) }),
+    [setView],
   );
   // The re-score after a hide brings in the next rows.
   const actions = useRowActions('also-bought', setView, refresh, fail);
@@ -75,9 +64,9 @@ export function useAlsoBought(
       setView((current) =>
         withRows<AlsoBoughtRow, AlsoBoughtView>(current, (rows) => inRankOrder(rows, ranked)),
       ),
-    [ranked],
+    [ranked, setView],
   );
-  const outOfOrder = view.state === 'ready' && isOutOfOrder(view.result.rows, ranked);
+  const outOfOrder = view.state === 'ready' && isOutOfOrder(view.data.rows, ranked);
 
   return { view, reorder: outOfOrder ? reorder : null, holdOrder, ...actions };
 }

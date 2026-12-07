@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ItemKey } from '../bandcamp';
 import type { Collectors } from '../shared/itemList';
 import { sendMessage } from '../shared/messages';
-import type { QueryView } from './useFollowingQuery';
+import type { QueryView } from './useWorkerQuery';
 
 /** Who else has `itemKey`, fetched the first time `open` turns true, then kept (decisions §34). */
 export function useCollectors(itemKey: ItemKey, open: boolean): QueryView<Collectors> | null {
@@ -19,12 +19,12 @@ export function useCollectors(itemKey: ItemKey, open: boolean): QueryView<Collec
         if (!live) return;
         setView(
           collectors
-            ? { state: 'ready', data: collectors }
-            : { state: 'unreachable', error: 'Log in to Bandcamp to see who else has it.' },
+            ? { state: 'ready', data: collectors, loadedAt: Date.now() }
+            : { state: 'error', error: 'Log in to Bandcamp to see who else has it.' },
         );
       },
       () => {
-        if (live) setView({ state: 'unreachable', error: 'Bandcamp didn’t answer. Try again.' });
+        if (live) setView({ state: 'error', error: 'Bandcamp didn’t answer. Try again.' });
       },
     );
     return () => {

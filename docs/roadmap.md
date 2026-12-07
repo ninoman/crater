@@ -17,7 +17,6 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## UI
 
 - Crater Wrapped: check the release-page callout live (D44).
-- Hooks: one `useWorkerQuery` for worker data hooks, `useStoredFlag` on `useSharedValue`, Wrapped-only hooks into `wrapped/hooks/`.
 
 ## Release & outreach
 

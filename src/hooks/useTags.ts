@@ -10,7 +10,7 @@ import type {
 } from '../shared/following';
 import { sendMessage } from '../shared/messages';
 import { notifyFollowingChanged } from './followingChanges';
-import { type QueryView, useFollowingQuery } from './useFollowingQuery';
+import { type QueryView, useWorkerQuery } from './useWorkerQuery';
 
 export type TagsView = QueryView<Tag[]>;
 
@@ -48,6 +48,8 @@ const actions: TagActions = {
 
 /** Your tags by name, with the mutations. Every tag-reading hook refetches after one. */
 export function useTags(): { view: TagsView } & TagActions {
-  const view = useFollowingQuery('tags', () => sendMessage('listTags', {}));
+  const { view } = useWorkerQuery('tags', () => sendMessage('listTags', {}), {
+    followingChanges: true,
+  });
   return useMemo(() => ({ view, ...actions }), [view]);
 }

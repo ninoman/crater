@@ -1,12 +1,12 @@
 import { type ReactNode, useCallback, useRef, useState } from 'react';
-import { renderSlideVideo } from '../wrapped/renderSlideVideo';
-import { slideImageName } from '../wrapped/slideImage';
-import { decodeTrack, mixMusic } from '../wrapped/slideMusic';
-import { slideVideoPlan } from '../wrapped/slideVideo';
-import { reportWrappedError } from './reportWrappedError';
-import { saveFile } from './saveFile';
-import { useArtPermission } from './useArtPermission';
-import { usePermission } from './usePermission';
+import { renderSlideVideo } from '../renderSlideVideo';
+import { slideImageName } from '../slideImage';
+import { decodeTrack, mixMusic } from '../slideMusic';
+import { slideVideoPlan } from '../slideVideo';
+import { reportWrappedError } from '../../hooks/reportWrappedError';
+import { saveFile } from '../../hooks/saveFile';
+import { useArtPermission } from '../../hooks/useArtPermission';
+import { usePermission } from '../../hooks/usePermission';
 import type { ReadyAudio } from './useWrappedAudio';
 
 /** Bandcamp's stream host, to bake a slide's music into its video (D46). */

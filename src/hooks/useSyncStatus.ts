@@ -6,7 +6,7 @@ export type SyncStatusView =
   | { state: 'loading' }
   /** checkedAt: when the status was read, for "synced 5 minutes ago". */
   | { state: 'ready'; status: SyncStatus; checkedAt: number }
-  | { state: 'unreachable'; error: string };
+  | { state: 'error'; error: string };
 
 const POLL_MS = 1000;
 
@@ -20,7 +20,7 @@ export function useSyncStatus(enabled = true): { view: SyncStatusView; resync: (
   const refresh = useCallback(() => {
     sendMessage('getSyncStatus', {}).then(
       (status) => setView({ state: 'ready', status, checkedAt: Date.now() }),
-      (error: unknown) => setView({ state: 'unreachable', error: String(error) }),
+      (error: unknown) => setView({ state: 'error', error: String(error) }),
     );
   }, []);
 
@@ -33,7 +33,7 @@ export function useSyncStatus(enabled = true): { view: SyncStatusView; resync: (
 
   const resync = useCallback(() => {
     sendMessage('resync', {}).then(refresh, (error: unknown) =>
-      setView({ state: 'unreachable', error: String(error) }),
+      setView({ state: 'error', error: String(error) }),
     );
   }, [refresh]);
 

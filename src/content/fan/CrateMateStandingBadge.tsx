@@ -10,9 +10,9 @@ export function CrateMateStandingBadge({ fanId }: { fanId: number }) {
   const view = useCrateMateStanding(fanId);
 
   useEffect(() => {
-    if (view.state === 'unreachable') console.warn('crater: crate mate lookup failed', view.error);
+    if (view.state === 'error') console.warn('crater: crate mate lookup failed', view.error);
   }, [view]);
 
-  if (view.state !== 'ready' || !view.standing) return null;
-  return <CrateMateBadge standing={view.standing} />;
+  if (view.state !== 'ready' || !view.data) return null;
+  return <CrateMateBadge standing={view.data} />;
 }

@@ -50,7 +50,7 @@ function render(
   stopped = false,
   firstWaitOver = false,
 ) {
-  const view: AlsoBoughtView = { state: 'ready', result };
+  const view: AlsoBoughtView = { state: 'ready', data: result, loadedAt: 0 };
   act(() =>
     root.render(
       <AlsoBoughtList

@@ -58,7 +58,7 @@ export function StackTab({ stacks, release, visible, notices }: StackTabProps) {
   const { view, activeId } = stacks;
 
   if (view.state === 'loading') return <Gathering title="Loading your stacks…" />;
-  if (view.state === 'unreachable') return <Unreachable />;
+  if (view.state === 'error') return <Unreachable />;
 
   const picker = (
     <StackPicker
@@ -130,7 +130,7 @@ function ActiveStack({
     case 'loading':
     case 'gone':
       return <Gathering title="Loading stack…" />;
-    case 'unreachable':
+    case 'error':
       return <Unreachable />;
     case 'ready': {
       const { result } = view;

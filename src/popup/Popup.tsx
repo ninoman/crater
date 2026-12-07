@@ -19,7 +19,7 @@ function SyncBody() {
   switch (view.state) {
     case 'loading':
       return <EmptyState title="Loading…" />;
-    case 'unreachable':
+    case 'error':
       return (
         <EmptyState
           tone="error"
@@ -77,7 +77,7 @@ export function Popup() {
         <span className="dh-popup__status">
           {worker.state === 'connected' && <StatusDot tone="ok">v{worker.version}</StatusDot>}
           {worker.state === 'connecting' && <StatusDot tone="neutral">Connecting…</StatusDot>}
-          {worker.state === 'unreachable' && <StatusDot tone="error">Worker unreachable</StatusDot>}
+          {worker.state === 'error' && <StatusDot tone="error">Worker unreachable</StatusDot>}
         </span>
       </header>
       <HostAccessNotice />

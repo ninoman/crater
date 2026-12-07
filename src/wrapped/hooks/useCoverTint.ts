@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { artUrl } from '../bandcamp';
-import { pickTint } from '../wrapped/tint';
+import { artUrl } from '../../bandcamp';
+import { pickTint } from '../tint';
 
 const SIDE = 24;
 const tints = new Map<number, Promise<string | null>>();

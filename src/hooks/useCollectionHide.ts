@@ -30,9 +30,7 @@ export function withMoves(
 }
 
 function applied(view: ListItemsView, moves: Moves, hiddenList: boolean): ListItemsView {
-  return view.state === 'ready'
-    ? { state: 'ready', data: withMoves(view.data, moves, hiddenList) }
-    : view;
+  return view.state === 'ready' ? { ...view, data: withMoves(view.data, moves, hiddenList) } : view;
 }
 
 export interface CollectionHide {

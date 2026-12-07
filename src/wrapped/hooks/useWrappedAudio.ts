@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { excerptSeconds, excerptStart } from '../scoring/wrapped/audio';
-import { sendMessage } from '../shared/messages';
-import type { WrappedTrack } from '../shared/wrapped';
-import type { WrappedAudio } from '../shared/wrappedAudio';
+import { excerptSeconds, excerptStart } from '../../scoring/wrapped/audio';
+import { sendMessage } from '../../shared/messages';
+import type { WrappedTrack } from '../../shared/wrapped';
+import type { WrappedAudio } from '../../shared/wrappedAudio';
 
 /** Fade-in, fade-out and crossfade length. */
 export const FADE_MS = 800;

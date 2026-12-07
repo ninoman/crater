@@ -36,7 +36,7 @@ function Probe() {
 }
 
 const shown = () =>
-  (latest.view.state === 'ready' ? latest.view.result.rows : []).map((r) => r.matchKey);
+  (latest.view.state === 'ready' ? latest.view.data.rows : []).map((r) => r.matchKey);
 
 beforeEach(async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

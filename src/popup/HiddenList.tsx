@@ -16,7 +16,7 @@ export function HiddenList() {
   switch (view.state) {
     case 'loading':
       return <EmptyState title="Loading what you hid…" />;
-    case 'unreachable':
+    case 'error':
       return (
         <EmptyState
           tone="error"
@@ -26,7 +26,7 @@ export function HiddenList() {
         />
       );
     case 'ready':
-      if (view.entries.length === 0) {
+      if (view.data.length === 0) {
         return (
           <EmptyState
             title="Nothing hidden"
@@ -36,7 +36,7 @@ export function HiddenList() {
       }
       return (
         <RowList label="Hidden from recommendations">
-          {view.entries.map((entry) => (
+          {view.data.map((entry) => (
             <HiddenRow
               key={hideTargetKey(entry.target)}
               entry={entry}

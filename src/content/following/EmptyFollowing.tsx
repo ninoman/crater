@@ -24,7 +24,7 @@ export function EmptyFollowing({
     if (shown !== null) showBandcampList(shown);
   }, [shown, showBandcampList]);
 
-  if (view.state === 'unreachable') {
+  if (view.state === 'error') {
     return (
       <EmptyState
         tone="error"

@@ -9,7 +9,7 @@ import {
 import { sendMessage } from '../shared/messages';
 import { notifyFollowingChanged } from './followingChanges';
 import { reuseUnchanged } from './reuseUnchanged';
-import { type QueryView, useFollowingQuery } from './useFollowingQuery';
+import { type QueryView, useWorkerQuery } from './useWorkerQuery';
 
 export type FollowingView = QueryView<readonly Following[]>;
 
@@ -27,14 +27,16 @@ export function useFollowing(
   view: FollowingView;
   setUnfollowed: (key: FollowingKey, unfollowed: boolean) => Promise<void>;
 } {
-  const query = useFollowingQuery(`${kind}:${mode}:${[...tagIds].sort().join(',')}`, () =>
-    sendMessage('listFollowing', { kind, tagIds, mode }),
+  const { view: query } = useWorkerQuery(
+    `${kind}:${mode}:${[...tagIds].sort().join(',')}`,
+    () => sendMessage('listFollowing', { kind, tagIds, mode }),
+    { followingChanges: true },
   );
   const last = useRef<readonly Following[]>([]);
   const view = useMemo((): FollowingView => {
     if (query.state !== 'ready') return query;
     last.current = reuseUnchanged(last.current, query.data, byId, sameFollowing);
-    return { state: 'ready', data: last.current };
+    return { ...query, data: last.current };
   }, [query]);
 
   const setUnfollowed = useCallback(async (key: FollowingKey, unfollowed: boolean) => {
