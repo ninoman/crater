@@ -22,6 +22,8 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D27](decisions/D27-ownership-packed-one-record-per-fan.md) Ownership packed one record per fan (schema v21), with a migration and identical-results proof.
 - [D39](decisions/D39-sync-collection-on-visit.md) Sync your collection in the background whenever you open your own profile (incremental, every visit), so redeemed codes show up.
 - [D41](decisions/D41-cart-from-the-wishlist-player.md) The player over the wishlist grid has D28's heart and cart button with their filled and in-cart states (2026-12-04).
+- [D55](decisions/D55-forget-orphaned-items.md) The daily forget also deletes items nobody owns or points at any more (reverses D09's items-stay line) (2026-12-08).
+- [D56](decisions/D56-refuse-pre-v21-backups.md) Backups made before schema v21 are refused; the old ownership table and its migration path are dropped (2026-12-08).
 
 ## Recommendations
 
