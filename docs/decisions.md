@@ -62,6 +62,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D49](decisions/D49-wrapped-known-gaps.md) Wrapped's known gaps before 0.27.0: the release callout stays (still to check live); the memory-only band-image cache and image save pausing in a hidden tab are accepted; Wrapped ships behind `?wrapped=1` in 0.27.0 and turns on in a later release (2026-12-07).
 - [D50](decisions/D50-wrapped-not-in-popup.md) Wrapped leaves the popup and the toolbar: no promo card, no Replay row, no NEW badge; ways in are the profile pill and the release-page callout (2026-12-07).
 - [D51](decisions/D51-wrapped-after-first-sync.md) Wrapped's profile pill and release callout show only after your first full sync (Purchases included) has finished, then stay (2026-12-07).
+- [D53](decisions/D53-log-sync-and-wrapped-errors.md) Profile-sync steps (Purchases included) and Wrapped (build, images, image and video save) write their failures to the error log that Copy diagnostics exports; same 50-entry cap, no secrets (2026-12-07).
 
 ## Release & outreach
 
