@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.27.0](https://github.com/ninoman/crater/compare/v0.26.1...v0.27.0) (2026-12-07)
+
+
+### Features
+
+* **wrapped:** build the real Wrapped summary, with genres and sub-genres (D44) ([#113](https://github.com/ninoman/crater/issues/113)) ([7c90185](https://github.com/ninoman/crater/commit/7c90185f658b8bc34035f8447b88b34ee4536bf0))
+* **wrapped:** Crater Wrapped story app with music, covers and ways in (D44) ([#115](https://github.com/ninoman/crater/issues/115)) ([8124dc2](https://github.com/ninoman/crater/commit/8124dc2c56607399238328081a98499e4642cfe6))
+* **wrapped:** credit a duo's buys to each member known solo (D48) ([#118](https://github.com/ninoman/crater/issues/118)) ([a7791b6](https://github.com/ninoman/crater/commit/a7791b6a8471e03277ea804e7bdcd99addb4673f))
+* **wrapped:** drop the popup card, replay row and toolbar badge (D50) ([#121](https://github.com/ninoman/crater/issues/121)) ([20e01f3](https://github.com/ninoman/crater/commit/20e01f3d6ff8874f28ee9fde7479311a0fd33aff))
+* **wrapped:** purchases parser, amounts paid and records for 2027 (D44) ([#112](https://github.com/ninoman/crater/issues/112)) ([10a03de](https://github.com/ninoman/crater/commit/10a03de59560b11fe50a032f8c2581c101e9476c))
+* **wrapped:** rank top artists and labels by full releases, tracks break ties (D47) ([#117](https://github.com/ninoman/crater/issues/117)) ([28fafc4](https://github.com/ninoman/crater/commit/28fafc4e2cd3bf5c58ff27cc02967a29dd51dac5))
+* **wrapped:** save a slide as a 15 s video with its music, save menu and control rail (D46) ([#119](https://github.com/ninoman/crater/issues/119)) ([cf09ccc](https://github.com/ninoman/crater/commit/cf09ccc01c8d1dd9031f3de855d6d877fc0dd217))
+* **wrapped:** save each slide as an image, shorter loading animation (D45) ([#116](https://github.com/ninoman/crater/issues/116)) ([e93e75a](https://github.com/ninoman/crater/commit/e93e75a7b79731b02d3a81e6a1328833eaf94098))
+* **wrapped:** stats for all 15 Wrapped slides (D44) ([#110](https://github.com/ninoman/crater/issues/110)) ([eab00fc](https://github.com/ninoman/crater/commit/eab00fcec6bf981370ba739805a294681b3cf93e))
+
+
+### Bug Fixes
+
+* **cart:** custom-domain album-only tracks open their page instead of the cart (D42) ([#114](https://github.com/ninoman/crater/issues/114)) ([a0bd812](https://github.com/ninoman/crater/commit/a0bd812f2e449ee3458e2deadb15434c3bbd67bf))
+
 ## [0.26.1](https://github.com/ninoman/crater/compare/v0.26.0...v0.26.1) (2026-12-04)
 
 
