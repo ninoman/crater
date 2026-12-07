@@ -1,4 +1,4 @@
-// The ways into Crater Wrapped (decisions §44): the query-param flag, the season, and when each
+// The ways into Crater Wrapped (decisions §44): the season, and when each
 // promotion shows. Pure rules over plain data; storage lives in wrappedStore.ts.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -9,15 +9,7 @@ export const CALLOUT_GAP_MS = 3 * DAY_MS;
 export const CALLOUT_MAX_SHOWS = 3;
 
 /** The extension page the story plays on, built by its own entry in vite.config.ts. */
-export const WRAPPED_PAGE = 'src/wrapped/index.html?wrapped=1';
-
-/** `?wrapped=1` turns Wrapped on, `?wrapped=0` off; null when the URL doesn't say. */
-export function flagFromSearch(search: string): boolean | null {
-  const value = new URLSearchParams(search).get('wrapped');
-  if (value === '1') return true;
-  if (value === '0') return false;
-  return null;
-}
+export const WRAPPED_PAGE = 'src/wrapped/index.html';
 
 export interface WrappedSeason {
   /** The year the story is about. */
