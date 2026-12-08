@@ -1,8 +1,21 @@
 import { useRef, useState } from 'react';
 import { useDatabaseBackup } from '../hooks/useDatabaseBackup';
 import { useImportNotice } from '../hooks/useImportNotice';
-import { importNoticeText } from '../shared/backupFile';
+import { importNoticeText, type ImportPhase } from '../shared/backupFile';
 import { Button, ConfirmDialog, StatusDot } from '../ui';
+
+function phaseText(phase: ImportPhase | null): string {
+  switch (phase) {
+    case null:
+      return 'Checking the file…';
+    case 'snapshotting':
+      return 'Saving a safety copy…';
+    case 'writing':
+      return 'Importing…';
+    case 'cleanup':
+      return 'Finishing…';
+  }
+}
 
 /** Export and import of the whole database; import replaces everything, behind a confirm dialog. */
 export function DatabaseBackup() {
@@ -10,7 +23,8 @@ export function DatabaseBackup() {
   const { notice, dismiss } = useImportNotice();
   const input = useRef<HTMLInputElement>(null);
   const [confirming, setConfirming] = useState(false);
-  const working = status.state === 'working';
+  const working =
+    status.state === 'loading' || status.state === 'working' || status.state === 'importing';
 
   return (
     <section className="dh-danger" aria-label="Backup">
@@ -21,7 +35,10 @@ export function DatabaseBackup() {
           {status.state === 'imported' && <StatusDot tone="ok">{status.summary}</StatusDot>}
           {status.state === 'error' && <StatusDot tone="error">{status.error}</StatusDot>}
           {status.state === 'working' &&
-            (status.action === 'export' ? 'Exporting…' : 'Importing… keep this popup open.')}
+            (status.action === 'export' ? 'Exporting…' : 'Copying the file… keep this popup open.')}
+          {status.state === 'importing' &&
+            `${phaseText(status.phase)} You can close this popup; the import carries on.`}
+          {status.state === 'loading' && 'Checking for an import in progress…'}
           {status.state === 'idle' &&
             'Everything Crater has stored, to a file you can restore here or on another machine.'}
         </span>

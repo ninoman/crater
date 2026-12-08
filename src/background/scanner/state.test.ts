@@ -25,10 +25,10 @@ describe('chromeScannerStore.save', () => {
 
     await Promise.all([
       chromeScannerStore.save({ paused: true }),
-      chromeScannerStore.save({ importing: true }),
+      chromeScannerStore.save({ backingUp: true }),
     ]);
 
-    expect(await chromeScannerStore.load()).toMatchObject({ paused: true, importing: true });
+    expect(await chromeScannerStore.load()).toMatchObject({ paused: true, backingUp: true });
   });
 
   it('keeps saving after one fails', async () => {
@@ -48,6 +48,6 @@ describe('chromeScannerStore.save', () => {
 
     await expect(chromeScannerStore.save({ paused: true })).rejects.toThrow('quota');
     fail = false;
-    expect(await chromeScannerStore.save({ importing: true })).toMatchObject({ importing: true });
+    expect(await chromeScannerStore.save({ backingUp: true })).toMatchObject({ backingUp: true });
   });
 });

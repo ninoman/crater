@@ -125,6 +125,40 @@ describe('a write landing mid-import', () => {
   });
 });
 
+describe('a tag stack made mid-import', () => {
+  it("is replaced by the file's stack instead of clashing on its tag", async () => {
+    await seed(db);
+    const stack = {
+      kind: 'tag',
+      tagId: 7,
+      mode: 'lately',
+      muted: [],
+      openedAt: 1,
+      updatedAt: 1,
+    } as const;
+    await db.stacks.put({ id: 3, ...stack, muted: [] });
+    const { file } = await exportDatabase(db);
+    // A Stack tab opened mid-import runs ensureTagStacks once the tags are back.
+    const proto = Object.getPrototypeOf(db.stacks) as { clear: () => Promise<void> };
+    const clear = proto.clear;
+    proto.clear = async function (this: { name: string }) {
+      await clear.call(this);
+      if (this.name === 'stacks') {
+        proto.clear = clear;
+        await db.stacks.put({ id: 4, ...stack, muted: [], mode: 'common-ground' });
+      }
+    };
+
+    try {
+      await importDatabase(db, file, memorySnapshot().store, noPhase);
+    } finally {
+      proto.clear = clear;
+    }
+
+    expect(await db.stacks.toArray()).toEqual([{ id: 3, ...stack }]);
+  });
+});
+
 describe('import phases', () => {
   it('walks snapshotting, writing, cleanup and clears', async () => {
     await seed(db);

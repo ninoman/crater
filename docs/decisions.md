@@ -24,6 +24,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D41](decisions/D41-cart-from-the-wishlist-player.md) The player over the wishlist grid has D28's heart and cart button with their filled and in-cart states (2026-12-04).
 - [D55](decisions/D55-forget-orphaned-items.md) The daily forget also deletes items nobody owns or points at any more (reverses D09's items-stay line; 578k of 2.13M on the real database) (2026-12-08).
 - [D56](decisions/D56-refuse-pre-v21-backups.md) Backups made before schema v21 are refused; the old ownership table and its migration path are dropped (2026-12-08).
+- [D57](decisions/D57-pause-scanner-during-backup.md) The scanner pauses while a database export or import runs, then resumes unless you had paused it. The export hang was status polls piling up on a cursor count (2026-12-08).
 
 ## Recommendations
 
@@ -65,7 +66,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D50](decisions/D50-wrapped-not-in-popup.md) Wrapped leaves the popup and the toolbar: no promo card, no Replay row, no NEW badge; ways in are the profile pill and the release-page callout (2026-12-07).
 - [D51](decisions/D51-wrapped-after-first-sync.md) Wrapped's profile pill and release callout show only after your first full sync (Purchases included) has finished, then stay (2026-12-07). Reversed by D52.
 - [D52](decisions/D52-wrapped-wait-screen.md) Reverses D51: Wrapped's ways in show at once; before the first full sync (Purchases included) finishes, the Wrapped page shows a waiting screen ("Crate dig") with an estimate, reads purchases first while it waits, and backs off when Bandcamp throttles; settled 2026-12-07. Also waits for purchases a finished sync never read, as after an import (2026-12-08).
-- [D53](decisions/D53-log-sync-and-wrapped-errors.md) Profile-sync steps (Purchases included) and Wrapped (build, images, image and video save) write their failures to the error log that Copy diagnostics exports; same 50-entry cap, no secrets (2026-12-07).
+- [D53](decisions/D53-log-sync-and-wrapped-errors.md) Profile-sync steps (Purchases included), Wrapped (build, images, image and video save) and database import write their failures to the error log that Copy diagnostics exports; same 50-entry cap, no secrets (2026-12-07).
 - [D54](decisions/D54-wrapped-on-for-everyone.md) Turn Wrapped on for everyone: the next release drops the `?wrapped=1` gate (reverses D49's last point); ways in show in season to every user (2026-12-08).
 
 ## Release & outreach

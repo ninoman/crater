@@ -12,7 +12,14 @@ import {
 } from '../shared/backupFile';
 import { gzip, readBackup } from './gzip';
 import { renameTables } from './renameTables';
-import { type CraterDb, TABLES_ADDED, TABLES_DROPPED, TABLES_RENAMED, upgradeHide } from './schema';
+import {
+  type CraterDb,
+  type StackRecord,
+  TABLES_ADDED,
+  TABLES_DROPPED,
+  TABLES_RENAMED,
+  upgradeHide,
+} from './schema';
 
 /** The library reads blob slices with FileReader, which service workers don't have. */
 export function ensureFileReader(): void {
@@ -119,7 +126,23 @@ export async function replaceAll(db: CraterDb, file: Blob): Promise<void> {
   await Promise.all(db.tables.map((table) => table.clear()));
   // Imports take minutes and page views keep writing; a row landing after the clear must not
   // make bulkAdd fail on its key (decisions §10).
-  await importInto(db, json, { ...READ_ONLY, transform: upgradeRows, overwriteValues: true });
+  const stacks: StackRecord[] = [];
+  await importInto(db, json, {
+    ...READ_ONLY,
+    transform: upgradeRows,
+    overwriteValues: true,
+    filter: (table, value) => {
+      if (table !== 'stacks') return true;
+      stacks.push(value as StackRecord);
+      return false;
+    },
+  });
+  // A page asking for stacks mid-import makes a tag stack for each imported tag, under a new id;
+  // the file's row would then clash on the unique tagId. Written last, in one go, the file wins.
+  await db.transaction('rw', db.stacks, async () => {
+    await db.stacks.clear();
+    await db.stacks.bulkPut(stacks);
+  });
 }
 
 /**

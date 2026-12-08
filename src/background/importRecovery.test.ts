@@ -8,8 +8,8 @@ import type { ImportState, ImportStateStore } from './importState';
 
 let db: CraterDb;
 
-function memoryState(phase: ImportPhase | null) {
-  let state: ImportState = { phase, notice: null };
+function memoryState(phase: ImportPhase | null, outcome: ImportState['outcome'] = null) {
+  let state: ImportState = { phase, notice: null, outcome };
   const store: ImportStateStore = {
     load: async () => state,
     save: async (patch) => {
@@ -30,8 +30,12 @@ async function crashedMidWrite() {
   return snapshotFile;
 }
 
-async function run(phase: ImportPhase | null, snapshot: ReturnType<typeof memorySnapshot>) {
-  const { store, state } = memoryState(phase);
+async function run(
+  phase: ImportPhase | null,
+  snapshot: ReturnType<typeof memorySnapshot>,
+  outcome: ImportState['outcome'] = null,
+) {
+  const { store, state } = memoryState(phase, outcome);
   let cleared = 0;
   const notice = await recoverInterruptedImport(db, store, snapshot.store, async () => {
     cleared += 1;
@@ -111,5 +115,18 @@ describe('recoverInterruptedImport', () => {
     const result = await run(null, memorySnapshot());
     expect(result.notice).toBeNull();
     expect(result.cleared).toBe(1);
+  });
+
+  it('ends a run left running while the file was still being checked', async () => {
+    const result = await run(null, memorySnapshot(), { state: 'running' });
+    expect(result.notice).toBe('cancelled');
+    expect(result.state.outcome).toBeNull();
+  });
+
+  it('keeps an ended run for the popup to show', async () => {
+    const outcome = { state: 'failed', error: 'bad file' } as const;
+    const result = await run(null, memorySnapshot(), outcome);
+    expect(result.notice).toBeNull();
+    expect(result.state.outcome).toEqual(outcome);
   });
 });

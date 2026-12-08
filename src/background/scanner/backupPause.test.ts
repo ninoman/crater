@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { withImportPause } from './importPause';
+import { withBackupPause } from './backupPause';
 import { INITIAL_SCANNER_STATE, pauseFor, type ScannerState, type ScannerStore } from './state';
 
 function memoryStore(initial: Partial<ScannerState> = {}): ScannerStore {
@@ -29,11 +29,11 @@ function setup(initial: Partial<ScannerState> = {}) {
   return { store, resume, deps, advance: (ms: number) => (clock += ms) };
 }
 
-describe('withImportPause', () => {
+describe('withBackupPause', () => {
   it('pauses under its own reason while the work runs, then lifts it', async () => {
     const { store, deps, resume } = setup();
-    await withImportPause(deps, async () => {
-      expect(pauseFor(await store.load(), 100, 1_000)).toEqual({ reason: 'import' });
+    await withBackupPause(deps, async () => {
+      expect(pauseFor(await store.load(), 100, 1_000)).toEqual({ reason: 'backup' });
     });
     expect(pauseFor(await store.load(), 100, 1_000)).toBeNull();
     expect(resume).toHaveBeenCalledOnce();
@@ -42,16 +42,16 @@ describe('withImportPause', () => {
   it('lifts the pause when the work fails', async () => {
     const { store, deps } = setup();
     await expect(
-      withImportPause(deps, async () => {
+      withBackupPause(deps, async () => {
         throw new Error('boom');
       }),
     ).rejects.toThrow('boom');
-    expect((await store.load()).importing).toBe(false);
+    expect((await store.load()).backingUp).toBe(false);
   });
 
   it('leaves your own pause as it was', async () => {
     const { store, deps } = setup({ paused: true });
-    await withImportPause(deps, async () => {
+    await withBackupPause(deps, async () => {
       expect(pauseFor(await store.load(), 100, 1_000)).toEqual({ reason: 'manual' });
     });
     expect((await store.load()).paused).toBe(true);
@@ -65,7 +65,7 @@ describe('withImportPause', () => {
       if (waited === 3) await store.save({ lock: null });
     };
     let started = false;
-    await withImportPause(deps, async () => {
+    await withBackupPause(deps, async () => {
       started = true;
       expect(waited).toBe(3);
     });

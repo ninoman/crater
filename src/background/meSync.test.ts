@@ -21,13 +21,13 @@ beforeEach(() => {
 
 describe('startSync during an import', () => {
   it('is skipped while the import flag is set', async () => {
-    load.mockResolvedValue({ importing: true });
+    load.mockResolvedValue({ backingUp: true });
     await startSync('full');
     expect(getMe).not.toHaveBeenCalled();
   });
 
   it('runs again once the flag is lifted', async () => {
-    load.mockResolvedValue({ importing: false });
+    load.mockResolvedValue({ backingUp: false });
     await startSync('full');
     expect(getMe).toHaveBeenCalledOnce();
   });

@@ -11,7 +11,7 @@ import type {
   Viewer,
 } from '../bandcamp';
 import type { AlsoBoughtPrefs, AlsoBoughtResult } from './alsoBought';
-import type { BackupSummary, ImportNotice } from './backupFile';
+import type { BackupSummary, ImportNotice, ImportRun } from './backupFile';
 import type { Diagnostics } from './diagnostics';
 import type { ForYouMode, ForYouResult } from './forYou';
 import type { HeardSource } from './heard';
@@ -245,8 +245,13 @@ export interface MessageMap {
   importTags: { request: { backup: TagBackup }; response: TagImportSummary };
   /** Writes a full backup to the staging file (shared/backupStaging.ts); the popup saves it. */
   exportBackup: { request: NoPayload; response: BackupSummary };
-  /** Replaces the whole database with the staged file the popup wrote. */
-  importBackup: { request: NoPayload; response: BackupSummary };
+  /**
+   * Starts replacing the whole database with the staged file the popup wrote, and returns at once:
+   * the import runs on in the worker after the popup closes. Refused while one is running.
+   */
+  importBackup: { request: NoPayload; response: null };
+  /** The running import, or how the last one ended; an ended one is reported once, then dropped. */
+  getImportRun: { request: NoPayload; response: ImportRun | null };
   /** What startup recovery did about an interrupted import, until dismissed. */
   getImportNotice: { request: NoPayload; response: ImportNotice | null };
   dismissImportNotice: { request: NoPayload; response: null };

@@ -1,5 +1,6 @@
 // Wires the scan loop to Chrome: storage, alarms, tabs and the message handlers.
 
+import { STACK_LIST_CACHE_KEY, STACK_PICKS_CACHE_KEY } from '../../shared/stacks';
 import {
   isBandcampUrl,
   RELEASE_PAGE_PATTERNS,
@@ -44,7 +45,7 @@ import { drainQueue, type SchedulerDeps } from './scheduler';
 import { brokenParser, withParserSuccess, type BrokenParser } from './parserHealth';
 import { ownReleaseProgress, seedOwnReleases } from './seed';
 import { queueTagReads } from './tagReads';
-import { withImportPause } from './importPause';
+import { withBackupPause } from './backupPause';
 import { chromeScannerStore, pauseFor, resumePatch } from './state';
 import { closeTab, releasesInTabs, showReleaseInTab } from './releaseTabs';
 import { chromeStackLine, onStackStep, stackStepDone } from './stacks';
@@ -321,6 +322,7 @@ export async function clearScanData(): Promise<void> {
   await clearAllData(db);
   await clearWatchedReleases();
   await chromeStackLine.save([]);
+  await chrome.storage.local.remove([STACK_PICKS_CACHE_KEY, STACK_LIST_CACHE_KEY]);
   await chromeScannerStore.save({ lastError: null, parserFailures: {} });
 }
 
@@ -328,12 +330,13 @@ export async function clearScanData(): Promise<void> {
 export async function resetScanDataAfterImport(): Promise<void> {
   await clearWatchedReleases();
   await chromeStackLine.save([]);
+  await chrome.storage.local.remove([STACK_PICKS_CACHE_KEY, STACK_LIST_CACHE_KEY]);
   await chromeScannerStore.save({ lastError: null, parserFailures: {} });
 }
 
-/** Runs a database import with the scanner stopped, under its own flag. */
-export function whileScannerPausedForImport<T>(work: () => Promise<T>): Promise<T> {
-  return withImportPause(
+/** Runs a database export or import with the scanner stopped, under its own flag (D57). */
+export function whileScannerPausedForBackup<T>(work: () => Promise<T>): Promise<T> {
+  return withBackupPause(
     {
       store: chromeScannerStore,
       now: Date.now,

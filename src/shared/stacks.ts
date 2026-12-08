@@ -67,3 +67,7 @@ export interface StackPicksResult {
   /** No rows, but some would show if what you own, hid or have in your cart weren't left out. */
   everythingFiltered: boolean;
 }
+
+/** chrome.storage keys of the Stack tab's cache (hooks/stackCache.ts); dropped with the data. */
+export const STACK_PICKS_CACHE_KEY = 'lastStackPicks';
+export const STACK_LIST_CACHE_KEY = 'lastStacks';
