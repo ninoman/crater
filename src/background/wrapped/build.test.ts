@@ -105,6 +105,11 @@ describe('not enough data', () => {
     });
   });
 
+  it('waits for purchases a finished sync never read, as after an import', async () => {
+    await db.me.update('self', { purchasesRead: undefined });
+    expect(await builder().get(YEAR)).toMatchObject({ reason: 'not-synced' });
+  });
+
   it('says so with fewer than 10 dated buys that year', async () => {
     expect(await builder().get(YEAR - 1)).toEqual({
       status: 'not-enough-data',

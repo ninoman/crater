@@ -9,3 +9,12 @@ export function markWrappedWaiting(now: number): void {
 }
 
 export const wrappedWaiting = (): boolean => Date.now() - askedAt < WAITING_FOR_MS;
+
+/** The fan whose missing purchases a sync started by the page has finished trying to read. */
+let purchasesTriedFor: number | null = null;
+
+export function markPurchasesTried(fanId: number): void {
+  purchasesTriedFor = fanId;
+}
+
+export const purchasesTried = (fanId: number): boolean => purchasesTriedFor === fanId;
