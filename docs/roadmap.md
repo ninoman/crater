@@ -5,6 +5,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## Data & scanning
 
 - Dogfood a full sync and scan in Firefox (D26).
+- Database export hangs on a large database; pause the scanner during export and import (D57).
 
 ## Recommendations
 
