@@ -4,8 +4,8 @@
 // 0 when unknown.
 
 import type { Trend } from '../shared/crateMates';
+import { DAY_MS } from '../shared/time';
 
-const DAY_MS = 86_400_000;
 export const MONTH_MS = (365.25 / 12) * DAY_MS;
 /** Two purchases of a release this close together count as finding it at the same time... */
 export const CO_TIMING_WINDOW_MS = 60 * DAY_MS;

@@ -5,7 +5,6 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## Data & scanning
 
 - Dogfood a full sync and scan in Firefox (D26).
-- Code: follows-state save race, one Wrapped palette, dead code, stack wiring in `background/stacks.ts`, shared `DAY_MS` and `plural`.
 
 ## Recommendations
 

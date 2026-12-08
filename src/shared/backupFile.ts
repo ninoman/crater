@@ -2,6 +2,7 @@
 // The file itself is dexie-export-import's format (decisions §10); only its header is checked here.
 
 import { z } from 'zod';
+import { plural } from './text';
 
 /** The header `peakImportFile` reads from the top of the file, before any row is parsed. */
 export const backupMetaSchema = z.object({
@@ -37,12 +38,8 @@ export function summarizeBackup(meta: BackupMeta): BackupSummary {
   return { tables: tables.length, rows: tables.reduce((sum, table) => sum + table.rowCount, 0) };
 }
 
-function count(n: number, noun: string): string {
-  return `${n.toLocaleString('en-US')} ${noun}${n === 1 ? '' : 's'}`;
-}
-
 export function backupSummaryText({ tables, rows }: BackupSummary): string {
-  return `Restored ${count(rows, 'row')} in ${count(tables, 'table')}`;
+  return `Restored ${plural(rows, 'row')} in ${plural(tables, 'table')}`;
 }
 
 /** Reads a file header. Throws a message fit for the user when it isn't a Crater backup. */

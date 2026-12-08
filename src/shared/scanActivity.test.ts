@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ScannerStatus } from './scan';
-import { formatScanLine, scanActivity } from './scanActivity';
+import { scanActivity } from './scanActivity';
 
 const status: ScannerStatus = {
   queued: { release: 5, fan: 0 },
@@ -34,17 +34,5 @@ describe('scanActivity', () => {
     const none = { ...status, queued: { release: 0, fan: 0 } };
     expect(scanActivity(none)).toEqual({ kind: 'idle' });
     expect(scanActivity({ ...none, pause: { reason: 'manual' } })).toEqual({ kind: 'idle' });
-  });
-});
-
-describe('formatScanLine', () => {
-  it('leaves out the halves with nothing to count', () => {
-    expect(formatScanLine({ releases: { scanned: 2, total: 9 }, fansRead: 1 })).toBe(
-      '2 of 9 releases scanned · 1 fan read',
-    );
-    expect(formatScanLine({ releases: { scanned: 0, total: 9 }, fansRead: 0 })).toBe(
-      '0 of 9 releases scanned',
-    );
-    expect(formatScanLine({ releases: { scanned: 0, total: 0 }, fansRead: 0 })).toBe('');
   });
 });

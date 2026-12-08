@@ -18,18 +18,3 @@ export function scanActivity(status: ScannerStatus): ScanActivity {
   const progress = { releases: status.ownReleases, fansRead: status.fansScanned };
   return status.pause ? { kind: 'stopped', ...progress } : { kind: 'scanning', ...progress };
 }
-
-/** "12 of 903 releases scanned · 40 fans read", without the half that has nothing yet. */
-export function formatScanLine({
-  releases,
-  fansRead,
-}: {
-  releases: { scanned: number; total: number };
-  fansRead: number;
-}): string {
-  const parts = [
-    releases.total > 0 ? `${releases.scanned} of ${releases.total} releases scanned` : null,
-    fansRead > 0 ? `${fansRead} ${fansRead === 1 ? 'fan' : 'fans'} read` : null,
-  ];
-  return parts.filter((part) => part !== null).join(' · ');
-}
