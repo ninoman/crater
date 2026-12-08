@@ -9,11 +9,13 @@ import { fetchText } from '../http';
 import { getSyncStatus, startSync } from '../meSync';
 import { PACE_FLOOR_MS } from '../scanner/pace';
 import { chromeScannerStore } from '../scanner/state';
-import { isStalled, type Progress, syncingWait, trackProgress } from './waitView';
+import { isStalled, type Progress, storyReady, syncingWait, trackProgress } from './waitView';
 import { markWrappedWaiting } from './waiting';
 
 let sizeOf: { fanId: number; size: Promise<number | null> } | null = null;
 let progress: Progress = { mark: '', at: 0 };
+/** The fan whose missing purchases a sync started here has tried to read, once per worker. */
+let purchasesTriedFor: number | null = null;
 
 /**
  * Your collection's size from your profile page, once per worker: Bandcamp's order history has no
@@ -35,12 +37,16 @@ export async function getWrappedWait(): Promise<WrappedWait> {
   markWrappedWaiting(now);
   const me = await getMe(db);
   if (!me) return { state: 'signed-out' };
-  if (me.syncedAt !== null) return { state: 'ready' };
+  if (storyReady(me, purchasesTriedFor === me.fanId)) return { state: 'ready' };
   const status = await getSyncStatus();
   if (status.state !== 'known') return { state: 'signed-out' };
   const { activity } = status;
   if (activity.state === 'error') return { state: 'failed', cause: activity.cause };
-  if (activity.state === 'idle') void startSync('full');
+  if (activity.state === 'idle') {
+    if (me.syncedAt !== null) purchasesTriedFor = me.fanId;
+    // Synced already, only the purchases are missing: the other lists needn't be read in full.
+    void startSync(me.syncedAt === null ? 'full' : 'incremental');
+  }
 
   const syncing = activity.state === 'syncing' ? activity : null;
   const mark = `${syncing?.itemsFetched}:${syncing?.followingFetched}:${syncing?.purchasesFetched}:${syncing?.step}`;

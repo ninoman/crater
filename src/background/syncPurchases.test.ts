@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { BandcampRequest } from '../bandcamp';
-import { CraterDb, purchasesOf, saveViewer, type MeRecord } from '../db';
+import { CraterDb, getMe, purchasesOf, saveViewer, type MeRecord } from '../db';
 import type { SyncDeps } from './syncMe';
 import { syncPurchases } from './syncPurchases';
 
@@ -84,7 +84,7 @@ describe('syncPurchases', () => {
     await syncPurchases(deps(fakeOrderHistory(range(1, 25)).fetchJson), me, 'incremental');
     const bandcamp = fakeOrderHistory([100, ...range(1, 25)]);
 
-    await syncPurchases(deps(bandcamp.fetchJson), me, 'incremental');
+    await syncPurchases(deps(bandcamp.fetchJson), { ...me, purchasesRead: true }, 'incremental');
 
     expect(bandcamp.requests).toEqual([null, '10']);
     expect(await purchasesOf(db, FAN)).toHaveLength(26);
@@ -112,5 +112,37 @@ describe('syncPurchases', () => {
     expect(rows.find((p) => p.saleItemId === 1)?.ownersAtPurchase).toBe(12);
     // Bought a month before it was first seen: today's count would say nothing about then.
     expect(rows.find((p) => p.saleItemId === 30)?.ownersAtPurchase).toBeNull();
+  });
+
+  it('marks your purchases read once the history is read to the end', async () => {
+    expect((await getMe(db))?.purchasesRead).toBeUndefined();
+
+    await syncPurchases(deps(fakeOrderHistory(range(1, 25)).fetchJson), me, 'incremental');
+
+    expect((await getMe(db))?.purchasesRead).toBe(true);
+  });
+
+  it('reads to the end when the stored history was never read whole, as after an import', async () => {
+    // The newest page is stored but the read never finished: an incremental sync would stop at it.
+    await syncPurchases(deps(fakeOrderHistory(range(1, 10)).fetchJson), me, 'full');
+    await db.me.update('self', { purchasesRead: undefined });
+    const bandcamp = fakeOrderHistory(range(1, 25));
+
+    await syncPurchases(deps(bandcamp.fetchJson), me, 'incremental');
+
+    expect(bandcamp.requests).toEqual([null, '10', '20', '30']);
+    expect(await purchasesOf(db, FAN)).toHaveLength(25);
+  });
+
+  it('leaves the mark unset when the read stops partway', async () => {
+    const bandcamp = fakeOrderHistory(range(1, 25));
+    const failing: SyncDeps['fetchJson'] = async (request) => {
+      if (bandcamp.requests.length === 2) throw new Error('offline');
+      return bandcamp.fetchJson(request);
+    };
+
+    await expect(syncPurchases(deps(failing), me, 'incremental')).rejects.toThrow('offline');
+
+    expect((await getMe(db))?.purchasesRead).toBeUndefined();
   });
 });

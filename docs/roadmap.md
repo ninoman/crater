@@ -5,7 +5,6 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## Data & scanning
 
 - Dogfood a full sync and scan in Firefox (D26).
-- After importing a database into a new browser, Wrapped shows no money spent: Purchases are never synced (reported 2026-12-08 on 0.30.0).
 
 ## Recommendations
 

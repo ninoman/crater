@@ -1,5 +1,6 @@
 // The Wrapped page's wait status from a running sync, and how long is left (decisions §52). Pure.
 
+import type { MeRecord } from '../../db';
 import type { SyncingActivity } from '../../shared/sync';
 import type { Reading, WaitPart, WaitStep, WrappedWait } from '../../shared/wrappedWait';
 
@@ -110,3 +111,11 @@ export const trackProgress = (seen: Progress, mark: string, now: number): Progre
   mark === seen.mark ? seen : { mark, at: now };
 
 export const isStalled = (seen: Progress, now: number) => now - seen.at > STALLED_AFTER_MS;
+
+/**
+ * The story plays once a finished sync has read your purchases. A backup from before purchases
+ * were kept brings a finished sync without them, so that alone isn't enough. If a sync started
+ * for them still couldn't read them, the story plays without money, as D51 left it.
+ */
+export const storyReady = (me: Pick<MeRecord, 'syncedAt' | 'purchasesRead'>, tried: boolean) =>
+  me.syncedAt !== null && (me.purchasesRead === true || tried);

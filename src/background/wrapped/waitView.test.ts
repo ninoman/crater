@@ -3,6 +3,7 @@ import type { SyncingActivity, SyncStep } from '../../shared/sync';
 import {
   isStalled,
   STALLED_AFTER_MS,
+  storyReady,
   syncingWait,
   trackProgress,
   type WaitInput,
@@ -152,5 +153,20 @@ describe('progress', () => {
       mark: '20:0:collection',
       at: 40_000,
     });
+  });
+});
+
+describe('storyReady', () => {
+  it('waits for a first sync', () => {
+    expect(storyReady({ syncedAt: null, purchasesRead: true }, true)).toBe(false);
+  });
+
+  it('waits for purchases a finished sync never read, as after importing an older backup', () => {
+    expect(storyReady({ syncedAt: 5 }, false)).toBe(false);
+    expect(storyReady({ syncedAt: 5, purchasesRead: true }, false)).toBe(true);
+  });
+
+  it('plays without money once a sync started for the purchases has tried', () => {
+    expect(storyReady({ syncedAt: 5 }, true)).toBe(true);
   });
 });
