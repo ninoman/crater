@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { sendMessage } from '../shared/messages';
 import type { ScannerStatus } from '../shared/scan';
 
@@ -12,6 +12,7 @@ export function useScannerStatus(
   pollMs = 1000,
 ): ScannerStatusView & { refresh: () => Promise<void> } {
   const [view, setView] = useState<ScannerStatusView>({ state: 'loading' });
+  const inFlight = useRef(false);
 
   const refresh = useCallback(() => {
     return sendMessage('getScannerStatus', {}).then(
@@ -21,8 +22,17 @@ export function useScannerStatus(
   }, []);
 
   useEffect(() => {
-    void refresh();
-    const timer = setInterval(() => void refresh(), pollMs);
+    // A tick is skipped while the last ask is out: when the database is busy (a backup, say),
+    // asks that each outlast the interval would pile up and slow it further.
+    const poll = () => {
+      if (inFlight.current) return;
+      inFlight.current = true;
+      void refresh().finally(() => {
+        inFlight.current = false;
+      });
+    };
+    poll();
+    const timer = setInterval(poll, pollMs);
     return () => clearInterval(timer);
   }, [pollMs, refresh]);
 

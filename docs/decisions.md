@@ -24,7 +24,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D41](decisions/D41-cart-from-the-wishlist-player.md) The player over the wishlist grid has D28's heart and cart button with their filled and in-cart states (2026-12-04).
 - [D55](decisions/D55-forget-orphaned-items.md) The daily forget also deletes items nobody owns or points at any more (reverses D09's items-stay line; 578k of 2.13M on the real database) (2026-12-08).
 - [D56](decisions/D56-refuse-pre-v21-backups.md) Backups made before schema v21 are refused; the old ownership table and its migration path are dropped (2026-12-08).
-- [D57](decisions/D57-pause-scanner-during-backup.md) The scanner pauses while a database export or import runs, then resumes unless you had paused it; the large-database export hang gets fixed (2026-12-08).
+- [D57](decisions/D57-pause-scanner-during-backup.md) The scanner pauses while a database export or import runs, then resumes unless you had paused it. The export hang was status polls piling up on a cursor count (2026-12-08).
 
 ## Recommendations
 

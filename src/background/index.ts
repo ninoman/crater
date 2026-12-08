@@ -69,10 +69,10 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   }
 });
 
-// An import cut short by a killed worker is put right first. Until it is, the import flag it left
+// An import cut short by a killed worker is put right first. Until it is, the backup flag it left
 // behind keeps the scanner and every sync still.
 void recoverInterruptedImport(db, chromeImportStateStore, opfsSnapshot, async () => {
-  await chromeScannerStore.save({ importing: false });
+  await chromeScannerStore.save({ backingUp: false });
 })
   .catch((error: unknown) => console.error('crater: import recovery failed', error))
   .finally(kickScanner);

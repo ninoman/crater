@@ -56,8 +56,8 @@ export function syncModeFor(me: MeRecord, requested: SyncMode): SyncMode {
 }
 
 async function runSync(requested: SyncMode): Promise<void> {
-  // An import is replacing every table. Skipped, not queued: the next trigger syncs as usual.
-  if ((await chromeScannerStore.load()).importing) return;
+  // A backup export or import holds every table. Skipped, not queued: the next trigger syncs as usual.
+  if ((await chromeScannerStore.load()).backingUp) return;
   const me = await getMe(db);
   if (!me) return;
   const mode = syncModeFor(me, requested);

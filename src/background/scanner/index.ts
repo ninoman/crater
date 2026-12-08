@@ -45,7 +45,7 @@ import { drainQueue, type SchedulerDeps } from './scheduler';
 import { brokenParser, withParserSuccess, type BrokenParser } from './parserHealth';
 import { ownReleaseProgress, seedOwnReleases } from './seed';
 import { queueTagReads } from './tagReads';
-import { withImportPause } from './importPause';
+import { withBackupPause } from './backupPause';
 import { chromeScannerStore, pauseFor, resumePatch } from './state';
 import { closeTab, releasesInTabs, showReleaseInTab } from './releaseTabs';
 import { chromeStackLine, onStackStep, stackStepDone } from './stacks';
@@ -334,9 +334,9 @@ export async function resetScanDataAfterImport(): Promise<void> {
   await chromeScannerStore.save({ lastError: null, parserFailures: {} });
 }
 
-/** Runs a database import with the scanner stopped, under its own flag. */
-export function whileScannerPausedForImport<T>(work: () => Promise<T>): Promise<T> {
-  return withImportPause(
+/** Runs a database export or import with the scanner stopped, under its own flag (D57). */
+export function whileScannerPausedForBackup<T>(work: () => Promise<T>): Promise<T> {
+  return withBackupPause(
     {
       store: chromeScannerStore,
       now: Date.now,

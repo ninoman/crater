@@ -22,7 +22,7 @@ const syncsStarted = () => load.mock.calls.length;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  load.mockResolvedValue({ importing: true });
+  load.mockResolvedValue({ backingUp: true });
 });
 
 describe('onPageSeen', () => {
@@ -49,11 +49,11 @@ describe('onPageSeen', () => {
     const me = { fanId: 1, username: 'fan', syncedAt: Date.now() };
     getMe.mockResolvedValue(me);
     saveViewer.mockResolvedValue(me);
-    let release: (state: { importing: boolean }) => void = () => {};
+    let release: (state: { backingUp: boolean }) => void = () => {};
     load.mockReturnValue(new Promise((resolve) => (release = resolve)));
     await onPageSeen(viewer, false, true);
     await onPageSeen(viewer, false, true);
     await vi.waitFor(() => expect(syncsStarted()).toBe(1));
-    release({ importing: true });
+    release({ backingUp: true });
   });
 });
