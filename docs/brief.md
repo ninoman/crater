@@ -1,6 +1,6 @@
 # Brief: where each area stands
 
-Crater 0.24.0 (2026-12-02), live on the Chrome Web Store and Firefox Add-ons. MVP and every planned feature so far are built; open work is in [roadmap.md](roadmap.md), decisions in [decisions.md](decisions.md). Keep this file under 3,000 words; one short paragraph per area.
+Crater 0.24.0 (2026-12-02), live on the Chrome Web Store and Firefox Add-ons. MVP and every planned feature so far are built; open work is in [roadmap.md](roadmap.md), decisions in [decisions.md](decisions.md). The layer boundaries in CLAUDE.md are enforced by Biome import rules (`biome.json` overrides). Keep this file under 3,000 words; one short paragraph per area.
 
 ## Data & scanning
 
@@ -12,7 +12,7 @@ Pure scorers in `scoring/`: Also bought (D06), Crate mates All time and Lately (
 
 ## UI
 
-Injected React UI in shadow roots: release sidebar with Also bought and Stack tabs, profile tabs (Crate mates, For you), Bandcamp's following, wishlist and collection tabs taken over with tags, ordering, hide and sub-tabs (D08, D14, D24, D29, D33–35), page badges (D15), list player with heard marks (a track counts after a set number of seconds, default 30, D22, D40), wishlist and cart (D22, D28; album-only tracks open their album instead, D42; the wishlist's player has both, D41), and the popup with progress, settings, backup and CSV export. Shared components in `src/ui/`.
+Injected React UI in shadow roots: release sidebar with Also bought and Stack tabs, profile tabs (Crate mates, For you), Bandcamp's following, wishlist and collection tabs taken over with tags, ordering, hide and sub-tabs (D08, D14, D24, D29, D33–35), page badges (D15), list player with heard marks (a track counts after a set number of seconds, default 30, D22, D40), wishlist and cart (D22, D28; album-only tracks open their album instead, D42; the wishlist's player has both, D41), and the popup with progress, settings, backup and CSV export. Shared components in `src/ui/`; data hooks in `src/hooks/` (most on `useWorkerQuery`), Wrapped's own in `src/wrapped/hooks/`.
 
 ## Crater Wrapped
 

@@ -104,6 +104,38 @@
       }
     },
     {
+      "includes": ["src/hooks/**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@radix-ui/*"],
+                    "message": "Import the wrapper from src/ui instead."
+                  },
+                  {
+                    "group": ["**/db", "**/db/**"],
+                    "message": "Only background/ and scoring/ read the database; UI asks the worker through shared/messages."
+                  },
+                  {
+                    "group": ["**/background/**"],
+                    "message": "The worker is reached through shared/messages, never imported."
+                  },
+                  {
+                    "group": ["../wrapped", "../wrapped/**"],
+                    "message": "Shared hooks never reach into the Wrapped app; its own hooks live in wrapped/hooks/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/ui/**", "!**/*.test.ts", "!**/*.test.tsx"],
       "linter": {
         "rules": {
