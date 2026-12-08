@@ -8,7 +8,7 @@ import type {
   FollowsDigestResult,
   FollowsDigestRow,
 } from '../../../shared/followsDigest';
-import type { Tag } from '../../../shared/following';
+import type { TagRecord } from '../../../shared/following';
 import {
   Button,
   Disclosure,
@@ -31,7 +31,7 @@ import { isFiltering, liveTagIds, NO_FILTER, visibleKeys } from '../../shared/ta
 import { CheckingProgress } from './CheckingProgress';
 import { formatAccounts, formatFollowsReason, formatFollowsSummary } from './followsText';
 
-const NO_TAGS: Tag[] = [];
+const NO_TAGS: TagRecord[] = [];
 /** Rows shown at a time; "Show more" adds as many again. */
 const PAGE_SIZE = 60;
 

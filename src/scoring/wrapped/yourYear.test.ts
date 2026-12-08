@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { longestWeekRun, weekOf } from './dates';
 import { hemisphere, seasonOf } from './hemisphere';
-import { context, item, on, shown } from './testData';
+import { context, item, on, shown } from './wrapped.testdata';
 import { yourYear } from './yourYear';
 
 describe('weeks', () => {

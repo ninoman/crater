@@ -3,7 +3,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { sampleSummary } from './sampleSummary';
+import { sampleSummary } from './sampleSummary.testdata';
 import { WrappedApp } from './WrappedApp';
 
 const motion = vi.hoisted(() => ({ reduced: false }));

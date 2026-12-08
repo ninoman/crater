@@ -3,7 +3,7 @@
 // moved when the order changes, so focus inside a card and Bandcamp's button state survive.
 
 import { FAN_PAGE_DOM, followCardHtml } from '../../bandcamp';
-import type { Following } from '../../shared/following';
+import type { FollowingRecord } from '../../shared/following';
 import { createShadowSlot } from '../shared/shadowSlot';
 import { followChange } from './followChange';
 import { cardSelectCss, followingCss } from './followingStyles';
@@ -20,12 +20,12 @@ export interface Card {
 
 export interface CardList {
   /** Makes the list hold exactly `rows`, in order. Answers with their cards, in the same order. */
-  update: (rows: readonly Following[]) => Card[];
+  update: (rows: readonly FollowingRecord[]) => Card[];
   /** Calls back when a follow button changes. Returns a function that stops watching. */
   watchFollows: (onChange: (id: number, following: boolean) => void) => () => void;
 }
 
-function buildCard(doc: Document, row: Following): Card {
+function buildCard(doc: Document, row: FollowingRecord): Card {
   const template = doc.createElement('template');
   template.innerHTML = followCardHtml(row);
   const item = template.content.firstElementChild as HTMLLIElement;

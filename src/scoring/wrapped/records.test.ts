@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { deepestCut } from './deepestCut';
 import { earlySupporter } from './earlySupporter';
-import { context, item, on, shown, YEAR } from './testData';
+import { context, item, on, shown, YEAR } from './wrapped.testdata';
 import { yearInRecords } from './yearInRecords';
 
 describe('yearInRecords', () => {

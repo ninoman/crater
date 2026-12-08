@@ -3,7 +3,7 @@ import type { SlideKind } from '../../shared/wrapped';
 import { buildCredits } from './credits';
 import { diggerType } from './diggerType';
 import { summarizeWrapped } from './summary';
-import { context, input, item, on, pacificNoon, YEAR } from './testData';
+import { context, input, item, on, pacificNoon, YEAR } from './wrapped.testdata';
 import { ALTERNATES, trackPicker } from './tracks';
 
 describe('buildCredits', () => {

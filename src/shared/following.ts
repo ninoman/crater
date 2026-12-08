@@ -3,16 +3,9 @@
 
 import type { FollowingRecord } from '../db/schema';
 
-export type {
-  FollowingKey,
-  FollowingRecord as Following,
-  FollowKind,
-  TagRecord as Tag,
-} from '../db/schema';
-export { parseTagBackup, type TagBackup } from '../db/tagBackup';
+export type { FollowingKey, FollowingRecord, FollowKind, TagRecord } from '../db/schema';
 export type { SyncedFollowing } from '../db/repo/following';
 export type { TagImportSummary, TagResult } from '../db/repo/tags';
-export { matchesTags, type TagMode } from '../db/tagFilter';
 
 /** Who `assignTag` changes: add the tag to the followings, or take it off. */
 export type TagAction = 'add' | 'remove';

@@ -4,7 +4,7 @@
 import { mountPageBadges } from './badges/mountPageBadges';
 import { mountBand } from './band/mountBand';
 import { mountFan } from './fan/mountFan';
-import { detectPageKind } from './pageKind';
+import { detectPageKind } from '../bandcamp';
 import { mountProfile } from './profile/mountProfile';
 import { ReleaseSidebar } from './release/ReleaseSidebar';
 import { ReleaseTagPrompts } from './release/ReleaseTagPrompts';

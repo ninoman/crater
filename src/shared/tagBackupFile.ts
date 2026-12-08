@@ -1,4 +1,5 @@
-import { parseTagBackup, type TagBackup, type TagImportSummary } from './following';
+import type { TagImportSummary } from './following';
+import { parseTagBackup, type TagBackup } from './tagBackup';
 
 export function tagBackupFilename(date: Date): string {
   return `crater-tags-${date.toISOString().slice(0, 10)}.json`;

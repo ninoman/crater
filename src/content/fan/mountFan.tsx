@@ -1,4 +1,11 @@
-import { FAN_PAGE_DOM, fanProfileUrl, ParserError, parseViewedFanId } from '../../bandcamp';
+import {
+  FAN_PAGE_DOM,
+  fanProfileUrl,
+  ParserError,
+  parseViewedFanId,
+  readFanName,
+  readPagedata,
+} from '../../bandcamp';
 import { FollowedAccountTags } from '../shared/FollowedAccountTags';
 import { FanCardTagPrompt, FollowRecorder } from '../shared/TagPrompt';
 import { pageTagsStyles } from '../shared/tagStyles';
@@ -11,13 +18,13 @@ import { CrateMateStandingBadge } from './CrateMateStandingBadge';
  * follow made here is saved at once, and hearting one of the fan's items opens the tag picker.
  */
 export function mountFan(doc: Document, tagging: boolean): void {
-  const pagedata = doc.getElementById('pagedata');
+  const pagedata = readPagedata(doc);
   const name = doc.querySelector(FAN_PAGE_DOM.name);
   if (!pagedata || !name) return;
 
   let fanId: number | null;
   try {
-    fanId = parseViewedFanId(pagedata.outerHTML);
+    fanId = parseViewedFanId(pagedata);
   } catch (error) {
     if (error instanceof ParserError) {
       console.warn('crater: cannot tell whose profile this is', error);
@@ -26,7 +33,7 @@ export function mountFan(doc: Document, tagging: boolean): void {
     throw error;
   }
   if (fanId === null) return;
-  const fanName = name.querySelector('h1')?.textContent?.trim() || 'this fan';
+  const fanName = readFanName(doc) ?? 'this fan';
   const account = {
     kind: 'fan' as const,
     id: fanId,

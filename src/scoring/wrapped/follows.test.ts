@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { follows } from './follows';
 import { parseLocation } from './places';
-import { context, on, shown, YEAR } from './testData';
+import { context, on, shown, YEAR } from './wrapped.testdata';
 import type { WrappedFollow } from './types';
 import { wishlist } from './wishlist';
-import { item } from './testData';
+import { item } from './wrapped.testdata';
 
 describe('parseLocation', () => {
   it('reads countries, regions and known cities', () => {

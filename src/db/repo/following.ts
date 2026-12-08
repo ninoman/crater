@@ -1,7 +1,7 @@
 // Your followings, from the always-full sync, and the tag filter over them (decisions §8).
 
 import type { CraterDb, FollowKind, FollowingKey, FollowingRecord } from '../schema';
-import { matchesTags, type TagMode } from '../tagFilter';
+import { matchesTags, type TagMode } from '../../shared/tagFilter';
 
 /** A following as the sync sees it. Tags and the unfollowed mark are ours, not Bandcamp's. */
 export type SyncedFollowing = Omit<FollowingRecord, 'tagIds' | 'unfollowed'>;
