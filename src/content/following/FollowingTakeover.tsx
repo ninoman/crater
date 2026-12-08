@@ -87,7 +87,7 @@ export function FollowingTakeover({ taken, open }: { taken: TakenList; open: boo
 
   // Ours can't stand in for Bandcamp's list until it has loaded; an empty list decides itself.
   useEffect(() => {
-    if (view.state === 'unreachable') showBandcampList(true);
+    if (view.state === 'error') showBandcampList(true);
     else if (view.state === 'loading' || allRows.length > 0) showBandcampList(false);
   }, [view.state, allRows.length, showBandcampList]);
 
@@ -144,7 +144,7 @@ export function FollowingTakeover({ taken, open }: { taken: TakenList; open: boo
     switch (view.state) {
       case 'loading':
         return <EmptyState title="Loading your follows…" />;
-      case 'unreachable':
+      case 'error':
         return (
           <EmptyState
             tone="error"

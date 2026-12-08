@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef } from 'react';
-import { startStory, storyReducer } from '../wrapped/story';
+import { startStory, storyReducer } from '../story';
 
 const isControl = (target: EventTarget | null) =>
   target instanceof HTMLElement && target.closest('button, a, input, select, textarea') !== null;

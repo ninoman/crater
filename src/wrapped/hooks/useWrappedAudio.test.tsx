@@ -2,9 +2,9 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { ItemKey } from '../bandcamp';
-import type { WrappedRelease, WrappedTrack } from '../shared/wrapped';
-import type { WrappedAudio } from '../shared/wrappedAudio';
+import type { ItemKey } from '../../bandcamp';
+import type { WrappedRelease, WrappedTrack } from '../../shared/wrapped';
+import type { WrappedAudio } from '../../shared/wrappedAudio';
 import {
   useWrappedAudio,
   type WrappedAudioControls,

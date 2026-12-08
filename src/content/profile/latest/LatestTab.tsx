@@ -24,19 +24,19 @@ export function LatestTab() {
         <p className="dh-profile__summary" role="status">
           {view.state === 'loading' && 'Looking at what your crate mates bought lately…'}
           {view.state === 'ready' &&
-            view.result.rows.length > 0 &&
+            view.data.rows.length > 0 &&
             formatLatestSummary(
-              view.result.rows.length,
-              view.result.crateMatesUsed,
-              view.result.windowDays,
+              view.data.rows.length,
+              view.data.crateMatesUsed,
+              view.data.windowDays,
             )}
         </p>
-        {view.state === 'ready' && view.result.rows.length > 0 && (
+        {view.state === 'ready' && view.data.rows.length > 0 && (
           <ScanningProgress activity={activity} />
         )}
         <div className="dh-profile__controls">
-          {view.state === 'ready' && view.result.checking > 0 && (
-            <StatusDot tone="neutral">{formatChecking(view.result.checking)}</StatusDot>
+          {view.state === 'ready' && view.data.checking > 0 && (
+            <StatusDot tone="neutral">{formatChecking(view.data.checking)}</StatusDot>
           )}
           <HideHeardToggle checked={hideHeard} onChange={setHideHeard} />
         </div>
@@ -65,7 +65,7 @@ function LatestBody({ view, reload, activity, actions, onShowHeard }: LatestBody
   switch (view.state) {
     case 'loading':
       return <SkeletonRows count={3} />;
-    case 'unreachable':
+    case 'error':
       return (
         <EmptyState
           tone="error"
@@ -75,20 +75,20 @@ function LatestBody({ view, reload, activity, actions, onShowHeard }: LatestBody
         />
       );
     case 'ready':
-      if (view.result.rows.length > 0) {
+      if (view.data.rows.length > 0) {
         return (
           <LatestList
-            result={view.result}
+            result={view.data}
             now={Date.now()}
             actions={actions}
             moreComing={activity?.kind === 'scanning'}
           />
         );
       }
-      if (onShowHeard && view.result.basis === 'ready' && view.result.crateMatesUsed > 0) {
+      if (onShowHeard && view.data.basis === 'ready' && view.data.crateMatesUsed > 0) {
         return <AllHeard onShowHeard={onShowHeard} />;
       }
-      return <NoPurchases result={view.result} activity={activity} />;
+      return <NoPurchases result={view.data} activity={activity} />;
   }
 }
 

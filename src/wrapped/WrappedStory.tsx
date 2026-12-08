@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
-import { useStory } from '../hooks/useStory';
-import { useWrappedAudio } from '../hooks/useWrappedAudio';
+import { useStory } from './hooks/useStory';
+import { useWrappedAudio } from './hooks/useWrappedAudio';
 import { SLIDE_SECONDS } from '../scoring/wrapped/audio';
 import type { ShownSlide, WrappedSummary } from '../shared/wrapped';
 import { totalBuys } from './format';
-import { useSlideImage } from '../hooks/useSlideImage';
-import { useSlideVideo } from '../hooks/useSlideVideo';
+import { useSlideImage } from './hooks/useSlideImage';
+import { useSlideVideo } from './hooks/useSlideVideo';
 import { Button, DownloadIcon, Menu, MutedIcon, SoundIcon, Toast } from '../ui';
 import { storyTracks, yearCovers } from './shownSlides';
 import { EndCard } from './slides/EndCard';

@@ -4,7 +4,7 @@ import { sendMessage } from '../shared/messages';
 export type WorkerStatus =
   | { state: 'connecting' }
   | { state: 'connected'; version: string }
-  | { state: 'unreachable'; error: string };
+  | { state: 'error'; error: string };
 
 /** Pings the service worker once on mount. */
 export function useWorkerStatus(): WorkerStatus {
@@ -14,7 +14,7 @@ export function useWorkerStatus(): WorkerStatus {
     let cancelled = false;
     sendMessage('ping', {}).then(
       ({ version }) => !cancelled && setStatus({ state: 'connected', version }),
-      (error: unknown) => !cancelled && setStatus({ state: 'unreachable', error: String(error) }),
+      (error: unknown) => !cancelled && setStatus({ state: 'error', error: String(error) }),
     );
     return () => {
       cancelled = true;

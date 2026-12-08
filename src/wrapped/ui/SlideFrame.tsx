@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { useCoverTint } from '../../hooks/useCoverTint';
+import { useCoverTint } from '../hooks/useCoverTint';
 import type { WrappedRelease } from '../../shared/wrapped';
 import { cx } from '../../ui';
 import { CoverDrift } from './CoverDrift';

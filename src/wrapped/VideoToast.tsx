@@ -1,4 +1,4 @@
-import type { SlideVideoStatus } from '../hooks/useSlideVideo';
+import type { SlideVideoStatus } from './hooks/useSlideVideo';
 import { Button, Toast } from '../ui';
 
 /** Where a slide's video export stands (D46); nothing while idle. */

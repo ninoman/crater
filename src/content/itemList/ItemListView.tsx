@@ -133,7 +133,7 @@ export function ItemListView({
 
   // Ours can't stand in for Bandcamp's list until it has loaded; an empty list decides itself.
   useEffect(() => {
-    if (view.state === 'unreachable') showBandcampList(true);
+    if (view.state === 'error') showBandcampList(true);
     else if (view.state === 'loading' || items.length > 0) showBandcampList(false);
   }, [view.state, items.length, showBandcampList]);
 
@@ -177,7 +177,7 @@ export function ItemListView({
     switch (view.state) {
       case 'loading':
         return <EmptyState title={`Loading your ${noun}…`} />;
-      case 'unreachable':
+      case 'error':
         return (
           <EmptyState
             tone="error"

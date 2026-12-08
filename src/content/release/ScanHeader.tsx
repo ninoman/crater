@@ -21,7 +21,7 @@ function ProgressLine({ progress }: { progress: ScanProgressView }) {
   if (progress.state === 'loading') {
     return <p className="dh-scan-header__line">Checking scan status…</p>;
   }
-  if (progress.state === 'unreachable') return null;
+  if (progress.state === 'error') return null;
   const { scanned, total, listed } = progress.progress;
   if (!listed) return <p className="dh-scan-header__line">Waiting to read the supporter list…</p>;
   if (total === 0) return null;

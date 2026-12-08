@@ -5,7 +5,7 @@ import type { ScannerStatus } from '../shared/scan';
 export type ScannerStatusView =
   | { state: 'loading' }
   | { state: 'ready'; status: ScannerStatus }
-  | { state: 'unreachable'; error: string };
+  | { state: 'error'; error: string };
 
 /** Polls the scanner's queue, budget and pause state while mounted. */
 export function useScannerStatus(
@@ -16,7 +16,7 @@ export function useScannerStatus(
   const refresh = useCallback(() => {
     return sendMessage('getScannerStatus', {}).then(
       (status) => setView({ state: 'ready', status }),
-      (error: unknown) => setView({ state: 'unreachable', error: String(error) }),
+      (error: unknown) => setView({ state: 'error', error: String(error) }),
     );
   }, []);
 

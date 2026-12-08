@@ -65,5 +65,5 @@ it('lets a reload supersede the request in flight', async () => {
   await act(async () => answers[0]?.({ ...empty, crateMatesUsed: 1 }));
   expect(latest.view.state).toBe('loading');
   await act(async () => answers[1]?.(empty));
-  expect(latest.view.state === 'ready' && latest.view.result.crateMatesUsed).toBe(3);
+  expect(latest.view.state === 'ready' && latest.view.data.crateMatesUsed).toBe(3);
 });

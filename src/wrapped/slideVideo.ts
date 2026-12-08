@@ -1,7 +1,7 @@
 // The pure parts of saving a slide as a video (D46): its timeline, music envelope and the CSS
 // that holds every animation on one frame.
 
-import { END_FADE_MS, FADE_MS, FINAL_FADE_MS } from '../hooks/useWrappedAudio';
+import { END_FADE_MS, FADE_MS, FINAL_FADE_MS } from './hooks/useWrappedAudio';
 import { excerptStart, SLIDE_SECONDS } from '../scoring/wrapped/audio';
 
 export const VIDEO_FPS = 30;

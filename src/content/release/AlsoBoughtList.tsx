@@ -88,7 +88,7 @@ export function AlsoBoughtList({
 }
 
 function supportersRead(view: AlsoBoughtView): boolean {
-  const warmup = view.state === 'ready' ? view.result.warmup : null;
+  const warmup = view.state === 'ready' ? view.data.warmup : null;
   return warmup !== null && warmup.read >= warmup.readTarget;
 }
 
@@ -97,8 +97,8 @@ function shownRows(
   view: AlsoBoughtView,
   showEarly: boolean,
 ): { rows: readonly RowData[]; label: string } | null {
-  if (view.state !== 'ready' || view.result.rows.length === 0) return null;
-  const { rows, warmup } = view.result;
+  if (view.state !== 'ready' || view.data.rows.length === 0) return null;
+  const { rows, warmup } = view.data;
   if (!warmup) return { rows, label: 'Also bought' };
   return showEarly ? { rows, label: 'Early picks' } : null;
 }
@@ -114,7 +114,7 @@ interface BodyProps {
 
 function Body({ view, progress, scanStopped, showEarly, children }: BodyProps) {
   if (view.state === 'loading') return <Gathering title="Loading recommendations…" />;
-  if (view.state === 'unreachable') {
+  if (view.state === 'error') {
     return (
       <EmptyState
         tone="error"
@@ -123,7 +123,7 @@ function Body({ view, progress, scanStopped, showEarly, children }: BodyProps) {
       />
     );
   }
-  const { rows, warmup } = view.result;
+  const { rows, warmup } = view.data;
   if (warmup) {
     const early = showEarly && rows.length > 0;
     // Before the supporter list is in there's nothing to warm up yet: say what we're waiting for.

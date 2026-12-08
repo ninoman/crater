@@ -12,7 +12,10 @@ let root: Root;
 beforeEach(() => {
   // The views stay loading: the worker never answers.
   vi.stubGlobal('chrome', {
-    storage: { local: { get: async () => ({}), set: async () => {} } },
+    storage: {
+      local: { get: async () => ({}), set: async () => {} },
+      onChanged: { addListener: () => {}, removeListener: () => {} },
+    },
     runtime: {
       sendMessage: () => new Promise(() => {}),
       onMessage: { addListener() {}, removeListener() {} },

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import type { ItemKey, ReleaseInfo } from '../../bandcamp';
-import type { QueryView } from '../../hooks/useFollowingQuery';
+import type { QueryView } from '../../hooks/useWorkerQuery';
 import { useItemTags } from '../../hooks/useItemTags';
 import { type FollowedAccount, useRecordFollow } from '../../hooks/useRecordFollow';
 import { type FanCardPromptView, useFanCardTagPrompt } from '../../hooks/useFanCardTagPrompt';
@@ -73,9 +73,9 @@ function ItemPromptPicker({ view, close, itemKey, name, optimistic }: ItemPrompt
   const item = useItemTags(itemKey);
   const tagIds = item.state === 'ready' ? (item.data?.tagIds ?? null) : null;
   const own: QueryView<number[] | null> = optimistic
-    ? { state: 'ready', data: tagIds ?? [] }
+    ? { state: 'ready', data: tagIds ?? [], loadedAt: 0 }
     : item.state === 'ready'
-      ? { state: 'ready', data: tagIds }
+      ? { state: 'ready', data: tagIds, loadedAt: 0 }
       : item;
   const itemKeys: ItemKey[] = [itemKey];
   return (
@@ -112,7 +112,7 @@ function PromptPicker({ view, close, own, title, handlers }: PromptPickerProps) 
   const mutations = useMemo(() => ({ create, assign, assignItems }), [create, assign, assignItems]);
 
   useEffect(() => {
-    if (view.open && all.view.state === 'unreachable') {
+    if (view.open && all.view.state === 'error') {
       console.warn('crater: tag list failed', all.view.error);
     }
   }, [view.open, all.view]);
