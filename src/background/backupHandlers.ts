@@ -10,6 +10,7 @@ import {
 import type { MessageHandlers } from '../shared/messages';
 import { chromeImportStateStore } from './importState';
 import { keepAliveWhile } from './keepAlive';
+import { startSync } from './meSync';
 import { refreshCrateMates } from './recommend';
 import { resetScanDataAfterImport, whileScannerPausedForImport } from './scanner';
 
@@ -34,7 +35,7 @@ export function backupHandlers(db: CraterDb): BackupHandlers {
     },
     importBackup: async () => {
       try {
-        return await whileScannerPausedForImport(async () => {
+        const summary = await whileScannerPausedForImport(async () => {
           const summary = await keepAliveWhile(
             importDatabase(db, await readStagedFile('import'), opfsSnapshot, (phase) =>
               chromeImportStateStore.save({ phase, notice: null }),
@@ -43,6 +44,9 @@ export function backupHandlers(db: CraterDb): BackupHandlers {
           await resetScanDataAfterImport();
           return summary;
         });
+        // The backup's sync state comes from another browser and may predate your purchases.
+        void startSync('incremental');
+        return summary;
       } finally {
         await discardStagedFile('import');
         refreshCrateMates();

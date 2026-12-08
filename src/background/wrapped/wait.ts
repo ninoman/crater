@@ -9,8 +9,8 @@ import { fetchText } from '../http';
 import { getSyncStatus, startSync } from '../meSync';
 import { PACE_FLOOR_MS } from '../scanner/pace';
 import { chromeScannerStore } from '../scanner/state';
-import { isStalled, type Progress, syncingWait, trackProgress } from './waitView';
-import { markWrappedWaiting } from './waiting';
+import { isStalled, type Progress, storyReady, syncingWait, trackProgress } from './waitView';
+import { markPurchasesTried, markWrappedWaiting, purchasesTried } from './waiting';
 
 let sizeOf: { fanId: number; size: Promise<number | null> } | null = null;
 let progress: Progress = { mark: '', at: 0 };
@@ -35,12 +35,17 @@ export async function getWrappedWait(): Promise<WrappedWait> {
   markWrappedWaiting(now);
   const me = await getMe(db);
   if (!me) return { state: 'signed-out' };
-  if (me.syncedAt !== null) return { state: 'ready' };
+  if (storyReady(me, purchasesTried(me.fanId))) return { state: 'ready' };
   const status = await getSyncStatus();
   if (status.state !== 'known') return { state: 'signed-out' };
   const { activity } = status;
   if (activity.state === 'error') return { state: 'failed', cause: activity.cause };
-  if (activity.state === 'idle') void startSync('full');
+  if (activity.state === 'idle' && me.syncedAt === null) void startSync('full');
+  // Synced already, only the purchases are missing: the other lists needn't be read in full.
+  else if (activity.state === 'idle') {
+    const { fanId } = me;
+    void startSync('incremental').finally(() => markPurchasesTried(fanId));
+  }
 
   const syncing = activity.state === 'syncing' ? activity : null;
   const mark = `${syncing?.itemsFetched}:${syncing?.followingFetched}:${syncing?.purchasesFetched}:${syncing?.step}`;

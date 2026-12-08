@@ -131,7 +131,13 @@ export async function seedYear(db: CraterDb): Promise<void> {
     ...[1, 2, 3, 4, 5, 6].map((id) => own(2, `a${id}`, on(id, 20))),
   ];
   await putOwned(db, items, rows);
-  await db.me.put({ id: 'self', fanId: ME, username: 'me', syncedAt: NOW - 1000 });
+  await db.me.put({
+    id: 'self',
+    fanId: ME,
+    username: 'me',
+    syncedAt: NOW - 1000,
+    purchasesRead: true,
+  });
   await db.fans.bulkPut([fan(ME), fan(2), fan(3)]);
   await db.purchases.bulkPut([
     ...Array.from({ length: 14 }, (_, i) =>

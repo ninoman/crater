@@ -4,7 +4,7 @@ import type { CollectionItem, Supporter } from '../../bandcamp';
 import { CraterDb } from '../schema';
 import { finishFanScan, upsertSupporterFans } from './fans';
 import { getItem, upsertCollectionItems } from './items';
-import { getMe, markSynced, saveViewer } from './me';
+import { getMe, markPurchasesRead, markSynced, saveViewer } from './me';
 import {
   addSupporterOwnership,
   countOwnership,
@@ -102,6 +102,14 @@ describe('me', () => {
     await markSynced(db, 200, true);
     expect((await saveViewer(db, { fanId: 1, username: 'a' })).genresRead).toBe(true);
     expect((await saveViewer(db, { fanId: 2, username: 'b' })).genresRead).toBeUndefined();
+  });
+
+  it('keeps purchases read across page views, for the same fan only', async () => {
+    await saveViewer(db, { fanId: 1, username: 'a' });
+    await markPurchasesRead(db);
+
+    expect((await saveViewer(db, { fanId: 1, username: 'a' })).purchasesRead).toBe(true);
+    expect((await saveViewer(db, { fanId: 2, username: 'b' })).purchasesRead).toBeUndefined();
   });
 });
 

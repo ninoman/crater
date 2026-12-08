@@ -221,6 +221,11 @@ export interface MeRecord {
    * your collection and wishlist in full, which fills in the genres of what you already have.
    */
   genresRead?: true;
+  /**
+   * Your Purchases were read to the end at least once (decisions §52). Absent, as after importing
+   * a backup that has none: the next sync reads them in full, and Wrapped waits for it.
+   */
+  purchasesRead?: true;
 }
 
 export interface CrateMateRecord {
