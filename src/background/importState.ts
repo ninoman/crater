@@ -1,7 +1,12 @@
 // How far a database import got, kept in chrome.storage.local so a worker that dies mid-import
 // can be put right on its next start (importRecovery.ts).
 
-import type { BackupSummary, ImportNotice, ImportPhase } from '../shared/backupFile';
+import {
+  type BackupSummary,
+  IMPORT_STATE_KEY,
+  type ImportNotice,
+  type ImportPhase,
+} from '../shared/backupFile';
 
 /** Kept apart from `phase`, which recovery needs; the popup reads both as an `ImportRun`. */
 export type ImportOutcome =
@@ -23,7 +28,7 @@ export interface ImportStateStore {
   save(patch: Partial<ImportState>): Promise<void>;
 }
 
-const STORAGE_KEY = 'import';
+const STORAGE_KEY = IMPORT_STATE_KEY;
 
 // Saves overlap (a phase change while the popup dismisses a notice); chained, none drops another's
 // field. A lost phase would make recovery discard the snapshot it should restore.

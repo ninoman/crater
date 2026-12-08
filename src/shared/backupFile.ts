@@ -78,6 +78,22 @@ export type ImportRun =
   | { state: 'done'; summary: BackupSummary }
   | { state: 'failed'; error: string };
 
+/** Where the worker keeps the import's state (background/importState.ts). */
+export const IMPORT_STATE_KEY = 'import';
+
+/**
+ * A running import from that stored state. The popup reads it straight from storage when it
+ * opens, since a worker busy importing can take seconds to answer a message.
+ */
+export function runningImport(stored: unknown): ImportRun | null {
+  const state = stored as
+    | { phase?: ImportPhase | null; outcome?: { state: string } | null }
+    | undefined;
+  return state?.outcome?.state === 'running'
+    ? { state: 'running', phase: state.phase ?? null }
+    : null;
+}
+
 /** What startup recovery found after an interrupted import. */
 export type ImportNotice =
   | 'rolled-back'

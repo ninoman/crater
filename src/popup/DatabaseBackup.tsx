@@ -23,7 +23,8 @@ export function DatabaseBackup() {
   const { notice, dismiss } = useImportNotice();
   const input = useRef<HTMLInputElement>(null);
   const [confirming, setConfirming] = useState(false);
-  const working = status.state === 'working' || status.state === 'importing';
+  const working =
+    status.state === 'loading' || status.state === 'working' || status.state === 'importing';
 
   return (
     <section className="dh-danger" aria-label="Backup">
@@ -37,6 +38,7 @@ export function DatabaseBackup() {
             (status.action === 'export' ? 'Exporting…' : 'Copying the file… keep this popup open.')}
           {status.state === 'importing' &&
             `${phaseText(status.phase)} You can close this popup; the import carries on.`}
+          {status.state === 'loading' && 'Checking for an import in progress…'}
           {status.state === 'idle' &&
             'Everything Crater has stored, to a file you can restore here or on another machine.'}
         </span>

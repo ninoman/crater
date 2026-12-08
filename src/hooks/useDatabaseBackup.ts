@@ -2,14 +2,17 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   backupFilename,
   backupSummaryText,
+  IMPORT_STATE_KEY,
   type ImportPhase,
   type ImportRun,
+  runningImport,
 } from '../shared/backupFile';
 import { discardStagedFile, readStagedFile, stageFile } from '../shared/backupStaging';
 import { sendMessage } from '../shared/messages';
 import { saveFile } from './saveFile';
 
 export type DatabaseBackupStatus =
+  | { state: 'loading' }
   | { state: 'idle' }
   | { state: 'working'; action: 'export' | 'staging' }
   | { state: 'importing'; phase: ImportPhase | null }
@@ -39,8 +42,29 @@ function fromRun(run: ImportRun): DatabaseBackupStatus {
  * follows it by polling, including one started before the popup was last closed.
  */
 export function useDatabaseBackup() {
-  const [status, setStatus] = useState<DatabaseBackupStatus>({ state: 'idle' });
+  const [status, setStatus] = useState<DatabaseBackupStatus>({ state: 'loading' });
   const [following, setFollowing] = useState(true);
+  // Until the worker first answers, so an import under way never shows as idle.
+  const settle = useCallback(
+    () => setStatus((current) => (current.state === 'loading' ? { state: 'idle' } : current)),
+    [],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    chrome.storage.local.get(IMPORT_STATE_KEY).then(
+      (stored) => {
+        const run = runningImport(stored[IMPORT_STATE_KEY]);
+        if (!cancelled && run) {
+          setStatus((current) => (current.state === 'loading' ? fromRun(run) : current));
+        }
+      },
+      () => undefined,
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!following) return;
@@ -51,10 +75,15 @@ export function useDatabaseBackup() {
         (run) => {
           if (cancelled) return;
           if (run) setStatus(fromRun(run));
+          else settle();
           if (run?.state === 'running') timer = setTimeout(poll, POLL_MS);
           else setFollowing(false);
         },
-        () => !cancelled && setFollowing(false),
+        () => {
+          if (cancelled) return;
+          settle();
+          setFollowing(false);
+        },
       );
     };
     poll();
@@ -62,7 +91,7 @@ export function useDatabaseBackup() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [following]);
+  }, [following, settle]);
 
   const exportBackup = useCallback(async () => {
     setStatus({ state: 'working', action: 'export' });
