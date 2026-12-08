@@ -141,3 +141,41 @@ it(`writes a ${PAGE}-fan supporter page in under ${BUDGET_MS} ms`, async () => {
   );
   expect(median(times)).toBeLessThan(BUDGET_MS);
 });
+
+// A full scan rewrites the fan's whole packed record on every page, so a page costs more the
+// bigger the collection already is. Measured, not budgeted: it informs maxCollectionSize.
+const BIG_FAN = 9_000_000;
+const BIG_PAGES = 150;
+
+it(`measures page ${BIG_PAGES} of a ${BIG_PAGES * PAGE}-item collection`, async () => {
+  const times: number[] = [];
+  for (let page = 0; page < BIG_PAGES; page++) {
+    const items = Array.from({ length: PAGE }, (_, i) =>
+      // Half releases others own too, half its own, every key new to this fan.
+      collectionItem(
+        i % 2 === 0 ? `a${100_000 + page * PAGE + i}` : `a${1 + ((page * PAGE + i) >> 1)}`,
+      ),
+    );
+    const started = performance.now();
+    await putOwnership(db, BIG_FAN, items, 'collection');
+    times.push(performance.now() - started);
+  }
+  const rows = (await fanRows(db, BIG_FAN)).length;
+  const record = await db.fanOwnership.get(BIG_FAN);
+  const bytes = record
+    ? Object.values(record).reduce<number>(
+        (sum, value) => sum + (ArrayBuffer.isView(value) ? value.byteLength : 0),
+        0,
+      )
+    : 0;
+  const total = times.reduce((a, b) => a + b, 0);
+  // Medians over ten pages, since single pages jitter with garbage collection.
+  const around = (page: number) => median(times.slice(page - 10, page)).toFixed(1);
+  console.log(
+    `big fan: ${rows} rows, record ${(bytes / 1024).toFixed(0)} KiB; pages 1-10 ${around(10)} ms, ` +
+      `91-100 ${around(100)} ms, ${BIG_PAGES - 9}-${BIG_PAGES} ${around(BIG_PAGES)} ms ` +
+      `(page ${BIG_PAGES} ${(times[BIG_PAGES - 1] as number).toFixed(1)} ms); ` +
+      `all ${BIG_PAGES} pages ${(total / 1000).toFixed(1)} s`,
+  );
+  expect(rows).toBe(BIG_PAGES * PAGE);
+});

@@ -4,7 +4,7 @@ Crater 0.24.0 (2026-12-02), live on the Chrome Web Store and Firefox Add-ons. MV
 
 ## Data & scanning
 
-`bandcamp/` parses every Bandcamp page and endpoint we use, each with a fixture test (`tests/fixtures/`, refresh with `scripts/refresh-fixtures.ts`). `db/` is Dexie at schema v26 with ownership packed one record per fan (D27), gzipped full backups restorable from v21 on (D10, D19, D56) and a 30-day forget for unseen fans (D09). The scanner in `background/` reads supporters ranked first (D12), follows' new releases (D23) and stack releases under caps (D36), at a polite pace with a daily budget (D05). Your own collection, wishlist and followings re-sync incrementally on every visit to your profile (D39, ~6 requests when nothing is new), at startup, after checkout and when 24 h stale (D04). Open: dogfood a full sync in Firefox.
+`bandcamp/` parses every Bandcamp page and endpoint we use, each with a fixture test (`tests/fixtures/`, refresh with `scripts/refresh-fixtures.ts`). `db/` is Dexie at schema v26 with ownership packed one record per fan (D27), gzipped full backups restorable from v21 on (D10, D19, D56) and a 30-day forget for unseen fans (D09), followed by the items nobody owns or points at any more (D55). The scanner in `background/` reads supporters ranked first (D12), follows' new releases (D23) and stack releases under caps (D36), at a polite pace with a daily budget (D05). Your own collection, wishlist and followings re-sync incrementally on every visit to your profile (D39, ~6 requests when nothing is new), at startup, after checkout and when 24 h stale (D04). Open: dogfood a full sync in Firefox.
 
 ## Recommendations
 

@@ -14,6 +14,7 @@ export * from './itemLists';
 export * from './items';
 export * from './matchIndex';
 export * from './me';
+export * from './orphanItems';
 export * from './ownership';
 export * from './ownershipStore';
 export * from './pageBadges';

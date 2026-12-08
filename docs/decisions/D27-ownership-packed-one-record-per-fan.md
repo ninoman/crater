@@ -42,6 +42,7 @@ A real backup from 2026-11-04 (schema v20) was 1.59 GB of JSON and 413 MB gzippe
   | Supporter page, 100 fans (new) | 94 ms | 43 ms |
 
   A collection page now also rewrites the matchKey lists of the releases it adds. A supporter page reads one record per fan instead of all their rows. Both are milliseconds against the hundreds a request takes.
+- **Large collections (2026-12-08, database review #3).** Every page rewrites the fan's whole record, so a page costs more the more the fan already has. `pnpm perf` scans one fan to 15,000 items: pages 1–10 take 9–11 ms, pages 141–150 about 18 ms, the whole 150 pages about 2 s, and the record ends at 352 KiB. Milliseconds against a request, so `maxCollectionSize` stays at 20,000 and the record stays whole. LevelDB still keeps the overwritten copies until it compacts (below).
 - **Run on the real database (2026-11-06, Arc).** The move finished on its own: `ownership` empty, 78,590 fans in `fanOwnership`, state record gone. How long it took wasn't caught, since it was done before anyone watched.
 
 ## Disk space comes back days later

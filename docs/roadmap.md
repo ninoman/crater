@@ -5,7 +5,6 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## Data & scanning
 
 - Dogfood a full sync and scan in Firefox (D26).
-- Database: delete orphaned items after the daily forget (D55), native status count, and measure per-page ownership writes on large collections.
 - Code: Bandcamp markup only in `bandcamp/`, layer rules in Biome, move `tagBackup`/`tagFilter` to `shared/`, split `bandcamp/requests.ts`, test data out of `src/`.
 - Code: follows-state save race, one Wrapped palette, dead code, stack wiring in `background/stacks.ts`, shared `DAY_MS` and `plural`.
 
