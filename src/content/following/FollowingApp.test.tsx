@@ -6,15 +6,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureText } from '../../../tests/fixtures';
 import { flushObservers, followingTabDocument } from '../../../tests/followingTabDom';
 import { parseFanPage } from '../../bandcamp';
-import type { Following, FollowingKey, Tag } from '../../shared/following';
+import type { FollowingRecord, FollowingKey, TagRecord } from '../../shared/following';
 import type { SyncStatus } from '../../shared/sync';
 import { mountFollowing } from './mountFollowing';
 
-const TAGS: Tag[] = [
+const TAGS: TagRecord[] = [
   { id: 1, name: 'dub', nameKey: 'dub' },
   { id: 2, name: 'techno', nameKey: 'techno' },
 ];
-let rows: Following[];
+let rows: FollowingRecord[];
 let status: SyncStatus;
 
 const SYNCED: SyncStatus = {

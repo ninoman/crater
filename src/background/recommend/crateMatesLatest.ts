@@ -20,11 +20,11 @@ import type {
 } from '../../shared/crateMatesLatest';
 import { crateMatesBasis } from './crateMateRows';
 import { loadHideScopes } from './hideScopes';
+import { DAY_MS } from '../../shared/time';
 
 /** Purchases this recent count: about two rounds of the 30-day re-scan. */
 export const LATEST_WINDOW_DAYS = 60;
 export const LATEST_LIMIT = 50;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface CrateMatesLatestInput {
   topCrateMatesK: number;

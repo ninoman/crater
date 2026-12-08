@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
-import type { Following } from '../../shared/following';
+import type { FollowingRecord } from '../../shared/following';
 import { type Card, type CardList, createCardList } from './cardList';
 
 /**
@@ -8,7 +8,7 @@ import { type Card, type CardList, createCardList } from './cardList';
  */
 export function useCards(
   list: HTMLOListElement,
-  rows: readonly Following[] | null,
+  rows: readonly FollowingRecord[] | null,
 ): { cardList: CardList; cards: Card[] } {
   const [cardList] = useState(() => createCardList(list));
   const [cards, setCards] = useState<Card[]>([]);

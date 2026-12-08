@@ -11,13 +11,13 @@ import type {
   WrappedRelease,
   YearInRecordsSlide,
 } from '../../shared/wrapped';
-import { sampleSummary } from '../sampleSummary';
+import { sampleSummary } from '../sampleSummary.testdata';
 import { Backed } from './Backed';
 import { CrateMate } from './CrateMate';
 import { Wishlist } from './Wishlist';
 import { YearInRecords } from './YearInRecords';
 
-vi.mock('../../hooks/useCoverTint', () => ({ useCoverTint: () => null }));
+vi.mock('../hooks/useCoverTint', () => ({ useCoverTint: () => null }));
 
 const release = (n: number): WrappedRelease => ({
   itemKey: `a${n}`,

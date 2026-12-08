@@ -1,6 +1,5 @@
+import { DAY_MS } from '../../shared/time';
 // Calendar helpers for Wrapped, in the browser's local time ("this year" = local calendar year).
-
-const DAY_MS = 86_400_000;
 
 export function yearOf(ms: number): number {
   return new Date(ms).getFullYear();

@@ -2,7 +2,7 @@
    paper with Crater's teal; every other colour comes from the covers. Sizes inside the story are
    in container units of the 9:16 frame, so a slide scales as one picture, export included. */
 .wr-root {
-  --wr-ink: #16130f;
+  --wr-ink: var(--dh-wrapped-ink);
   --wr-paper: #f3ebdd;
   --wr-paper-dim: rgba(243, 235, 221, 0.3);
   --wr-paper-faint: rgba(243, 235, 221, 0.12);
@@ -10,8 +10,8 @@
   --wr-kraft-dark: #8f5f31;
   --wr-kraft-stamp: #3b2612;
   --wr-teal: var(--dh-color-accent);
-  --wr-orange: #ff5a36;
-  --wr-yellow: #ffd23f;
+  --wr-orange: var(--dh-wrapped-orange);
+  --wr-yellow: var(--dh-wrapped-yellow);
   --wr-scrim: rgba(22, 19, 15, 0.55);
   --wr-shadow-sleeve: 0 1.5cqw 3.5cqw rgba(0, 0, 0, 0.4);
   --wr-shadow-frame: 0 30px 60px -20px rgba(0, 0, 0, 0.6);

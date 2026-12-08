@@ -86,7 +86,7 @@ describe('forgetFansNotSeenSince', () => {
     expect(await forgetFansNotSeenSince(db, CUTOFF, new Set([me]))).toBe(2);
 
     expect(await db.fans.toCollection().primaryKeys()).toEqual([1, 3, 5]);
-    expect(await db.ownership.where('fanId').anyOf([2, 4]).count()).toBe(0);
+    expect(await db.fanOwnership.bulkGet([2, 4])).toEqual([undefined, undefined]);
     expect(await db.fanMatches.toCollection().primaryKeys()).toEqual([1, 3, 5]);
     const owners = await getOwnerCounts(db, [keyToNumber('a1'), keyToNumber('a2')]);
     expect(owners).toEqual(

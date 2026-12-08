@@ -6,6 +6,14 @@ export {
   type FetchJson,
 } from './collection';
 export { hasTralbumItem, parseBandId } from './bandPage';
+export {
+  detectPageKind,
+  type PageKind,
+  readBandBlob,
+  readBandId,
+  readFanName,
+  readPagedata,
+} from './pageKind';
 export { BAND_PAGE_DOM } from './bandPageDom';
 export {
   fetchDiscography,
@@ -42,6 +50,7 @@ export {
 } from './apiRelease';
 export { fetchReleasePage, parseReleasePage, type FetchText } from './release';
 export * from './requests';
+export * from './urls';
 export { fetchSupportersPage, parseSupportersPage } from './supporters';
 export { FAN_PAGE_DOM } from './fanPageDom';
 export { cardWishlistChange, readFanItemCard } from './fanItemCard';

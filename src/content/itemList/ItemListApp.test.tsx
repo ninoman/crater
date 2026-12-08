@@ -5,14 +5,14 @@ import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureText } from '../../../tests/fixtures';
 import { flushObservers } from '../../../tests/followingTabDom';
-import type { Tag } from '../../shared/following';
+import type { TagRecord } from '../../shared/following';
 import type { SyncStatus, SyncStep } from '../../shared/sync';
 import type { ListedItem } from '../../shared/itemList';
 import { notifyFollowingChanged } from '../../hooks/followingChanges';
 import { mountItemList } from './mountItemList';
 import { COLLECTION, WISHLIST } from './lists';
 
-const TAGS: Tag[] = [
+const TAGS: TagRecord[] = [
   { id: 1, name: 'dub', nameKey: 'dub' },
   { id: 2, name: 'techno', nameKey: 'techno' },
 ];

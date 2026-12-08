@@ -103,7 +103,7 @@ function ReleaseRecommendations({
       onBodyScroll={tab === 'also-bought' ? holdOrder : undefined}
       picks={
         view.state === 'ready'
-          ? { trusted: view.result.warmup === null, count: view.result.rows.length }
+          ? { trusted: view.data.warmup === null, count: view.data.rows.length }
           : null
       }
     >
@@ -264,7 +264,7 @@ function WorkerFooter({ status }: { status: WorkerStatus }) {
       return <StatusDot tone="neutral">Connecting…</StatusDot>;
     case 'connected':
       return <StatusDot tone="ok">Crater {status.version}</StatusDot>;
-    case 'unreachable':
+    case 'error':
       return <StatusDot tone="error">Background worker unreachable</StatusDot>;
   }
 }

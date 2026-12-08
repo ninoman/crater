@@ -17,7 +17,7 @@ export interface ActionableRow {
 }
 
 /** A list view: only `ready` has rows. */
-type RowsView<R> = { state: string; result?: { rows: R[] } };
+type RowsView<R> = { state: string; data?: { rows: R[] } };
 
 /** Whether a hide takes this row out. Rows don't carry their account ids beyond their scopes. */
 export function coveredBy(target: HideTarget, row: ActionableRow): boolean {
@@ -33,9 +33,7 @@ export function coveredBy(target: HideTarget, row: ActionableRow): boolean {
 
 /** The view with its rows changed; views without rows stay as they are. */
 export function withRows<R, V extends RowsView<R>>(view: V, update: (rows: R[]) => R[]): V {
-  return view.result
-    ? { ...view, result: { ...view.result, rows: update(view.result.rows) } }
-    : view;
+  return view.data ? { ...view, data: { ...view.data, rows: update(view.data.rows) } } : view;
 }
 
 export interface RowActions {

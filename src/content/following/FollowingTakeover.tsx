@@ -6,7 +6,7 @@ import { useScannerNotices } from '../../hooks/useScannerNotices';
 import { useSyncReload } from '../../hooks/useSyncReload';
 import { useTags } from '../../hooks/useTags';
 import { useCrateMateStandings } from '../../hooks/useCrateMateStandings';
-import type { Following, FollowingKey, Tag } from '../../shared/following';
+import type { FollowingRecord, FollowingKey, TagRecord } from '../../shared/following';
 import {
   Button,
   Dock,
@@ -36,8 +36,8 @@ import type { TakenList } from './takeOverList';
 import { useCards } from './useCards';
 
 const NO_TAG_IDS: number[] = [];
-const NO_ROWS: readonly Following[] = [];
-const NO_TAGS: Tag[] = [];
+const NO_ROWS: readonly FollowingRecord[] = [];
+const NO_TAGS: TagRecord[] = [];
 /** As often as the profile tabs check the queue's health. */
 const SCANNER_POLL_MS = 5000;
 /** Cards built at a time; each has two shadow roots, so hundreds at once is slow. */
@@ -87,7 +87,7 @@ export function FollowingTakeover({ taken, open }: { taken: TakenList; open: boo
 
   // Ours can't stand in for Bandcamp's list until it has loaded; an empty list decides itself.
   useEffect(() => {
-    if (view.state === 'unreachable') showBandcampList(true);
+    if (view.state === 'error') showBandcampList(true);
     else if (view.state === 'loading' || allRows.length > 0) showBandcampList(false);
   }, [view.state, allRows.length, showBandcampList]);
 
@@ -144,7 +144,7 @@ export function FollowingTakeover({ taken, open }: { taken: TakenList; open: boo
     switch (view.state) {
       case 'loading':
         return <EmptyState title="Loading your follows…" />;
-      case 'unreachable':
+      case 'error':
         return (
           <EmptyState
             tone="error"

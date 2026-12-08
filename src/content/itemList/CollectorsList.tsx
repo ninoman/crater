@@ -1,5 +1,5 @@
 import { fanImageUrl, fanPageUrl } from '../../bandcamp';
-import type { QueryView } from '../../hooks/useFollowingQuery';
+import type { QueryView } from '../../hooks/useWorkerQuery';
 import type { Collectors } from '../../shared/itemList';
 import { Identity, SkeletonPerson } from '../../ui';
 
@@ -18,7 +18,7 @@ export function CollectorsList({ view, releaseUrl }: CollectorsListProps) {
       </span>
     );
   }
-  if (view.state === 'unreachable') return <p className="crater-collectors__empty">{view.error}</p>;
+  if (view.state === 'error') return <p className="crater-collectors__empty">{view.error}</p>;
   const { reviews, thumbs, more } = view.data;
   if (reviews.length === 0 && thumbs.length === 0) {
     return <p className="crater-collectors__empty">No one else shows it in their collection.</p>;

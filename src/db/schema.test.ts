@@ -81,18 +81,6 @@ describe('CraterDb', () => {
     await expect(db.queue.add({ ...job })).rejects.toThrow();
   });
 
-  it('indexes release supporters by fan', async () => {
-    await db.releaseSupporters.bulkPut([
-      { itemKey: 'a1', fanIds: [7, 8], fetchedAt: 0 },
-      { itemKey: 'a2', fanIds: [8], fetchedAt: 0 },
-    ]);
-
-    expect(await db.releaseSupporters.where('fanIds').equals(8).primaryKeys()).toEqual([
-      'a1',
-      'a2',
-    ]);
-  });
-
   it('gives fans from before v4 a last-seen time', async () => {
     const name = `test-${crypto.randomUUID()}`;
     const old = new Dexie(name);
@@ -327,6 +315,58 @@ describe('CraterDb', () => {
     expect(await upgraded.scanYears.count()).toBe(0);
     expect(await upgraded.listActions.count()).toBe(0);
     await upgraded.delete();
+  });
+
+  describe('v26 drops the old ownership table', () => {
+    /** A v25 database with one fan's rows packed, and the old table and its move as given. */
+    async function upgradeFromV25(unmoved: object[], state: object | null): Promise<CraterDb> {
+      const name = `test-${crypto.randomUUID()}`;
+      const old = new Dexie(name);
+      old.version(25).stores({
+        ownership: '[fanId+itemKey], matchKey',
+        ownershipMigration: 'id',
+        fanOwnership: 'fanId',
+        fanMatches: 'fanId',
+        crateMates: 'fanId, score',
+        me: 'id',
+      });
+      await old.table('fanOwnership').put({ fanId: 1, itemIds: Float64Array.from([1]) });
+      await old.table('fanMatches').put({ fanId: 1, matchIds: Float64Array.from([1]) });
+      await old.table('crateMates').put({ fanId: 1, score: 1 });
+      await old.table('me').put({ id: 'self', fanId: 7, username: 'me', syncedAt: 5 });
+      await old.table('ownership').bulkPut(unmoved);
+      if (state) await old.table('ownershipMigration').put(state);
+      old.close();
+      const upgraded = new CraterDb(name);
+      await upgraded.open();
+      expect([...upgraded.backendDB().objectStoreNames]).not.toContain('ownership');
+      expect([...upgraded.backendDB().objectStoreNames]).not.toContain('ownershipMigration');
+      return upgraded;
+    }
+    const row = { fanId: 2, itemKey: 'a5', matchKey: 'a5', addedAt: null };
+
+    it('keeps the packed tables once every row was moved', async () => {
+      const upgraded = await upgradeFromV25([row], { id: 'state', phase: 'clear', after: null });
+      expect(await upgraded.fanOwnership.count()).toBe(1);
+      expect(await upgraded.fanMatches.count()).toBe(1);
+      expect(await upgraded.crateMates.count()).toBe(1);
+      await upgraded.delete();
+    });
+
+    it('clears what was derived from rows it never moved, keeping the rest', async () => {
+      const upgraded = await upgradeFromV25([row], { id: 'state', phase: 'copy', after: 1 });
+      expect(await upgraded.fanOwnership.count()).toBe(0);
+      expect(await upgraded.fanMatches.count()).toBe(0);
+      expect(await upgraded.crateMates.count()).toBe(0);
+      expect((await upgraded.me.get('self'))?.syncedAt).toBe(5);
+      await upgraded.delete();
+    });
+
+    it('clears the same for a database from before v21, which never flagged the move', async () => {
+      const upgraded = await upgradeFromV25([row], null);
+      expect(await upgraded.fanMatches.count()).toBe(0);
+      await upgraded.delete();
+    });
   });
 
   it('moves weekly follow reads behind the seed backlog in v19', async () => {

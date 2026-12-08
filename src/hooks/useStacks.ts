@@ -10,7 +10,7 @@ import { useActiveStack } from './useSharedValue';
 export type StacksView =
   | { state: 'loading' }
   | { state: 'ready'; stacks: StackSummary[] }
-  | { state: 'unreachable'; error: string };
+  | { state: 'error'; error: string };
 
 export interface StackEdits {
   /** Adds releases to a stack (the active own one by default), or starts one when there's none. */
@@ -49,7 +49,7 @@ export function useStacks(): Stacks {
           cacheStacks(stacks);
           setView({ state: 'ready', stacks });
         },
-        (error: unknown) => setView({ state: 'unreachable', error: String(error) }),
+        (error: unknown) => setView({ state: 'error', error: String(error) }),
       ),
     [],
   );

@@ -3,7 +3,7 @@
 
 import type { ItemKey } from '../../bandcamp';
 import type { CraterDb, FollowingKey, FollowingRecord, ItemTagsRecord, TagRecord } from '../schema';
-import type { TagBackup } from '../tagBackup';
+import type { TagBackup } from '../../shared/tagBackup';
 import { followingKey } from './following';
 import { listedKeys } from './itemLists';
 import { ownershipTables } from './ownershipStore';

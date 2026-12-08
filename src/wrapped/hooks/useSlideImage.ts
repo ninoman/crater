@@ -1,9 +1,9 @@
 import { type ReactNode, useCallback, useState } from 'react';
-import { renderSlideImage } from '../wrapped/renderSlideImage';
-import { slideImageName } from '../wrapped/slideImage';
-import { reportWrappedError } from './reportWrappedError';
-import { saveFile } from './saveFile';
-import { useArtPermission } from './useArtPermission';
+import { renderSlideImage } from '../renderSlideImage';
+import { slideImageName } from '../slideImage';
+import { reportWrappedError } from '../../hooks/reportWrappedError';
+import { saveFile } from '../../hooks/saveFile';
+import { useArtPermission } from '../../hooks/useArtPermission';
 
 export type SlideImageStatus =
   | { state: 'idle' }

@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BandRecord, ItemRecord } from './schema';
-import {
-  readItem,
-  readOwnership,
-  releaseUrlHost,
-  shortHost,
-  storeItem,
-  storeOwnership,
-} from './storage';
+import { readItem, releaseUrlHost, shortHost, storeItem } from './storage';
 
 function record(patch: Partial<ItemRecord> = {}): ItemRecord {
   return {
@@ -101,20 +94,5 @@ describe('storeItem', () => {
   it('reads a row stored before v12 as it was', () => {
     const legacy = { ...record({ tags: ['x'] }), fetchedAt: 5 };
     expect(readItem(legacy, undefined)).toEqual(record({ tags: ['x'] }));
-  });
-});
-
-describe('ownership rows', () => {
-  const row = { fanId: 1, itemKey: 'a1', matchKey: 'a1', addedAt: null } as const;
-
-  it('leaves out source for the collection only', () => {
-    expect(storeOwnership({ ...row, source: 'collection' })).toEqual(row);
-    expect(storeOwnership({ ...row, source: 'wishlist' })).toEqual({ ...row, source: 'wishlist' });
-  });
-
-  it('reads a row without source, or from before v12, as collection', () => {
-    expect(readOwnership(row).source).toBe('collection');
-    expect(readOwnership({ ...row, source: 'collection' }).source).toBe('collection');
-    expect(readOwnership({ ...row, source: 'wishlist' }).source).toBe('wishlist');
   });
 });

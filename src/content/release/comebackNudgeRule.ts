@@ -1,6 +1,5 @@
+import { DAY_MS } from '../../shared/time';
 // When the collapsed sidebar may ask to be reopened (decisions §30).
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** How long the sidebar stays collapsed before a nudge, and the fixed gap between nudges. */
 export const NUDGE_GAP_MS = 3 * DAY_MS;

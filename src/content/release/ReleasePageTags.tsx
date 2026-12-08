@@ -51,9 +51,9 @@ export function ReleasePageTags({ item, accountName }: ReleasePageTagsProps) {
   const mutations = useMemo(() => ({ create, assign, assignItems }), [create, assign, assignItems]);
 
   useEffect(() => {
-    if (own.state === 'unreachable') console.warn('crater: item tag lookup failed', own.error);
-    if (follow.state === 'unreachable') console.warn('crater: tag lookup failed', follow.error);
-    if (all.view.state === 'unreachable') console.warn('crater: tag list failed', all.view.error);
+    if (own.state === 'error') console.warn('crater: item tag lookup failed', own.error);
+    if (follow.state === 'error') console.warn('crater: tag lookup failed', follow.error);
+    if (all.view.state === 'error') console.warn('crater: tag list failed', all.view.error);
   }, [own, follow, all.view]);
 
   // Quiet until everything has loaded, so the sidebar never shifts (decisions §8).

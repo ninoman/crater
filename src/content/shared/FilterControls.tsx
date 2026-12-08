@@ -1,4 +1,4 @@
-import type { TagMode } from '../../shared/following';
+import type { TagMode } from '../../shared/tagFilter';
 import { Button, Chip, SearchField, Segmented, type TagOption } from '../../ui';
 import type { TagFilter } from './tagFilter';
 

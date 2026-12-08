@@ -8,8 +8,6 @@ export * from './matchIndex';
 export * from './packedOwnership';
 export * from './repo';
 export * from './storage';
-export * from './tagBackup';
-export * from './tagFilter';
 export type * from './schema';
 export { CraterDb };
 

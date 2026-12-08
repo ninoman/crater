@@ -2,6 +2,7 @@
 // The file itself is dexie-export-import's format (decisions §10); only its header is checked here.
 
 import { z } from 'zod';
+import { plural } from './text';
 
 /** The header `peakImportFile` reads from the top of the file, before any row is parsed. */
 export const backupMetaSchema = z.object({
@@ -37,12 +38,8 @@ export function summarizeBackup(meta: BackupMeta): BackupSummary {
   return { tables: tables.length, rows: tables.reduce((sum, table) => sum + table.rowCount, 0) };
 }
 
-function count(n: number, noun: string): string {
-  return `${n.toLocaleString('en-US')} ${noun}${n === 1 ? '' : 's'}`;
-}
-
 export function backupSummaryText({ tables, rows }: BackupSummary): string {
-  return `Restored ${count(rows, 'row')} in ${count(tables, 'table')}`;
+  return `Restored ${plural(rows, 'row')} in ${plural(tables, 'table')}`;
 }
 
 /** Reads a file header. Throws a message fit for the user when it isn't a Crater backup. */
@@ -52,8 +49,11 @@ export function parseBackupMeta(json: unknown): BackupMeta {
   return parsed.data;
 }
 
-/** The oldest schema whose backups can still be imported; db/backup.ts migrates their rows. */
-export const OLDEST_RESTORABLE_VERSION = 5;
+/**
+ * The oldest schema whose backups can still be imported (decisions §56): from v21 on, rows are
+ * stored as now, so none need migrating.
+ */
+export const OLDEST_RESTORABLE_VERSION = 21;
 
 /** Throws unless a backup's schema version is one this build can restore. */
 export function assertRestorableVersion(fileVersion: number, buildVersion: number): void {
@@ -63,7 +63,9 @@ export function assertRestorableVersion(fileVersion: number, buildVersion: numbe
     );
   }
   if (fileVersion < OLDEST_RESTORABLE_VERSION) {
-    throw new Error('That backup was made by an older version of Crater and can’t be imported.');
+    throw new Error(
+      'That backup was made by a Crater version from before November 2026, which this version can’t import. Nothing was changed.',
+    );
   }
 }
 

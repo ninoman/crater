@@ -33,7 +33,7 @@ followMutes:  'bandId'
 - **`bandReads`**: when each account was last read, so accounts with no releases are still known to be read.
 - **`followMutes`**: see *Mute*. Kept when you unfollow, so a re-follow stays muted.
 - All three are in backups (`TABLES_ADDED` at 15) and cleared by Clear all data. When the daily pass finds an account with a read but no `following` row (a full sync deleted it), its releases and read are dropped; mutes stay.
-- **Your last visit and last notification** are in `chrome.storage.local` (`followsDigest`), not IndexedDB: clearing or importing the data shouldn't make everything new again.
+- **Your last visit and last notification** are in `chrome.storage.local` (one key per field, `followsDigest.lastVisitAt` and `.lastNotifiedAt`, so overlapping saves can't lose one), not IndexedDB: clearing or importing the data shouldn't make everything new again.
 
 ## Scanning
 

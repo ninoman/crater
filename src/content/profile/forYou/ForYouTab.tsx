@@ -36,7 +36,7 @@ export function ForYouTab() {
   const [hideHeard, setHideHeard] = useStoredFlag('hideHeard.forYou', false);
   const { view, reload, refresh, ...actions } = useForYou(mode, hideHeard);
   const activity = useScanActivity(refresh);
-  const picks = view.state === 'ready' ? view.result.rows.length : 0;
+  const picks = view.state === 'ready' ? view.data.rows.length : 0;
 
   return (
     <>
@@ -45,7 +45,7 @@ export function ForYouTab() {
           {view.state === 'loading' && `${LOADING_TITLES[mode]}…`}
           {picks > 0 &&
             view.state === 'ready' &&
-            formatForYouSummary(picks, view.result.crateMatesUsed, mode)}
+            formatForYouSummary(picks, view.data.crateMatesUsed, mode)}
         </p>
         {picks > 0 && <ScanningProgress activity={activity} />}
         <div className="dh-profile__controls">
@@ -79,7 +79,7 @@ function ForYouBody({ view, mode, reload, activity, actions, onShowHeard }: ForY
   switch (view.state) {
     case 'loading':
       return <SkeletonRows count={3} ranked />;
-    case 'unreachable':
+    case 'error':
       return (
         <EmptyState
           tone="error"
@@ -89,11 +89,11 @@ function ForYouBody({ view, mode, reload, activity, actions, onShowHeard }: ForY
         />
       );
     case 'ready':
-      if (view.result.rows.length > 0) {
+      if (view.data.rows.length > 0) {
         return (
           <ForYouList
-            rows={view.result.rows}
-            limit={view.result.limit}
+            rows={view.data.rows}
+            limit={view.data.limit}
             mode={mode}
             now={view.loadedAt}
             actions={actions}
@@ -101,10 +101,10 @@ function ForYouBody({ view, mode, reload, activity, actions, onShowHeard }: ForY
           />
         );
       }
-      if (onShowHeard && view.result.basis === 'ready' && view.result.crateMatesUsed > 0) {
+      if (onShowHeard && view.data.basis === 'ready' && view.data.crateMatesUsed > 0) {
         return <AllHeard onShowHeard={onShowHeard} />;
       }
-      return <NoPicks result={view.result} mode={mode} activity={activity} />;
+      return <NoPicks result={view.data} mode={mode} activity={activity} />;
   }
 }
 

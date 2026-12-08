@@ -10,7 +10,7 @@ import { isBoolean, PROFILE_SIDEBAR_KEY, useSharedValue } from '../../hooks/useS
 import { useStacks } from '../../hooks/useStacks';
 import { useSyncReload } from '../../hooks/useSyncReload';
 import { useTags } from '../../hooks/useTags';
-import type { Tag } from '../../shared/following';
+import type { TagRecord } from '../../shared/following';
 import type { ListedItem } from '../../shared/itemList';
 import {
   Button,
@@ -36,7 +36,7 @@ import { commonItemTagIds, visibleItemKeys } from './itemListFilter';
 import type { ListConfig } from './lists';
 
 const NO_ITEMS: readonly ListedItem[] = [];
-const NO_TAGS: Tag[] = [];
+const NO_TAGS: TagRecord[] = [];
 const itemKeyOf = (item: ListedItem) => item.itemKey;
 const nameOf = (item: ListedItem) => `${item.artist} – ${item.title}`;
 /** Cards rendered at a time. A 2,000-item list all at once is ~60k elements. */
@@ -133,7 +133,7 @@ export function ItemListView({
 
   // Ours can't stand in for Bandcamp's list until it has loaded; an empty list decides itself.
   useEffect(() => {
-    if (view.state === 'unreachable') showBandcampList(true);
+    if (view.state === 'error') showBandcampList(true);
     else if (view.state === 'loading' || items.length > 0) showBandcampList(false);
   }, [view.state, items.length, showBandcampList]);
 
@@ -177,7 +177,7 @@ export function ItemListView({
     switch (view.state) {
       case 'loading':
         return <EmptyState title={`Loading your ${noun}…`} />;
-      case 'unreachable':
+      case 'error':
         return (
           <EmptyState
             tone="error"

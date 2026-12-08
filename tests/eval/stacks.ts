@@ -7,7 +7,8 @@
 
 import './env';
 import { readFileSync } from 'node:fs';
-import { CraterDb, importTags, parseTagBackup } from '../../src/db';
+import { CraterDb, importTags } from '../../src/db';
+import { parseTagBackup } from '../../src/shared/tagBackup';
 import { loadBackup } from './pipeline';
 import { AT, runStacksEval, type StackMethod } from './stacksPipeline';
 import { syntheticBackup } from './syntheticBackup';

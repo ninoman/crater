@@ -1,6 +1,6 @@
 import type { FanRecord, ReleaseSupportersRecord } from '../../db';
+import { DAY_MS } from '../../shared/time';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 export const FAN_FRESH_MS = 30 * DAY_MS;
 export const SUPPORTERS_FRESH_MS = 7 * DAY_MS;
 /**

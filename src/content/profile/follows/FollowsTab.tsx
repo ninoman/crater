@@ -17,7 +17,7 @@ export function FollowsTab() {
   switch (view.state) {
     case 'loading':
       return <EmptyState title="Looking for new releases from your follows…" />;
-    case 'unreachable':
+    case 'error':
       return (
         <EmptyState
           tone="error"

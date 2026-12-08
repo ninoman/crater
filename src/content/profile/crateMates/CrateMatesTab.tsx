@@ -25,7 +25,7 @@ export function CrateMatesTab() {
           <SkeletonPeopleTable count={3} covers={BOARD_ROWS.covers} numbers={BOARD_ROWS.numbers} />
         </>
       );
-    case 'unreachable':
+    case 'error':
       return (
         <EmptyState
           tone="error"
@@ -35,15 +35,15 @@ export function CrateMatesTab() {
         />
       );
     case 'ready':
-      return view.result.rows.length > 0 ? (
+      return view.data.rows.length > 0 ? (
         <CrateMatesBoard
-          result={view.result}
+          result={view.data}
           now={view.loadedAt}
           progress={<ScanningProgress activity={activity} />}
           moreComing={activity?.kind === 'scanning'}
         />
       ) : (
-        <NoCrateMates result={view.result} activity={activity} />
+        <NoCrateMates result={view.data} activity={activity} />
       );
   }
 }

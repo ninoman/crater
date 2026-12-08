@@ -1,7 +1,6 @@
+import { DAY_MS } from './time';
 // The ways into Crater Wrapped (decisions §44): the season, and when each
 // promotion shows. Pure rules over plain data; storage lives in wrappedStore.ts.
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The sidebar callout's gap after Not now, as for the comeback nudge (decisions §30). */
 export const CALLOUT_GAP_MS = 3 * DAY_MS;

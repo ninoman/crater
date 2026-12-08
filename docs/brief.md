@@ -1,10 +1,10 @@
 # Brief: where each area stands
 
-Crater 0.24.0 (2026-12-02), live on the Chrome Web Store and Firefox Add-ons. MVP and every planned feature so far are built; open work is in [roadmap.md](roadmap.md), decisions in [decisions.md](decisions.md). Keep this file under 3,000 words; one short paragraph per area.
+Crater 0.24.0 (2026-12-02), live on the Chrome Web Store and Firefox Add-ons. MVP and every planned feature so far are built; open work is in [roadmap.md](roadmap.md), decisions in [decisions.md](decisions.md). The layer boundaries in CLAUDE.md are enforced by Biome import rules (`biome.json` overrides). Keep this file under 3,000 words; one short paragraph per area.
 
 ## Data & scanning
 
-`bandcamp/` parses every Bandcamp page and endpoint we use, each with a fixture test (`tests/fixtures/`, refresh with `scripts/refresh-fixtures.ts`). `db/` is Dexie at schema v24 with ownership packed one record per fan (D27), gzipped full backups (D10, D19) and a 30-day forget for unseen fans (D09). The scanner in `background/` reads supporters ranked first (D12), follows' new releases (D23) and stack releases under caps (D36), at a polite pace with a daily budget (D05). Your own collection, wishlist and followings re-sync incrementally on every visit to your profile (D39, ~6 requests when nothing is new), at startup, after checkout and when 24 h stale (D04). Open: dogfood a full sync in Firefox.
+`bandcamp/` parses every Bandcamp page and endpoint we use, each with a fixture test (`tests/fixtures/`, refresh with `scripts/refresh-fixtures.ts`). `db/` is Dexie at schema v26 with ownership packed one record per fan (D27), gzipped full backups restorable from v21 on (D10, D19, D56) and a 30-day forget for unseen fans (D09), followed by the items nobody owns or points at any more (D55). The scanner in `background/` reads supporters ranked first (D12), follows' new releases (D23) and stack releases under caps (D36), at a polite pace with a daily budget (D05). Your own collection, wishlist and followings re-sync incrementally on every visit to your profile (D39, ~6 requests when nothing is new), at startup, after checkout and when 24 h stale (D04). Open: dogfood a full sync in Firefox.
 
 ## Recommendations
 
@@ -12,7 +12,7 @@ Pure scorers in `scoring/`: Also bought (D06), Crate mates All time and Lately (
 
 ## UI
 
-Injected React UI in shadow roots: release sidebar with Also bought and Stack tabs, profile tabs (Crate mates, For you), Bandcamp's following, wishlist and collection tabs taken over with tags, ordering, hide and sub-tabs (D08, D14, D24, D29, D33–35), page badges (D15), list player with heard marks (a track counts after a set number of seconds, default 30, D22, D40), wishlist and cart (D22, D28; album-only tracks open their album instead, D42; the wishlist's player has both, D41), and the popup with progress, settings, backup and CSV export. Shared components in `src/ui/`.
+Injected React UI in shadow roots: release sidebar with Also bought and Stack tabs, profile tabs (Crate mates, For you), Bandcamp's following, wishlist and collection tabs taken over with tags, ordering, hide and sub-tabs (D08, D14, D24, D29, D33–35), page badges (D15), list player with heard marks (a track counts after a set number of seconds, default 30, D22, D40), wishlist and cart (D22, D28; album-only tracks open their album instead, D42; the wishlist's player has both, D41), and the popup with progress, settings, backup and CSV export. Shared components in `src/ui/`; data hooks in `src/hooks/` (most on `useWorkerQuery`), Wrapped's own in `src/wrapped/hooks/`.
 
 ## Crater Wrapped
 

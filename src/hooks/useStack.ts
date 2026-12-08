@@ -12,7 +12,7 @@ export type StackView =
   /** The stack, or its tag, is gone. */
   | { state: 'gone' }
   | { state: 'ready'; result: StackPicksResult }
-  | { state: 'unreachable'; error: string };
+  | { state: 'error'; error: string };
 
 export interface StackControls extends RowActions {
   view: StackView;
@@ -56,7 +56,7 @@ export function useStack(stackId: number, enabled: boolean, hideHeard: boolean):
   }, []);
 
   const fail = useCallback(
-    (error: unknown) => setView({ state: 'unreachable', error: String(error) }),
+    (error: unknown) => setView({ state: 'error', error: String(error) }),
     [],
   );
   const load = useCallback(

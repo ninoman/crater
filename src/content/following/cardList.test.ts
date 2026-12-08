@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { fixtureJson, fixtureText } from '../../../tests/fixtures';
 import { flushObservers, followingTabDocument, openSubTab } from '../../../tests/followingTabDom';
 import { type FollowingRow, parseFanPage, parseFollowingPage } from '../../bandcamp';
-import type { Following } from '../../shared/following';
+import type { FollowingRecord } from '../../shared/following';
 import { createCardList } from './cardList';
 import { watchFollowingTab } from './followingTab';
 import { FOLLOWING_CLASSES, type TakenList } from './takeOverList';
 
-const following = (row: FollowingRow, unfollowed = false): Following => ({
+const following = (row: FollowingRow, unfollowed = false): FollowingRecord => ({
   ...row,
   followedAt: row.followedAt ?? 0,
   tagIds: [],

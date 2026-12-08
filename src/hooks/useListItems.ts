@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { type ListedItem, type ListSource, sameListedItem } from '../shared/itemList';
 import { sendMessage } from '../shared/messages';
 import { reuseUnchanged } from './reuseUnchanged';
-import { type QueryView, useFollowingQuery } from './useFollowingQuery';
+import { type QueryView, useWorkerQuery } from './useWorkerQuery';
 
 export type ListItemsView = QueryView<readonly ListedItem[]>;
 
@@ -14,11 +14,13 @@ const byKey = (item: ListedItem) => item.itemKey;
  * cards that did.
  */
 export function useListItems(source: ListSource): ListItemsView {
-  const view = useFollowingQuery(`list:${source}`, () => sendMessage('listItems', { source }));
+  const { view } = useWorkerQuery(`list:${source}`, () => sendMessage('listItems', { source }), {
+    followingChanges: true,
+  });
   const last = useRef<readonly ListedItem[]>([]);
   return useMemo(() => {
     if (view.state !== 'ready') return view;
     last.current = reuseUnchanged(last.current, view.data, byKey, sameListedItem);
-    return { state: 'ready', data: last.current };
+    return { ...view, data: last.current };
   }, [view]);
 }

@@ -19,19 +19,19 @@ import {
   getQueuedJob,
   getMe,
   getReleaseSupporters,
-  releasesSupportedBy,
+  supportedAmong,
   upsertReleasePageItem,
   type QueueJob,
 } from '../../db';
 import { broadcastToTabs } from '../../shared/messages';
-import type { ScannerStatus, ScanProgress, StackReadStatus, StackRelease } from '../../shared/scan';
+import type { ScannerStatus, ScanProgress } from '../../shared/scan';
 import { loadSettings } from '../../shared/settings';
 import { logError } from '../errorLog';
 import { notifyWhenRoundEnds } from '../follows/notify';
 import { fetchJson, fetchText } from '../http';
 import { ownSyncSettled, type SyncResult } from '../meSync';
 import { onFanScanned, onScanStep } from '../recommend';
-import { budgetExhausted, usedToday } from './budget';
+import { usedToday } from './budget';
 import type { StepEvent } from './context';
 import { fanIdOf } from './fanJob';
 import { queueFollowReads } from './followReleases';
@@ -47,14 +47,7 @@ import { queueTagReads } from './tagReads';
 import { withImportPause } from './importPause';
 import { chromeScannerStore, pauseFor, resumePatch } from './state';
 import { closeTab, releasesInTabs, showReleaseInTab } from './releaseTabs';
-import {
-  chromeStackLine,
-  forgetStacks,
-  onStackStep,
-  queueStackRead,
-  stackReadStatuses,
-  stackStepDone,
-} from './stacks';
+import { chromeStackLine, onStackStep, stackStepDone } from './stacks';
 import { clearWatchedReleases, unwatchRelease, watchedReleases, watchRelease } from './watched';
 
 export const SCANNER_ALARM = 'scanner';
@@ -67,14 +60,14 @@ async function reportProgress(job: QueueJob, event: StepEvent): Promise<void> {
   const changed = event !== 'continued';
   if (job.kind === 'followReleases') return;
   try {
+    const watched = await watchedReleases();
     const releases: ItemKey[] =
       job.kind === 'release'
-        ? [job.target]
+        ? watched.filter((release) => release === job.target)
         : changed
-          ? await releasesSupportedBy(db, fanIdOf(job))
+          ? await supportedAmong(db, fanIdOf(job), watched)
           : [];
-    const watched = new Set(await watchedReleases());
-    for (const key of releases.filter((release) => watched.has(release))) {
+    for (const key of releases) {
       const progress = await releaseProgress(db, key);
       await broadcastToTabs(RELEASE_PAGE_PATTERNS, 'scanProgress', progress);
       if (changed) await onScanStep(key, job.kind, progress);
@@ -222,40 +215,6 @@ async function dropOpenedRelease(release: ItemKey): Promise<void> {
   const lists = await Promise.all(others.map((key) => getReleaseSupporters(db, key)));
   const keep = new Set(lists.flatMap((list) => list?.fanIds ?? []));
   await dropRelease(db, release, BACKGROUND, keep);
-}
-
-/**
- * Reads a stack's unread releases in the background, within caps (decisions §36): up to 5 per
- * call, each one's top 100 supporters with quick reads only, at most 3 stacks at once.
- */
-export async function readStack(stackId: number, releases: StackRelease[]): Promise<void> {
-  await queueStackRead(db, chromeStackLine, stackId, releases, Date.now());
-  kickScanner();
-}
-
-export async function getStackReadStatuses(
-  stacks: readonly { stackId: number; releases: StackRelease[] }[],
-): Promise<StackReadStatus[]> {
-  const [state, settings] = await Promise.all([chromeScannerStore.load(), loadSettings()]);
-  const now = Date.now();
-  const spent = budgetExhausted(state.budget, settings.dailyRequestBudget, now);
-  return stackReadStatuses(db, chromeStackLine, stacks, now, spent);
-}
-
-export async function getStackReadStatus(
-  stackId: number,
-  releases: StackRelease[],
-): Promise<StackReadStatus> {
-  const [status] = await getStackReadStatuses([{ stackId, releases }]);
-  if (!status) throw new Error('One stack in, one status out.');
-  return status;
-}
-
-/** Deleted stacks: their places in the reading line go to the next ones. */
-export async function forgetStackReads(stackIds: readonly number[]): Promise<void> {
-  if (stackIds.length === 0) return;
-  await forgetStacks(db, chromeStackLine, stackIds, Date.now());
-  kickScanner();
 }
 
 /**

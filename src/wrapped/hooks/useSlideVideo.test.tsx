@@ -2,17 +2,17 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { renderSlideVideo } from '../wrapped/renderSlideVideo';
-import { saveFile } from './saveFile';
+import { renderSlideVideo } from '../renderSlideVideo';
+import { saveFile } from '../../hooks/saveFile';
 import { type SlideVideoRequest, useSlideVideo } from './useSlideVideo';
 import type { ReadyAudio } from './useWrappedAudio';
 
-vi.mock('../wrapped/renderSlideVideo', () => ({ renderSlideVideo: vi.fn() }));
-vi.mock('../wrapped/slideMusic', () => ({
+vi.mock('../renderSlideVideo', () => ({ renderSlideVideo: vi.fn() }));
+vi.mock('../slideMusic', () => ({
   decodeTrack: vi.fn(async () => ({ duration: 300 })),
   mixMusic: vi.fn(async () => ({})),
 }));
-vi.mock('./saveFile', () => ({ saveFile: vi.fn() }));
+vi.mock('../../hooks/saveFile', () => ({ saveFile: vi.fn() }));
 
 let container: HTMLElement;
 let root: Root;

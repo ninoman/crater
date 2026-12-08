@@ -22,8 +22,8 @@ export function FollowedAccountTags({ kind, id, name }: FollowedAccountTagsProps
   const mutations = useMemo(() => ({ create, assign, assignItems }), [create, assign, assignItems]);
 
   useEffect(() => {
-    if (own.state === 'unreachable') console.warn('crater: tag lookup failed', own.error);
-    if (all.view.state === 'unreachable') console.warn('crater: tag list failed', all.view.error);
+    if (own.state === 'error') console.warn('crater: tag lookup failed', own.error);
+    if (all.view.state === 'error') console.warn('crater: tag list failed', all.view.error);
   }, [own, all.view]);
 
   if (own.state !== 'ready' || own.data === null || all.view.state !== 'ready') return null;

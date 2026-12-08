@@ -99,7 +99,7 @@ export function ScannerSummary() {
   return (
     <section className="dh-scanner" aria-label="Scanner">
       {view.state === 'loading' && <StatusDot tone="neutral">Loading scanner…</StatusDot>}
-      {view.state === 'unreachable' && <StatusDot tone="error">Scanner unreachable</StatusDot>}
+      {view.state === 'error' && <StatusDot tone="error">Scanner unreachable</StatusDot>}
       {view.state === 'ready' && <Ready status={view.status} />}
     </section>
   );

@@ -1,4 +1,4 @@
-import { BAND_PAGE_DOM, ParserError, parseBandId, readBandHeader } from '../../bandcamp';
+import { BAND_PAGE_DOM, ParserError, readBandHeader, readBandId } from '../../bandcamp';
 import { FollowedAccountTags } from '../shared/FollowedAccountTags';
 import { FollowRecorder } from '../shared/TagPrompt';
 import { pageTagsStyles } from '../shared/tagStyles';
@@ -10,12 +10,11 @@ import { mountShadow } from '../shared/mountShadow';
  */
 export function mountBand(doc: Document, tagging: boolean): void {
   const name = doc.querySelector(BAND_PAGE_DOM.name);
-  const tag = doc.querySelector('[data-band]');
-  if (!name || !tag) return;
+  if (!name) return;
 
   let bandId: number | null;
   try {
-    bandId = parseBandId(tag.outerHTML);
+    bandId = readBandId(doc);
   } catch (error) {
     if (error instanceof ParserError) {
       console.warn('crater: cannot tell which band this is', error);

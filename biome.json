@@ -1,6 +1,10 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
   "files": {
     "includes": [
       "**",
@@ -21,10 +25,23 @@
     "lineWidth": 100
   },
   "javascript": {
-    "formatter": { "quoteStyle": "single", "trailingCommas": "all" }
+    "formatter": {
+      "quoteStyle": "single",
+      "trailingCommas": "all"
+    }
   },
-  "css": { "formatter": { "quoteStyle": "single" } },
-  "assist": { "actions": { "source": { "organizeImports": "off" } } },
+  "css": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "off"
+      }
+    }
+  },
   "linter": {
     "rules": {
       "preset": "recommended",
@@ -52,8 +69,165 @@
   },
   "overrides": [
     {
-      "includes": ["src/ui/**"],
-      "linter": { "rules": { "style": { "noRestrictedImports": "off" } } }
+      "includes": [
+        "src/content/**",
+        "src/popup/**",
+        "src/wrapped/**",
+        "src/hooks/**",
+        "!**/*.test.ts",
+        "!**/*.test.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@radix-ui/*"],
+                    "message": "Import the wrapper from src/ui instead."
+                  },
+                  {
+                    "group": ["**/db", "**/db/**"],
+                    "message": "Only background/ and scoring/ read the database; UI asks the worker through shared/messages."
+                  },
+                  {
+                    "group": ["**/background/**"],
+                    "message": "The worker is reached through shared/messages, never imported."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/hooks/**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@radix-ui/*"],
+                    "message": "Import the wrapper from src/ui instead."
+                  },
+                  {
+                    "group": ["**/db", "**/db/**"],
+                    "message": "Only background/ and scoring/ read the database; UI asks the worker through shared/messages."
+                  },
+                  {
+                    "group": ["**/background/**"],
+                    "message": "The worker is reached through shared/messages, never imported."
+                  },
+                  {
+                    "group": ["../wrapped", "../wrapped/**"],
+                    "message": "Shared hooks never reach into the Wrapped app; its own hooks live in wrapped/hooks/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/ui/**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/db", "**/db/**"],
+                    "message": "Only background/ and scoring/ read the database; UI asks the worker through shared/messages."
+                  },
+                  {
+                    "group": ["**/background/**"],
+                    "message": "The worker is reached through shared/messages, never imported."
+                  },
+                  {
+                    "group": ["**/hooks", "**/hooks/**"],
+                    "message": "ui/ is presentational; data comes in as props."
+                  },
+                  {
+                    "group": ["**/shared/messages"],
+                    "message": "ui/ is presentational; it never talks to the worker."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/scoring/**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@radix-ui/*"],
+                    "message": "Import the wrapper from src/ui instead."
+                  },
+                  {
+                    "group": ["**/db", "**/db/**"],
+                    "message": "Only background/ and scoring/ read the database; UI asks the worker through shared/messages."
+                  },
+                  {
+                    "group": ["**/background/**"],
+                    "message": "The worker is reached through shared/messages, never imported."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/bandcamp/**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@radix-ui/*"],
+                    "message": "Import the wrapper from src/ui instead."
+                  },
+                  {
+                    "group": [
+                      "**/shared/**",
+                      "**/db/**",
+                      "**/scoring/**",
+                      "**/background/**",
+                      "**/content/**",
+                      "**/popup/**",
+                      "**/hooks/**",
+                      "**/ui/**",
+                      "**/wrapped/**"
+                    ],
+                    "message": "bandcamp/ imports nothing from other layers; it only knows Bandcamp's formats."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

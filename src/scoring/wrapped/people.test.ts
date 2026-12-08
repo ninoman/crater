@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { keyToNumber } from '../../bandcamp';
 import { crateMate, crowd } from './crateMate';
 import { foundThroughCrater } from './foundThroughCrater';
-import { context, item, on, shown, YEAR } from './testData';
+import { context, item, on, shown, YEAR } from './wrapped.testdata';
 import type { WrappedCrateMate, WrappedItem } from './types';
 
 const mate = (

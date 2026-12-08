@@ -3,7 +3,7 @@
 import { createRoot } from 'react-dom/client';
 import { sendMessage } from '../../shared/messages';
 import { loadSettings } from '../../shared/settings';
-import type { PageKind } from '../pageKind';
+import type { PageKind } from '../../bandcamp';
 import { pageTheme } from '../shared/pageTheme';
 import { createShadowSlot } from '../shared/shadowSlot';
 import { BadgeLayer } from './BadgeLayer';

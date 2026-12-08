@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BANDCAMP_FRIDAYS, bandcampFriday, fridays } from './fridays';
-import { context, item, pacificNoon, shown } from './testData';
+import { context, item, pacificNoon, shown } from './wrapped.testdata';
 
 describe('bandcampFriday', () => {
   it('reads the date in Pacific time', () => {

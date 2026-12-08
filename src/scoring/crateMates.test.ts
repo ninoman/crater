@@ -9,7 +9,6 @@ import {
   LABEL_CLUSTER_FACTOR,
   scoreCrateMate,
   sharedPositions,
-  sharedReleases,
   type Candidate,
   type MyCollection,
   type CrateMate,
@@ -84,40 +83,8 @@ describe('intersect', () => {
   });
 });
 
-describe('sharedReleases', () => {
-  // Albums are positive ids, tracks negative (keyToNumber). Album 1 has tracks -11 and -12.
-  // You own album 2 whole, and only track -11 of album 1.
-  const you: MyCollection = {
-    matchIds: ids(1, 2, 3),
-    trackIds: ids(-11),
-    partialIds: ids(1),
-    matchTimes: new Float64Array(3),
-    albumOfTrack: new Map([[-11, 1]]),
-  };
-  const them = (matchIds: number[], trackIds: number[], partialIds: number[]) => ({
-    matchIds: ids(...matchIds),
-    trackIds: ids(...trackIds),
-    partialIds: ids(...partialIds),
-    matchTimes: new Float64Array(matchIds.length),
-  });
-
-  it('matches exact items, and an album against one of its tracks', () => {
-    expect(sharedReleases(you, them([1, 2], [], []))).toEqual([1, 2]);
-    expect(sharedReleases(you, them([1, 2], [-21], [2]))).toEqual([1, 2]);
-    expect(sharedReleases(you, them([1], [-11], [1]))).toEqual([1]);
-  });
-
-  it('does not match different tracks of the same album', () => {
-    expect(sharedReleases(you, them([1, 3], [-12], [1]))).toEqual([3]);
-  });
-
-  it('matches when one shared track is among several', () => {
-    expect(sharedReleases(you, them([1], [-11, -12], [1]))).toEqual([1]);
-  });
-});
-
 describe('scoreCrateMate', () => {
-  it('scores only the releases sharedReleases keeps', () => {
+  it('scores only the releases sharedReleasePositions keeps', () => {
     const you = {
       ...mine,
       trackIds: ids(-11),

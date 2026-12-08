@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureText } from '../../../tests/fixtures';
 import { parseReleasePage, type ReleasePageItem } from '../../bandcamp';
 import { db } from '../../db';
-import { closeReleaseTab, openRelease, readStack } from './index';
+import { readStack } from '../stacks';
+import { closeReleaseTab, openRelease } from './index';
 import { releasesInTabs } from './releaseTabs';
 import { watchedReleases } from './watched';
 

@@ -321,7 +321,7 @@ describe('an active stack', () => {
   });
 
   it('says when the worker is unreachable', async () => {
-    await render({ stacks: fakeStacks({ view: { state: 'unreachable', error: 'x' } }) });
+    await render({ stacks: fakeStacks({ view: { state: 'error', error: 'x' } }) });
     expect(text()).toContain('Background worker unreachable');
   });
 });

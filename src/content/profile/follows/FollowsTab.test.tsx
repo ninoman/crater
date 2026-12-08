@@ -56,7 +56,10 @@ function stubWorker() {
   sent = [];
   vi.stubGlobal('chrome', {
     // The Hide heard switch is remembered in storage.
-    storage: { local: { get: async () => ({}), set: async () => {} } },
+    storage: {
+      local: { get: async () => ({}), set: async () => {} },
+      onChanged: { addListener: () => {}, removeListener: () => {} },
+    },
     runtime: {
       sendMessage: async (message: { type: string; payload: unknown }) => {
         sent.push(message);

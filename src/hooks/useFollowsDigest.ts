@@ -6,7 +6,7 @@ import { type RowActions, useRowActions } from './rowActions';
 export type FollowsDigestView =
   | { state: 'loading' }
   | { state: 'ready'; result: FollowsDigestResult; loadedAt: number }
-  | { state: 'unreachable'; error: string };
+  | { state: 'error'; error: string };
 
 /** While reads of your follows are queued, the list is asked for again this often. */
 const CHECKING_POLL_MS = 10_000;
@@ -47,7 +47,7 @@ export function useFollowsDigest(hideHeard: boolean): RowActions & {
         )
         .then(
           (result) => setView({ state: 'ready', result, loadedAt: Date.now() }),
-          (error: unknown) => setView({ state: 'unreachable', error: String(error) }),
+          (error: unknown) => setView({ state: 'error', error: String(error) }),
         ),
     [hideHeard],
   );
@@ -75,7 +75,7 @@ export function useFollowsDigest(hideHeard: boolean): RowActions & {
   }, []);
 
   const fail = useCallback(
-    (error: unknown) => setView({ state: 'unreachable', error: String(error) }),
+    (error: unknown) => setView({ state: 'error', error: String(error) }),
     [],
   );
 

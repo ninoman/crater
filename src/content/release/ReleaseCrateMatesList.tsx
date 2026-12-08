@@ -6,7 +6,7 @@ import { formatOverlap } from './formatReason';
 /** Your crate mates who own this release, or why there aren't any to show. */
 export function ReleaseCrateMatesList({ view }: { view: ReleaseCrateMatesView }) {
   if (view.state === 'loading') return <EmptyState title="Loading your crate mates…" />;
-  if (view.state === 'unreachable') {
+  if (view.state === 'error') {
     return (
       <EmptyState
         tone="error"
@@ -15,7 +15,7 @@ export function ReleaseCrateMatesList({ view }: { view: ReleaseCrateMatesView })
       />
     );
   }
-  const { rows, crateMateCount } = view.result;
+  const { rows, crateMateCount } = view.data;
   if (crateMateCount === 0) {
     return (
       <EmptyState
