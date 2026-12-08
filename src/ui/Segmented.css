@@ -48,3 +48,16 @@
   outline: 2px solid var(--dh-color-focus);
   outline-offset: -2px;
 }
+
+.dh-segmented__input:disabled + .dh-segmented__label {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dh-segmented__input:disabled + .dh-segmented__label:hover {
+  background: var(--dh-color-bg);
+}
+
+.dh-segmented__input:disabled:checked + .dh-segmented__label:hover {
+  background: var(--dh-color-accent);
+}
