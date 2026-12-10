@@ -71,3 +71,11 @@ export interface StackPicksResult {
 /** chrome.storage keys of the Stack tab's cache (hooks/stackCache.ts); dropped with the data. */
 export const STACK_PICKS_CACHE_KEY = 'lastStackPicks';
 export const STACK_LIST_CACHE_KEY = 'lastStacks';
+
+/** Stacks with a read you started that no page has seen reading yet (decisions §59). */
+export const STACKS_ARMED_KEY = 'stacksArmed';
+
+/** Still reading, queued, or held by the budget: its picks will change. */
+export function isReading(status: StackReadStatus): boolean {
+  return status.reading > 0 || status.ahead > 0 || status.waitingForBudget;
+}

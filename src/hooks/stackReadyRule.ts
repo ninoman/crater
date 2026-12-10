@@ -1,28 +1,37 @@
-// When a stack earns the collapsed sidebar's "<name> is ready" callout (decisions §36, like §30).
+// When a stack earns the collapsed sidebar's "<name> is ready" callout (decisions §59).
 
-import type { StackReadStatus } from '../shared/scan';
-import type { StackSummary } from '../shared/stacks';
+import { isReading, type StackSummary } from '../shared/stacks';
 
-/** Still reading, queued, or held by the budget: its picks will change. */
-export function isReading(status: StackReadStatus): boolean {
-  return status.reading > 0 || status.ahead > 0 || status.waitingForBudget;
+export interface ReadyWatch {
+  /** Stacks with a read you started, not yet seen reading. */
+  armed: number[];
+  /** Armed stacks seen reading, kept across pages until they finish. */
+  awaited: number[];
 }
 
 /**
- * `watched`: stacks seen reading, kept across pages. Returns what to keep watching, and the first
- * watched stack that has finished, which earns the callout. Gone stacks stop being watched.
+ * `showing`: the stack on screen in an open Stack tab, which needs no callout. `ready` is the
+ * first awaited stack that has finished; the caller stops awaiting it. Gone stacks are dropped.
  */
 export function stackReadyChange(
-  watched: readonly number[],
+  { armed, awaited }: ReadyWatch,
   stacks: readonly StackSummary[],
-): { watched: number[]; ready: StackSummary | null } {
+  showing: number | null,
+): ReadyWatch & { ready: StackSummary | null } {
   const byId = new Map(stacks.map((stack) => [stack.id, stack]));
-  const kept = watched.filter((id) => byId.has(id));
-  const next = [
-    ...kept,
-    ...stacks.filter((s) => isReading(s.status) && !kept.includes(s.id)).map((s) => s.id),
-  ];
-  const ready =
-    kept.map((id) => byId.get(id)).find((s) => s !== undefined && !isReading(s.status)) ?? null;
-  return { watched: next, ready };
+  const finished = (id: number) => {
+    const stack = byId.get(id);
+    return stack && !isReading(stack.status) ? stack : undefined;
+  };
+  const started = armed.filter((id) => {
+    const stack = byId.get(id);
+    return stack && isReading(stack.status);
+  });
+  const kept = awaited.filter((id) => byId.has(id) && !(id === showing && finished(id)));
+  return {
+    // An armed stack still listed as done may be a list from before the read: keep it armed.
+    armed: armed.filter((id) => byId.has(id) && !started.includes(id)),
+    awaited: [...new Set([...kept, ...started])],
+    ready: kept.map(finished).find((stack) => stack !== undefined) ?? null,
+  };
 }

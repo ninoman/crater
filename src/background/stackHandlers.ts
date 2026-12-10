@@ -23,7 +23,7 @@ import {
 } from '../db';
 import type { MessageHandlers } from '../shared/messages';
 import type { StackReadStatus, StackRelease } from '../shared/scan';
-import type { StackSummary } from '../shared/stacks';
+import { isReading, type StackSummary } from '../shared/stacks';
 import { computeStackPicks, type StackPicksContext, stackReleases } from './recommend/stackPicks';
 
 export type StackHandlers = Pick<
@@ -53,6 +53,8 @@ export interface StackDeps {
   ) => Promise<StackReadStatus[]>;
   /** Deleted stacks leave the reading line. */
   forgetStacks: (stackIds: readonly number[]) => Promise<void>;
+  /** You started a read, so its stack may call out when done. */
+  armReadyCallout: (stackId: number) => Promise<void>;
   now: () => number;
 }
 
@@ -139,7 +141,9 @@ export function stackHandlers(db: CraterDb, deps: StackDeps): StackHandlers {
       const found = row ? await stackReleases(db, row) : null;
       if (!found) return null;
       await deps.readStack(stackId, found.releases);
-      return deps.readStatus(stackId, found.releases);
+      const status = await deps.readStatus(stackId, found.releases);
+      if (isReading(status)) await deps.armReadyCallout(stackId);
+      return status;
     },
   };
 }

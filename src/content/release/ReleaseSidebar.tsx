@@ -95,7 +95,7 @@ function ReleaseRecommendations({
           stacks.setActive(stackId);
           setTab('stack');
           setOpen(true);
-          stackReady.done(stackId);
+          stackReady.done();
         },
       }}
       subtitle={`${item.artist} – ${item.title}`}
@@ -171,7 +171,7 @@ interface SidebarShellProps {
   stackReady?: {
     ready: StackReady | null;
     onOpen: (stackId: number) => void;
-    done: (stackId: number) => void;
+    done: () => void;
   };
   children: ReactNode;
 }
@@ -218,7 +218,7 @@ function SidebarShell({
           <StackReadyNudge
             ready={ready}
             onOpen={() => stackReady.onOpen(ready.stackId)}
-            onDismiss={() => stackReady.done(ready.stackId)}
+            onDismiss={stackReady.done}
           />
         )}
         {nudge && (
