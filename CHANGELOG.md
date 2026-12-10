@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.31.0](https://github.com/ninoman/crater/compare/v0.30.0...v0.31.0) (2026-12-10)
+
+
+### Features
+
+* **ui:** fixed filter row so search never moves ([#134](https://github.com/ninoman/crater/issues/134)) ([42951dd](https://github.com/ninoman/crater/commit/42951dd233e4755916649b84c7e6d25788f38b99))
+
+
+### Bug Fixes
+
+* **backup:** imports run in the background, export hang fixed, scanner pauses during backups (D57) ([#133](https://github.com/ninoman/crater/issues/133)) ([d8c2c67](https://github.com/ninoman/crater/commit/d8c2c679201a04f76fc07bcdbc5dd9bc2793d5a5))
+* **player:** one player per page, kept across profile tabs ([#135](https://github.com/ninoman/crater/issues/135)) ([7554b5d](https://github.com/ninoman/crater/commit/7554b5dd0e294c338e0729d006947710726592ba))
+* **stacks:** ready callout only after a read you start ([#136](https://github.com/ninoman/crater/issues/136)) ([289246b](https://github.com/ninoman/crater/commit/289246ba36683cd917993aafb1e0cc2e3f691dea))
+* **wrapped:** read purchases after an import before showing the story (D52) ([#131](https://github.com/ninoman/crater/issues/131)) ([db568bb](https://github.com/ninoman/crater/commit/db568bbe2bc5ae421ebc62422dfc8d6b0ea6a165))
+
 ## [0.30.0](https://github.com/ninoman/crater/compare/v0.29.0...v0.30.0) (2026-12-07)
 
 
