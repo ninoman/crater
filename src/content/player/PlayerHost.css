@@ -7,5 +7,6 @@
   z-index: var(--dh-z-panel);
   display: flex;
   flex-direction: column;
-  width: min(640px, calc(100vw - 2 * var(--dh-space-4)));
+  /* Bandcamp's profile column, so the player lines up with the grid. */
+  width: min(1234px, calc(100vw - 2 * var(--dh-space-4)));
 }

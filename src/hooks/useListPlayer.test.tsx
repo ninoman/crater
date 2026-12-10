@@ -24,11 +24,11 @@ const [a1, a2, a3] = (['a1', 'a2', 'a3'] as const).map(row) as [
   ListPlayerRow,
 ];
 
-function List({ rows }: { rows: ListPlayerRow[] }) {
+function List({ rows, docked = true }: { rows: ListPlayerRow[]; docked?: boolean }) {
   player = useListPlayer(rows, () => undefined, {
     id: 'test',
     actions: { source: 'for-you' },
-    docked: true,
+    docked,
   });
   return null;
 }
@@ -86,4 +86,14 @@ it('moves on when the playing release is hidden', async () => {
   await show([a1, a3]);
   expect(player.current).toBe('a3');
   expect(shownKeys()).toEqual(['a1', 'a3']);
+});
+
+it.each([
+  { docked: true, playing: 'a1' },
+  { docked: false, playing: undefined },
+])('a list that goes away, docked: $docked, leaves $playing playing', async (testCase) => {
+  await act(async () => root.render(<List rows={[a1]} docked={testCase.docked} />));
+  await act(async () => player.play('a1'));
+  await act(async () => root.render(null));
+  expect(playerStore.getSession()?.queue.current).toBe(testCase.playing);
 });
