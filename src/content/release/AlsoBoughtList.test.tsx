@@ -59,6 +59,7 @@ function render(
         scanStopped={stopped}
         firstWaitOver={firstWaitOver}
         actions={{
+          source: 'also-bought',
           hide: () => {},
           setHeard: () => {},
           wishlist: {
@@ -151,6 +152,7 @@ describe('AlsoBoughtList', () => {
           scanStopped={false}
           firstWaitOver={false}
           actions={{
+            source: 'also-bought',
             hide: () => {},
             setHeard: () => {},
             wishlist: {

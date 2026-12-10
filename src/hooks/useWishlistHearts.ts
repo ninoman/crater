@@ -9,6 +9,7 @@ import { sendMessage } from '../shared/messages';
 import { asksForTags, loadSettings } from '../shared/settings';
 import type { WishlistHeart } from '../ui';
 import { notifyFollowingChanged } from './followingChanges';
+import { createSharedMap } from './sharedMap';
 
 /** What a heart wishlists. */
 export interface HeartTarget {
@@ -72,6 +73,8 @@ async function undoAdd(target: HeartTarget, wishlisted: boolean) {
 
 const ON: WishlistHeart = { on: true, status: 'idle' };
 
+const useHearts = createSharedMap<ItemKey, WishlistHeart>();
+
 /**
  * Hearts start off: lists leave out what's already in your wishlist. `wishlisted`: keys that
  * start filled, for the wishlist list itself. `source`: the list the hearts are on.
@@ -80,12 +83,8 @@ export function useWishlistHearts(
   source: ListActionSource,
   wishlisted?: ReadonlySet<ItemKey>,
 ): WishlistHearts {
-  const [hearts, setHearts] = useState<ReadonlyMap<ItemKey, WishlistHeart>>(new Map());
+  const [hearts, setHeart] = useHearts();
   const [prompt, setPrompt] = useState<WishlistPrompt | null>(null);
-
-  const setHeart = useCallback((key: ItemKey, heart: WishlistHeart) => {
-    setHearts((current) => new Map(current).set(key, heart));
-  }, []);
 
   const heart = useCallback(
     (key: ItemKey) => hearts.get(key) ?? (wishlisted?.has(key) ? ON : OFF),

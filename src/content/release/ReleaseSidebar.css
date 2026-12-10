@@ -4,7 +4,8 @@
   right: var(--dh-space-4);
   z-index: var(--dh-z-panel);
   width: 360px;
-  max-height: calc(100vh - 128px);
+  /* Ends above the page's docked player, when there is one. */
+  max-height: calc(100vh - 128px - var(--dh-player-height, 0px));
 }
 
 .dh-sidebar__collapsed {

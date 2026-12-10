@@ -2,11 +2,12 @@
 // out. Optimistic: the button shows the change at once and goes back if Bandcamp refuses. A
 // release with nothing to pay opens its page instead.
 
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import type { ItemKey } from '../bandcamp';
 import type { ListActionSource } from '../shared/listActionSource';
 import { sendMessage } from '../shared/messages';
 import type { CartLine } from '../ui';
+import { createSharedMap } from './sharedMap';
 
 export interface CartLines {
   line: (itemKey: ItemKey) => CartLine;
@@ -20,16 +21,14 @@ const IN: CartLine = { inCart: true, status: 'idle' };
 /** How long the "sold only with its album" message stays beside the button. */
 const ALBUM_ONLY_NOTE_MS = 5000;
 
+const useLines = createSharedMap<ItemKey, CartLine>();
+
 /**
  * `source`: the list the buttons are on. `inCart`: what's in your cart already, where the page
  * says so (a release page's own cart).
  */
 export function useCartLines(source: ListActionSource, inCart: readonly ItemKey[] = []): CartLines {
-  const [lines, setLines] = useState<ReadonlyMap<ItemKey, CartLine>>(new Map());
-
-  const setLine = useCallback((key: ItemKey, line: CartLine) => {
-    setLines((current) => new Map(current).set(key, line));
-  }, []);
+  const [lines, setLine] = useLines();
 
   // What you've changed here wins over the page's cart, which can arrive after the first render.
   const line = useCallback(

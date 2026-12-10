@@ -4,7 +4,8 @@
  */
 .dh-dock {
   position: sticky;
-  bottom: var(--dh-space-4);
+  /* Above the page's docked player, when there is one. */
+  bottom: calc(var(--dh-space-4) + var(--dh-player-height, 0px));
   z-index: var(--dh-z-panel);
   display: flex;
   flex-direction: column;

@@ -1,0 +1,12 @@
+/* Fixed to the window, not to a list: it stays through every tab. */
+.dh-player-dock {
+  position: fixed;
+  bottom: var(--dh-space-4);
+  left: 50%;
+  translate: -50%;
+  z-index: var(--dh-z-panel);
+  display: flex;
+  flex-direction: column;
+  /* Bandcamp's profile column, so the player lines up with the grid. */
+  width: min(1234px, calc(100vw - 2 * var(--dh-space-4)));
+}

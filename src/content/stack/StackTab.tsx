@@ -145,6 +145,7 @@ function ActiveStack({
             result={result}
             stack={stack}
             stacks={stacks}
+            docked={release === null}
             onShowHeard={hideHeard ? () => setHideHeard(false) : null}
             // Tag stacks grow with their tag; a release already in the stack has nothing to add.
             onAddRelease={
@@ -237,6 +238,7 @@ function StackBodyView({
   stacks,
   onShowHeard,
   onAddRelease,
+  docked,
 }: {
   result: StackPicksResult;
   stack: StackControls;
@@ -245,6 +247,7 @@ function StackBodyView({
   onShowHeard: (() => void) | null;
   /** Adds the page's release. Left out, there's no button. */
   onAddRelease?: () => void;
+  docked: boolean;
 }) {
   const add = onAddRelease && (
     <Button variant="ghost" onClick={onAddRelease}>
@@ -258,6 +261,7 @@ function StackBodyView({
       stacks={stacks}
       onShowHeard={onShowHeard}
       add={add}
+      docked={docked}
     />
   );
   // With rows it sits in the toolbar beside Play all; otherwise on its own line.
@@ -277,16 +281,22 @@ function StackBodyContent({
   stacks,
   onShowHeard,
   add,
+  docked,
 }: {
   result: StackPicksResult;
   stack: StackControls;
   stacks: Stacks;
   onShowHeard: (() => void) | null;
   add: ReactNode;
+  docked: boolean;
 }) {
   const body = stackBody(result);
   const rows = body.kind === 'rows' ? result.rows : NO_ROWS;
-  const player = useListPlayer(rows, (matchKey) => stack.setHeard(matchKey, true, false));
+  const player = useListPlayer(rows, (matchKey) => stack.setHeard(matchKey, true, false), {
+    id: `stack:${result.stackId}`,
+    actions: stack,
+    docked,
+  });
   const playing = player.current !== null;
   const { holdOrder } = stack;
   useEffect(() => {
@@ -351,7 +361,10 @@ function StackBodyContent({
                 release={row}
                 reason={viaText(row, result.counted, result.name)}
                 sources={<MiniCovers covers={row.viaCovers} />}
-                {...rowControls(row, player, stack, 'inline', { stacks, mute: stack.mute })}
+                {...rowControls(row, player, stack, docked ? 'docked' : 'inline', {
+                  stacks,
+                  mute: stack.mute,
+                })}
               />
             ))}
           </RowList>

@@ -37,6 +37,8 @@ export function withRows<R, V extends RowsView<R>>(view: V, update: (rows: R[]) 
 }
 
 export interface RowActions {
+  /** The list the rows are on. */
+  source: ListActionSource;
   /** Takes the target's rows out now, saves the hide, then reloads so the next picks move up. */
   hide: (target: HideTarget) => void;
   /**
@@ -86,5 +88,5 @@ export function useRowActions<R extends ActionableRow, V extends RowsView<R>>(
   const wishlist = useWishlistHearts(source);
   const cart = useCartLines(source);
 
-  return { hide, setHeard, wishlist, cart };
+  return { source, hide, setHeard, wishlist, cart };
 }
