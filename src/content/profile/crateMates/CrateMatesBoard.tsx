@@ -1,15 +1,13 @@
 import { type ReactNode, useMemo, useState } from 'react';
-import { useCartLines } from '../../../hooks/useCartLines';
-import { useWishlistHearts } from '../../../hooks/useWishlistHearts';
+import { type PlayItem, playerStore } from '../../../hooks/playerStore';
+import { usePlaying } from '../../../hooks/usePlaying';
 import { timeAgo } from '../../../shared/timeAgo';
 import type { CrateMateBuy, CrateMateRow, CrateMatesResult } from '../../../shared/crateMates';
 import {
   Badge,
   Button,
-  Dock,
   EmptyState,
   Identity,
-  NowPlaying,
   SearchField,
   Segmented,
   SkeletonCovers,
@@ -28,8 +26,6 @@ import {
   type CrateMateBoard,
   type CrateMateSort,
 } from './crateMatesView';
-import { ReleasePreview } from '../../shared/ReleasePreview';
-import { HeartTagPrompt } from '../../shared/TagPrompt';
 import { CrateMateBuys } from './CrateMateBuys';
 
 type Column = TableColumn<CrateMateRow, CrateMateSort>;
@@ -124,16 +120,9 @@ function scoreColumn(key: ScoreKey, top: number): Column {
   };
 }
 
-/** A crate mate's purchase that is previewing. */
-interface Playing {
-  fanId: number;
-  crateMateName: string;
-  buy: CrateMateBuy;
-}
-
 /** The covers column; it takes the spare width, so the fan column stays as wide as its names. */
 function buysColumn(
-  playing: Playing | null,
+  playing: PlayItem | null,
   onToggle: (row: CrateMateRow, buy: CrateMateBuy) => void,
   now: number,
 ): Column {
@@ -144,7 +133,7 @@ function buysColumn(
     cell: (row) => (
       <CrateMateBuys
         buys={row.recentBuys}
-        playing={playing?.fanId === row.fanId ? playing.buy.matchKey : null}
+        playing={playing?.fanId === row.fanId ? playing.matchKey : null}
         onToggle={(buy) => onToggle(row, buy)}
         now={now}
       />
@@ -177,6 +166,8 @@ export interface CrateMatesBoardProps {
   moreComing?: boolean;
 }
 
+const PLAYER_ID = 'crate-mates-board';
+
 /** The leaderboards, all time and lately, with a filter box and sortable columns. */
 export function CrateMatesBoard({
   result,
@@ -187,9 +178,7 @@ export function CrateMatesBoard({
   const [board, setBoard] = useState<CrateMateBoard>('all');
   const [query, setQuery] = useState('');
   const [sortedBy, setSortedBy] = useState<CrateMateSort>(DEFAULT_SORT.all);
-  const [playing, setPlaying] = useState<Playing | null>(null);
-  const hearts = useWishlistHearts('crate-mates');
-  const cart = useCartLines('crate-mates');
+  const playing = usePlaying(PLAYER_ID);
   const boardRows = board === 'all' ? result.rows : result.latelyRows;
   const rows = useMemo(
     () => sortCrateMates(filterCrateMates(boardRows, query), sortedBy),
@@ -197,12 +186,24 @@ export function CrateMatesBoard({
   );
   // Against the whole board, not the filtered rows, so a score doesn't change as you type.
   const columns = useMemo(() => {
-    const toggle = (row: CrateMateRow, buy: CrateMateBuy) =>
-      setPlaying((current) =>
-        current?.fanId === row.fanId && current.buy.matchKey === buy.matchKey
-          ? null
-          : { fanId: row.fanId, crateMateName: row.name, buy },
+    const toggle = (row: CrateMateRow, buy: CrateMateBuy) => {
+      if (playing?.fanId === row.fanId && playing.matchKey === buy.matchKey) {
+        playerStore.stop();
+        return;
+      }
+      const { matchKey, url, artist, title } = buy;
+      playerStore.start(
+        {
+          id: PLAYER_ID,
+          docked: true,
+          skipIntro: true,
+          advance: false,
+          shop: { source: 'crate-mates', hearts: true },
+        },
+        [{ matchKey, url, artist, title, fanId: row.fanId, detail: `bought by ${row.name}` }],
+        matchKey,
       );
+    };
     const buys = buysColumn(playing, toggle, now);
     return columnsFor(board, topScore(boardRows, SCORE_KEY[board]), buys);
   }, [board, boardRows, playing, now]);
@@ -258,26 +259,6 @@ export function CrateMatesBoard({
           title={`No crate mates match “${query.trim()}”`}
           action={<Button onClick={() => setQuery('')}>Clear filter</Button>}
         />
-      )}
-      {playing && (
-        <Dock>
-          <NowPlaying
-            name={`${playing.buy.artist} – ${playing.buy.title}`}
-            href={playing.buy.url}
-            detail={`bought by ${playing.crateMateName}`}
-            onStop={() => setPlaying(null)}
-          >
-            {/* Keyed so a new release remounts the player, which starts it playing. */}
-            <ReleasePreview
-              key={playing.buy.url}
-              url={playing.buy.url}
-              name={`${playing.buy.artist} – ${playing.buy.title}`}
-              shop={{ release: playing.buy, hearts, cart }}
-              skipIntro
-            />
-          </NowPlaying>
-          {hearts.prompt && <HeartTagPrompt prompt={hearts.prompt} close={hearts.closePrompt} />}
-        </Dock>
       )}
       <p className="dh-profile__note">
         {board === 'all' ? (

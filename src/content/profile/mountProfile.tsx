@@ -11,6 +11,7 @@ import { COLLECTION, WISHLIST } from '../itemList/lists';
 import profileCss from './Profile.css?inline';
 import { loadWrappedEntry } from '../../shared/wrappedStore';
 import { sendMessage } from '../../shared/messages';
+import { playerStore } from '../../hooks/playerStore';
 import { PROFILE_TABS, ProfileApp } from './ProfileApp';
 import { injectProfileTabs } from './profileTabs';
 import { injectWrappedTab } from './wrappedTab';
@@ -27,11 +28,13 @@ export async function mountProfile(doc: Document, tagging: boolean): Promise<voi
   );
   const tabs = injectProfileTabs(doc, PROFILE_TABS);
   if (wrapped)
-    injectWrappedTab(doc, () =>
+    injectWrappedTab(doc, () => {
+      // Wrapped has music of its own, in its own tab.
+      playerStore.stop();
       sendMessage('openWrapped', {}).catch((error: unknown) =>
         console.warn('crater: could not open Wrapped', error),
-      ),
-    );
+      );
+    });
   if (tabs) {
     mountShadow(
       tabs.contentSlot,

@@ -2,7 +2,7 @@ import type { RowActions } from '../../../hooks/rowActions';
 import { useListPlayer } from '../../../hooks/useListPlayer';
 import type { CrateMatesLatestResult } from '../../../shared/crateMatesLatest';
 import { ReleaseRow, RowList, SkeletonRows, Toolbar } from '../../../ui';
-import { ListNowPlaying, PlayThrough, rowControls } from '../../shared/RowControls';
+import { PlayThrough, rowControls } from '../../shared/RowControls';
 import { formatLatestReason } from './latestText';
 
 export interface LatestListProps {
@@ -16,7 +16,11 @@ export interface LatestListProps {
 
 /** Your crate mates' recent buys, newest first, played one at a time or through in order. */
 export function LatestList({ result, now, actions, moreComing }: LatestListProps) {
-  const player = useListPlayer(result.rows, (matchKey) => actions.setHeard(matchKey, true, false));
+  const player = useListPlayer(result.rows, (matchKey) => actions.setHeard(matchKey, true, false), {
+    id: 'latest',
+    actions,
+    docked: true,
+  });
 
   return (
     <>
@@ -36,7 +40,6 @@ export function LatestList({ result, now, actions, moreComing }: LatestListProps
         </RowList>
         {moreComing && result.rows.length < result.limit && <SkeletonRows count={3} />}
       </div>
-      <ListNowPlaying player={player} actions={actions} />
       <p className="dh-profile__note">
         What your top crate mates on the Lately board, then the all-time one, bought recently and
         you don&apos;t own. Crater re-reads your closest lately crate mates every week, everyone

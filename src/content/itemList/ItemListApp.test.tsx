@@ -2,6 +2,9 @@
 // The whole wishlist and collection tabs against a fake worker: takeover on first open, cards
 // with their tags, filtering, bulk tagging and the empty state.
 import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { playerStore } from '../../hooks/playerStore';
+import { PlayerHost } from '../player/PlayerHost';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureText } from '../../../tests/fixtures';
 import { flushObservers } from '../../../tests/followingTabDom';
@@ -293,20 +296,32 @@ describe('the wishlist tab', () => {
     expect(stored).toMatchObject({ activeStack: 6, profileSidebarOpen: true });
   });
 
-  it('docks the open preview at the bottom of the window, not under its card', async () => {
+  it('plays the open preview in the page’s player, not under its card', async () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const host = document.createElement('div');
+    const player = createRoot(host);
+    await act(async () => player.render(<PlayerHost />));
     const doc = fanPage();
     await openTab(doc);
 
     const cover = cards(doc)[1]?.querySelector('.dh-playable-cover') as HTMLButtonElement;
     await act(async () => cover.click());
 
-    const player = root(doc)?.querySelector('.dh-dock .dh-now-playing');
-    expect(player?.textContent).toContain('Artist 2 – Title 2');
+    const docked = host.querySelector('.dh-now-playing');
+    expect(docked?.textContent).toContain('Artist 2 – Title 2');
     expect(cards(doc)[1]?.querySelector('.dh-player')).toBeNull();
 
-    const stop = player?.querySelector('button[aria-label="Close player"]') as HTMLButtonElement;
+    const stop = docked?.querySelector('button[aria-label="Close player"]') as HTMLButtonElement;
     await act(async () => stop.click());
-    expect(root(doc)?.querySelector('.dh-now-playing')).toBeNull();
+    expect(host.querySelector('.dh-now-playing')).toBeNull();
+    act(() => player.unmount());
+    playerStore.stop();
   });
 
   it('untags a release from its chip', async () => {

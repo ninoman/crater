@@ -4,7 +4,7 @@ import { useListPlayer } from '../../../hooks/useListPlayer';
 import type { ForYouMode, ForYouRow } from '../../../shared/forYou';
 import { ReleaseRow, RowList, SkeletonRows, Toolbar } from '../../../ui';
 import { withFollowed } from '../../shared/followedText';
-import { ListNowPlaying, PlayThrough, rowControls } from '../../shared/RowControls';
+import { PlayThrough, rowControls } from '../../shared/RowControls';
 import { formatDeepCutReason, formatPickReason } from './forYouText';
 
 export interface ForYouListProps {
@@ -39,7 +39,11 @@ function reasonFor(row: ForYouRow, mode: ForYouMode, now: number): string {
 /** The ranked picks, played one at a time or through in order. */
 export function ForYouList({ rows, limit, mode, now, actions, moreComing }: ForYouListProps) {
   const stackMenu = useRowStackMenu();
-  const player = useListPlayer(rows, (matchKey) => actions.setHeard(matchKey, true, false));
+  const player = useListPlayer(rows, (matchKey) => actions.setHeard(matchKey, true, false), {
+    id: `for-you:${mode}`,
+    actions,
+    docked: true,
+  });
 
   return (
     <>
@@ -60,7 +64,6 @@ export function ForYouList({ rows, limit, mode, now, actions, moreComing }: ForY
         </RowList>
         {moreComing && rows.length < limit && <SkeletonRows count={3} ranked />}
       </div>
-      <ListNowPlaying player={player} actions={actions} />
       <p className="dh-profile__note">
         {NOTES[mode]} Hidden, owned and wishlisted releases are left out.
       </p>

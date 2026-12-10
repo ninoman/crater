@@ -1,5 +1,5 @@
 // Playing a list through (decisions §22): which of the visible rows is playing, and what comes
-// next. Pure; useListPlayer holds the state and the audio.
+// next. Pure; playerStore holds the state and PlayerHost the audio.
 
 import type { ItemKey } from '../bandcamp';
 

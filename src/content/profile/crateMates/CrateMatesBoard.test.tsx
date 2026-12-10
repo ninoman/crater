@@ -4,6 +4,8 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CrateMateBuy, CrateMateRow, CrateMatesResult } from '../../../shared/crateMates';
+import { playerStore } from '../../../hooks/playerStore';
+import { PlayerHost } from '../../player/PlayerHost';
 import { CrateMatesBoard } from './CrateMatesBoard';
 
 const NOW = 10 * 86_400_000;
@@ -59,11 +61,26 @@ beforeEach(() => {
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
-  act(() => root.render(<CrateMatesBoard result={RESULT} now={NOW} />));
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  act(() =>
+    root.render(
+      <>
+        <CrateMatesBoard result={RESULT} now={NOW} />
+        <PlayerHost />
+      </>,
+    ),
+  );
 });
 
 afterEach(() => {
   act(() => root.unmount());
+  playerStore.stop();
   container.remove();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -80,7 +97,7 @@ function cover(title: string): HTMLButtonElement {
 const nowPlaying = () => container.querySelector('[aria-label="Now previewing"]');
 
 describe('CrateMatesBoard latest buys', () => {
-  it('previews a cover in the player under the board, one at a time', () => {
+  it('previews a cover in the page’s player, one at a time', () => {
     expect(nowPlaying()).toBeNull();
 
     act(() => cover('Title a1').click());

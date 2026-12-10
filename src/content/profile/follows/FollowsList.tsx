@@ -21,12 +21,7 @@ import {
 } from '../../../ui';
 import { FilterControls } from '../../shared/FilterControls';
 import { useTagging } from '../../shared/tagging';
-import {
-  HideHeardToggle,
-  ListNowPlaying,
-  PlayThrough,
-  rowControls,
-} from '../../shared/RowControls';
+import { HideHeardToggle, PlayThrough, rowControls } from '../../shared/RowControls';
 import { isFiltering, liveTagIds, NO_FILTER, visibleKeys } from '../../shared/tagFilter';
 import { CheckingProgress } from './CheckingProgress';
 import { formatAccounts, formatFollowsReason, formatFollowsSummary } from './followsText';
@@ -87,6 +82,7 @@ export function FollowsList({
   const player = useListPlayer(
     [...shown.filter((row) => row.isNew), ...shown.filter((row) => !row.isNew)],
     (matchKey) => actions.setHeard(matchKey, true, false),
+    { id: 'follows', actions, docked: true },
   );
   const fresh = player.rows.filter((row) => row.isNew);
   const earlier = player.rows.filter((row) => !row.isNew);
@@ -174,7 +170,6 @@ export function FollowsList({
           <MutedAccounts accounts={muted} onUnmute={(bandId) => onMute(bandId, false)} />
         </Disclosure>
       )}
-      <ListNowPlaying player={player} actions={actions} />
       <p className="dh-profile__note">
         What the artists and labels you follow released in the last {result.windowDays} days, newest
         first; on the same day, accounts more of your top crate mates buy from go first. Crater

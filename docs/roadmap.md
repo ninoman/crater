@@ -13,6 +13,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## UI
 
 - Crater Wrapped: check the release-page callout live (D44).
+- Profile player: one shared player across the profile's tabs, so switching tabs keeps it playing and visible, and a new track replaces it (no overlapping audio).
 - Hooks: move the nine hooks that still load data their own way onto `useWorkerQuery`: `useWrapped`, `useStacks`, `useStack`, `useFollowsDigest`, `useScanProgress`, `useScannerStatus`, `useSyncStatus`, `useWorkerStatus`, `useSettings`.
 
 ## Release & outreach

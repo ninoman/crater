@@ -1,12 +1,23 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { ItemKey } from '../bandcamp';
 import type { HideTarget } from '../shared/hide';
-import { type HeldRow, playQueue, queuePosition, withHeld } from '../shared/playQueue';
-import { type ActionableRow, coveredBy } from './rowActions';
-import { type PreviewPlayerView, usePreviewPlayer } from './usePreviewPlayer';
+import { queuePosition, withHeld } from '../shared/playQueue';
+import { type PlayerSource, playerStore } from './playerStore';
+import { type ActionableRow, coveredBy, type RowActions } from './rowActions';
+import type { PreviewPlayerView } from './usePreviewPlayer';
 
 export interface ListPlayerRow extends ActionableRow {
   url: string;
+  artist: string;
+  title: string;
+}
+
+export interface ListPlayerOptions {
+  /** Names the list, so it finds itself playing again when it remounts. */
+  id: string;
+  actions: Pick<RowActions, 'source'>;
+  /** The player is the docked one, which keeps playing when the list goes. */
+  docked: boolean;
 }
 
 export interface ListPlayer<R extends ListPlayerRow = ListPlayerRow> {
@@ -32,120 +43,94 @@ export interface ListPlayer<R extends ListPlayerRow = ListPlayerRow> {
   hidden: (target: HideTarget) => void;
 }
 
+const IDLE: PreviewPlayerView = { state: 'idle' };
+
 /**
- * Plays a list's visible rows through, one release after another, in one audio element
+ * Plays a list's visible rows through, one release after another, in the page's one player
  * (decisions §22): a cover starts the queue there, each release moves on to the next when it
- * ends, and the list's keys step through it. The playing row stays in place when a reload leaves
+ * ends, and the player's keys step through it. The playing row stays in place when a reload leaves
  * it out, so the heard mark it just got doesn't skip it under *Hide heard*. `onHeard` hears of each release played past the
  * heard threshold, which the player has already saved, so the row can show it at once.
  */
 export function useListPlayer<R extends ListPlayerRow>(
   rows: readonly R[],
   onHeard: (matchKey: ItemKey) => void,
+  { id, actions, docked }: ListPlayerOptions,
 ): ListPlayer<R> {
-  const [queue, dispatch] = useReducer(playQueue, {
-    keys: rows.map((row) => row.matchKey),
-    current: null,
+  const session = useSyncExternalStore(playerStore.subscribe, () => {
+    const playing = playerStore.getSession();
+    return playing?.id === id ? playing : null;
   });
-  const current = queue.current;
-  // Read while rendering, written after: where the playing row was last shown.
-  const held = useRef<HeldRow<R> | null>(null);
-  const shown = useMemo(() => withHeld(rows, current, held.current), [rows, current]);
-  useEffect(() => {
-    const index = shown.findIndex((row) => row.matchKey === current);
-    const row = shown[index];
-    held.current = row ? { row, index } : null;
-  });
-  const keyList = shown.map((row) => row.matchKey).join(' ');
+  const engine = useSyncExternalStore(playerStore.subscribe, () =>
+    playerStore.getSession()?.id === id ? playerStore.getEngine() : null,
+  );
+  const current = session?.queue.current ?? null;
+  // A hidden row is let go rather than held.
+  const released = useRef<ItemKey | null>(null);
+  const index = session?.items.findIndex((item) => item.matchKey === current) ?? -1;
+  // Only this list starts sessions under its id, so their items are its rows.
+  const row = session?.items[index] as R | undefined;
+  const shown = withHeld(
+    rows,
+    current,
+    row && current !== released.current ? { row, index } : null,
+  );
+  useEffect(() => playerStore.setItems(id, shown));
 
-  useEffect(() => {
-    dispatch({ type: 'rows', keys: keyList === '' ? [] : (keyList.split(' ') as ItemKey[]) });
-  }, [keyList]);
-
-  const url = shown.find((row) => row.matchKey === current)?.url ?? null;
   const heardRef = useRef(onHeard);
   useEffect(() => {
     heardRef.current = onHeard;
   });
-  const player = usePreviewPlayer(url, {
+  useEffect(() => playerStore.onHeard(id, (matchKey) => heardRef.current(matchKey)), [id]);
+  // An inline player lives under its row, so it can't outlive the list.
+  useEffect(() => {
+    if (docked) return;
+    return () => {
+      if (playerStore.getSession()?.id === id) playerStore.stop();
+    };
+  }, [id, docked]);
+
+  const source: PlayerSource = {
+    id,
+    docked,
     // Every list player plays recommendations, never music you already have.
     skipIntro: true,
-    onEnded: () => dispatch({ type: 'ended' }),
-    onHeard: () => {
-      if (current !== null) heardRef.current(current);
-    },
-  });
-
-  const play = useCallback((matchKey: ItemKey) => dispatch({ type: 'play', key: matchKey }), []);
-  const stop = useCallback(() => dispatch({ type: 'stop' }), []);
-  const next = useCallback(() => dispatch({ type: 'next' }), []);
-  const previous = useCallback(() => dispatch({ type: 'previous' }), []);
-  const playAll = useCallback(() => {
+    advance: true,
+    shop: { source: actions.source, hearts: true },
+  };
+  const play = (matchKey: ItemKey) => {
+    released.current = null;
+    playerStore.start(source, shown, matchKey);
+  };
+  const playAll = () => {
     const [first] = shown;
-    if (first) dispatch({ type: 'play', key: first.matchKey });
-  }, [shown]);
-  const hidden = useCallback((target: HideTarget) => {
-    if (held.current && coveredBy(target, held.current.row)) held.current = null;
-  }, []);
-
-  usePlayerKeys(current !== null, { toggle: player.toggle, next, previous, stop });
+    if (first) play(first.matchKey);
+  };
+  const hidden = useCallback(
+    (target: HideTarget) => {
+      const playing = playerStore.getSession();
+      if (playing?.id !== id) return;
+      const row = playing.items.find((item) => item.matchKey === playing.queue.current);
+      if (row && coveredBy(target, row as R)) released.current = row.matchKey;
+    },
+    [id],
+  );
 
   return {
     rows: shown,
     current,
-    position: queuePosition(queue),
-    total: queue.keys.length,
-    view: player.view,
+    position: session ? queuePosition(session.queue) : null,
+    total: shown.length,
+    view: engine?.view ?? IDLE,
     play,
     playAll,
-    stop,
-    next,
-    previous,
-    toggle: player.toggle,
-    seek: player.seek,
-    previousTrack: player.previousTrack,
-    nextTrack: player.nextTrack,
+    stop: () => session && playerStore.stop(),
+    next: () => session && playerStore.dispatch({ type: 'next' }),
+    previous: () => session && playerStore.dispatch({ type: 'previous' }),
+    toggle: () => engine?.toggle(),
+    seek: (seconds) => engine?.seek(seconds),
+    previousTrack: () => engine?.previousTrack(),
+    nextTrack: () => engine?.nextTrack(),
     hidden,
   };
-}
-
-const KEYS: Record<string, 'toggle' | 'next' | 'previous' | 'stop'> = {
-  k: 'toggle',
-  n: 'next',
-  p: 'previous',
-  Escape: 'stop',
-};
-
-/**
- * K play / pause, N next, P previous, Escape stop, while the list is playing. Left alone while
- * typing or with a modifier held, so Bandcamp's search box and browser shortcuts keep working.
- */
-function usePlayerKeys(
-  active: boolean,
-  actions: Record<'toggle' | 'next' | 'previous' | 'stop', () => void>,
-): void {
-  const ref = useRef(actions);
-  useEffect(() => {
-    ref.current = actions;
-  });
-  useEffect(() => {
-    if (!active) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-      const action = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
-      if (!action || isTyping(event.composedPath()[0])) return;
-      event.preventDefault();
-      ref.current[action]();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [active]);
-}
-
-const NOT_TEXT = new Set(['range', 'checkbox', 'radio', 'button', 'submit', 'reset']);
-
-function isTyping(target: EventTarget | undefined): boolean {
-  if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
-  if (target instanceof HTMLInputElement) return !NOT_TEXT.has(target.type);
-  return target instanceof HTMLElement && target.isContentEditable;
 }

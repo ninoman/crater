@@ -47,8 +47,10 @@ export function AlsoBoughtList({
   const showEarly = firstWaitOver || scanStopped || supportersRead(view);
   const shown = shownRows(view, showEarly);
   const stackMenu = useRowStackMenu();
-  const player = useListPlayer(shown?.rows ?? NO_ROWS, (matchKey) =>
-    actions.setHeard(matchKey, true, false),
+  const player = useListPlayer(
+    shown?.rows ?? NO_ROWS,
+    (matchKey) => actions.setHeard(matchKey, true, false),
+    { id: 'also-bought', actions, docked: false },
   );
   const playing = player.current !== null;
   useEffect(() => {

@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { ItemKey } from '../bandcamp';
+import { playerStore } from './playerStore';
 import { type ListPlayer, type ListPlayerRow, useListPlayer } from './useListPlayer';
 
 let container: HTMLElement;
@@ -11,6 +12,8 @@ let player: ListPlayer;
 
 const row = (matchKey: ItemKey): ListPlayerRow => ({
   matchKey,
+  artist: 'Artist',
+  title: matchKey,
   url: `https://artist.bandcamp.com/album/${matchKey}`,
   heard: false,
   hide: { band: null, label: null },
@@ -22,7 +25,11 @@ const [a1, a2, a3] = (['a1', 'a2', 'a3'] as const).map(row) as [
 ];
 
 function List({ rows }: { rows: ListPlayerRow[] }) {
-  player = useListPlayer(rows, () => undefined);
+  player = useListPlayer(rows, () => undefined, {
+    id: 'test',
+    actions: { source: 'for-you' },
+    docked: true,
+  });
   return null;
 }
 
@@ -52,6 +59,7 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => root.unmount());
+  playerStore.stop();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

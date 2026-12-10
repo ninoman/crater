@@ -5,6 +5,7 @@ import { mountPageBadges } from './badges/mountPageBadges';
 import { mountBand } from './band/mountBand';
 import { mountFan } from './fan/mountFan';
 import { detectPageKind } from '../bandcamp';
+import { mountPlayer } from './player/mountPlayer';
 import { mountProfile } from './profile/mountProfile';
 import { ReleaseSidebar } from './release/ReleaseSidebar';
 import { ReleaseTagPrompts } from './release/ReleaseTagPrompts';
@@ -29,6 +30,7 @@ loadSettings()
   .then(({ tagging }) => mountPage(tagging));
 
 function mountPage(tagging: boolean): void {
+  if (kind === 'release' || kind === 'own-fan') mountPlayer(document);
   switch (kind) {
     case 'release':
       mountShadow(
