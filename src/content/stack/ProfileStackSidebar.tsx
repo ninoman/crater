@@ -31,9 +31,9 @@ export function ProfileStackSidebar() {
             onOpen={() => {
               stacks.setActive(ready.stackId);
               setOpen(true);
-              stackReady.done(ready.stackId);
+              stackReady.done();
             }}
-            onDismiss={() => stackReady.done(ready.stackId)}
+            onDismiss={stackReady.done}
           />
         )}
       </div>

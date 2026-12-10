@@ -6,6 +6,7 @@ import { db, getMe, getStack, stacksWithItem } from '../db';
 import { broadcastToTabs } from '../shared/messages';
 import type { StackReadStatus, StackRelease } from '../shared/scan';
 import { loadSettings } from '../shared/settings';
+import { STACKS_ARMED_KEY } from '../shared/stacks';
 import { cartKeys } from './cartStore';
 import { computeStackPicks } from './recommend/stackPicks';
 import type { StackDeps } from './stackHandlers';
@@ -25,6 +26,12 @@ export const STACK_PUSH_MS = 20_000;
 export async function readStack(stackId: number, releases: StackRelease[]): Promise<void> {
   await queueStackRead(db, chromeStackLine, stackId, releases, Date.now());
   kickScanner();
+}
+
+export async function armReadyCallout(stackId: number): Promise<void> {
+  const stored: unknown = (await chrome.storage.local.get(STACKS_ARMED_KEY))[STACKS_ARMED_KEY];
+  const armed = Array.isArray(stored) ? stored.filter((id) => id !== stackId) : [];
+  await chrome.storage.local.set({ [STACKS_ARMED_KEY]: [...armed, stackId] });
 }
 
 export async function getStackReadStatuses(
@@ -69,6 +76,7 @@ export const stackDeps: StackDeps = {
   readStatus: getStackReadStatus,
   readStatuses: getStackReadStatuses,
   forgetStacks: forgetStackReads,
+  armReadyCallout,
   now: Date.now,
 };
 

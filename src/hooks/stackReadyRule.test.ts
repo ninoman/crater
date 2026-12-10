@@ -1,30 +1,63 @@
 // When the collapsed sidebar says a stack is ready.
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { status, summary } from '../content/stack/stackFixtures';
-import { stackReadyChange } from './stackReadyRule';
+import type { StackSummary } from '../shared/stacks';
+import { type ReadyWatch, stackReadyChange } from './stackReadyRule';
 
 const reading = summary({ id: 1, status: status({ reading: 2 }) });
+const queued = summary({ id: 1, status: status({ ahead: 1 }) });
+const budget = summary({ id: 1, status: status({ waitingForBudget: true }) });
 const done = summary({ id: 1 });
 
-it('starts watching a stack seen reading, with no callout yet', () => {
-  expect(stackReadyChange([], [reading])).toEqual({ watched: [1], ready: null });
-});
+/** Lists the stack through each status in turn, as pages would, and counts callouts. */
+function callouts(armed: number[], lists: StackSummary[]): number {
+  let watch: ReadyWatch = { armed, awaited: [] };
+  let count = 0;
+  for (const stack of lists) {
+    const { ready, ...next } = stackReadyChange(watch, [stack], null);
+    if (ready) {
+      count++;
+      next.awaited = next.awaited.filter((id) => id !== ready.id); // as the hook does on show
+    }
+    watch = next;
+  }
+  return count;
+}
 
-it('calls out a watched stack once it has read', () => {
-  expect(stackReadyChange([1], [done])).toEqual({ watched: [1], ready: done });
-});
+describe('stackReadyChange', () => {
+  it('calls out a read you started, once', () => {
+    expect(callouts([1], [reading, done, done])).toBe(1);
+  });
 
-it('never calls out a stack it never saw reading', () => {
-  expect(stackReadyChange([], [done])).toEqual({ watched: [], ready: null });
-});
+  it('stays quiet on a budget wait or a refresh you did not start', () => {
+    expect(callouts([], [budget, done])).toBe(0);
+    expect(callouts([], [reading, done])).toBe(0);
+  });
 
-it('keeps waiting while queued or held by the budget', () => {
-  const queued = summary({ id: 1, status: status({ ahead: 1 }) });
-  const budget = summary({ id: 1, status: status({ waitingForBudget: true }) });
-  expect(stackReadyChange([1], [queued]).ready).toBeNull();
-  expect(stackReadyChange([1], [budget]).ready).toBeNull();
-});
+  it('does not repeat after it has shown, whatever the scanner re-reads', () => {
+    expect(callouts([1], [reading, done, budget, done, reading, done])).toBe(1);
+  });
 
-it('stops watching a deleted stack', () => {
-  expect(stackReadyChange([1, 2], [])).toEqual({ watched: [], ready: null });
+  it('waits through the queue and the budget', () => {
+    expect(callouts([1], [queued, budget])).toBe(0);
+    expect(callouts([1], [queued, budget, done])).toBe(1);
+  });
+
+  it('ignores a list from before the read', () => {
+    expect(callouts([1], [done, reading, done])).toBe(1);
+  });
+
+  it('keeps awaiting a reading stack on screen, and drops it unannounced once done', () => {
+    const watch = { armed: [], awaited: [1] };
+    expect(stackReadyChange(watch, [reading], 1).awaited).toEqual([1]);
+    expect(stackReadyChange(watch, [done], 1)).toEqual({ armed: [], awaited: [], ready: null });
+  });
+
+  it('forgets a deleted stack', () => {
+    expect(stackReadyChange({ armed: [2], awaited: [1] }, [], null)).toEqual({
+      armed: [],
+      awaited: [],
+      ready: null,
+    });
+  });
 });

@@ -23,6 +23,8 @@ let db: CraterDb;
 let h: StackHandlers;
 let reads: [number, ItemKey[]][];
 let forgotten: number[];
+let armed: number[];
+let buyersLeft: number;
 
 const status = (releases: StackRelease[]): StackReadStatus => ({
   releases: Object.fromEntries(releases.map((r) => [r.itemKey, 'ready'])),
@@ -39,6 +41,8 @@ beforeEach(async () => {
   await db.open();
   reads = [];
   forgotten = [];
+  armed = [];
+  buyersLeft = 0;
   h = stackHandlers(db, {
     context: async () => ({
       meFanId: ME,
@@ -52,10 +56,13 @@ beforeEach(async () => {
     readStack: async (stackId, releases) => {
       reads.push([stackId, releases.map((r) => r.itemKey)]);
     },
-    readStatus: async (_, releases) => status(releases),
+    readStatus: async (_, releases) => ({ ...status(releases), reading: buyersLeft }),
     readStatuses: async (stacks) => stacks.map(({ releases }) => status(releases)),
     forgetStacks: async (stackIds) => {
       forgotten.push(...stackIds);
+    },
+    armReadyCallout: async (stackId) => {
+      armed.push(stackId);
     },
     now: () => NOW,
   });
@@ -161,6 +168,11 @@ describe('stack handlers', () => {
     if (!stack) return;
     expect(await h.readStack({ stackId: stack.id }, sender)).toMatchObject({ ready: 2 });
     expect(reads).toEqual([[stack.id, ['a1', 'a2']]]);
+    // Nothing left to wait for, so no callout to arm; a read with buyers queued arms one.
+    expect(armed).toEqual([]);
+    buyersLeft = 1;
+    await h.readStack({ stackId: stack.id }, sender);
+    expect(armed).toEqual([stack.id]);
     expect(await h.readStack({ stackId: 999 }, sender)).toBeNull();
   });
 

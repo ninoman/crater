@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The profile's Stack sidebar, collapsed by default, and the ready callout (decisions §36).
+// The profile's Stack sidebar, collapsed by default, and the ready callout (decisions §59).
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -78,24 +78,29 @@ it('starts collapsed, and opens to the Stack tab with its own open state', async
 });
 
 it('calls out a stack that finished reading, and opens it', async () => {
-  stored.stacksReading = [1];
+  stored.stacksAwaited = [1];
   await render();
   expect(container.textContent).toContain('Late night dub is ready · 2 picks');
   await act(async () => button('Open').click());
-  expect(stored).toMatchObject({ activeStack: 1, profileSidebarOpen: true, stacksReading: [] });
+  expect(stored).toMatchObject({ activeStack: 1, profileSidebarOpen: true, stacksAwaited: [] });
 });
 
 it('steps aside with Not now', async () => {
-  stored.stacksReading = [1];
+  stored.stacksAwaited = [1];
   await render();
   await act(async () => button('Not now').click());
   expect(container.textContent).not.toContain('is ready');
-  expect(stored.stacksReading).toEqual([]);
+  // The next page doesn't repeat it.
+  act(() => root.unmount());
+  root = createRoot(container);
+  await render();
+  expect(container.textContent).not.toContain('is ready');
 });
 
 it('says nothing while the stack still reads', async () => {
   listed = [summary({ status: status({ reading: 2 }) })];
+  stored.stacksArmed = [1];
   await render();
   expect(container.textContent).not.toContain('is ready');
-  expect(stored.stacksReading).toEqual([1]);
+  expect(stored).toMatchObject({ stacksArmed: [], stacksAwaited: [1] });
 });
