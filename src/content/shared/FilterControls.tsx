@@ -36,38 +36,42 @@ export function FilterControls({
 
   return (
     <div className="dh-tag-bar__filters">
-      {tags.length > 0 && (
-        <>
-          <ul className="dh-tag-bar__tags" aria-label="Filter by tag">
-            {tags.map((tag) => (
-              <li key={tag.id}>
-                <Chip
-                  tag={tag}
-                  pressed={filter.tagIds.includes(tag.id)}
-                  onPressedChange={(pressed) => toggleTag(tag.id, pressed)}
-                />
-              </li>
-            ))}
-          </ul>
+      {/* Search first and the toggle always shown, so neither shifts as tags are picked. */}
+      <div className="dh-tag-bar__controls">
+        <SearchField
+          label={searchLabel}
+          placeholder={searchLabel}
+          value={filter.query}
+          onChange={(query) => onChange({ ...filter, query })}
+        />
+        {tags.length > 0 && (
           <Segmented
             label={modeLabel}
             options={MODES}
             value={filter.mode}
+            disabled={filter.tagIds.length < 2}
             onChange={(mode) => onChange({ ...filter, mode })}
           />
-          {onOpenAsStack && onlyTag !== undefined && (
-            <Button variant="ghost" onClick={() => onOpenAsStack(onlyTag)}>
-              Open as stack
-            </Button>
-          )}
-        </>
+        )}
+        {onOpenAsStack && onlyTag !== undefined && (
+          <Button variant="ghost" onClick={() => onOpenAsStack(onlyTag)}>
+            Open as stack
+          </Button>
+        )}
+      </div>
+      {tags.length > 0 && (
+        <ul className="dh-tag-bar__tags" aria-label="Filter by tag">
+          {tags.map((tag) => (
+            <li key={tag.id}>
+              <Chip
+                tag={tag}
+                pressed={filter.tagIds.includes(tag.id)}
+                onPressedChange={(pressed) => toggleTag(tag.id, pressed)}
+              />
+            </li>
+          ))}
+        </ul>
       )}
-      <SearchField
-        label={searchLabel}
-        placeholder={searchLabel}
-        value={filter.query}
-        onChange={(query) => onChange({ ...filter, query })}
-      />
     </div>
   );
 }
