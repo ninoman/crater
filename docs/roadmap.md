@@ -5,6 +5,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## Data & scanning
 
 - Dogfood a full sync and scan in Firefox (D26).
+- Fix "Parser broken" on release pages you own: `trackinfo[].is_downloadable` is a number (2) when bought (0.31.0 bug).
 
 ## Recommendations
 

@@ -54,6 +54,14 @@ describe('parseReleasePage', () => {
     });
   });
 
+  it('parses a track the viewer has bought (is_downloadable is a number)', () => {
+    const page = parseReleasePage(fixtureText('track-page-purchased.html'));
+
+    expect(page.item.itemKey).toBe('t2824596834');
+    expect(page.item.albumKey).toBe('a85103884');
+    expect(page.item.tags).toEqual(['electronic', 'montreal']);
+  });
+
   it('parses a small release with no more supporters', () => {
     const page = parseReleasePage(fixtureText('album-page-small.html'));
 
