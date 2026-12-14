@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.1](https://github.com/ninoman/crater/compare/v0.31.0...v0.31.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **bandcamp:** accept numeric is_downloadable on owned release pages ([#137](https://github.com/ninoman/crater/issues/137)) ([ce04ce5](https://github.com/ninoman/crater/commit/ce04ce55b4b63271e5e9e300272f8fa3c830ff0f))
+
 ## [0.31.0](https://github.com/ninoman/crater/compare/v0.30.0...v0.31.0) (2026-12-10)
 
 
