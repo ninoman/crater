@@ -25,7 +25,7 @@ export {
 } from './discography';
 export { parseMusicPage } from './musicPage';
 export { fetchAlbumSearch, fetchBandSearch, parseAlbumSearch, parseBandSearch } from './search';
-export { isCompilation } from './compilation';
+export { isCompilation, isVariousArtists } from './compilation';
 export {
   artistKey,
   type ArtistCredit,

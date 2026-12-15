@@ -3,6 +3,7 @@
 
 import { db } from '../db';
 import { listenForMessages } from '../shared/messages';
+import { broadcastCatalog } from './catalog';
 import { opfsSnapshot } from './backupHandlers';
 import { recoverInterruptedImport } from './importRecovery';
 import { listenForNotificationClicks } from './follows/notify';
@@ -16,6 +17,7 @@ import {
   closeReleaseTab,
   ensureScannerAlarm,
   kickScanner,
+  onCatalogStep,
   onStackRead,
   queueFollowReleases,
   SCANNER_ALARM,
@@ -29,6 +31,11 @@ listenForMessages(handlers);
 onStackRead((stackId, release) => {
   onStackJobDone(stackId, release).catch((error: unknown) =>
     console.warn('crater: could not re-score stacks', error),
+  );
+});
+onCatalogStep((target) => {
+  broadcastCatalog(target).catch((error: unknown) =>
+    console.warn('crater: could not send a catalogue', error),
   );
 });
 // A sync may bring new follows, whose releases are then read (decisions §23).

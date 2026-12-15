@@ -1,6 +1,7 @@
 import { db } from '../db';
 import type { MessageHandlers } from '../shared/messages';
 import { loadSettings } from '../shared/settings';
+import { getCatalog } from './catalog';
 import { backupHandlers } from './backupHandlers';
 import { getDiagnostics } from './diagnostics';
 import { followingHandlers } from './followingHandlers';
@@ -56,6 +57,7 @@ export const handlers: MessageHandlers = {
   getScannerStatus: () => getScannerStatus(),
   getDiagnostics: () => getDiagnostics(),
   getAlsoBought: ({ itemKey, ...prefs }) => getAlsoBought(itemKey, prefs),
+  getCatalog: (request) => getCatalog(request),
   getPreview: ({ url }) => getReleasePreview(db, { fetchJson, fetchText }, url),
   ...hideHeardHandlers(db),
   getCrateMates: () => getCrateMatesResult(),

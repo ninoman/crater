@@ -11,6 +11,7 @@ import type {
   Viewer,
 } from '../bandcamp';
 import type { AlsoBoughtPrefs, AlsoBoughtResult } from './alsoBought';
+import type { CatalogResult, CatalogWant } from './catalog';
 import type { BackupSummary, ImportNotice, ImportRun } from './backupFile';
 import type { Diagnostics } from './diagnostics';
 import type { ForYouMode, ForYouResult } from './forYou';
@@ -75,6 +76,14 @@ export interface MessageMap {
   getAlsoBought: {
     request: { itemKey: ItemKey } & Required<AlsoBoughtPrefs>;
     response: AlsoBoughtResult;
+  };
+  /**
+   * The open release's Artist or Label tab (decisions §60). `read` queues the reads still missing;
+   * false answers from the cache only.
+   */
+  getCatalog: {
+    request: { kind: CatalogWant['kind']; itemKey: ItemKey; albumBuyers: boolean; read: boolean };
+    response: CatalogResult;
   };
   /** A release's streamable tracks, read fresh from its page because stream URLs expire. */
   getPreview: { request: { url: string }; response: ReleasePreview };
@@ -357,6 +366,8 @@ export interface EventMap {
   releaseCrateMates: ReleaseCrateMatesResult;
   /** New leaderboards are stored. The tab asks for them, so a board isn't sent to every fan page. */
   crateMatesRecomputed: NoPayload;
+  /** An Artist or Label tab's catalogue read on; built with the default switches (decisions §60). */
+  catalog: CatalogResult;
   /** A reading stack was re-scored as its buyers came in. Tabs showing another stack ignore it. */
   stackPicks: StackPicksResult;
 }

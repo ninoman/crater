@@ -1,6 +1,7 @@
 // What the Artist and Label tabs ask for and get back (decisions §60).
 
-import type { BandCatalog, BandSearchHit, CatalogRelease } from '../bandcamp';
+import type { BandCatalog, BandSearchHit, CatalogRelease, ItemKey } from '../bandcamp';
+import type { HideScopes } from './hide';
 
 /** What to find out about a release the sidebar shows. Everything the job needs, so it reads no page. */
 export interface CatalogWant {
@@ -67,3 +68,42 @@ export type CatalogRecord = { source: string; readAt: number } & (
   | { kind: 'bands'; hits: BandSearchHit[] }
   | { kind: 'albums'; releases: CatalogRelease[] }
 );
+
+/** Why a catalogue row sits where it does (decisions §60 tiers). */
+export type CatalogReason =
+  | { kind: 'bought'; owners: number; crateMates: number }
+  | { kind: 'owners'; owners: number }
+  | { kind: 'unscanned' };
+
+export interface CatalogRow {
+  matchKey: ItemKey;
+  title: string;
+  artist: string;
+  label: string | null;
+  url: string;
+  coverUrl: string | null;
+  reason: CatalogReason;
+  /** The selling account's host when it isn't the artist's own, for the "on Mord" badge. */
+  soldOn: string | null;
+  /** In your collection: kept, with a badge, since "what am I missing" is the point. */
+  owned: boolean;
+  heard: boolean;
+  hide: HideScopes;
+}
+
+/** What the Artist or Label tab shows for a release. */
+export type CatalogResult = { kind: CatalogWant['kind']; releaseKey: ItemKey } & CatalogState;
+
+type CatalogState =
+  /** The tab doesn't apply: a VA page, or a release on no label. */
+  | { state: 'none' }
+  /** Still reading. `queued` false: the read stopped (scanner paused, or it failed). */
+  | { state: 'reading'; step: CatalogStep; queued: boolean }
+  | {
+      state: 'ready';
+      /** The artist's or the label's name, for headings and the empty state. */
+      name: string;
+      /** Several artists share the name: show the notice. */
+      ambiguous: boolean;
+      rows: CatalogRow[];
+    };
