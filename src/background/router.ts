@@ -14,7 +14,6 @@ import { getReleasePreview } from './preview';
 import {
   getAlsoBought,
   getForYou,
-  getReleaseCrateMates,
   getCrateMateStanding,
   getCrateMateStandings,
   getCrateMatesLatest,
@@ -63,7 +62,6 @@ export const handlers: MessageHandlers = {
   getCrateMates: () => getCrateMatesResult(),
   getCrateMateStanding: ({ fanId }) => getCrateMateStanding(db, fanId),
   getCrateMateStandings: ({ fanIds }) => getCrateMateStandings(db, fanIds),
-  getReleaseCrateMates: ({ itemKey }) => getReleaseCrateMates(itemKey),
   getPageBadges: ({ links }) => getPageBadges(db, links),
   getForYou: ({ mode, hideHeard }) => getForYou(mode, hideHeard),
   getWrapped: ({ year }) =>

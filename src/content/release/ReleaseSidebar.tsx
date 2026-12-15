@@ -2,7 +2,6 @@ import { type ReactNode, useState } from 'react';
 import { isVariousArtists, type ReleasePageItem, readBandHeader } from '../../bandcamp';
 import { useAlsoBought } from '../../hooks/useAlsoBought';
 import { type CatalogView, useCatalog } from '../../hooks/useCatalog';
-import { useReleaseCrateMates } from '../../hooks/useReleaseCrateMates';
 import { useScannerNotices } from '../../hooks/useScannerNotices';
 import { useScanProgress } from '../../hooks/useScanProgress';
 import { type StackReady, useStackReady } from '../../hooks/useStackReady';
@@ -21,7 +20,6 @@ import { AlsoBoughtList } from './AlsoBoughtList';
 import { CatalogList } from './CatalogList';
 import { ComebackNudge } from './ComebackNudge';
 import { shouldShowComebackNudge } from './comebackNudgeRule';
-import { ReleaseCrateMatesList } from './ReleaseCrateMatesList';
 import { ReleasePageTags } from './ReleasePageTags';
 import { ReorderButton } from './ReorderButton';
 import { ScanHeader } from './ScanHeader';
@@ -79,7 +77,6 @@ function ReleaseRecommendations({
     hideHeard,
     albumBuyers,
   });
-  const crateMates = useReleaseCrateMates(item.itemKey, releaseSaved);
   const firstWaitOver = useTimePassed(EARLY_PICKS_AFTER_MS);
   const [tab, setTab] = useState('also-bought');
   const catalogOptions = (kind: string) => ({
@@ -191,11 +188,6 @@ function ReleaseRecommendations({
                 <StackTab stacks={stacks} release={item} visible={stackVisible} notices={notices} />
               ),
             },
-            {
-              value: 'crateMates',
-              label: 'Crate mates',
-              content: <ReleaseCrateMatesList view={crateMates} />,
-            },
           ]}
         />
       </StacksProvider>
@@ -282,7 +274,7 @@ function SidebarShell({
   return (
     <Panel
       className="dh-sidebar"
-      title="Fans of this also bought"
+      title="Dig deeper"
       subtitle={subtitle}
       actions={
         <>

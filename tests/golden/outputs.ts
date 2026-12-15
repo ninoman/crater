@@ -6,7 +6,6 @@ import { computeAlsoBought } from '../../src/background/recommend/alsoBought';
 import { computeCrateMates } from '../../src/background/recommend/crateMates';
 import { computeDeepCuts } from '../../src/background/recommend/deepCuts';
 import { computeForYou } from '../../src/background/recommend/forYou';
-import { computeReleaseCrateMates } from '../../src/background/recommend/releaseCrateMates';
 import { readCrateMatesResult } from '../../src/background/recommend/crateMateRows';
 import { computeCrateMatesLatest } from '../../src/background/recommend/crateMatesLatest';
 import { rankSupporters } from '../../src/background/scanner/passZero';
@@ -64,7 +63,6 @@ export async function collectOutputs(db: CraterDb): Promise<unknown> {
   out.crateMates = await readCrateMatesResult(db, DEFAULT_SETTINGS.latelyHalfLifeMonths);
   for (const key of RELEASES) {
     out[`alsoBought ${key}`] = await computeAlsoBought(db, key, ME);
-    out[`releaseCrateMates ${key}`] = await computeReleaseCrateMates(db, key);
   }
   for (const mode of ['all', 'fresh'] as const) {
     out[`forYou ${mode}`] = await computeForYou(db, me, {

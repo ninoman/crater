@@ -55,7 +55,8 @@ Pure, in a new `scoring/catalog.ts`, reusing `scoring/alsoBought.ts` as is:
 
 ## 4. UI
 
-- Tabs, in order: **Also bought · Artist · Label · Stack · Crate mates** (`Tabs` in `ReleaseSidebar.tsx`). Artist and Label hide when they don't apply (VA page, no label).
+- Tabs, in order: **Also bought · Artist · Label · Stack** (`Tabs` in `ReleaseSidebar.tsx`). Artist and Label hide when they don't apply (VA page, no label).
+- Changed 2026-12-15 (maintainer): "lets remove the `crate mates` tab from popover": the release sidebar's Crate mates tab is gone (D07's "Crate mates who own this"); crate mates stay in the profile tabs, popup and scoring. And "the title says `also bought` but we need something more generic": the sidebar's heading "Fans of this also bought" is now **"Dig deeper"** (their choice); the Also bought tab keeps its name.
 - Rows: `AlsoBoughtRow` / `ReleaseRow` with play, heart, cart, hide (D22, D28), plus a small "on Mord" `Badge` when the seller isn't a trusted account. Three `SectionHeading`s split the tiers. No re-sort button: the list doesn't move while open (it isn't re-scored live).
 - States:
   - **Loading**: `WorkingState` with the step ("Finding Neil Landstrumm on Bandcamp…", "Reading 3 catalogues…").

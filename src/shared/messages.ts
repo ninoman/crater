@@ -31,7 +31,6 @@ import type {
 import type { TagBackup } from './tagBackup';
 import type { TagMode } from './tagFilter';
 import type { PageBadge, ReleaseRef } from './pageBadges';
-import type { ReleaseCrateMatesResult } from './releaseCrateMates';
 import type { ScannerStatus, ScanProgress, StackReadStatus } from './scan';
 import type { SyncStatus } from './sync';
 import type { CrateMatesResult, CrateMateStanding } from './crateMates';
@@ -151,7 +150,6 @@ export interface MessageMap {
   /** Badges for a page's release links, one per link in order; null for an unknown release. */
   getPageBadges: { request: { links: ReleaseRef[] }; response: (PageBadge | null)[] };
   /** Your crate mates who own a release, for the sidebar's "Crate mates who own this" tab. */
-  getReleaseCrateMates: { request: { itemKey: ItemKey }; response: ReleaseCrateMatesResult };
   /** Your tags, by name. */
   listTags: { request: NoPayload; response: TagRecord[] };
   /** A name that already exists answers with that tag. */
@@ -363,7 +361,6 @@ export interface EventMap {
   /** A watched release was re-scored. */
   alsoBought: AlsoBoughtResult;
   /** Sent with `alsoBought`: the crate mates owning that release, after the same scans. */
-  releaseCrateMates: ReleaseCrateMatesResult;
   /** New leaderboards are stored. The tab asks for them, so a board isn't sent to every fan page. */
   crateMatesRecomputed: NoPayload;
   /** An Artist or Label tab's catalogue read on; built with the default switches (decisions §60). */
