@@ -208,8 +208,7 @@ describe('a stack read', () => {
       reading: 0,
       unread: 2,
     });
-    // About 120 requests through fake-indexeddb, slow when the whole suite runs at once.
-  }, 30_000);
+  });
 
   it('reads 3 stacks at once, and starts the 4th when one is done', async () => {
     const requests = fakeBandcamp({ 1: 2, 2: 2, 3: 2, 4: 2 });
@@ -272,7 +271,7 @@ describe('a stack read', () => {
     const jobs = await db.queue.toArray();
     expect(jobs.filter((job) => job.kind === 'release').map((job) => job.target)).toEqual(['a6']);
     expect(jobs.filter((job) => job.kind === 'fan')).toHaveLength(4);
-  }, 30_000);
+  });
 
   it('gives a waiting seed fan its quick read, then sends its full scan back to wait', async () => {
     const requests = fakeBandcamp({ 1: 1 });
@@ -296,7 +295,7 @@ describe('a stack read', () => {
       true,
     );
     expect(requests.filter((request) => request === 'fan 1001').length).toBeGreaterThan(1);
-  }, 30_000);
+  });
 
   it('counts a shared release as reading for every stack that has it', async () => {
     fakeBandcamp({ 1: 2 });

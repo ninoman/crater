@@ -23,5 +23,9 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
     environment: 'node',
     setupFiles: ['tests/setup.ts'],
+    // Tests are CPU-bound (fake-indexeddb, React renders), no real waits: 1-2 s alone but 5x that
+    // with a full run or a second one in parallel, so the 5 s default flakes. Not a hang guard.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 });
