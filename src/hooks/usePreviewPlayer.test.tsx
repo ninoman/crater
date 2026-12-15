@@ -47,6 +47,12 @@ async function openPreview(options: PreviewPlayerOptions = {}) {
   await act(async () => root.render(<Player {...options} />));
 }
 
+function loadMetadata() {
+  act(() => {
+    preview.dispatchEvent(new Event('loadedmetadata'));
+  });
+}
+
 /** Plays from `from` to `to` seconds in steps a browser would report. */
 function playThrough(from: number, to: number) {
   act(() => {
@@ -163,8 +169,63 @@ it("steps between the release's tracks and stops at either end", async () => {
 it('starts past the intro when asked, by the saved percent', async () => {
   storedSettings = { previewStartPercent: 30 };
   await openPreview({ skipIntro: true });
+  loadMetadata();
   expect(preview.currentTime).toBe(30);
   expect(player.view.state === 'ready' && player.view.position).toBe(30);
+});
+
+it('stays muted until the seek lands, and leaves the volume alone', async () => {
+  storedSettings = { previewStartPercent: 30 };
+  await openPreview({ skipIntro: true });
+  preview.volume = 0.4;
+  expect(preview.muted).toBe(true);
+  expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+
+  loadMetadata();
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+  act(() => {
+    preview.currentTime = 0.1; // a blip from the start of the file
+    preview.dispatchEvent(new Event('timeupdate'));
+  });
+  expect(preview.muted).toBe(true);
+
+  act(() => {
+    preview.currentTime = 30.1;
+    preview.dispatchEvent(new Event('timeupdate'));
+  });
+  expect(preview.muted).toBe(false);
+  expect(preview.volume).toBe(0.4);
+});
+
+it('unmutes when the stream fails', async () => {
+  await openPreview({ skipIntro: true });
+  expect(preview.muted).toBe(true);
+  act(() => {
+    preview.dispatchEvent(new Event('error'));
+  });
+  expect(preview.muted).toBe(false);
+});
+
+it('unmutes when play is refused', async () => {
+  vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValue(new Error('blocked'));
+  await openPreview({ skipIntro: true });
+  loadMetadata();
+  await act(async () => {});
+  expect(preview.muted).toBe(false);
+});
+
+it('unmutes on a track change, and mutes the next track again', async () => {
+  tracks = [track('One'), track('Two')];
+  await openPreview({ skipIntro: true });
+  loadMetadata();
+  expect(preview.muted).toBe(true);
+
+  act(() => player.nextTrack());
+  expect(pausePreview).toHaveBeenCalled();
+  expect(preview.src).toBe('https://bcbits.test/Two');
+  expect(preview.muted).toBe(true);
+  // The first track's metadata arriving late must not start the second one early.
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
 });
 
 it('plays from the start without skipIntro, whatever the setting', async () => {

@@ -196,15 +196,37 @@ export function usePreviewPlayer(
     setFailed(false);
     setMediaDuration(0);
     audio.src = track.streamUrl;
-    // Set before metadata loads, this becomes the start position. Unknown lengths start at 0.
+    // Mute until the seek has landed: playing starts decoding at 0:00, which leaks a blip.
+    // Muted (not volume) so the listener's volume is never touched. Unmuted on every way out.
     const start = (track.duration * startPercent) / 100;
-    audio.currentTime = start;
     trackStart.current = start;
     setPosition(start);
-    // The click that opened the preview counts as a user gesture, so this plays with sound,
-    // and so does moving on through a list after it. A rejection (autoplay blocked, or a newer
-    // src) just leaves it paused for the Play button.
-    audio.play().catch(() => undefined);
+    const unmute = () => {
+      audio.muted = false;
+      audio.removeEventListener('timeupdate', onSettled);
+      audio.removeEventListener('error', unmute);
+    };
+    const onSettled = () => {
+      if (!audio.seeking && audio.currentTime >= start) unmute();
+    };
+    const begin = () => {
+      audio.currentTime = start;
+      // The click that opened the preview counts as a user gesture, so this plays with sound,
+      // and so does moving on through a list after it. A rejection (autoplay blocked, or a newer
+      // src) just leaves it paused for the Play button.
+      audio.play().catch(unmute);
+    };
+    // Pause first so the previous track's buffer can't play on while src changes.
+    audio.pause();
+    audio.muted = true;
+    audio.addEventListener('timeupdate', onSettled);
+    audio.addEventListener('error', unmute);
+    audio.addEventListener('loadedmetadata', begin, { once: true });
+    audio.src = track.streamUrl;
+    return () => {
+      audio.removeEventListener('loadedmetadata', begin);
+      unmute();
+    };
   }, [audio, track, startPercent]);
 
   useEffect(() => onPagePlayerStart(() => audio.pause()), [audio]);
