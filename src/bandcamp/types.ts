@@ -19,6 +19,8 @@ export interface ReleaseInfo {
 
 export interface ReleasePageItem extends ReleaseInfo {
   tags: string[];
+  /** ms since epoch; the track's own date, else its album's (decisions §61). */
+  releaseDate: number | null;
   /** From the artist, title and track artists (decisions §17). */
   compilation: boolean;
 }

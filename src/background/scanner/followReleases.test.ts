@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureJson } from '../../../tests/fixtures';
-import { CraterDb, enqueue, getBandRelease, saveDiscography } from '../../db';
+import { CraterDb, enqueue, getBandRelease, getItem, putItems, saveDiscography } from '../../db';
 import type { FollowingRecord } from '../../db';
 import { DEFAULT_SETTINGS } from '../../shared/settings';
 import { fetchJson, fetchText } from '../http';
@@ -160,6 +160,30 @@ describe('a followReleases job', () => {
       url: 'https://floatingpoints.bandcamp.com/album/533227808',
     });
     expect(await getBandRelease(db, ARTIST, 'a2139996679')).toMatchObject({ url: null });
+  });
+
+  it('dates the items we already have from what it read (decisions §61)', async () => {
+    fakeBandcamp();
+    await putItems(db, [
+      {
+        itemKey: 'a2139996679',
+        albumKey: null,
+        title: 'Old',
+        artist: 'Floating Points',
+        bandId: ARTIST,
+        label: null,
+        labelId: null,
+        url: 'https://floatingpoints.bandcamp.com/album/old',
+        artId: null,
+        tags: [],
+        supporterCount: null,
+        compilation: false,
+      },
+    ]);
+    await enqueue(db, [{ kind: 'followReleases', target: `${ARTIST}` }], FOLLOW_RELEASES, START);
+    await drain();
+    expect((await getItem(db, 'a2139996679'))?.releaseDate).toBe(Date.UTC(2025, 11, 3));
+    expect(await getItem(db, 'a533227808')).toBeUndefined();
   });
 
   it('finds a release added since the last read as news, and skips one taken down', async () => {

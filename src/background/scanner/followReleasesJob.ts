@@ -12,6 +12,7 @@ import {
   getBandRelease,
   saveDiscography,
   saveReleaseDetails,
+  setItemReleaseDates,
   type FollowReleasesJob,
 } from '../../db';
 import { releasesNeedingDetails, windowStart } from '../../scoring/followsDigest';
@@ -38,6 +39,10 @@ export async function runFollowReleasesStep(
       throw new ParserError('band_details', `expected band ${bandId}, got ${discography.bandId}`);
     }
     const rows = await saveDiscography(ctx.db, discography, ctx.now);
+    await setItemReleaseDates(
+      ctx.db,
+      new Map(discography.releases.map((r) => [r.itemKey, r.releasedAt])),
+    );
     return carryOn(releasesNeedingDetails(rows, windowStart(ctx.now)));
   }
 
@@ -47,6 +52,7 @@ export async function runFollowReleasesStep(
     try {
       const details = await fetchReleaseDetails(ctx.fetchJson, release.sellerId, release.itemKey);
       await saveReleaseDetails(ctx.db, bandId, details);
+      await setItemReleaseDates(ctx.db, new Map([[details.itemKey, details.releasedAt]]));
     } catch (error) {
       // Taken down since the read: the band's next read drops it. The rest still need reading.
       if (!(error instanceof BandcampApiError)) throw error;

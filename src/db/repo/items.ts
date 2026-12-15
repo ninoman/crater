@@ -79,6 +79,7 @@ export async function upsertCollectionItems(db: CraterDb, items: CollectionItem[
         compilation: fresh.compilation || old.compilation,
         genreId: fresh.genreId ?? old.genreId,
         ...(old.tagsRead && { tagsRead: true }),
+        releaseDate: old.releaseDate,
       };
     });
     await storeItems(db, records);
@@ -100,8 +101,32 @@ export async function upsertReleasePageItem(db: CraterDb, item: ReleasePageItem)
         labelId: old?.labelId ?? null,
         genreId: old?.genreId,
         tagsRead: true,
+        // A page without a date never clears one we know (decisions §61).
+        releaseDate: item.releaseDate ?? old?.releaseDate,
       },
     ]);
+  });
+}
+
+/**
+ * Sets release dates read from band_details or tralbum_details on items we already have. Adds no
+ * rows: those responses lack what an item needs. A date is never cleared (decisions §61).
+ */
+export async function setItemReleaseDates(
+  db: CraterDb,
+  dates: ReadonlyMap<ItemKey, number | null>,
+): Promise<void> {
+  const known = [...dates].filter((entry): entry is [ItemKey, number] => entry[1] !== null);
+  if (known.length === 0) return;
+  await db.transaction('rw', db.items, async () => {
+    const rows = await db.items.bulkGet(known.map(([key]) => key));
+    const changed = rows.flatMap((row, i) => {
+      const date = known[i]?.[1];
+      return row && date !== undefined && row.releaseDate !== date
+        ? [{ ...row, releaseDate: date }]
+        : [];
+    });
+    await db.items.bulkPut(changed);
   });
 }
 

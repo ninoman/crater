@@ -1,7 +1,7 @@
 import { isCompilation } from './compilation';
 import { ParserError } from './errors';
 import { readBlobById, readDataAttribute, readLdJson } from './html';
-import { itemKey } from './keys';
+import { itemKey, parseBandcampDate } from './keys';
 import { releasePageRequest, type BandcampRequest } from './requests';
 import { rawCollectorsBlob, rawLdJson, rawTralbum } from './schemas';
 import { toSupporter } from './supporters';
@@ -46,6 +46,7 @@ export function parseReleasePage(html: string): ReleasePage {
       url: tralbum.url,
       artId: tralbum.art_id ?? null,
       tags,
+      releaseDate: parseBandcampDate(tralbum.current.release_date ?? tralbum.album_release_date),
       compilation: isCompilation({
         artist: tralbum.artist,
         title: tralbum.current.title,

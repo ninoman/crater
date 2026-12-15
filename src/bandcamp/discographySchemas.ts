@@ -69,6 +69,8 @@ export const rawApiReleaseResponse = z.union([
     band: z.object({ band_id: z.number() }),
     album_id: z.number().nullish(),
     album_title: z.string().nullish(),
+    /** Seconds since epoch (decisions §61). */
+    release_date: z.number().nullish(),
     featured_track_id: z.number().nullish(),
     tags: z.array(z.object({ name: z.string() })).nullish(),
     tracks: z.array(rawApiTrack).nullish(),

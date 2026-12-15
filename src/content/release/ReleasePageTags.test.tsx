@@ -23,6 +23,7 @@ const ITEM: ReleasePageItem = {
   artId: null,
   tags: [],
   compilation: false,
+  releaseDate: null,
 };
 
 function answer(type: string): unknown {
