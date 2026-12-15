@@ -16,11 +16,15 @@ export {
 } from './pageKind';
 export { BAND_PAGE_DOM } from './bandPageDom';
 export {
+  fetchBandCatalog,
   fetchDiscography,
   fetchReleaseDetails,
+  parseBandCatalog,
   parseDiscography,
   parseReleaseDetails,
 } from './discography';
+export { parseMusicPage } from './musicPage';
+export { fetchAlbumSearch, fetchBandSearch, parseAlbumSearch, parseBandSearch } from './search';
 export { isCompilation } from './compilation';
 export {
   artistKey,

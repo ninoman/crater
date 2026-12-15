@@ -1,0 +1,31 @@
+{
+ "auto": {
+  "results": [
+   {
+    "type": "b",
+    "id": 4091626084,
+    "art_id": null,
+    "img_id": 16185204,
+    "name": "Neil Landstrumm",
+    "item_url_root": "https://neillandstrumm.bandcamp.com",
+    "location": "Edinburgh, UK",
+    "is_label": false,
+    "tag_names": [
+     "Electronic",
+     "Electro",
+     "Grime",
+     "Techno",
+     "Bass",
+     "UK Hardcore"
+    ],
+    "img": "https://f4.bcbits.com/img/0016185204_23.jpg",
+    "genre_name": "Electronic",
+    "stat_params": "search_item_id=4091626084&search_item_type=b&search_match_part=%3F&search_page_id=6075495579&search_page_no=0&search_rank=1"
+   }
+  ],
+  "stat_params_for_tag": "search_item_id=2&search_item_type=%40&search_match_part=%3F&search_page_id=6075495579&search_page_no=0&search_rank=1",
+  "time_ms": 38
+ },
+ "tag": {},
+ "genre": {}
+}

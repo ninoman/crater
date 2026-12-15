@@ -6,6 +6,7 @@
 import {
   crateMateFanIds,
   db,
+  forgetCatalogsReadBefore,
   forgetFansNotSeenSince,
   forgetOrphanedItems,
   getMe,
@@ -14,7 +15,7 @@ import {
 import { keepAliveWhile } from './keepAlive';
 import { refreshCrateMates } from './recommend';
 import { queueFollowReleases, rescanLatelyCrateMates } from './scanner';
-import { FAN_FORGET_MS } from './scanner/freshness';
+import { CATALOG_FORGET_MS, FAN_FORGET_MS } from './scanner/freshness';
 
 export const MAINTENANCE_ALARM = 'maintenance';
 const DAY_MINUTES = 24 * 60;
@@ -40,6 +41,7 @@ export async function runMaintenance(): Promise<void> {
   const forgotten = await forgetFansNotSeenSince(db, before, keep);
   // Forgotten fans may have been crate mates, and the base rates behind every score moved.
   if (forgotten > 0) refreshCrateMates();
+  await forgetCatalogsReadBefore(db, Date.now() - CATALOG_FORGET_MS);
   await rescanLatelyCrateMates();
   await queueFollowReleases();
   // Last, since a heavy database takes minutes; runs even when no fan went, to clear what earlier

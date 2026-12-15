@@ -27,6 +27,9 @@ export const rawBandDetailsResponse = z.union([
     name: z.string(),
     /** The account's profile picture, as on its page and in follow lists. */
     bio_image_id: z.number().nullish(),
+    bandcamp_url: z.string().nullish(),
+    /** A label's roster; empty or missing for an artist. */
+    artists: z.array(z.object({ id: z.number() })).nullish(),
     discography: z.array(rawDiscographyItem),
   }),
 ]);

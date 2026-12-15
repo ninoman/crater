@@ -17,6 +17,7 @@ import {
   type StackRecord,
   TABLES_ADDED,
   TABLES_DROPPED,
+  TABLES_NOT_BACKED_UP,
   TABLES_RENAMED,
   upgradeHide,
 } from './schema';
@@ -51,7 +52,7 @@ export async function exportDatabase(
   db: CraterDb,
 ): Promise<{ file: Blob; summary: BackupSummary }> {
   ensureFileReader();
-  const json = await exportDB(db, { prettyJson: false });
+  const json = await exportDB(db, { prettyJson: false, skipTables: [...TABLES_NOT_BACKED_UP] });
   const meta = parseBackupMeta(await peakImportFile(json));
   return { file: await gzip(json), summary: summarizeBackup(meta) };
 }
@@ -172,7 +173,10 @@ export async function importDatabase(
     throw new Error(UNFINISHED_MOVE);
   }
   const exported = new Set(meta.data.tables.map((table) => table.name));
-  const expected = db.tables.filter((table) => (TABLES_ADDED[table.name] ?? 0) <= fileVersion);
+  const expected = db.tables.filter(
+    (table) =>
+      !TABLES_NOT_BACKED_UP.includes(table.name) && (TABLES_ADDED[table.name] ?? 0) <= fileVersion,
+  );
   if (expected.some((table) => !exported.has(table.name))) {
     throw new Error("That backup is missing some of Crater's tables.");
   }

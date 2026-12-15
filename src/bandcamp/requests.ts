@@ -356,3 +356,21 @@ export function tralbumDetailsRequest(
     tralbum_id: tralbumId,
   });
 }
+
+/**
+ * Bandcamp's public search, the one its search box calls (decisions §60). `b` finds band accounts,
+ * `a` finds releases. At most 50 results; `fan_id` and `full_page` are required.
+ */
+export function searchRequest(filter: 'a' | 'b', text: string): BandcampRequest {
+  return publicPostJson(`${API}/bcsearch_public_api/1/autocomplete_elastic`, {
+    search_text: text,
+    search_filter: filter,
+    fan_id: null,
+    full_page: false,
+  });
+}
+
+/** An account's `/music` page: its whole catalogue with URLs. Needs a bandcamp.com origin (decisions §5). */
+export function musicPageRequest(origin: string): BandcampRequest {
+  return { url: `${origin}/music`, init: { credentials: 'omit' } };
+}

@@ -4,6 +4,7 @@ import { memorySnapshot } from '../../tests/memorySnapshot';
 import { exportDatabase, importDatabase } from './backup';
 import { readBackup } from './gzip';
 import { clearAllData } from './repo';
+import type { CatalogRecord } from '../shared/catalog';
 import { CraterDb } from './schema';
 
 const noPhase = async () => {};
@@ -81,9 +82,16 @@ afterEach(async () => {
 describe('backup round trip', () => {
   it('restores every table after a clear', async () => {
     await seed(db);
-    const before = await snapshot(db);
+    await db.catalogs.put({
+      source: 'search:band:x',
+      readAt: 1,
+      kind: 'bands',
+      hits: [],
+    } satisfies CatalogRecord);
+    const before = { ...(await snapshot(db)), catalogs: [] };
     const { file, summary } = await exportDatabase(db);
-    expect(summary).toEqual({ tables: db.tables.length, rows: 7 });
+    // The catalogues cache is left out: it refills itself.
+    expect(summary).toEqual({ tables: db.tables.length - 1, rows: 7 });
 
     await clearAllData(db);
     const restored = await importDatabase(db, file, memorySnapshot().store, noPhase);

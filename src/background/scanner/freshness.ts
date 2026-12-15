@@ -25,3 +25,8 @@ export function supportersAreFresh(
 ): boolean {
   return record !== undefined && now - record.fetchedAt < SUPPORTERS_FRESH_MS;
 }
+
+/** A read of an artist's or label's catalogue is reused for 7 days, like supporter lists (decisions §60). */
+export const CATALOG_FRESH_MS = 7 * DAY_MS;
+/** The daily forget drops catalogue reads this old. */
+export const CATALOG_FORGET_MS = 30 * DAY_MS;
