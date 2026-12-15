@@ -8,7 +8,10 @@ import type { AlsoBoughtReason } from '../../shared/alsoBought';
 export function formatReason(reason: AlsoBoughtReason): string {
   switch (reason.kind) {
     case 'co-owned': {
-      const line = `${reason.owners} buyers of this release have it`;
+      const line =
+        reason.owners === 1
+          ? '1 buyer of this release has it'
+          : `${reason.owners} buyers of this release have it`;
       if (reason.crateMates === 0) return line;
       return `${line}, ${reason.crateMates === 1 ? '1 is your crate mate' : `${reason.crateMates} are your crate mates`}`;
     }

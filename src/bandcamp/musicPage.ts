@@ -20,7 +20,8 @@ const rawClientItem = z.object({
   id: z.number(),
   type: z.string(),
   band_id: z.number(),
-  artist: z.string(),
+  /** Left out on the account's own releases. */
+  artist: z.string().nullish(),
   title: z.string(),
   art_id: z.number().nullish(),
   /** Relative for the account's own releases, absolute for a label's roster accounts. */
@@ -63,7 +64,7 @@ function gridItems(html: string, bandName: string, origin: string): CatalogRelea
   });
 }
 
-function clientItems(html: string, origin: string): CatalogRelease[] {
+function clientItems(html: string, bandName: string, origin: string): CatalogRelease[] {
   const json = readDataAttribute(html, 'client-items');
   if (json === null) return [];
   return validate(z.array(rawClientItem), json, 'data-client-items').flatMap((raw) => {
@@ -74,7 +75,7 @@ function clientItems(html: string, origin: string): CatalogRelease[] {
             itemKey: itemKey(type, raw.id),
             sellerId: raw.band_id,
             title: raw.title,
-            artist: raw.artist,
+            artist: raw.artist ?? bandName,
             artId: raw.art_id ?? null,
             url: pageUrl(raw.page_url, origin),
           },
@@ -93,9 +94,10 @@ export function parseMusicPage(html: string): BandCatalog {
   const band = validate(rawBand, raw, 'data-band');
   const origin = new URL(band.url).origin;
   const seen = new Set<string>();
-  const releases = [...gridItems(html, band.name, origin), ...clientItems(html, origin)].filter(
-    (release) => !seen.has(release.itemKey) && seen.add(release.itemKey),
-  );
+  const releases = [
+    ...gridItems(html, band.name, origin),
+    ...clientItems(html, band.name, origin),
+  ].filter((release) => !seen.has(release.itemKey) && seen.add(release.itemKey));
   return {
     bandId: band.id,
     name: band.name,

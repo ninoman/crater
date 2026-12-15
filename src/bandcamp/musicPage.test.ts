@@ -71,6 +71,16 @@ describe('parseMusicPage', () => {
     });
   });
 
+  it("falls back to the account's name when a client item has no artist", () => {
+    const html = fixtureText('music-page-label.html').replace(
+      '&quot;artist&quot;:&quot;Neil Landstrumm&quot;,&quot;band_id&quot;:3648395603,&quot;id&quot;:679430170',
+      '&quot;band_id&quot;:3648395603,&quot;id&quot;:679430170',
+    );
+    expect(parseMusicPage(html).releases.find((r) => r.itemKey === 'a679430170')).toMatchObject({
+      artist: 'Peacefrog Records',
+    });
+  });
+
   it('throws ParserError for a page that is not an account', () => {
     expect(() => parseMusicPage('<html></html>')).toThrow(ParserError);
   });
