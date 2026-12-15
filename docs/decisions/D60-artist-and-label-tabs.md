@@ -1,6 +1,6 @@
 # D60. Artist and Label tabs in the release sidebar
 
-**PROPOSED 2026-12-15, not yet approved.** No feature code until the maintainer approves. Area: Recommendations (with Data & scanning and UI work). Builds on [D05](D05-network-and-the-scanner.md), [D06](D06-also-bought.md), [D16](D16-following-as-a-signal.md), [D17](D17-ignoring-compilations.md), [D23](D23-new-from-your-follows-and-notifications.md).
+**APPROVED 2026-12-15** (both choices below, as asked by the coordinator and relayed from the maintainer). Area: Recommendations (with Data & scanning and UI work). Builds on [D05](D05-network-and-the-scanner.md), [D06](D06-also-bought.md), [D16](D16-following-as-a-signal.md), [D17](D17-ignoring-compilations.md), [D23](D23-new-from-your-follows-and-notifications.md).
 
 The request: two new sidebar tabs. **Artist** lists every release by this release's artist; **Label** lists the label's other releases when the release is on one. Rows are ranked by our data: releases this release's buyers also own first, then by known owners, then unscanned ones. The maintainer's key requirement (2026-12-15): "the release can be on the labels page but we need to show all from that artist, so we kinda need to search for the artist releases". So the Artist tab must find the artist's releases across accounts (their own Bandcamp account and other labels), not just filter the selling account's catalogue.
 
@@ -31,7 +31,7 @@ Sources, all read through the worker, logged out:
 
 Not used: links on the release page (none point to the artist when a label sells it), scraping bandcamp.com/search HTML (the JSON endpoint is what the site's own search box uses).
 
-**Name collisions.** With an ambiguous name (several exact-match accounts, none tied by our data), v1 shows only releases we can tie to this artist: the current seller's items by this artist plus album-search results that this release's buyers own (tier 1 below, which is evidence in itself), and a one-line notice: "Several artists are called Stasis on Bandcamp. Showing the releases we can tie to this one." *Maintainer choice 2.*
+**Name collisions.** With an ambiguous name (several exact-match accounts, none tied by our data), v1 shows only releases we can tie to this artist: the current seller's items by this artist plus album-search results that this release's buyers own (tier 1 below, which is evidence in itself), and a one-line notice: "Several artists are called Stasis on Bandcamp. Showing the releases we can tie to this one." (Choice 2 below.)
 
 **Various Artists and compilations (D17).** On a page whose artist is a VA placeholder (D17 rule 1) the Artist tab is hidden: there's no one artist to search. A comp sold from the artist's account still shows; it scores ×0.5 in tier 1 like Also bought (`COMPILATION_FACTOR`). VA comps the artist appears on aren't found (their artist line is "Various Artists"), which is fine for v1. On a comp's track page the track artist would be the right search term, but it isn't stored on `ReleasePageItem`; later.
 
@@ -80,6 +80,7 @@ Pure, in a new `scoring/catalog.ts`, reusing `scoring/alsoBought.ts` as is:
 
 **Later**:
 - A chooser for ambiguous names ("Which Stasis?"), remembered per artist name.
+- A collapsed "maybe the same artist" group for unproven releases under an ambiguous name.
 - Search the track artist on comp track pages.
 - Beyond 50 search results (the full-page search).
 - Queue supporters of tier-3 rows to move them up (a button, like the old "scan supporters").
@@ -87,7 +88,7 @@ Pure, in a new `scoring/catalog.ts`, reusing `scoring/alsoBought.ts` as is:
 
 **Estimate**: 2 work sessions plus a live check. Data session: Sonnet, high effort (parsers and a job kind, well specified). Recommendations + UI session: Opus, high effort (scoring reuse and tab states).
 
-## Maintainer choices
+## Maintainer choices (answered 2026-12-15)
 
-1. **New data source: Bandcamp's public search endpoint** (the one the site's search box calls), not in D01. It's the only way to find releases on other labels. Recommended: yes. Without it, the Artist tab shows only the artist's own account and the current seller.
-2. **Ambiguous artist names**: (a) show only releases we can tie to this artist, with a notice (recommended for v1: precise, like D17); (b) also show the unproven ones in a collapsed "maybe the same artist" group.
+1. **New data source: Bandcamp's public search endpoint** (the one the site's search box calls), not in D01. Asked: "…needs a new data source: Bandcamp's public search endpoint… Allow it?" Answer: "Yes, use search (Recommended)".
+2. **Ambiguous artist names.** Asked: "When several Bandcamp artists share a name… what should the Artist tab show?" Answer: "Only proven ones (Recommended)". v1 shows only releases we can tie to this artist, with the notice; the chooser and the "maybe" group wait (Later).

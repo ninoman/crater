@@ -10,7 +10,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## Recommendations
 
 - Tune weights and thresholds from real use: lift cap, label-cluster limits, K (D06, D07).
-- Artist and Label tabs in the release sidebar (D60, PROPOSED: waiting for the maintainer's approval).
+- Artist and Label tabs in the release sidebar (D60, approved 2026-12-15).
 
 ## UI
 
