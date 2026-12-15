@@ -1,5 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { onPagePlayerStart } from '../../bandcamp';
+import { isAlbumKey, onPagePlayerStart } from '../../bandcamp';
 import { useCartKeys } from '../../hooks/useCartKeys';
 import { useCartLines } from '../../hooks/useCartLines';
 import { type PlayItem, type PlaySession, playerStore } from '../../hooks/playerStore';
@@ -73,6 +73,7 @@ function DockedPlayer({
         <AudioPlayer
           state={previewPlayerState(player.view)}
           label={name}
+          album={isAlbumKey(item.matchKey)}
           onToggle={player.toggle}
           onSeek={player.seek}
           onPreviousTrack={player.previousTrack}

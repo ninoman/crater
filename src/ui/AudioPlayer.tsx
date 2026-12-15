@@ -26,6 +26,8 @@ export interface AudioPlayerProps {
   onSeek: (seconds: number) => void;
   onPreviousTrack: () => void;
   onNextTrack: () => void;
+  /** An album: previous / next show from the start (disabled while loading), so the player doesn't shift once the tracks load. */
+  album?: boolean;
   /** Buttons beside the track title, such as a heart and a cart. */
   actions?: ReactNode;
 }
@@ -41,10 +43,14 @@ export function AudioPlayer({
   onSeek,
   onPreviousTrack,
   onNextTrack,
+  album = false,
   actions,
 }: AudioPlayerProps) {
   const ready = state.kind === 'ready';
-  const multiTrack = ready && state.trackCount > 1;
+  // Until the tracks are known, an album is taken to have several.
+  const multiTrack = ready ? state.trackCount > 1 : album && state.kind === 'loading';
+  const trackIndex = ready ? state.trackIndex : 0;
+  const lastTrack = ready ? state.trackCount - 1 : 0;
   const playing = ready && state.playing;
   const position = ready ? state.position : 0;
   const duration = ready ? state.duration : 0;
@@ -61,7 +67,7 @@ export function AudioPlayer({
                 variant="ghost"
                 icon
                 aria-label="Previous track"
-                disabled={state.trackIndex === 0}
+                disabled={!ready || trackIndex === 0}
                 onClick={onPreviousTrack}
               >
                 <PreviousIcon />
@@ -81,7 +87,7 @@ export function AudioPlayer({
                 variant="ghost"
                 icon
                 aria-label="Next track"
-                disabled={state.trackIndex >= state.trackCount - 1}
+                disabled={!ready || trackIndex >= lastTrack}
                 onClick={onNextTrack}
               >
                 <NextIcon />
@@ -96,7 +102,7 @@ export function AudioPlayer({
                   {state.title}
                 </span>
                 {actions && <span className="dh-player__actions">{actions}</span>}
-                {multiTrack && (
+                {state.trackCount > 1 && (
                   <span className="dh-player__track">
                     {state.trackIndex + 1} / {state.trackCount}
                   </span>

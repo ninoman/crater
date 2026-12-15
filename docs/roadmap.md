@@ -13,6 +13,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 ## UI
 
+- Player: albums reserve previous / next from the start, so the player doesn't shift when the track list loads.
 - Crater Wrapped: check the release-page callout live (D44).
 - Hooks: move the nine hooks that still load data their own way onto `useWorkerQuery`: `useWrapped`, `useStacks`, `useStack`, `useFollowsDigest`, `useScanProgress`, `useScannerStatus`, `useSyncStatus`, `useWorkerStatus`, `useSettings`.
 

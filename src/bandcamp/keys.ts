@@ -8,6 +8,10 @@ export function parseItemKey(key: ItemKey): { type: TralbumType; tralbumId: numb
   return { type: key[0] as TralbumType, tralbumId: Number(key.slice(1)) };
 }
 
+export function isAlbumKey(key: ItemKey): boolean {
+  return key.startsWith('a');
+}
+
 /** Tracks that belong to an album match on the album (decisions §3.8). */
 export function matchKey(item: { itemKey: ItemKey; albumKey: ItemKey | null }): ItemKey {
   return item.albumKey ?? item.itemKey;

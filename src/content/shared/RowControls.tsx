@@ -2,6 +2,7 @@
 // the bar that plays the list through, the inline player, and the switch that hides heard rows
 // (decisions §22).
 
+import { isAlbumKey } from '../../bandcamp';
 import type { ListPlayer, ListPlayerRow } from '../../hooks/useListPlayer';
 import type { RowActions } from '../../hooks/rowActions';
 import type { RowStackMenu } from '../../hooks/stacksContext';
@@ -103,6 +104,7 @@ function ListAudioPlayer({
     <AudioPlayer
       state={previewPlayerState(player.view)}
       label={nameOf(row)}
+      album={isAlbumKey(row.matchKey)}
       onToggle={player.toggle}
       onSeek={player.seek}
       onPreviousTrack={player.previousTrack}
