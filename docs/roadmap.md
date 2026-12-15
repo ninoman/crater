@@ -10,6 +10,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## Recommendations
 
 - Tune weights and thresholds from real use: lift cap, label-cluster limits, K (D06, D07).
+- Artist and Label tabs in the release sidebar, with release dates kept on items (D60, D61): built on `claude/d60-ui-3d79e3`, awaiting merge.
 
 ## UI
 

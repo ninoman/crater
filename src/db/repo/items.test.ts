@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { fixtureText } from '../../../tests/fixtures';
 import { keyToNumber, parseReleasePage, type CollectionItem } from '../../bandcamp';
 import { CraterDb } from '../schema';
-import { getCompilations, getItem, upsertCollectionItems, upsertReleasePageItem } from './items';
+import {
+  getCompilations,
+  getItem,
+  setItemReleaseDates,
+  upsertCollectionItems,
+  upsertReleasePageItem,
+} from './items';
 
 let db: CraterDb;
 
@@ -77,5 +83,31 @@ describe('genre on items', () => {
     await upsertCollectionItems(db, [{ ...seenInCollection(false), genreId: 23 }]);
     await upsertCollectionItems(db, [seenInCollection(false)]);
     expect((await getItem(db, comp.itemKey))?.genreId).toBe(23);
+  });
+});
+
+describe('release date on items (decisions §61)', () => {
+  const DATE = Date.UTC(2021, 2, 26);
+
+  it('keeps a known date when a release page or collection page has none', async () => {
+    await upsertReleasePageItem(db, { ...comp, releaseDate: DATE });
+    await upsertReleasePageItem(db, { ...comp, releaseDate: null });
+    await upsertCollectionItems(db, [seenInCollection(false)]);
+    expect((await getItem(db, comp.itemKey))?.releaseDate).toBe(DATE);
+  });
+
+  it('sets dates on known items only, and never clears one', async () => {
+    await upsertReleasePageItem(db, { ...comp, releaseDate: null });
+    await setItemReleaseDates(
+      db,
+      new Map([
+        [comp.itemKey, DATE],
+        ['a404', DATE],
+      ]),
+    );
+    expect((await getItem(db, comp.itemKey))?.releaseDate).toBe(DATE);
+    expect(await getItem(db, 'a404')).toBeUndefined();
+    await setItemReleaseDates(db, new Map([[comp.itemKey, null]]));
+    expect((await getItem(db, comp.itemKey))?.releaseDate).toBe(DATE);
   });
 });

@@ -1,6 +1,7 @@
 import { db } from '../db';
 import type { MessageHandlers } from '../shared/messages';
 import { loadSettings } from '../shared/settings';
+import { getCatalog } from './catalog';
 import { backupHandlers } from './backupHandlers';
 import { getDiagnostics } from './diagnostics';
 import { followingHandlers } from './followingHandlers';
@@ -13,7 +14,6 @@ import { getReleasePreview } from './preview';
 import {
   getAlsoBought,
   getForYou,
-  getReleaseCrateMates,
   getCrateMateStanding,
   getCrateMateStandings,
   getCrateMatesLatest,
@@ -56,12 +56,12 @@ export const handlers: MessageHandlers = {
   getScannerStatus: () => getScannerStatus(),
   getDiagnostics: () => getDiagnostics(),
   getAlsoBought: ({ itemKey, ...prefs }) => getAlsoBought(itemKey, prefs),
+  getCatalog: (request) => getCatalog(request),
   getPreview: ({ url }) => getReleasePreview(db, { fetchJson, fetchText }, url),
   ...hideHeardHandlers(db),
   getCrateMates: () => getCrateMatesResult(),
   getCrateMateStanding: ({ fanId }) => getCrateMateStanding(db, fanId),
   getCrateMateStandings: ({ fanIds }) => getCrateMateStandings(db, fanIds),
-  getReleaseCrateMates: ({ itemKey }) => getReleaseCrateMates(itemKey),
   getPageBadges: ({ links }) => getPageBadges(db, links),
   getForYou: ({ mode, hideHeard }) => getForYou(mode, hideHeard),
   getWrapped: ({ year }) =>

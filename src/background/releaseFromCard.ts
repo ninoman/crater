@@ -38,6 +38,7 @@ export async function releaseFromCard(
     tags: [],
     supporterCount: null,
     compilation: false,
+    releaseDate: details?.releasedAt ?? null,
   };
   await putItems(db, [item]);
   return item;

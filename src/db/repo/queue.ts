@@ -1,11 +1,19 @@
 import type { ItemKey } from '../../bandcamp';
-import type { CraterDb, FanJob, FollowReleasesJob, QueueJob, ReleaseJob } from '../schema';
+import type {
+  CatalogJob,
+  CraterDb,
+  FanJob,
+  FollowReleasesJob,
+  QueueJob,
+  ReleaseJob,
+} from '../schema';
 
 /** What to scan. A job is unique per kind and target. */
 export type JobSpec =
   | Pick<ReleaseJob, 'kind' | 'target' | 'url' | 'stack'>
   | Pick<FanJob, 'kind' | 'target' | 'via' | 'stack'>
-  | Pick<FollowReleasesJob, 'kind' | 'target'>;
+  | Pick<FollowReleasesJob, 'kind' | 'target'>
+  | Pick<CatalogJob, 'kind' | 'target' | 'want'>;
 
 /** A fan's scan, queued from `via`'s supporter list (null when no release queued it). */
 export function fanJob(fanId: number, via: ItemKey | null = null): JobSpec {
@@ -21,6 +29,8 @@ export function specOf(job: QueueJob): JobSpec {
       return { kind: job.kind, target: job.target, via: job.via, stack: job.stack };
     case 'followReleases':
       return { kind: job.kind, target: job.target };
+    case 'catalog':
+      return { kind: job.kind, target: job.target, want: job.want };
   }
 }
 
@@ -310,12 +320,13 @@ function jobsOfKind(db: CraterDb, kind: QueueJob['kind']) {
 }
 
 export async function countJobs(db: CraterDb): Promise<Record<QueueJob['kind'], number>> {
-  const [release, fan, followReleases] = await Promise.all([
+  const [release, fan, followReleases, catalog] = await Promise.all([
     jobsOfKind(db, 'release').count(),
     jobsOfKind(db, 'fan').count(),
     jobsOfKind(db, 'followReleases').count(),
+    jobsOfKind(db, 'catalog').count(),
   ]);
-  return { release, fan, followReleases };
+  return { release, fan, followReleases, catalog };
 }
 
 /** Of these fans, the ones with a scan of any kind waiting in the queue. */

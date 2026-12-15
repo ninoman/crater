@@ -22,8 +22,10 @@ import {
   getReleaseSupporters,
   supportedAmong,
   upsertReleasePageItem,
+  type CatalogJob,
   type QueueJob,
 } from '../../db';
+import type { CatalogPlan, CatalogWant } from '../../shared/catalog';
 import { broadcastToTabs } from '../../shared/messages';
 import type { ScannerStatus, ScanProgress } from '../../shared/scan';
 import { loadSettings } from '../../shared/settings';
@@ -33,6 +35,7 @@ import { fetchJson, fetchText } from '../http';
 import { ownSyncSettled, type SyncResult } from '../meSync';
 import { onFanScanned, onScanStep } from '../recommend';
 import { usedToday } from './budget';
+import { requestCatalog } from './catalog';
 import type { StepEvent } from './context';
 import { fanIdOf } from './fanJob';
 import { queueFollowReads } from './followReleases';
@@ -60,6 +63,10 @@ export const SCANNER_ALARM = 'scanner';
 async function reportProgress(job: QueueJob, event: StepEvent): Promise<void> {
   const changed = event !== 'continued';
   if (job.kind === 'followReleases') return;
+  if (job.kind === 'catalog') {
+    catalogStep(job.target);
+    return;
+  }
   try {
     const watched = await watchedReleases();
     const releases: ItemKey[] =
@@ -76,6 +83,17 @@ async function reportProgress(job: QueueJob, event: StepEvent): Promise<void> {
   } catch (error) {
     console.warn('crater: could not report scan progress', error);
   }
+}
+
+/**
+ * Called when a catalog job read something or ended (`target` is `artist:<itemKey>` or
+ * `label:<itemKey>`), so the tab can ask again (decisions §60).
+ */
+type CatalogStepListener = (target: CatalogJob['target']) => void;
+let catalogStep: CatalogStepListener = () => undefined;
+
+export function onCatalogStep(listener: CatalogStepListener): void {
+  catalogStep = listener;
 }
 
 /** A stack job done with its release (the list's, or a buyer's via it). */
@@ -236,6 +254,16 @@ export async function seedFromSync({ me, mode, added }: SyncResult): Promise<voi
 /** Queues latest reads of the top lately crate mates that are due (decisions §11). */
 export async function rescanLatelyCrateMates(): Promise<void> {
   if ((await queueLatelyRescans(db, await loadSettings(), Date.now())) > 0) kickScanner();
+}
+
+/**
+ * The Artist or Label tab opened on a release (decisions §60): its catalogue if cached, else the
+ * next read it waits for, with the job that does the reading queued.
+ */
+export async function loadCatalog(itemKey: ItemKey, want: CatalogWant): Promise<CatalogPlan> {
+  const plan = await requestCatalog(db, itemKey, want, Date.now());
+  if (plan.state === 'pending') kickScanner();
+  return plan;
 }
 
 /** Queues the weekly reads of your follows that are due (decisions §23). */

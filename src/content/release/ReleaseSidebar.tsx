@@ -1,13 +1,14 @@
 import { type ReactNode, useState } from 'react';
-import { type ReleasePageItem, readBandHeader } from '../../bandcamp';
+import { isVariousArtists, type ReleasePageItem, readBandHeader } from '../../bandcamp';
 import { useAlsoBought } from '../../hooks/useAlsoBought';
-import { useReleaseCrateMates } from '../../hooks/useReleaseCrateMates';
+import { type CatalogView, useCatalog } from '../../hooks/useCatalog';
 import { useScannerNotices } from '../../hooks/useScannerNotices';
 import { useScanProgress } from '../../hooks/useScanProgress';
 import { type StackReady, useStackReady } from '../../hooks/useStackReady';
 import { StacksProvider } from '../../hooks/stacksContext';
 import { useStacks } from '../../hooks/useStacks';
 import { useSidebarNudgeTimes } from '../../hooks/useSidebarNudgeTimes';
+import { useSharedValue } from '../../hooks/useSharedValue';
 import { useStoredFlag } from '../../hooks/useStoredFlag';
 import { useTimePassed } from '../../hooks/useTimePassed';
 import { useWrappedCallout } from '../../hooks/useWrappedCallout';
@@ -17,9 +18,10 @@ import { useTagging } from '../shared/tagging';
 import { StackReadyNudge } from '../stack/StackReadyNudge';
 import { StackTab } from '../stack/StackTab';
 import { AlsoBoughtList } from './AlsoBoughtList';
+import { CatalogList } from './CatalogList';
+import { isCatalogOrder } from './catalogOrder';
 import { ComebackNudge } from './ComebackNudge';
 import { shouldShowComebackNudge } from './comebackNudgeRule';
-import { ReleaseCrateMatesList } from './ReleaseCrateMatesList';
 import { ReleasePageTags } from './ReleasePageTags';
 import { ReorderButton } from './ReorderButton';
 import { ScanHeader } from './ScanHeader';
@@ -77,9 +79,19 @@ function ReleaseRecommendations({
     hideHeard,
     albumBuyers,
   });
-  const crateMates = useReleaseCrateMates(item.itemKey, releaseSaved);
   const firstWaitOver = useTimePassed(EARLY_PICKS_AFTER_MS);
   const [tab, setTab] = useState('also-bought');
+  const [catalogOrder, setCatalogOrder] = useSharedValue('order.catalog', 'best', isCatalogOrder);
+  const catalogOptions = (kind: string) => ({
+    enabled: releaseSaved,
+    active: open && tab === kind,
+    albumBuyers,
+  });
+  const artist = useCatalog('artist', item.itemKey, catalogOptions('artist'));
+  const label = useCatalog('label', item.itemKey, catalogOptions('label'));
+  const artistApplies = !isVariousArtists(item.artist) && applies(artist.view);
+  // Kept while you're on it, so it doesn't vanish under you as it finds there's no label.
+  const labelApplies = tab === 'label' || applies(label.view);
   const tagging = useTagging();
   const stacks = useStacks();
   const stackVisible = open && tab === 'stack';
@@ -138,6 +150,44 @@ function ReleaseRecommendations({
                 />
               ),
             },
+            ...(artistApplies
+              ? [
+                  {
+                    value: 'artist',
+                    label: 'Artist',
+                    content: (
+                      <CatalogList
+                        kind="artist"
+                        view={artist.view}
+                        scanStopped={notices.length > 0}
+                        actions={artist}
+                        retry={artist.retry}
+                        order={catalogOrder}
+                        onOrderChange={setCatalogOrder}
+                      />
+                    ),
+                  },
+                ]
+              : []),
+            ...(labelApplies
+              ? [
+                  {
+                    value: 'label',
+                    label: 'Label',
+                    content: (
+                      <CatalogList
+                        kind="label"
+                        view={label.view}
+                        scanStopped={notices.length > 0}
+                        actions={label}
+                        retry={label.retry}
+                        order={catalogOrder}
+                        onOrderChange={setCatalogOrder}
+                      />
+                    ),
+                  },
+                ]
+              : []),
             {
               value: 'stack',
               label: 'Stack',
@@ -145,16 +195,16 @@ function ReleaseRecommendations({
                 <StackTab stacks={stacks} release={item} visible={stackVisible} notices={notices} />
               ),
             },
-            {
-              value: 'crateMates',
-              label: 'Crate mates',
-              content: <ReleaseCrateMatesList view={crateMates} />,
-            },
           ]}
         />
       </StacksProvider>
     </SidebarShell>
   );
+}
+
+/** Shown unless the worker has said the tab doesn't apply (no label, or a VA page). */
+function applies(view: CatalogView): boolean {
+  return !(view.state === 'ready' && view.data.state === 'none');
 }
 
 interface SidebarShellProps {
@@ -231,7 +281,7 @@ function SidebarShell({
   return (
     <Panel
       className="dh-sidebar"
-      title="Fans of this also bought"
+      title="Dig deeper"
       subtitle={subtitle}
       actions={
         <>

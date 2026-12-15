@@ -11,6 +11,7 @@ import type {
   Viewer,
 } from '../bandcamp';
 import type { AlsoBoughtPrefs, AlsoBoughtResult } from './alsoBought';
+import type { CatalogResult, CatalogWant } from './catalog';
 import type { BackupSummary, ImportNotice, ImportRun } from './backupFile';
 import type { Diagnostics } from './diagnostics';
 import type { ForYouMode, ForYouResult } from './forYou';
@@ -30,7 +31,6 @@ import type {
 import type { TagBackup } from './tagBackup';
 import type { TagMode } from './tagFilter';
 import type { PageBadge, ReleaseRef } from './pageBadges';
-import type { ReleaseCrateMatesResult } from './releaseCrateMates';
 import type { ScannerStatus, ScanProgress, StackReadStatus } from './scan';
 import type { SyncStatus } from './sync';
 import type { CrateMatesResult, CrateMateStanding } from './crateMates';
@@ -75,6 +75,14 @@ export interface MessageMap {
   getAlsoBought: {
     request: { itemKey: ItemKey } & Required<AlsoBoughtPrefs>;
     response: AlsoBoughtResult;
+  };
+  /**
+   * The open release's Artist or Label tab (decisions §60). `read` queues the reads still missing;
+   * false answers from the cache only.
+   */
+  getCatalog: {
+    request: { kind: CatalogWant['kind']; itemKey: ItemKey; albumBuyers: boolean; read: boolean };
+    response: CatalogResult;
   };
   /** A release's streamable tracks, read fresh from its page because stream URLs expire. */
   getPreview: { request: { url: string }; response: ReleasePreview };
@@ -142,7 +150,6 @@ export interface MessageMap {
   /** Badges for a page's release links, one per link in order; null for an unknown release. */
   getPageBadges: { request: { links: ReleaseRef[] }; response: (PageBadge | null)[] };
   /** Your crate mates who own a release, for the sidebar's "Crate mates who own this" tab. */
-  getReleaseCrateMates: { request: { itemKey: ItemKey }; response: ReleaseCrateMatesResult };
   /** Your tags, by name. */
   listTags: { request: NoPayload; response: TagRecord[] };
   /** A name that already exists answers with that tag. */
@@ -354,9 +361,10 @@ export interface EventMap {
   /** A watched release was re-scored. */
   alsoBought: AlsoBoughtResult;
   /** Sent with `alsoBought`: the crate mates owning that release, after the same scans. */
-  releaseCrateMates: ReleaseCrateMatesResult;
   /** New leaderboards are stored. The tab asks for them, so a board isn't sent to every fan page. */
   crateMatesRecomputed: NoPayload;
+  /** An Artist or Label tab's catalogue read on; built with the default switches (decisions §60). */
+  catalog: CatalogResult;
   /** A reading stack was re-scored as its buyers came in. Tabs showing another stack ignore it. */
   stackPicks: StackPicksResult;
 }

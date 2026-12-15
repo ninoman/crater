@@ -2,6 +2,7 @@
 
 import Dexie, { type EntityTable, type Table, type Transaction } from 'dexie';
 import { type CollectionOrderEntry, isCompilation, type ItemKey, type Purchase } from '../bandcamp';
+import type { CatalogRecord, CatalogWant } from '../shared/catalog';
 import type { HeardSource, HeardTracks } from '../shared/heard';
 import type { ListActionSource } from '../shared/listActionSource';
 import { buildMatchIndex } from './matchIndex';
@@ -32,6 +33,8 @@ export interface ItemRecord {
   genreId?: number | null;
   /** Its release page was read, so `tags` are Bandcamp's, even when empty (decisions §44). */
   tagsRead?: true;
+  /** ms since epoch, from a response we read anyway; absent or null when unknown (decisions §61). */
+  releaseDate?: number | null;
 }
 
 /** Everything about an item but its URL: what scoring reads, without looking up its band. */
@@ -62,6 +65,7 @@ export interface StoredItem {
   compilation?: boolean;
   genreId?: number | null;
   tagsRead?: true;
+  releaseDate?: number | null;
 }
 
 /**
@@ -312,7 +316,19 @@ export interface FollowReleasesJob extends JobBase {
   cursor: { stage: 'details'; pending: ItemKey[] } | null;
 }
 
-export type QueueJob = ReleaseJob | FanJob | FollowReleasesJob;
+/**
+ * Reads what the want needs, one request per run (decisions §60). Progress lives in the
+ * `catalogs` cache, which each run re-plans from, so the cursor only marks a started job.
+ */
+export interface CatalogJob extends JobBase {
+  kind: 'catalog';
+  /** `artist:<itemKey>` or `label:<itemKey>` of the release being viewed. */
+  target: `${CatalogWant['kind']}:${ItemKey}`;
+  want: CatalogWant;
+  cursor: { reads: number } | null;
+}
+
+export type QueueJob = ReleaseJob | FanJob | FollowReleasesJob | CatalogJob;
 export type JobKind = QueueJob['kind'];
 
 /** Bandcamp has no label flag: artists and labels are both band accounts (decisions §8). */
@@ -516,7 +532,11 @@ export const TABLES_ADDED: Readonly<Record<string, number>> = {
   wishlistMarks: 25,
   scanYears: 25,
   listActions: 25,
+  catalogs: 27,
 };
+
+/** Tables left out of backups: caches that refill themselves. */
+export const TABLES_NOT_BACKED_UP: readonly string[] = ['catalogs'];
 
 /**
  * Tables a later version dropped, by that version. A backup made before it still has them; their
@@ -566,6 +586,7 @@ export class CraterDb extends Dexie {
   wishlistMarks!: Table<WishlistMarkRecord, [number, ItemKey]>;
   scanYears!: EntityTable<ScanYearRecord, 'year'>;
   listActions!: EntityTable<ListActionRecord, 'id'>;
+  catalogs!: Table<CatalogRecord, string>; // not EntityTable: InsertType breaks on unions
 
   // Stays 'dighead', the working name: renaming the IndexedDB would orphan every existing local database.
   constructor(name = 'dighead') {
@@ -731,6 +752,8 @@ export class CraterDb extends Dexie {
         ownershipMigration: null,
       })
       .upgrade(dropUnmovedOwnership);
+    // v27: reads of artists' and labels' catalogues (decisions §60). A new table.
+    this.version(27).stores({ catalogs: 'source, readAt' });
   }
 }
 

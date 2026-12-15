@@ -12,6 +12,7 @@ describe('formatReason', () => {
       { kind: 'co-owned', owners: 7, crateMates: 2 } as const,
       '7 buyers of this release have it, 2 are your crate mates',
     ],
+    [{ kind: 'co-owned', owners: 1, crateMates: 0 } as const, '1 buyer of this release has it'],
     [{ kind: 'same-artist' } as const, 'More from this artist'],
     [{ kind: 'same-label', label: 'Luaka Bop' } as const, 'Also on Luaka Bop'],
     [{ kind: 'same-label', label: null } as const, 'From the same label'],

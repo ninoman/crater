@@ -73,4 +73,13 @@ describe('parseReleasePage', () => {
   it('throws ParserError when the page has no release data', () => {
     expect(() => parseReleasePage(fixtureText('fan-page.html'))).toThrow(ParserError);
   });
+
+  it("reads the release date, and a track's album date when it has none (decisions §61)", () => {
+    expect(parseReleasePage(fixtureText('album-page.html')).item.releaseDate).toBe(
+      Date.UTC(2021, 2, 26),
+    );
+    expect(parseReleasePage(fixtureText('track-page-album-only.html')).item.releaseDate).toBe(
+      Date.UTC(2026, 10, 17),
+    );
+  });
 });

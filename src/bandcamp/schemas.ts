@@ -99,8 +99,11 @@ export const rawTralbum = z.object({
   url: z.string(),
   /** A track's album, relative to the band's host: "/album/promises". */
   album_url: z.string().nullish(),
+  /** The album's date; on a track page the track's own is often null (decisions §61). */
+  album_release_date: z.string().nullish(),
   current: z.object({
     title: z.string(),
+    release_date: z.string().nullish(),
     band_id: z.number(),
     album_id: z.number().nullish(),
     /** 0 when it's free or name-your-price from nothing; otherwise not always the price on offer (a discount). */

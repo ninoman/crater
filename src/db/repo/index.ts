@@ -1,6 +1,7 @@
 // Typed read/write helpers. Code outside src/db goes through these, never the raw tables.
 export * from './alsoBought';
 export * from './bandReleases';
+export * from './catalogs';
 export * from './clear';
 export * from './collectionOrder';
 export * from './fans';

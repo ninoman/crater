@@ -7,6 +7,10 @@ const album = () => fixtureJson('tralbum_details-custom-domain.json');
 const track = () => fixtureJson('tralbum_details-custom-domain-track.json');
 
 describe('parseApiRelease', () => {
+  it('reads the release date in ms (decisions §61)', () => {
+    expect(parseApiRelease(album()).item.releaseDate).toBe(1778198400 * 1000);
+  });
+
   it('reads an album as its page would', () => {
     const { item, album: parent } = parseApiRelease(album());
     expect(item).toMatchObject({

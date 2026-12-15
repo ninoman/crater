@@ -33,6 +33,7 @@ export function parseApiRelease(json: unknown): ApiRelease {
       url: data.bandcamp_url,
       artId: data.art_id ?? null,
       tags: [...new Set(tags)],
+      releaseDate: data.release_date ? data.release_date * 1000 : null,
       compilation: isCompilation({
         artist: data.tralbum_artist,
         title: data.title,

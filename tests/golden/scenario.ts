@@ -114,7 +114,18 @@ const dated = (item: CollectionItem, addedAt: number | null): CollectionItem => 
 /** What a release page says about an item seen in collections. */
 function pageItem(item: CollectionItem, tags: string[]): ReleasePageItem {
   const { itemKey, albumKey, title, artist, bandId, url, artId } = item;
-  return { itemKey, albumKey, title, artist, bandId, url, artId, tags, compilation: false };
+  return {
+    itemKey,
+    albumKey,
+    title,
+    artist,
+    bandId,
+    url,
+    artId,
+    tags,
+    compilation: false,
+    releaseDate: null,
+  };
 }
 
 function supporter(fanId: number, purchasedAt: number | null): Supporter {
@@ -202,6 +213,7 @@ export async function buildScenario(db: CraterDb): Promise<void> {
     artId: 9999,
     tags: ['ambient'],
     compilation: false,
+    releaseDate: null,
   });
 
   await putFollowing(db, [

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureJson } from '../../tests/fixtures';
-import { parseDiscography, parseReleaseDetails, toDiscographyRelease } from './discography';
+import {
+  parseDiscography,
+  parseReleaseDates,
+  parseReleaseDetails,
+  toDiscographyRelease,
+} from './discography';
 import { BandcampApiError, ParserError } from './errors';
 
 describe('parseDiscography', () => {
@@ -56,6 +61,14 @@ describe('parseDiscography', () => {
     };
     expect(toDiscographyRelease({ ...raw, item_type: 'package' })).toBeNull();
     expect(toDiscographyRelease(raw)).toMatchObject({ artist: 'B', artId: null, releasedAt: null });
+  });
+});
+
+describe('parseReleaseDates', () => {
+  it('maps each release to its date (decisions §61)', () => {
+    const dates = parseReleaseDates(fixtureJson('band_details.json'));
+    expect(dates.a533227808).toBe(Date.UTC(2026, 7, 28));
+    expect(dates.a2139996679).toBe(Date.UTC(2025, 11, 3));
   });
 });
 

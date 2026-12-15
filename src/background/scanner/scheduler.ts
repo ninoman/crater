@@ -17,6 +17,7 @@ import type { Settings } from '../../shared/settings';
 import { jobRetryAt, nextBackoff, OFFLINE_AFTER_FAILURES } from './backoff';
 import { spend } from './budget';
 import type { StepContext, StepEvent, StepResult } from './context';
+import { runCatalogStep } from './catalogJob';
 import { abandonFan, runFanStep } from './fanJob';
 import { runFollowReleasesStep } from './followReleasesJob';
 import { canTakeLock } from './lock';
@@ -103,6 +104,7 @@ export async function drainQueue(deps: SchedulerDeps): Promise<StopReason> {
 async function runStep(job: QueueJob, ctx: StepContext): Promise<StepResult> {
   if (job.kind === 'fan') return runFanStep(ctx, job);
   if (job.kind === 'followReleases') return runFollowReleasesStep(ctx, job);
+  if (job.kind === 'catalog') return runCatalogStep(ctx, job);
   const cursor = await runReleaseStep(ctx, job);
   return cursor
     ? { next: { cursor }, event: 'continued', parsed: 'release' }

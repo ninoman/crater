@@ -6,7 +6,6 @@ import { FAN_PAGE_PATTERNS, RELEASE_PAGE_PATTERNS, type ItemKey } from '../../ba
 import { countReadFans, db, getMe, type JobKind } from '../../db';
 import type { AlsoBoughtResult, AlsoBoughtPrefs } from '../../shared/alsoBought';
 import type { ForYouMode, ForYouResult } from '../../shared/forYou';
-import type { ReleaseCrateMatesResult } from '../../shared/releaseCrateMates';
 import type { CrateMatesResult } from '../../shared/crateMates';
 import type { CrateMatesLatestResult } from '../../shared/crateMatesLatest';
 import { broadcastToTabs } from '../../shared/messages';
@@ -16,7 +15,6 @@ import { keepAliveWhile } from '../keepAlive';
 import { computeAlsoBought } from './alsoBought';
 import { computeDeepCuts } from './deepCuts';
 import { computeForYou } from './forYou';
-import { computeReleaseCrateMates } from './releaseCrateMates';
 import { rescoreDue } from './rescore';
 import { readCrateMatesResult } from './crateMateRows';
 import { computeCrateMates } from './crateMates';
@@ -106,10 +104,6 @@ export function getCrateMatesResult(): Promise<CrateMatesResult> {
   });
 }
 
-export function getReleaseCrateMates(releaseKey: ItemKey): Promise<ReleaseCrateMatesResult> {
-  return computeReleaseCrateMates(db, releaseKey);
-}
-
 /** A job finished for a watched release. Re-scores and pushes the list to tabs when due. */
 export async function onScanStep(
   releaseKey: ItemKey,
@@ -126,11 +120,6 @@ export async function onScanStep(
     'alsoBought',
     // Pushes use the default view; a sidebar that differs asks again (useAlsoBought).
     await getAlsoBought(releaseKey),
-  );
-  await broadcastToTabs(
-    RELEASE_PAGE_PATTERNS,
-    'releaseCrateMates',
-    await getReleaseCrateMates(releaseKey),
   );
 }
 

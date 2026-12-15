@@ -19,6 +19,8 @@ export interface ReleaseInfo {
 
 export interface ReleasePageItem extends ReleaseInfo {
   tags: string[];
+  /** ms since epoch; the track's own date, else its album's (decisions §61). */
+  releaseDate: number | null;
   /** From the artist, title and track artists (decisions §17). */
   compilation: boolean;
 }
@@ -244,6 +246,41 @@ export interface Discography {
   /** The account's profile picture (an image id, not art); null when it has none. */
   imageId: number | null;
   releases: DiscographyRelease[];
+}
+
+/**
+ * A release in an artist's or label's catalogue (decisions §60), from a `/music` page, the album
+ * search or `band_details`.
+ */
+export interface CatalogRelease {
+  itemKey: ItemKey;
+  /** The band account selling it. */
+  sellerId: number;
+  title: string;
+  /** The artist line, which for a label's release is the artist, not the seller. */
+  artist: string;
+  artId: number | null;
+  /** Without query or fragment. Null from `band_details`, which gives none. */
+  url: string | null;
+}
+
+/** A band account found by the band search. */
+export interface BandSearchHit {
+  bandId: number;
+  name: string;
+  /** The account's origin, `https://name.bandcamp.com`. */
+  url: string;
+  isLabel: boolean;
+}
+
+/** A band account's catalogue: what its `/music` page or `band_details` lists. */
+export interface BandCatalog {
+  bandId: number;
+  name: string;
+  url: string;
+  /** Bandcamp's own flag on `/music`; from `band_details`, whether it lists an artist roster. */
+  isLabel: boolean;
+  releases: CatalogRelease[];
 }
 
 /** What a release's details add to its discography entry. */
