@@ -86,8 +86,12 @@ const catalog = (patch: Partial<ArtistCatalog>): ArtistCatalog => ({
   ...patch,
 });
 
-const rows = (c: ArtistCatalog) =>
-  computeCatalogRows(db, 'a1', c, ME, { albumBuyers: true, ignoreCompilations: true });
+const rows = (c: ArtistCatalog, pageSellerId = ARTIST_ACCOUNT) =>
+  computeCatalogRows(db, 'a1', c, ME, {
+    albumBuyers: true,
+    ignoreCompilations: true,
+    pageSellerId,
+  });
 
 describe('computeCatalogRows', () => {
   it('ranks, folds tracks, keeps owned releases and drops this one and hidden ones', async () => {
@@ -132,5 +136,13 @@ describe('computeCatalogRows', () => {
       catalog({ unproven: [release('a7', 999, 'other')], ambiguous: true }),
     );
     expect(result.map((r) => [r.matchKey, r.soldOn])).toEqual([['a7', 'other']]);
+  });
+
+  it("has no badge for the page's own seller", async () => {
+    const result = await rows(
+      catalog({ releases: [release('a5', LABEL_ACCOUNT, 'mord')] }),
+      LABEL_ACCOUNT,
+    );
+    expect(result.map((r) => [r.matchKey, r.soldOn])).toEqual([['a5', null]]);
   });
 });

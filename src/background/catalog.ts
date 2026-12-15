@@ -50,6 +50,7 @@ export async function getCatalog({
   const rows = await computeCatalogRows(db, itemKey, catalog, me?.fanId ?? null, {
     albumBuyers,
     ignoreCompilations: settings.ignoreCompilations,
+    pageSellerId: release.bandId,
   });
   return {
     ...base,

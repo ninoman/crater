@@ -40,6 +40,7 @@ Not used: links on the release page (none point to the artist when a label sells
 ## 2. Label tab
 
 - **Which label.** (a) The seller is a label: its name differs from the artist, or its `/music` lists several artists, or `band_details` has a roster. Read the seller's `/music` (its URL is the page's origin). (b) Sold from the artist's account with a label set (`labelId` on the stored item, from collections or `tralbum_details`): `band_details(labelId)` for its URL, then its `/music`, 2 requests. (c) Self-released, no label: the tab is hidden.
+- Changed 2026-12-15 (live check): a seller named exactly like the artist and not flagged `is_label` is the artist's own account, even when its `/music` lists several artists (a guest's EP, a comp): (b) or (c) applies. Asked whether to fix it so, the maintainer answered "Yes, fix it (Recommended)".
 - Rows are the label's whole catalogue minus this release, all artists. Roster accounts' releases come with it.
 - Custom-domain labels: `/music` on a custom domain fails CORS (D05). v1 falls back to `band_details` (no URLs) and opens a row through `tralbum_details` on click (one request), as previews already do.
 
@@ -56,6 +57,7 @@ Pure, in a new `scoring/catalog.ts`, reusing `scoring/alsoBought.ts` as is:
 ## 4. UI
 
 - Tabs, in order: **Also bought · Artist · Label · Stack** (`Tabs` in `ReleaseSidebar.tsx`). Artist and Label hide when they don't apply (VA page, no label).
+- An Artist row sold by neither a trusted account nor the page's seller gets an "on <host>" badge. Changed 2026-12-15: the badge is hidden when it would name the account the page is on. Asked whether to hide it there, the maintainer answered "Hide it there (Recommended)".
 - Changed 2026-12-15 (maintainer): "lets remove the `crate mates` tab from popover": the release sidebar's Crate mates tab is gone (D07's "Crate mates who own this"); crate mates stay in the profile tabs, popup and scoring. And "the title says `also bought` but we need something more generic": the sidebar's heading "Fans of this also bought" is now **"Dig deeper"** (their choice); the Also bought tab keeps its name.
 - Rows: `AlsoBoughtRow` / `ReleaseRow` with play, heart, cart, hide (D22, D28), plus a small "on Mord" `Badge` when the seller isn't a trusted account. Three `SectionHeading`s split the tiers. No re-sort button: the list doesn't move while open (it isn't re-scored live).
 - States:

@@ -228,6 +228,14 @@ describe('planLabel', () => {
     });
   });
 
+  it("treats the artist's own account as no label, even with guests on its /music", () => {
+    const own = account(LABEL, 'Stasis', [release(LABEL, 'Stasis'), release(LABEL, 'Guest')]);
+    expect(planLabel(w(), docs(own))).toMatchObject({ catalog: { label: null } });
+    expect(planLabel(w({ labelId: 99 }), docs(own))).toMatchObject({
+      step: { kind: 'band', bandId: 99 },
+    });
+  });
+
   it('marks a custom-domain label as without URLs', () => {
     const details = account(
       LABEL,

@@ -22,6 +22,8 @@ export interface CatalogOptions {
   albumBuyers: boolean;
   /** Down-weight compilations among tier 1 (decisions §17). */
   ignoreCompilations: boolean;
+  /** Who sells the open release: no "on <host>" badge for the page you're on (decisions §60). */
+  pageSellerId: number;
 }
 
 interface Candidate {
@@ -36,7 +38,7 @@ export async function computeCatalogRows(
   releaseKey: ItemKey,
   catalog: ArtistCatalog | LabelCatalog,
   meFanId: number | null,
-  { albumBuyers, ignoreCompilations }: CatalogOptions,
+  { albumBuyers, ignoreCompilations, pageSellerId }: CatalogOptions,
 ): Promise<CatalogRow[]> {
   const data = await gatherAlsoBought(db, releaseKey, meFanId, albumBuyers);
   // Owned and wishlisted releases stay: it's a discography. Only hides and this release go.
@@ -100,7 +102,8 @@ export async function computeCatalogRows(
   const owned = new Set(
     data.mine.filter((row) => row.source === 'collection').map((row) => row.matchKey),
   );
-  const trusted = catalog.kind === 'artist' ? new Set(catalog.trustedBandIds) : null;
+  const trusted =
+    catalog.kind === 'artist' ? new Set([...catalog.trustedBandIds, pageSellerId]) : null;
   return shown.flatMap(({ entry, c, url }) => {
     const hide = scopes.get(c.matchKey);
     if (!hide) return [];

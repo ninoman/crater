@@ -157,6 +157,14 @@ export function planArtist(
   return { state: 'ready', catalog };
 }
 
+/**
+ * Named for the artist and not flagged a label: their own account, even when its /music carries a
+ * guest's EP or a comp (decisions §60 §2, changed 2026-12-15).
+ */
+function isArtistsOwn(catalog: BandCatalog, artist: string): boolean {
+  return !catalog.isLabel && normalizeName(catalog.name) === normalizeName(artist);
+}
+
 function isLabel(catalog: BandCatalog): boolean {
   return catalog.isLabel || new Set(catalog.releases.map((r) => normalizeName(r.artist))).size > 1;
 }
@@ -165,7 +173,7 @@ export function planLabel(want: CatalogWant, docs: CatalogDocs): CatalogPlan {
   const read = sellerOrStep(want, docs);
   if (read.step) return pending(read.step);
   let label = bandDoc(docs, want.sellerId);
-  if (label && !isLabel(label.catalog)) {
+  if (label && (!isLabel(label.catalog) || isArtistsOwn(label.catalog, want.artist))) {
     // Sold from the artist's account: the label is the one the release names.
     const labelId = want.labelId;
     if (labelId === null || labelId === want.sellerId) return readyLabel(null);
