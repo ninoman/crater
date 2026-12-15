@@ -36,7 +36,7 @@ export { parseFanPage } from './fanPage';
 export { fetchFanProfile, parseFanProfile } from './fanProfile';
 export { isPurchaseConfirmationUrl } from './purchase';
 export { parsePurchasesPage, purchasePages } from './purchases';
-export { itemKey, keyFromNumber, keyToNumber, matchKey, parseItemKey } from './keys';
+export { isAlbumKey, itemKey, keyFromNumber, keyToNumber, matchKey, parseItemKey } from './keys';
 export { findReleaseLinks, releaseUrl, type PageReleaseLink } from './pageLinks';
 export { parsePageDesign } from './pageDesign';
 export { onPagePlayerStart, pausePagePlayers } from './pagePlayer';
