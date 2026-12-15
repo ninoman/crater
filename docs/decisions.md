@@ -35,7 +35,8 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D17](decisions/D17-ignoring-compilations.md) Ignoring compilations: high-precision detector, down-weighted per scorer.
 - [D18](decisions/D18-deep-cuts.md) Deep cuts: rare releases with only a handful of owners (research in `docs/research/deep-cuts.md`).
 - [D36](decisions/D36-stacks.md) Stacks: a set of releases you pick, ranked by how many agree; one table for saved and tag stacks; capped reading.
-- [D60](decisions/D60-artist-and-label-tabs.md) Artist and Label tabs in the release sidebar: find the artist across accounts via Bandcamp's public search and `/music`, only releases proven to be this artist's under an ambiguous name; rank by this release's buyers, then known owners, then unscanned (approved 2026-12-15).
+- [D60](decisions/D60-artist-and-label-tabs.md) Artist and Label tabs in the release sidebar: find the artist across accounts via Bandcamp's public search and `/music`, only releases proven to be this artist's under an ambiguous name; rank by this release's buyers, then known owners, then unscanned; one list with a Best match / Latest switch (approved and built 2026-12-15).
+- [D61](decisions/D61-keep-release-dates.md) Keep release dates on items: `releaseDate` filled only from release pages, `band_details` and `tralbum_details` we already read, never overwritten with null; no backfill (approved 2026-12-15).
 
 ## UI
 
