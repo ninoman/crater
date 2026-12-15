@@ -1,7 +1,7 @@
 // Which reads an artist's or label's catalogue still needs, and the catalogue once they're in
 // (decisions §60). Pure: the cache's records come in, the next read or the answer goes out.
 
-import type { BandCatalog, BandSearchHit, CatalogRelease } from '../bandcamp';
+import type { BandCatalog, BandSearchHit, CatalogRelease, ItemKey } from '../bandcamp';
 import { isBandcampUrl } from '../bandcamp';
 import type {
   ArtistCatalog,
@@ -31,6 +31,7 @@ export function sourceOf(step: CatalogStep): string {
     case 'albums':
       return searchSource('album', step.text);
     case 'band':
+    case 'dates':
       return bandSource(step.bandId);
   }
 }
@@ -59,9 +60,32 @@ function bandStep(bandId: number, hint: string | null, docs: CatalogDocs): Catal
   return doc ? null : { kind: 'band', bandId, origin: null };
 }
 
+/** The account's release dates, or the read to get them. */
+function datesStep(bandId: number, docs: CatalogDocs): CatalogStep | null {
+  const doc = bandDoc(docs, bandId);
+  return doc && !doc.dates ? { kind: 'dates', bandId } : null;
+}
+
+function datesOf(docs: CatalogDocs, bandIds: Iterable<number>): Record<ItemKey, number> {
+  const dates: Record<ItemKey, number> = {};
+  for (const bandId of bandIds) Object.assign(dates, bandDoc(docs, bandId)?.dates);
+  return dates;
+}
+
 function by(name: string) {
   const wanted = normalizeName(name);
   return (release: CatalogRelease) => normalizeName(release.artist) === wanted;
+}
+
+const words = (name: string) =>
+  ` ${normalizeName(name)
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()} `;
+
+/** The artist line names them, alone or in a collaboration ("X & Y", "X feat. Y"). */
+function featuring(name: string) {
+  const wanted = words(name);
+  return (release: CatalogRelease) => words(release.artist).includes(wanted);
 }
 
 function exactMatches(hits: readonly BandSearchHit[], artist: string): BandSearchHit[] {
@@ -131,14 +155,23 @@ export function planArtist(
   }
 
   const trusted = new Set(accounts.map((account) => account.bandId));
+  const pageAccounts = [...trusted, ...(trusted.has(seller.bandId) ? [] : [seller.bandId])];
+  for (const bandId of pageAccounts) {
+    const step = datesStep(bandId, docs);
+    if (step) return pending(step);
+  }
   const ambiguous = exactMatches(bands.hits, want.artist).length > 1;
   const releases = new Map<string, CatalogRelease>();
   const add = (release: CatalogRelease) => {
     // The same release from `/music` and from search: keep the one with a URL.
     if (!releases.get(release.itemKey)?.url) releases.set(release.itemKey, release);
   };
-  for (const bandId of trusted) bandDoc(docs, bandId)?.catalog.releases.forEach(add);
-  seller.releases.filter(by(want.artist)).forEach(add);
+  // Their own account may sell other artists' records too: only theirs (changed 2026-12-15).
+  const pages = [...trusted].map(
+    (bandId) => bandDoc(docs, bandId)?.catalog.releases.filter(featuring(want.artist)) ?? [],
+  );
+  if (!trusted.has(seller.bandId)) pages.push(seller.releases.filter(by(want.artist)));
+  for (const page of pages) page.forEach(add);
   const unproven: CatalogRelease[] = [];
   for (const release of albums.releases.filter(by(want.artist))) {
     const proven =
@@ -153,6 +186,8 @@ export function planArtist(
     unproven: unproven.filter((release) => !releases.has(release.itemKey)),
     ambiguous,
     trustedBandIds: [...trusted],
+    pageOrder: interleave(pages.map((page) => page.map((release) => release.itemKey))),
+    dates: datesOf(docs, pageAccounts),
   };
   return { state: 'ready', catalog };
 }
@@ -163,6 +198,23 @@ export function planArtist(
  */
 function isArtistsOwn(catalog: BandCatalog, artist: string): boolean {
   return !catalog.isLabel && normalizeName(catalog.name) === normalizeName(artist);
+}
+
+/**
+ * Several accounts' newest-first lists as one: each account's first release, then each one's
+ * second, and so on. Without release dates that's the fairest merge; the artist's own account
+ * leads each round.
+ */
+export function interleave(lists: readonly ItemKey[][]): ItemKey[] {
+  const merged = new Set<ItemKey>();
+  const longest = Math.max(0, ...lists.map((list) => list.length));
+  for (let i = 0; i < longest; i++) {
+    for (const list of lists) {
+      const key = list[i];
+      if (key !== undefined) merged.add(key);
+    }
+  }
+  return [...merged];
 }
 
 function isLabel(catalog: BandCatalog): boolean {
@@ -181,6 +233,8 @@ export function planLabel(want: CatalogWant, docs: CatalogDocs): CatalogPlan {
     if (step) return pending(step);
     label = bandDoc(docs, labelId);
   }
+  const dates = label ? datesStep(label.catalog.bandId, docs) : null;
+  if (dates) return pending(dates);
   return readyLabel(label ?? null);
 }
 
@@ -192,6 +246,8 @@ function readyLabel(doc: ReturnType<typeof bandDoc> | null): CatalogPlan {
       : null,
     releases: doc?.catalog.releases ?? [],
     hasUrls: doc?.via === 'music',
+    pageOrder: doc?.catalog.releases.map((release) => release.itemKey) ?? [],
+    dates: doc?.dates ?? {},
   };
   return { state: 'ready', catalog };
 }

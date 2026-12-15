@@ -2,6 +2,7 @@ import { useRowStackMenu } from '../../hooks/stacksContext';
 import type { RowActions } from '../../hooks/rowActions';
 import type { CatalogView } from '../../hooks/useCatalog';
 import { useListPlayer } from '../../hooks/useListPlayer';
+import { useMemo } from 'react';
 import type { CatalogReason, CatalogRow, CatalogStep, CatalogWant } from '../../shared/catalog';
 import {
   Badge,
@@ -10,11 +11,12 @@ import {
   Notice,
   ReleaseRow,
   RowList,
-  SectionHeading,
+  Segmented,
   Toolbar,
   WorkingState,
 } from '../../ui';
 import { PlayThrough, rowControls } from '../shared/RowControls';
+import { CATALOG_ORDERS, type CatalogOrder, sortCatalogRows } from './catalogOrder';
 import { formatReason } from './formatReason';
 
 export interface CatalogListProps {
@@ -24,19 +26,24 @@ export interface CatalogListProps {
   scanStopped: boolean;
   actions: RowActions;
   retry: () => void;
+  order: CatalogOrder;
+  onOrderChange: (order: CatalogOrder) => void;
 }
 
 const NO_ROWS: readonly CatalogRow[] = [];
 
-const TIERS: { tier: CatalogReason['kind']; heading: string }[] = [
-  { tier: 'bought', heading: 'Bought by this release’s buyers' },
-  { tier: 'owners', heading: 'Known owners' },
-  { tier: 'unscanned', heading: 'Not scanned yet' },
-];
-
-/** An artist's or label's other releases, ranked in three tiers (decisions §60), or why not yet. */
-export function CatalogList({ kind, view, scanStopped, actions, retry }: CatalogListProps) {
-  const rows = view.state === 'ready' && view.data.state === 'ready' ? view.data.rows : NO_ROWS;
+/** An artist's or label's releases, all in one list, ranked or newest first (decisions §60), or why not yet. */
+export function CatalogList({
+  kind,
+  view,
+  scanStopped,
+  actions,
+  retry,
+  order,
+  onOrderChange,
+}: CatalogListProps) {
+  const ranked = view.state === 'ready' && view.data.state === 'ready' ? view.data.rows : NO_ROWS;
+  const rows = useMemo(() => sortCatalogRows(ranked, order), [ranked, order]);
   const stackMenu = useRowStackMenu();
   const player = useListPlayer(rows, (matchKey) => actions.setHeard(matchKey, true, false), {
     id: kind,
@@ -109,27 +116,19 @@ export function CatalogList({ kind, view, scanStopped, actions, retry }: Catalog
       )}
       <Toolbar>
         <PlayThrough player={player} />
+        <Segmented label="Order" options={CATALOG_ORDERS} value={order} onChange={onOrderChange} />
       </Toolbar>
-      {TIERS.map(({ tier, heading }) => {
-        const shown = player.rows.filter((row) => row.reason.kind === tier);
-        if (shown.length === 0) return null;
-        return (
-          <section key={tier}>
-            <SectionHeading>{heading}</SectionHeading>
-            <RowList label={heading}>
-              {shown.map((row) => (
-                <ReleaseRow
-                  key={row.matchKey}
-                  release={row}
-                  reason={reasonText(row.reason)}
-                  sources={<RowBadges row={row} />}
-                  {...rowControls(row, player, actions, 'inline', stackMenu)}
-                />
-              ))}
-            </RowList>
-          </section>
-        );
-      })}
+      <RowList label={kind === 'artist' ? `Releases by ${data.name}` : `Releases on ${data.name}`}>
+        {player.rows.map((row) => (
+          <ReleaseRow
+            key={row.matchKey}
+            release={row}
+            reason={reasonText(row.reason)}
+            sources={<RowBadges row={row} />}
+            {...rowControls(row, player, actions, 'inline', stackMenu)}
+          />
+        ))}
+      </RowList>
     </>
   );
 }
@@ -161,6 +160,8 @@ export function stepText(step: CatalogStep): string {
       return `Finding ${step.text} on Bandcamp…`;
     case 'albums':
       return `Searching Bandcamp for releases by ${step.text}…`;
+    case 'dates':
+      return 'Reading release dates…';
     case 'band':
       return step.origin === null
         ? 'Reading a catalogue…'

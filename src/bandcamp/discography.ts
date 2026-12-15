@@ -86,6 +86,20 @@ export async function fetchBandCatalog(fetchJson: FetchJson, bandId: number): Pr
   return parseBandCatalog(await fetchJson(bandDetailsRequest(bandId)));
 }
 
+/** Each release's date from a band_details response, by item: what `/music` doesn't give. */
+export function parseReleaseDates(json: unknown): Record<ItemKey, number> {
+  const data = assertNotApiError(
+    validate(rawBandDetailsResponse, json, 'band_details'),
+    'band_details',
+  );
+  const dates: Record<ItemKey, number> = {};
+  for (const raw of data.discography) {
+    const release = toDiscographyRelease(raw);
+    if (release?.releasedAt != null) dates[release.itemKey] = release.releasedAt;
+  }
+  return dates;
+}
+
 /** Parses a tralbum_details response. A release that's gone is a BandcampApiError. */
 export function parseReleaseDetails(json: unknown): ReleaseDetails {
   const data = assertNotApiError(

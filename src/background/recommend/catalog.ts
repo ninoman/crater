@@ -102,6 +102,7 @@ export async function computeCatalogRows(
   const owned = new Set(
     data.mine.filter((row) => row.source === 'collection').map((row) => row.matchKey),
   );
+  const pageRank = new Map(catalog.pageOrder.map((key, i) => [key, i]));
   const trusted =
     catalog.kind === 'artist' ? new Set([...catalog.trustedBandIds, pageSellerId]) : null;
   return shown.flatMap(({ entry, c, url }) => {
@@ -120,6 +121,13 @@ export async function computeCatalogRows(
         owned: owned.has(c.matchKey),
         heard: data.heard.has(c.matchKey),
         hide,
+        pageRank: pageRank.get(c.release.itemKey) ?? pageRank.get(c.matchKey) ?? null,
+        // The catalogue's band_details date, else one we kept on the item (decisions §61).
+        releasedAt:
+          catalog.dates[c.release.itemKey] ??
+          catalog.dates[c.matchKey] ??
+          c.stored?.releaseDate ??
+          null,
       },
     ];
   });

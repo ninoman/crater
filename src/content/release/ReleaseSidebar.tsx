@@ -8,6 +8,7 @@ import { type StackReady, useStackReady } from '../../hooks/useStackReady';
 import { StacksProvider } from '../../hooks/stacksContext';
 import { useStacks } from '../../hooks/useStacks';
 import { useSidebarNudgeTimes } from '../../hooks/useSidebarNudgeTimes';
+import { useSharedValue } from '../../hooks/useSharedValue';
 import { useStoredFlag } from '../../hooks/useStoredFlag';
 import { useTimePassed } from '../../hooks/useTimePassed';
 import { useWrappedCallout } from '../../hooks/useWrappedCallout';
@@ -18,6 +19,7 @@ import { StackReadyNudge } from '../stack/StackReadyNudge';
 import { StackTab } from '../stack/StackTab';
 import { AlsoBoughtList } from './AlsoBoughtList';
 import { CatalogList } from './CatalogList';
+import { isCatalogOrder } from './catalogOrder';
 import { ComebackNudge } from './ComebackNudge';
 import { shouldShowComebackNudge } from './comebackNudgeRule';
 import { ReleasePageTags } from './ReleasePageTags';
@@ -79,6 +81,7 @@ function ReleaseRecommendations({
   });
   const firstWaitOver = useTimePassed(EARLY_PICKS_AFTER_MS);
   const [tab, setTab] = useState('also-bought');
+  const [catalogOrder, setCatalogOrder] = useSharedValue('order.catalog', 'best', isCatalogOrder);
   const catalogOptions = (kind: string) => ({
     enabled: releaseSaved,
     active: open && tab === kind,
@@ -159,6 +162,8 @@ function ReleaseRecommendations({
                         scanStopped={notices.length > 0}
                         actions={artist}
                         retry={artist.retry}
+                        order={catalogOrder}
+                        onOrderChange={setCatalogOrder}
                       />
                     ),
                   },
@@ -176,6 +181,8 @@ function ReleaseRecommendations({
                         scanStopped={notices.length > 0}
                         actions={label}
                         retry={label.retry}
+                        order={catalogOrder}
+                        onOrderChange={setCatalogOrder}
                       />
                     ),
                   },

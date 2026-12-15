@@ -4,18 +4,31 @@
 
 import {
   fetchAlbumSearch,
-  fetchBandCatalog,
   fetchBandSearch,
   isBandcampUrl,
+  type ItemKey,
+  bandDetailsRequest,
   musicPageRequest,
   ParserError,
+  parseBandCatalog,
   parseMusicPage,
+  parseReleaseDates,
 } from '../../bandcamp';
-import { putCatalog, type CatalogJob } from '../../db';
+import { getCatalogsReadAfter, putCatalog, setItemReleaseDates, type CatalogJob } from '../../db';
 import { sourceOf } from '../../scoring/catalogPlan';
 import type { CatalogStep } from '../../shared/catalog';
 import { solveCatalog } from './catalog';
+import { CATALOG_FRESH_MS } from './freshness';
 import type { StepContext, StepResult } from './context';
+
+/** Object.entries types its keys as strings; these are the item keys the parser wrote. */
+const datesByItem = (dates: Record<ItemKey, number>) =>
+  new Map(Object.entries(dates) as [ItemKey, number][]);
+
+function checkBand(expected: number, got: number): void {
+  if (got !== expected)
+    throw new ParserError('music page', `expected band ${expected}, got ${got}`);
+}
 
 async function readStep(ctx: StepContext, step: CatalogStep): Promise<void> {
   const base = { source: sourceOf(step), readAt: ctx.now };
@@ -34,18 +47,38 @@ async function readStep(ctx: StepContext, step: CatalogStep): Promise<void> {
       });
     case 'band': {
       const music = step.origin !== null && isBandcampUrl(step.origin);
-      const catalog = music
-        ? parseMusicPage(await ctx.fetchText(musicPageRequest(step.origin as string)))
-        : await fetchBandCatalog(ctx.fetchJson, step.bandId);
-      if (catalog.bandId !== step.bandId) {
-        throw new ParserError('music page', `expected band ${step.bandId}, got ${catalog.bandId}`);
+      if (music) {
+        const catalog = parseMusicPage(
+          await ctx.fetchText(musicPageRequest(step.origin as string)),
+        );
+        checkBand(step.bandId, catalog.bandId);
+        // Upgrading a band_details read: its dates are still good, so no second request for them.
+        const known = (
+          await getCatalogsReadAfter(ctx.db, [base.source], ctx.now - CATALOG_FRESH_MS)
+        ).get(base.source);
+        const dates = known?.kind === 'band' ? known.dates : undefined;
+        return putCatalog(ctx.db, {
+          ...base,
+          kind: 'band',
+          via: 'music',
+          catalog,
+          ...(dates && { dates }),
+        });
       }
-      return putCatalog(ctx.db, {
-        ...base,
-        kind: 'band',
-        via: music ? 'music' : 'details',
-        catalog,
-      });
+      // band_details has the dates too: one request covers both.
+      const json = await ctx.fetchJson(bandDetailsRequest(step.bandId));
+      const catalog = parseBandCatalog(json);
+      checkBand(step.bandId, catalog.bandId);
+      const dates = parseReleaseDates(json);
+      await setItemReleaseDates(ctx.db, datesByItem(dates));
+      return putCatalog(ctx.db, { ...base, kind: 'band', via: 'details', catalog, dates });
+    }
+    case 'dates': {
+      const dates = parseReleaseDates(await ctx.fetchJson(bandDetailsRequest(step.bandId)));
+      await setItemReleaseDates(ctx.db, datesByItem(dates));
+      const record = (await getCatalogsReadAfter(ctx.db, [base.source], 0)).get(base.source);
+      if (record?.kind !== 'band') return;
+      return putCatalog(ctx.db, { ...record, dates });
     }
   }
 }

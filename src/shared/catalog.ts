@@ -21,7 +21,9 @@ export type CatalogStep =
   | { kind: 'bands'; text: string }
   | { kind: 'albums'; text: string }
   /** `origin` null: where the account lives isn't known yet. */
-  | { kind: 'band'; bandId: number; origin: string | null };
+  | { kind: 'band'; bandId: number; origin: string | null }
+  /** `band_details` for the release dates an account's `/music` lacks. */
+  | { kind: 'dates'; bandId: number };
 
 /** Every release by the artist we can tie to them, across accounts. The release itself is still in it. */
 export interface ArtistCatalog {
@@ -38,6 +40,10 @@ export interface ArtistCatalog {
   ambiguous: boolean;
   /** Accounts known to be the artist's own; a release sold by any other is "on <label>". */
   trustedBandIds: number[];
+  /** The accounts' /music pages in their own order, merged by position: Latest's fallback. */
+  pageOrder: ItemKey[];
+  /** Release dates by item, across the accounts read. */
+  dates: Record<ItemKey, number>;
 }
 
 /** The label's whole catalogue, all artists. `label` is null when the release has no label. */
@@ -47,6 +53,9 @@ export interface LabelCatalog {
   releases: CatalogRelease[];
   /** False for a custom-domain label read from `band_details`: rows open through `tralbum_details`. */
   hasUrls: boolean;
+  /** The label's /music order: Latest's fallback. */
+  pageOrder: ItemKey[];
+  dates: Record<ItemKey, number>;
 }
 
 export type CatalogPlan =
@@ -64,6 +73,8 @@ export type CatalogRecord = { source: string; readAt: number } & (
       /** `/music` has URLs; `band_details` (custom domains) has none. */
       via: 'music' | 'details';
       catalog: BandCatalog;
+      /** Release dates by item, from `band_details`; absent until read. */
+      dates?: Record<ItemKey, number>;
     }
   | { kind: 'bands'; hits: BandSearchHit[] }
   | { kind: 'albums'; releases: CatalogRelease[] }
@@ -89,6 +100,10 @@ export interface CatalogRow {
   owned: boolean;
   heard: boolean;
   hide: HideScopes;
+  /** Place in the catalogue's `pageOrder`; null for a search-only release. */
+  pageRank: number | null;
+  /** From the account's band_details; null when it lists no date. */
+  releasedAt: number | null;
 }
 
 /** What the Artist or Label tab shows for a release. */

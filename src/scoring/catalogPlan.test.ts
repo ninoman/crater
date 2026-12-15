@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { BandCatalog, BandSearchHit, CatalogRelease } from '../bandcamp';
+import type { BandCatalog, BandSearchHit, CatalogRelease, ItemKey } from '../bandcamp';
 import type { CatalogRecord, CatalogWant } from '../shared/catalog';
-import { bandSource, planArtist, planLabel, searchSource } from './catalogPlan';
+import { bandSource, interleave, planArtist, planLabel, searchSource } from './catalogPlan';
 
 let n = 0;
 function release(sellerId: number, artist: string, host = `b${sellerId}`): CatalogRelease {
@@ -23,9 +23,18 @@ function account(
   isLabel = false,
   via: 'music' | 'details' = 'music',
   url = `https://b${bandId}.bandcamp.com`,
+  // Dated unless a test says not: most tests are about what comes before the dates read.
+  dates: Record<ItemKey, number> | null = {},
 ): CatalogRecord {
   const catalog: BandCatalog = { bandId, name, url, isLabel, releases };
-  return { source: bandSource(bandId), readAt: 0, kind: 'band', via, catalog };
+  const record: CatalogRecord = {
+    source: bandSource(bandId),
+    readAt: 0,
+    kind: 'band',
+    via,
+    catalog,
+  };
+  return dates ? { ...record, dates } : record;
 }
 
 const hit = (bandId: number, name: string): BandSearchHit => ({
@@ -172,6 +181,53 @@ describe('planArtist', () => {
     });
   });
 
+  it("reads each account's release dates after its /music, and merges them", () => {
+    const own = release(5, 'Stasis', 'b5');
+    const w = want({ sellerId: 5, sellerOrigin: 'https://b5.bandcamp.com' });
+    const searches = [bands('Stasis', [hit(5, 'Stasis')]), albums('Stasis', [])];
+    const undated = account(5, 'Stasis', [own], false, 'music', undefined, null);
+    expect(planArtist(w, docs(undated, ...searches), new Set())).toMatchObject({
+      step: { kind: 'dates', bandId: 5 },
+    });
+    const dated = account(5, 'Stasis', [own], false, 'music', undefined, { [own.itemKey]: 7 });
+    expect(planArtist(w, docs(dated, ...searches), new Set())).toMatchObject({
+      catalog: { dates: { [own.itemKey]: 7 } },
+    });
+  });
+
+  it("keeps only the artist's own releases from their account, collaborations included", () => {
+    const solo = release(5, 'Stasis', 'b5');
+    const collab = release(5, 'Neil & Stasis', 'b5');
+    const guest = release(5, 'Somebody Else', 'b5');
+    const result = planArtist(
+      want({ sellerId: 5, sellerOrigin: 'https://b5.bandcamp.com' }),
+      docs(
+        account(5, 'Stasis', [solo, collab, guest]),
+        bands('Stasis', [hit(5, 'Stasis')]),
+        albums('Stasis', []),
+      ),
+      new Set(),
+    );
+    expect(result).toMatchObject({ catalog: { releases: [solo, collab] } });
+  });
+
+  it("orders the accounts' pages by position, the artist's own first", () => {
+    const roster = release(77, 'Stasis', 'roster');
+    const onLabel = release(LABEL, 'Stasis');
+    const result = planArtist(
+      want(),
+      docs(
+        account(LABEL, 'Peacefrog', [onLabel, roster], true),
+        bands('Stasis', []),
+        albums('Stasis', []),
+        account(77, 'Stasis', [roster, release(77, 'Stasis', 'roster')]),
+      ),
+      new Set(),
+    );
+    if (result.state !== 'ready' || result.catalog.kind !== 'artist') throw new Error('not ready');
+    expect(result.catalog.pageOrder.slice(0, 2)).toEqual([roster.itemKey, onLabel.itemKey]);
+  });
+
   it('reads a custom-domain account through band_details and stops there', () => {
     const details = account(LABEL, 'Stasis', [], false, 'details', 'https://stasis.example');
     const w = want({ sellerOrigin: null });
@@ -236,6 +292,12 @@ describe('planLabel', () => {
     });
   });
 
+  it("reads the label's release dates before answering", () => {
+    const releases = [release(LABEL, 'A'), release(77, 'B')];
+    const undated = account(LABEL, 'Peacefrog', releases, true, 'music', undefined, null);
+    expect(planLabel(w(), docs(undated))).toMatchObject({ step: { kind: 'dates', bandId: LABEL } });
+  });
+
   it('marks a custom-domain label as without URLs', () => {
     const details = account(
       LABEL,
@@ -248,5 +310,16 @@ describe('planLabel', () => {
     expect(planLabel(w({ sellerOrigin: null }), docs(details))).toMatchObject({
       catalog: { hasUrls: false },
     });
+  });
+});
+
+describe('interleave', () => {
+  it("takes each list's first, then each one's second, once each", () => {
+    expect(
+      interleave([
+        ['a1', 'a2', 'a3'],
+        ['a9', 'a1'],
+      ]),
+    ).toEqual(['a1', 'a9', 'a2', 'a3']);
   });
 });

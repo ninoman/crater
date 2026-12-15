@@ -8,6 +8,7 @@ import {
   putOwnership,
   saveReleaseSupporters,
   upsertCollectionItems,
+  upsertReleasePageItem,
   upsertSupporterFans,
 } from '../../db';
 import type { ArtistCatalog } from '../../shared/catalog';
@@ -83,6 +84,8 @@ const catalog = (patch: Partial<ArtistCatalog>): ArtistCatalog => ({
   unproven: [],
   ambiguous: false,
   trustedBandIds: [ARTIST_ACCOUNT],
+  pageOrder: [],
+  dates: {},
   ...patch,
 });
 
@@ -144,5 +147,25 @@ describe('computeCatalogRows', () => {
       LABEL_ACCOUNT,
     );
     expect(result.map((r) => [r.matchKey, r.soldOn])).toEqual([['a5', null]]);
+  });
+
+  it('dates rows from the catalogue, else from the item, and places them on the page', async () => {
+    await upsertReleasePageItem(db, {
+      ...item('a6'),
+      tags: [],
+      compilation: false,
+      releaseDate: 600,
+    });
+    const result = await rows(
+      catalog({
+        releases: [release('a5'), release('a6'), release('a7')],
+        pageOrder: ['a6', 'a5'],
+        dates: { a5: 500 },
+      }),
+    );
+    const byKey = new Map(result.map((r) => [r.matchKey, [r.releasedAt, r.pageRank]]));
+    expect(byKey.get('a5')).toEqual([500, 1]);
+    expect(byKey.get('a6')).toEqual([600, 0]);
+    expect(byKey.get('a7')).toEqual([null, null]);
   });
 });

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CatalogData, CatalogView } from '../../hooks/useCatalog';
 import type { CatalogRow } from '../../shared/catalog';
 import { CatalogList } from './CatalogList';
+import type { CatalogOrder } from './catalogOrder';
 
 function row(
   matchKey: `a${number}`,
@@ -24,6 +25,8 @@ function row(
     owned: false,
     heard: false,
     hide: { band: null, label: null },
+    pageRank: null,
+    releasedAt: null,
     ...extra,
   };
 }
@@ -33,6 +36,7 @@ let root: Root;
 let retried = 0;
 
 beforeEach(() => {
+  ordered = [];
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   container = document.createElement('div');
   document.body.append(container);
@@ -47,7 +51,9 @@ afterEach(() => {
 
 const base = { kind: 'artist' as const, releaseKey: 'a1' as const, rows: [] };
 
-function render(view: CatalogView, scanStopped = false) {
+let ordered: string[] = [];
+
+function render(view: CatalogView, scanStopped = false, order: CatalogOrder = 'best') {
   act(() =>
     root.render(
       <CatalogList
@@ -55,6 +61,8 @@ function render(view: CatalogView, scanStopped = false) {
         view={view}
         scanStopped={scanStopped}
         retry={() => retried++}
+        order={order}
+        onOrderChange={(next) => ordered.push(next)}
         actions={{
           source: 'artist',
           hide: () => {},
@@ -74,6 +82,8 @@ function render(view: CatalogView, scanStopped = false) {
 
 const ready = (data: CatalogData): CatalogView => ({ state: 'ready', data, loadedAt: 0 });
 const text = () => container.textContent ?? '';
+const titles = () =>
+  [...container.querySelectorAll<HTMLAnchorElement>('a[title]')].map((a) => a.textContent);
 
 describe('CatalogList', () => {
   it('says which read it waits for', () => {
@@ -113,7 +123,7 @@ describe('CatalogList', () => {
     expect(text()).toContain('No other releases by Neil Landstrumm found on Bandcamp');
   });
 
-  it('splits the tiers under headings, with badges and the shared-name notice', () => {
+  it('lists every release in one list, with reasons, badges and the shared-name notice', () => {
     render(
       ready({
         ...base,
@@ -127,16 +137,29 @@ describe('CatalogList', () => {
         ],
       }),
     );
-    const headings = [...container.querySelectorAll('h3')].map((h) => h.textContent);
-    expect(headings).toEqual([
-      'Bought by this release’s buyers',
-      'Known owners',
-      'Not scanned yet',
-    ]);
+    expect(container.querySelectorAll('h3')).toHaveLength(0);
+    expect(titles()).toEqual(['Title a2', 'Title a3', 'Title a4']);
     expect(text()).toContain('Several artists are called Stasis on Bandcamp');
     expect(text()).toContain('3 buyers of this release have it, 1 is your crate mate');
     expect(text()).toContain('12 owners known');
     expect(text()).toContain('on mord');
     expect(text()).toContain('Owned');
+  });
+
+  it('orders by release date on Latest, and reports a switch', () => {
+    const rows = [
+      row('a2', { kind: 'bought', owners: 3, crateMates: 0 }, { releasedAt: 1 }),
+      row('a3', { kind: 'unscanned' }, { releasedAt: 3 }),
+      row('a4', { kind: 'unscanned' }),
+    ];
+    render(
+      ready({ ...base, state: 'ready', name: 'Stasis', ambiguous: false, rows }),
+      false,
+      'latest',
+    );
+    expect(titles()).toEqual(['Title a3', 'Title a2', 'Title a4']);
+    const best = container.querySelector<HTMLInputElement>('input[value="best"]');
+    act(() => best?.click());
+    expect(ordered).toEqual(['best']);
   });
 });

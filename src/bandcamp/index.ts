@@ -21,6 +21,7 @@ export {
   fetchReleaseDetails,
   parseBandCatalog,
   parseDiscography,
+  parseReleaseDates,
   parseReleaseDetails,
 } from './discography';
 export { parseMusicPage } from './musicPage';
