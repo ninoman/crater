@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.32.0](https://github.com/ninoman/crater/compare/v0.31.1...v0.32.0) (2026-12-15)
+
+
+### Features
+
+* **catalog:** Artist and Label tabs in the release sidebar, keep release dates (D60, D61) ([#142](https://github.com/ninoman/crater/issues/142)) ([cff2f95](https://github.com/ninoman/crater/commit/cff2f95c53e5181032dd3b70ec24c02a5fb558be))
+
+
+### Bug Fixes
+
+* **player:** mute until the start seek lands so no blip plays from 0:00 ([#143](https://github.com/ninoman/crater/issues/143)) ([703cf65](https://github.com/ninoman/crater/commit/703cf65e5175e9da4830a3ac813433c711f9326c))
+* **player:** reserve prev/next for albums so the player doesn't shift ([#139](https://github.com/ninoman/crater/issues/139)) ([88f6381](https://github.com/ninoman/crater/commit/88f63818159ec8ddf169adbf4cf6be39ff8649f0))
+* **sidebar:** align Track/Artist labels with their tag rows ([#141](https://github.com/ninoman/crater/issues/141)) ([e13d52f](https://github.com/ninoman/crater/commit/e13d52f4de238367ba20a4195d5b53a7c0098be7))
+
 ## [0.31.1](https://github.com/ninoman/crater/compare/v0.31.0...v0.31.1) (2026-12-14)
 
 
