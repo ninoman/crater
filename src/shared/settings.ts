@@ -95,7 +95,7 @@ export type BooleanSetting = {
 export const SETTING_LIMITS: Record<NumericSetting, { min: number; max: number }> = {
   paceMinMs: { min: 1000, max: 60_000 },
   paceMaxMs: { min: 1000, max: 120_000 },
-  dailyRequestBudget: { min: 0, max: 30_000 },
+  dailyRequestBudget: { min: 0, max: 50_000 },
   collectionCap: { min: 100, max: 10_000 },
   collectionBatchSize: { min: 20, max: 500 },
   supportersPerReleaseCap: { min: 80, max: 5000 },
