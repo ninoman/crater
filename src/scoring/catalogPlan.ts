@@ -53,8 +53,12 @@ function bandDoc(docs: CatalogDocs, bandId: number) {
  * read through `band_details`, which also says where it lives.
  */
 function bandStep(bandId: number, hint: string | null, docs: CatalogDocs): CatalogStep | null {
+  const failed = docs.get(bandSource(bandId));
+  if (failed?.kind === 'unreadable') {
+    return failed.via === 'music' ? { kind: 'band', bandId, origin: null } : null;
+  }
   const doc = bandDoc(docs, bandId);
-  if (doc?.via === 'music') return null;
+  if (doc?.via === 'music' || doc?.noMusic) return null;
   const origin = hint ?? doc?.catalog.url ?? null;
   if (origin !== null && isBandcampUrl(origin)) return { kind: 'band', bandId, origin };
   return doc ? null : { kind: 'band', bandId, origin: null };
@@ -128,9 +132,19 @@ export function exactMatchIds(searched: readonly BandSearchHit[], artist: string
 
 const pending = (step: CatalogStep): CatalogPlan => ({ state: 'pending', step });
 
+/**
+ * The read the tab's own account still needs. One skipped as unreadable for another tab is read
+ * again: without it this tab has nothing to show, so its failure is the tab's error.
+ */
+function essentialStep(bandId: number, hint: string | null, docs: CatalogDocs) {
+  const step = bandStep(bandId, hint, docs);
+  if (step || bandDoc(docs, bandId)) return step;
+  return { kind: 'band' as const, bandId, origin: null };
+}
+
 /** The seller's own record, or the read to get it. */
 function sellerOrStep(want: CatalogWant, docs: CatalogDocs) {
-  const step = bandStep(want.sellerId, want.sellerOrigin, docs);
+  const step = essentialStep(want.sellerId, want.sellerOrigin, docs);
   return step ? { step } : { seller: bandDoc(docs, want.sellerId)?.catalog as BandCatalog };
 }
 
@@ -161,6 +175,26 @@ export function planArtist(
     if (step) return pending(step);
   }
   const ambiguous = exactMatches(bands.hits, want.artist).length > 1;
+  const proven = (release: CatalogRelease) =>
+    trusted.has(release.sellerId) || release.sellerId === want.sellerId || !ambiguous;
+  // Search hits carry no date: their sellers' band_details do (decisions §62).
+  const hitSellers = [
+    ...new Set(
+      albums.releases
+        .filter(by(want.artist))
+        .filter(proven)
+        .map((r) => r.sellerId),
+    ),
+  ].filter((bandId) => !pageAccounts.includes(bandId));
+  for (const bandId of hitSellers) {
+    // Only their dates are wanted, so band_details is enough: no /music read.
+    const doc = docs.get(bandSource(bandId));
+    const step =
+      doc === undefined || (doc.kind === 'unreadable' && doc.via === 'music')
+        ? { kind: 'band' as const, bandId, origin: null }
+        : datesStep(bandId, docs);
+    if (step) return pending(step);
+  }
   const releases = new Map<string, CatalogRelease>();
   const add = (release: CatalogRelease) => {
     // The same release from `/music` and from search: keep the one with a URL.
@@ -174,9 +208,7 @@ export function planArtist(
   for (const page of pages) page.forEach(add);
   const unproven: CatalogRelease[] = [];
   for (const release of albums.releases.filter(by(want.artist))) {
-    const proven =
-      trusted.has(release.sellerId) || release.sellerId === want.sellerId || !ambiguous;
-    if (proven) add(release);
+    if (proven(release)) add(release);
     else unproven.push(release);
   }
   const catalog: ArtistCatalog = {
@@ -187,7 +219,7 @@ export function planArtist(
     ambiguous,
     trustedBandIds: [...trusted],
     pageOrder: interleave(pages.map((page) => page.map((release) => release.itemKey))),
-    dates: datesOf(docs, pageAccounts),
+    dates: datesOf(docs, [...hitSellers, ...pageAccounts]),
   };
   return { state: 'ready', catalog };
 }
@@ -229,7 +261,7 @@ export function planLabel(want: CatalogWant, docs: CatalogDocs): CatalogPlan {
     // Sold from the artist's account: the label is the one the release names.
     const labelId = want.labelId;
     if (labelId === null || labelId === want.sellerId) return readyLabel(null);
-    const step = bandStep(labelId, null, docs);
+    const step = essentialStep(labelId, null, docs);
     if (step) return pending(step);
     label = bandDoc(docs, labelId);
   }

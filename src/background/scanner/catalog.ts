@@ -39,13 +39,17 @@ export async function solveCatalog(
   );
   const seller = docs.get(bandSource(want.sellerId));
   const bands = docs.get(searchSource('band', want.artist));
+  const albums = docs.get(searchSource('album', want.artist));
   if (seller?.kind !== 'band' || bands?.kind !== 'bands') return planArtist(want, docs, new Set());
   const exact = exactMatchIds(bands.hits, want.artist);
   // Only several same-named accounts need our own data to tell them apart.
   const tied =
     exact.length > 1 ? await bandsTiedToArtist(db, exact, want.artist) : new Set<number>();
   const accounts = trustedAccounts(want, seller.catalog, bands.hits, tied);
-  for (const [source, record] of await read(accounts.map((a) => bandSource(a.bandId)))) {
+  // The accounts search hits are sold from too: their band_details date the hits (decisions §62).
+  const hitSellers = albums?.kind === 'albums' ? albums.releases.map((r) => r.sellerId) : [];
+  const bandIds = new Set([...accounts.map((a) => a.bandId), ...hitSellers]);
+  for (const [source, record] of await read([...bandIds].map(bandSource))) {
     docs.set(source, record);
   }
   return planArtist(want, docs, tied);

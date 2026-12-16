@@ -1,8 +1,14 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureJson, fixtureText } from '../../tests/fixtures';
-import { type ItemKey, parseApiRelease, parseReleasePreview, type Supporter } from '../bandcamp';
-import { addSupporterOwnership, CraterDb, upsertReleasePageItem } from '../db';
+import {
+  type ItemKey,
+  parseApiRelease,
+  parseReleasePage,
+  parseReleasePreview,
+  type Supporter,
+} from '../bandcamp';
+import { addSupporterOwnership, CraterDb, getItem, upsertReleasePageItem } from '../db';
 import { BlockedHostError } from './http';
 import { getReleasePreview } from './preview';
 
@@ -79,5 +85,24 @@ describe('getReleasePreview', () => {
 
   it('starts at the featured track when nobody bought one on its own', async () => {
     expect((await compPreview()).startIndex).toBe(parseReleasePreview(compPage()).startIndex);
+  });
+
+  it("keeps the page's release date on a stored, undated item (decisions §62)", async () => {
+    const { item } = parseReleasePage(compPage());
+    expect(item.releaseDate).not.toBeNull();
+    await upsertReleasePageItem(db, { ...item, releaseDate: null });
+    await compPreview();
+    expect((await getItem(db, item.itemKey))?.releaseDate).toBe(item.releaseDate);
+  });
+
+  it("keeps the API's release date on a custom-domain item", async () => {
+    const { item } = parseApiRelease(response());
+    await upsertReleasePageItem(db, { ...item, releaseDate: null });
+    await getReleasePreview(
+      db,
+      { fetchJson: async () => response(), fetchText: vi.fn() },
+      URL_ON_DOMAIN,
+    );
+    expect((await getItem(db, item.itemKey))?.releaseDate).toBe(1778198400000);
   });
 });

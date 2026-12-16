@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fixtureJson } from '../../../tests/fixtures';
-import { CraterDb, putFollowing } from '../../db';
+import { CraterDb, getItem, putFollowing, putItems } from '../../db';
 import { bandImages } from './bandImages';
 
 let db: CraterDb;
@@ -27,6 +27,27 @@ it("uses a followed account's picture, and reads band_details once for one you d
   ]);
   await images([2]);
   expect(fetchJson).toHaveBeenCalledOnce();
+});
+
+it('keeps the release dates band_details carries on items we have (decisions §62)', async () => {
+  await putItems(db, [
+    {
+      itemKey: 'a376626074',
+      albumKey: null,
+      title: 'CAUSE & EFFECT VOL.1',
+      artist: 'Michael J. Blood',
+      bandId: 885044373,
+      label: null,
+      labelId: null,
+      url: 'https://mjblood.bandcamp.com/album/cause-effect-vol-1',
+      artId: null,
+      tags: [],
+      supporterCount: null,
+      compilation: false,
+    },
+  ]);
+  await bandImages(db, async () => fixtureJson('band_details-label.json'))([2]);
+  expect((await getItem(db, 'a376626074'))?.releaseDate).toBe(Date.UTC(2026, 9, 23));
 });
 
 it('answers null when the read fails, and asks for at most five accounts', async () => {

@@ -9,6 +9,7 @@ import {
   Button,
   EmptyState,
   Notice,
+  type NoticeItem,
   ReleaseRow,
   RowList,
   Segmented,
@@ -22,8 +23,8 @@ import { formatReason } from './formatReason';
 export interface CatalogListProps {
   kind: CatalogWant['kind'];
   view: CatalogView;
-  /** A notice above says why the scanner isn't running. */
-  scanStopped: boolean;
+  /** Why queued reads aren't running right now (a back-off, offline, paused), or null. */
+  wait: NoticeItem | null;
   actions: RowActions;
   retry: () => void;
   order: CatalogOrder;
@@ -36,7 +37,7 @@ const NO_ROWS: readonly CatalogRow[] = [];
 export function CatalogList({
   kind,
   view,
-  scanStopped,
+  wait,
   actions,
   retry,
   order,
@@ -76,16 +77,17 @@ export function CatalogList({
     );
   }
   if (data.state === 'reading') {
-    if (data.queued && !scanStopped) return <WorkingState title={stepText(data.step)} />;
+    // Still queued: the scanner retries it and the list appears on its own (decisions §62).
+    if (data.queued) {
+      return (
+        <WorkingState title={stepText(data.step)} line={wait?.detail} paused={wait !== null} />
+      );
+    }
     return (
       <EmptyState
         tone="error"
-        title={scanStopped ? 'Reading is paused' : 'Couldn’t read this catalogue'}
-        description={
-          scanStopped
-            ? 'The notice above says why. The list appears once Crater can read Bandcamp again.'
-            : 'Bandcamp didn’t answer as expected.'
-        }
+        title="Couldn’t read this catalogue"
+        description="Bandcamp didn’t answer as expected."
         action={
           <Button variant="secondary" onClick={retry}>
             Try again

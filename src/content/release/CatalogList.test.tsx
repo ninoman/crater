@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CatalogData, CatalogView } from '../../hooks/useCatalog';
 import type { CatalogRow } from '../../shared/catalog';
+import type { NoticeItem } from '../../ui';
 import { CatalogList } from './CatalogList';
 import type { CatalogOrder } from './catalogOrder';
 
@@ -53,13 +54,13 @@ const base = { kind: 'artist' as const, releaseKey: 'a1' as const, rows: [] };
 
 let ordered: string[] = [];
 
-function render(view: CatalogView, scanStopped = false, order: CatalogOrder = 'best') {
+function render(view: CatalogView, wait: NoticeItem | null = null, order: CatalogOrder = 'best') {
   act(() =>
     root.render(
       <CatalogList
         kind="artist"
         view={view}
-        scanStopped={scanStopped}
+        wait={wait}
         retry={() => retried++}
         order={order}
         onOrderChange={(next) => ordered.push(next)}
@@ -110,12 +111,13 @@ describe('CatalogList', () => {
     expect(retried).toBe(1);
   });
 
-  it('says the scanner is paused rather than loading forever', () => {
+  it('waits, with why, while the scanner is held up', () => {
     render(
       ready({ ...base, state: 'reading', step: { kind: 'albums', text: 'x' }, queued: true }),
-      true,
+      { id: 'backoff', tone: 'warning', title: 'Queue paused.', detail: 'Resumes at 12:40.' },
     );
-    expect(text()).toContain('Reading is paused');
+    expect(text()).toContain('Resumes at 12:40.');
+    expect(text()).not.toContain('Couldn’t read');
   });
 
   it('says when nothing else was found', () => {
@@ -154,7 +156,7 @@ describe('CatalogList', () => {
     ];
     render(
       ready({ ...base, state: 'ready', name: 'Stasis', ambiguous: false, rows }),
-      false,
+      null,
       'latest',
     );
     expect(titles()).toEqual(['Title a3', 'Title a2', 'Title a4']);

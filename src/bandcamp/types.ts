@@ -228,6 +228,13 @@ export interface ReleasePreview {
   startIndex: number;
 }
 
+/** A preview read from Bandcamp, with the release date the same response carries (decisions §62). */
+export interface FetchedPreview extends ReleasePreview {
+  /** The page's own release, whose item the date belongs to. */
+  ownKey: ItemKey | null;
+  releaseDate: number | null;
+}
+
 /** One release in a band account's discography (decisions §23). */
 export interface DiscographyRelease {
   itemKey: ItemKey;

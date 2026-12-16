@@ -168,4 +168,15 @@ describe('computeCatalogRows', () => {
     expect(byKey.get('a6')).toEqual([600, 0]);
     expect(byKey.get('a7')).toEqual([null, null]);
   });
+
+  it('orders unscanned rows newest first, undated last in page order (decisions §62)', async () => {
+    const result = await rows(
+      catalog({
+        releases: [release('a8'), release('a5'), release('a6'), release('a7')],
+        pageOrder: ['a8', 'a7'],
+        dates: { a5: 100, a6: 900 },
+      }),
+    );
+    expect(result.map((r) => r.matchKey)).toEqual(['a6', 'a5', 'a8', 'a7']);
+  });
 });

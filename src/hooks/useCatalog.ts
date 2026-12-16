@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ItemKey } from '../bandcamp';
 import type { CatalogResult, CatalogRow, CatalogWant } from '../shared/catalog';
 import { onWorkerEvent, sendMessage } from '../shared/messages';
@@ -50,6 +50,15 @@ export function useCatalog(
     [setView],
   );
   const actions = useRowActions(kind, setView, refresh, fail);
+  // Coming back to the tab after its job was dropped asks again, which queues the reads anew,
+  // rather than showing the old failure (decisions §62). Try again does the same in place.
+  const dropped = view.state === 'ready' && view.data.state === 'reading' && !view.data.queued;
+  const wasActive = useRef(active);
+  useEffect(() => {
+    if (active && !wasActive.current && read && dropped) reload();
+    wasActive.current = active;
+  }, [active, read, dropped, reload]);
+
   // `read` is already on: asking again queues the reads.
   return { view, retry: reload, ...actions };
 }

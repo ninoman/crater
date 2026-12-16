@@ -129,6 +129,7 @@ describe('planArtist', () => {
         bands('Stasis', [hit(7, 'Stasis')]),
         albums('Stasis', [elsewhere, release(301, 'Stasis & Friend')]),
         account(7, 'Stasis', []),
+        account(300, 'Elsewhere', [], true, 'details'),
       ),
       new Set(),
     );
@@ -139,6 +140,29 @@ describe('planArtist', () => {
       expect(keys).toHaveLength(2); // the collaboration is not the artist's exact name
       expect(result.catalog.unproven).toEqual([]);
     }
+  });
+
+  it("dates search hits from their sellers' band_details, reading each seller once", () => {
+    const hit1 = release(300, 'Stasis');
+    const hit2 = release(300, 'Stasis');
+    const before = [
+      account(LABEL, 'Peacefrog', [], true),
+      bands('Stasis', [hit(7, 'Stasis')]),
+      albums('Stasis', [hit1, hit2]),
+      account(7, 'Stasis', []),
+    ];
+    expect(planArtist(want(), docs(...before), new Set())).toMatchObject({
+      step: { kind: 'band', bandId: 300, origin: null },
+    });
+    const undated = account(300, 'Elsewhere', [], true, 'music', undefined, null);
+    expect(planArtist(want(), docs(...before, undated), new Set())).toMatchObject({
+      step: { kind: 'dates', bandId: 300 },
+    });
+    const dated = account(300, 'Elsewhere', [], true, 'details', undefined, { [hit1.itemKey]: 9 });
+    expect(planArtist(want(), docs(...before, dated), new Set())).toMatchObject({
+      state: 'ready',
+      catalog: { dates: { [hit1.itemKey]: 9 } },
+    });
   });
 
   describe('with several accounts named alike', () => {

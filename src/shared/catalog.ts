@@ -1,6 +1,12 @@
 // What the Artist and Label tabs ask for and get back (decisions §60).
 
-import type { BandCatalog, BandSearchHit, CatalogRelease, ItemKey } from '../bandcamp';
+import {
+  type BandCatalog,
+  type BandSearchHit,
+  type CatalogRelease,
+  type ItemKey,
+  parseItemKey,
+} from '../bandcamp';
 import type { HideScopes } from './hide';
 
 /** What to find out about a release the sidebar shows. Everything the job needs, so it reads no page. */
@@ -75,7 +81,14 @@ export type CatalogRecord = { source: string; readAt: number } & (
       catalog: BandCatalog;
       /** Release dates by item, from `band_details`; absent until read. */
       dates?: Record<ItemKey, number>;
+      /** Its `/music` isn't a catalogue (it can redirect to a release): stay with `band_details`. */
+      noMusic?: true;
     }
+  /**
+   * The read `via` failed with an unexpected answer (decisions §62). After `/music`, the account
+   * is read through `band_details`; after that, an account the tab can do without is skipped.
+   */
+  | { kind: 'unreadable'; via: 'music' | 'details' }
   | { kind: 'bands'; hits: BandSearchHit[] }
   | { kind: 'albums'; releases: CatalogRelease[] }
 );
@@ -122,3 +135,17 @@ type CatalogState =
       ambiguous: boolean;
       rows: CatalogRow[];
     };
+
+type Dated = Pick<CatalogRow, 'matchKey' | 'releasedAt' | 'pageRank'>;
+
+/**
+ * Newest release date first; undated ones last, in Bandcamp page order, then search-only ones by
+ * newest upload (decisions §62). Latest's order, and Best match's within a tier.
+ */
+export function newestFirst(a: Dated, b: Dated): number {
+  return (
+    (b.releasedAt ?? Number.NEGATIVE_INFINITY) - (a.releasedAt ?? Number.NEGATIVE_INFINITY) ||
+    (a.pageRank ?? Number.POSITIVE_INFINITY) - (b.pageRank ?? Number.POSITIVE_INFINITY) ||
+    parseItemKey(b.matchKey).tralbumId - parseItemKey(a.matchKey).tralbumId
+  );
+}

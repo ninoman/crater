@@ -5,16 +5,14 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## Data & scanning
 
 - Dogfood a full sync and scan in Firefox (D26).
-- Fix "Parser broken" on release pages you own: `trackinfo[].is_downloadable` is a number (2) when bought (0.31.0 bug).
 
 ## Recommendations
 
 - Tune weights and thresholds from real use: lift cap, label-cluster limits, K (D06, D07).
-- Artist and Label tabs in the release sidebar, with release dates kept on items (D60, D61): built on `claude/d60-ui-3d79e3`, awaiting merge.
+- Artist and Label tabs: fill every listed release's date when a tab loads and sort newest first, undated last (D62).
 
 ## UI
 
-- Player: albums reserve previous / next from the start, so the player doesn't shift when the track list loads.
 - Crater Wrapped: check the release-page callout live (D44).
 - Hooks: move the nine hooks that still load data their own way onto `useWorkerQuery`: `useWrapped`, `useStacks`, `useStack`, `useFollowsDigest`, `useScanProgress`, `useScannerStatus`, `useSyncStatus`, `useWorkerStatus`, `useSettings`.
 
