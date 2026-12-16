@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ItemKey } from '../bandcamp';
 import type { AlsoBoughtPrefs, AlsoBoughtResult, AlsoBoughtRow } from '../shared/alsoBought';
 import { onWorkerEvent, sendMessage } from '../shared/messages';
-import { inRankOrder, isOutOfOrder, keepOrder } from './keptOrder';
+import { inRankOrder, isOutOfOrder, keepHeard, keepOrder } from './keptOrder';
 import { type RowActions, useRowActions, withRows } from './rowActions';
 import { type QueryView, useWorkerQuery } from './useWorkerQuery';
 
@@ -29,10 +29,15 @@ export function useAlsoBought(
   const shown = useRef<readonly AlsoBoughtRow[]>([]);
 
   // The newest rows, in the shown order once held.
-  const arrange = useCallback((result: AlsoBoughtResult) => {
-    setRanked(result.rows.map((row) => row.matchKey));
-    return held.current ? { ...result, rows: keepOrder(shown.current, result.rows) } : result;
-  }, []);
+  const arrange = useCallback(
+    (result: AlsoBoughtResult) => {
+      setRanked(result.rows.map((row) => row.matchKey));
+      // A change of switches goes through loading, so `shown` is this `hideHeard`'s or empty.
+      const rows = hideHeard ? keepHeard(shown.current, result.rows) : result.rows;
+      return { ...result, rows: held.current ? keepOrder(shown.current, rows) : rows };
+    },
+    [hideHeard],
+  );
 
   const { view, refresh, supply, setView } = useWorkerQuery(
     `${releaseKey}:${hideHeard}:${albumBuyers}`,

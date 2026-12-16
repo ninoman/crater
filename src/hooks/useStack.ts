@@ -4,7 +4,7 @@ import { onWorkerEvent, sendMessage } from '../shared/messages';
 import { onStacksEdited } from './stackChanges';
 import { cachePicks, readCachedPicks } from './stackCache';
 import type { StackMode, StackPickRow, StackPicksResult } from '../shared/stacks';
-import { inRankOrder, isOutOfOrder, keepOrder } from './keptOrder';
+import { inRankOrder, isOutOfOrder, keepHeard, keepOrder } from './keptOrder';
 import { type RowActions, useRowActions, withRows } from './rowActions';
 
 export type StackView =
@@ -41,19 +41,29 @@ export function useStack(stackId: number, enabled: boolean, hideHeard: boolean):
     held.current = true;
   }, []);
 
-  const show = useCallback((result: StackPicksResult | null) => {
-    if (!result) {
-      setView({ state: 'gone' });
-      return;
-    }
-    setRanked(result.rows.map((row) => row.matchKey));
-    cachePicks(result);
-    setView((current) => {
-      const shown = current.state === 'ready' && held.current ? current.result.rows : null;
-      const rows = shown ? keepOrder(shown, result.rows) : result.rows;
-      return { state: 'ready', result: { ...result, rows } };
-    });
-  }, []);
+  // The rows on screen are a *Hide heard* answer, so heard ones among them were marked since. Not
+  // so for cached picks, or right after the switch goes on.
+  const heardHidden = useRef(false);
+  const show = useCallback(
+    (result: StackPicksResult | null) => {
+      const keep = hideHeard && heardHidden.current;
+      heardHidden.current = hideHeard;
+      if (!result) {
+        setView({ state: 'gone' });
+        return;
+      }
+      setRanked(result.rows.map((row) => row.matchKey));
+      cachePicks(result);
+      setView((current) => {
+        if (current.state !== 'ready') return { state: 'ready', result };
+        const shown = current.result.rows;
+        const next = keep ? keepHeard(shown, result.rows) : result.rows;
+        const rows = held.current ? keepOrder(shown, next) : next;
+        return { state: 'ready', result: { ...result, rows } };
+      });
+    },
+    [hideHeard],
+  );
 
   const fail = useCallback(
     (error: unknown) => setView({ state: 'error', error: String(error) }),
