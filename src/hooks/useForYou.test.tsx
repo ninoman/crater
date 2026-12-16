@@ -23,10 +23,12 @@ beforeEach(async () => {
   answers = [];
   vi.stubGlobal('chrome', {
     runtime: {
-      sendMessage: () =>
-        new Promise((resolve) => {
-          answers.push((data) => resolve({ ok: true, data }));
-        }),
+      sendMessage: ({ type }: { type: string }) =>
+        type === 'cartKeys'
+          ? Promise.resolve({ ok: true, data: [] })
+          : new Promise((resolve) => {
+              answers.push((data) => resolve({ ok: true, data }));
+            }),
     },
   });
   container = document.createElement('div');

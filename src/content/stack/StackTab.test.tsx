@@ -32,6 +32,8 @@ beforeEach(() => {
         switch (message.type) {
           case 'getStackPicks':
             return { ok: true, data: answer };
+          case 'cartKeys':
+            return { ok: true, data: [] };
           case 'listStacks':
             return { ok: true, data: [] };
           default:

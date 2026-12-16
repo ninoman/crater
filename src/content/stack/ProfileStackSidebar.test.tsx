@@ -28,6 +28,8 @@ beforeEach(() => {
     runtime: {
       sendMessage: async (message: { type: string }) => {
         switch (message.type) {
+          case 'cartKeys':
+            return { ok: true, data: [] };
           case 'listStacks':
             return { ok: true, data: listed };
           case 'getStackPicks':

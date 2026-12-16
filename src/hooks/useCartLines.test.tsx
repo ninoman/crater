@@ -12,9 +12,9 @@ let latest: ReturnType<typeof useCartLines>;
 let answer: (result: { ok: boolean; data?: unknown; error?: string }) => void;
 const URL = 'https://x.bandcamp.com/album/one';
 
-let seeded: readonly ItemKey[] = [];
+let seen: ItemKey[] = [];
 function Probe() {
-  latest = useCartLines('for-you', seeded);
+  latest = useCartLines('for-you');
   return null;
 }
 
@@ -22,10 +22,12 @@ beforeEach(async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   vi.stubGlobal('chrome', {
     runtime: {
-      sendMessage: () =>
-        new Promise((resolve) => {
-          answer = resolve;
-        }),
+      sendMessage: ({ type }: { type: string }) =>
+        type === 'cartKeys'
+          ? Promise.resolve({ ok: true, data: seen })
+          : new Promise((resolve) => {
+              answer = resolve;
+            }),
     },
   });
   container = document.createElement('div');
@@ -86,11 +88,25 @@ it('says why for a track sold only with its album, then clears the note', async 
 });
 
 it('shows what the cart already holds, until you change it', async () => {
-  seeded = ['a1'];
+  // A reload: nothing clicked on this page yet, only the worker's copy of the cart.
+  seen = ['a1', 't2'];
+  act(() => root.unmount());
+  root = createRoot(container);
   await act(async () => root.render(<Probe />));
+  seen = [];
   expect(latest.line('a1')).toEqual({ inCart: true, status: 'idle' });
+  expect(latest.line('t2')).toEqual({ inCart: true, status: 'idle' });
 
   act(() => latest.toggle('a1', URL));
   expect(latest.line('a1')).toEqual({ inCart: false, status: 'saving' });
-  seeded = [];
+});
+
+it('matches exactly: a track in the cart doesn’t put its album in, nor the other way round', async () => {
+  seen = ['t2', 'a3'];
+  act(() => root.unmount());
+  root = createRoot(container);
+  await act(async () => root.render(<Probe />));
+  seen = [];
+  expect(latest.line('a2').inCart).toBe(false);
+  expect(latest.line('t3').inCart).toBe(false);
 });

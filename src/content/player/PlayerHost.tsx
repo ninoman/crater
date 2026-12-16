@@ -1,6 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { isAlbumKey, onPagePlayerStart } from '../../bandcamp';
-import { useCartKeys } from '../../hooks/useCartKeys';
 import { useCartLines } from '../../hooks/useCartLines';
 import { type PlayItem, type PlaySession, playerStore } from '../../hooks/playerStore';
 import { usePlayerKeys } from '../../hooks/usePlayerKeys';
@@ -50,7 +49,7 @@ function DockedPlayer({
   const { shop } = session;
   const source = shop?.source ?? 'profile-list';
   const hearts = useWishlistHearts(source, shop?.wishlisted ? new Set([item.matchKey]) : undefined);
-  const cart = useCartLines(source, useCartKeys());
+  const cart = useCartLines(source);
   const ref = useRef<HTMLDivElement>(null);
   // The lists' own docks (a bulk bar) sit above this one. A custom property reaches every shadow root.
   useEffect(() => {
