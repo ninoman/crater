@@ -161,6 +161,23 @@ export function planArtist(
     if (step) return pending(step);
   }
   const ambiguous = exactMatches(bands.hits, want.artist).length > 1;
+  const proven = (release: CatalogRelease) =>
+    trusted.has(release.sellerId) || release.sellerId === want.sellerId || !ambiguous;
+  // Search hits carry no date: their sellers' band_details do (decisions §62).
+  const hitSellers = [
+    ...new Set(
+      albums.releases
+        .filter(by(want.artist))
+        .filter(proven)
+        .map((r) => r.sellerId),
+    ),
+  ].filter((bandId) => !pageAccounts.includes(bandId));
+  for (const bandId of hitSellers) {
+    const step = bandDoc(docs, bandId)
+      ? datesStep(bandId, docs)
+      : { kind: 'band' as const, bandId, origin: null };
+    if (step) return pending(step);
+  }
   const releases = new Map<string, CatalogRelease>();
   const add = (release: CatalogRelease) => {
     // The same release from `/music` and from search: keep the one with a URL.
@@ -174,9 +191,7 @@ export function planArtist(
   for (const page of pages) page.forEach(add);
   const unproven: CatalogRelease[] = [];
   for (const release of albums.releases.filter(by(want.artist))) {
-    const proven =
-      trusted.has(release.sellerId) || release.sellerId === want.sellerId || !ambiguous;
-    if (proven) add(release);
+    if (proven(release)) add(release);
     else unproven.push(release);
   }
   const catalog: ArtistCatalog = {
@@ -187,7 +202,7 @@ export function planArtist(
     ambiguous,
     trustedBandIds: [...trusted],
     pageOrder: interleave(pages.map((page) => page.map((release) => release.itemKey))),
-    dates: datesOf(docs, pageAccounts),
+    dates: datesOf(docs, [...hitSellers, ...pageAccounts]),
   };
   return { state: 'ready', catalog };
 }

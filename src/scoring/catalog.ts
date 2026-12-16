@@ -40,8 +40,8 @@ export interface CatalogScoring {
 }
 
 /**
- * Candidates come in catalogue order (Bandcamp's, newest first), which tier 3 keeps: `/music`
- * has no release dates. No MIN_CO_OWNERS cut: one buyer is enough in a discography.
+ * Candidates come newest release first (decisions §62), which ties in tier 2 and all of tier 3
+ * keep. No MIN_CO_OWNERS cut: one buyer is enough in a discography.
  */
 export function rankCatalog(
   candidates: readonly CatalogCandidate[],

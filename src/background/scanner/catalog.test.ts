@@ -24,6 +24,13 @@ import { FOREGROUND } from './priority';
 const NOW = Date.UTC(2026, 11, 15);
 const PEACEFROG = 3648395603;
 const NEIL = 4091626084;
+/** Sells one of Neil's releases, found only by the album search. */
+const MORD = 2701270179;
+const MISSING_YOU = 'a3841477979';
+/** The labels other than Peacefrog and Neil's own that the album search finds him on. */
+const HIT_SELLERS = 10;
+/** Every read the artist catalogue takes: Peacefrog, 2 searches, Neil, 2 dates, the hit sellers. */
+const READS = 6 + HIT_SELLERS;
 
 let db: CraterDb;
 beforeEach(() => {
@@ -48,7 +55,22 @@ function musicPage(bandId: number, name: string, host: string, items: [number, s
 /** band_details for whichever band the request names: the dates read after a /music page. */
 function bandDetails(request: BandcampRequest) {
   const { band_id } = JSON.parse(request.init.body as string) as { band_id: number };
-  return { ...(fixtureJson('band_details-label.json') as object), id: band_id };
+  const label = fixtureJson('band_details-label.json') as { discography: object[] };
+  const discography =
+    band_id === MORD
+      ? [
+          {
+            item_id: 3841477979,
+            item_type: 'album',
+            artist_name: 'Neil Landstrumm',
+            band_name: 'Mord',
+            title: 'Missing You EP',
+            release_date: '01 Dec 2026 00:00:00 GMT',
+            band_id: MORD,
+          },
+        ]
+      : label.discography;
+  return { ...label, id: band_id, discography };
 }
 
 /** Serves the fixtures (Peacefrog's /music, the two searches) and Neil's own account. */
@@ -107,29 +129,22 @@ describe('the artist catalogue of a label release', () => {
 
     let queued = await job();
     const results = [];
-    for (let run = 0; run < 6; run += 1) {
+    for (let run = 0; run < READS; run += 1) {
       const before = fake.urls.length;
       const result = await runCatalogStep(context(fake), queued);
       expect(fake.urls.length - before).toBe(1);
       results.push(result.event);
       if (result.next) queued = { ...queued, cursor: result.next.cursor } as CatalogJob;
     }
-    expect(results).toEqual([
-      'continued',
-      'continued',
-      'continued',
-      'continued',
-      'continued',
-      'finished',
-    ]);
+    expect(results).toEqual([...Array(READS - 1).fill('continued'), 'finished']);
     expect(fake.urls).toEqual([
       'https://peacefrog.bandcamp.com/music',
       'https://bandcamp.com/api/bcsearch_public_api/1/autocomplete_elastic',
       'https://bandcamp.com/api/bcsearch_public_api/1/autocomplete_elastic',
       'https://neillandstrumm.bandcamp.com/music',
-      // Release dates, which /music lacks (decisions §60): Neil's account, then Peacefrog's.
-      'https://bandcamp.com/api/mobile/24/band_details',
-      'https://bandcamp.com/api/mobile/24/band_details',
+      // Release dates, which /music lacks (decisions §60): Neil's account, then Peacefrog's,
+      // then each label a search hit is sold from (decisions §62).
+      ...Array(2 + HIT_SELLERS).fill('https://bandcamp.com/api/mobile/24/band_details'),
     ]);
 
     const plan = await requestCatalog(db, 'a2474777627', WANT, NOW);
@@ -164,7 +179,7 @@ describe('the artist catalogue of a label release', () => {
 
     const fake = fakeBandcamp();
     const queued = await job();
-    for (let run = 0; run < 6; run += 1) await runCatalogStep(context(fake), queued);
+    for (let run = 0; run < READS; run += 1) await runCatalogStep(context(fake), queued);
     await db.queue.clear();
     await requestCatalog(db, 'a2474777627', WANT, NOW);
     expect(await db.queue.count()).toBe(0);
@@ -174,7 +189,7 @@ describe('the artist catalogue of a label release', () => {
     const fake = fakeBandcamp();
     await requestCatalog(db, 'a2474777627', WANT, NOW);
     const queued = await job();
-    for (let run = 0; run < 6; run += 1) await runCatalogStep(context(fake), queued);
+    for (let run = 0; run < READS; run += 1) await runCatalogStep(context(fake), queued);
     const later = NOW + CATALOG_FRESH_MS;
     expect(await requestCatalog(db, 'a2474777627', WANT, later - 1)).toMatchObject({
       state: 'ready',
@@ -188,13 +203,42 @@ describe('the artist catalogue of a label release', () => {
     const fake = fakeBandcamp();
     await requestCatalog(db, 'a2474777627', WANT, NOW);
     const queued = await job();
-    for (let run = 0; run < 6; run += 1) await runCatalogStep(context(fake), queued);
+    for (let run = 0; run < READS; run += 1) await runCatalogStep(context(fake), queued);
     fake.urls.length = 0;
     expect(await runCatalogStep(context(fake), queued)).toMatchObject({
       next: null,
       event: 'finished',
     });
     expect(fake.urls).toEqual([]);
+  });
+
+  it("dates a search hit from its seller's band_details, on the item too (decisions §62)", async () => {
+    const fake = fakeBandcamp();
+    await putItems(db, [
+      {
+        itemKey: MISSING_YOU,
+        albumKey: null,
+        title: 'Missing You EP',
+        artist: 'Neil Landstrumm',
+        bandId: MORD,
+        label: null,
+        labelId: null,
+        url: 'https://mord.bandcamp.com/album/missing-you-ep',
+        artId: null,
+        tags: [],
+        supporterCount: null,
+        compilation: false,
+      },
+    ]);
+    await requestCatalog(db, 'a2474777627', WANT, NOW);
+    const queued = await job();
+    for (let run = 0; run < READS; run += 1) await runCatalogStep(context(fake), queued);
+    const december = Date.UTC(2026, 11, 1);
+    expect(await requestCatalog(db, 'a2474777627', WANT, NOW)).toMatchObject({
+      state: 'ready',
+      catalog: { dates: { [MISSING_YOU]: december } },
+    });
+    expect((await getItem(db, MISSING_YOU))?.releaseDate).toBe(december);
   });
 
   it('fails as a parser error when the page is another account’s', async () => {

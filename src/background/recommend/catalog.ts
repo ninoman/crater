@@ -14,7 +14,13 @@ import { crateMateBoosts } from '../../scoring/alsoBought';
 import { type RankedCatalogEntry, rankCatalog } from '../../scoring/catalog';
 import { exclusions } from '../../scoring/exclusions';
 import { supporters } from '../../scoring/weights';
-import type { ArtistCatalog, CatalogReason, CatalogRow, LabelCatalog } from '../../shared/catalog';
+import {
+  type ArtistCatalog,
+  type CatalogReason,
+  type CatalogRow,
+  type LabelCatalog,
+  newestFirst,
+} from '../../shared/catalog';
 import { loadHideScopes } from './hideScopes';
 
 export interface CatalogOptions {
@@ -31,6 +37,8 @@ interface Candidate {
   release: CatalogRelease;
   stored: ItemRecord | undefined;
   needsBuyers: boolean;
+  pageRank: number | null;
+  releasedAt: number | null;
 }
 
 export async function computeCatalogRows(
@@ -44,11 +52,13 @@ export async function computeCatalogRows(
   // Owned and wishlisted releases stay: it's a discography. Only hides and this release go.
   const excluded = exclusions([], data.hidden, { release: data.matchKey });
   const candidates = await foldCandidates(db, catalog).then((all) =>
-    all.filter(
-      (c) =>
-        !excluded.ids.has(keyToNumber(c.matchKey)) &&
-        excluded.allows({ bandId: c.release.sellerId, labelId: c.stored?.labelId ?? null }),
-    ),
+    all
+      .toSorted(newestFirst)
+      .filter(
+        (c) =>
+          !excluded.ids.has(keyToNumber(c.matchKey)) &&
+          excluded.allows({ bandId: c.release.sellerId, labelId: c.stored?.labelId ?? null }),
+      ),
   );
 
   const ids = candidates.map((c) => keyToNumber(c.matchKey));
@@ -102,7 +112,6 @@ export async function computeCatalogRows(
   const owned = new Set(
     data.mine.filter((row) => row.source === 'collection').map((row) => row.matchKey),
   );
-  const pageRank = new Map(catalog.pageOrder.map((key, i) => [key, i]));
   const trusted =
     catalog.kind === 'artist' ? new Set([...catalog.trustedBandIds, pageSellerId]) : null;
   return shown.flatMap(({ entry, c, url }) => {
@@ -121,13 +130,8 @@ export async function computeCatalogRows(
         owned: owned.has(c.matchKey),
         heard: data.heard.has(c.matchKey),
         hide,
-        pageRank: pageRank.get(c.release.itemKey) ?? pageRank.get(c.matchKey) ?? null,
-        // The catalogue's band_details date, else one we kept on the item (decisions §61).
-        releasedAt:
-          catalog.dates[c.release.itemKey] ??
-          catalog.dates[c.matchKey] ??
-          c.stored?.releaseDate ??
-          null,
+        pageRank: c.pageRank,
+        releasedAt: c.releasedAt,
       },
     ];
   });
@@ -148,13 +152,25 @@ async function foldCandidates(
     db,
     all.map(({ release }) => release.itemKey),
   );
+  const pageRank = new Map(catalog.pageOrder.map((key, i) => [key, i]));
   const seen = new Set<ItemKey>();
   return all.flatMap(({ release, needsBuyers }) => {
     const record = stored.get(release.itemKey);
     const matchKey = record?.albumKey ?? release.itemKey;
     if (seen.has(matchKey)) return [];
     seen.add(matchKey);
-    return [{ matchKey, release, stored: record, needsBuyers }];
+    return [
+      {
+        matchKey,
+        release,
+        stored: record,
+        needsBuyers,
+        pageRank: pageRank.get(release.itemKey) ?? pageRank.get(matchKey) ?? null,
+        // The catalogue's band_details date, else one we kept on the item (decisions §61).
+        releasedAt:
+          catalog.dates[release.itemKey] ?? catalog.dates[matchKey] ?? record?.releaseDate ?? null,
+      },
+    ];
   });
 }
 
