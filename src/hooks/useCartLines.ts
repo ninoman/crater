@@ -8,13 +8,13 @@ import type { ListActionSource } from '../shared/listActionSource';
 import { sendMessage } from '../shared/messages';
 import type { CartLine } from '../ui';
 import { createSharedMap } from './sharedMap';
+import { useCartKeys } from './useCartKeys';
 
 export interface CartLines {
   line: (itemKey: ItemKey) => CartLine;
   toggle: (itemKey: ItemKey, url: string) => void;
 }
 
-/** Lines start out of the cart: lists leave out what's already in it. */
 const OUT: CartLine = { inCart: false, status: 'idle' };
 const IN: CartLine = { inCart: true, status: 'idle' };
 
@@ -24,13 +24,14 @@ const ALBUM_ONLY_NOTE_MS = 5000;
 const useLines = createSharedMap<ItemKey, CartLine>();
 
 /**
- * `source`: the list the buttons are on. `inCart`: what's in your cart already, where the page
- * says so (a release page's own cart).
+ * `source`: the list the buttons are on. Lines start as the cart was last seen: lists leave out an
+ * album that's in it, but not its tracks, nor what stacks and catalogs show.
  */
-export function useCartLines(source: ListActionSource, inCart: readonly ItemKey[] = []): CartLines {
+export function useCartLines(source: ListActionSource): CartLines {
   const [lines, setLine] = useLines();
+  const inCart = useCartKeys();
 
-  // What you've changed here wins over the page's cart, which can arrive after the first render.
+  // What you've changed here wins over the cart as seen, which arrives after the first render.
   const line = useCallback(
     (key: ItemKey) => lines.get(key) ?? (inCart.includes(key) ? IN : OUT),
     [lines, inCart],

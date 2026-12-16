@@ -123,11 +123,12 @@ describe('FollowsTab', () => {
   it('splits what is new since your last visit from the rest and folds muted accounts away', async () => {
     answer = () => digest();
     await render();
-    expect(sent.slice(0, 2).map((message) => message.type)).toEqual([
+    const loads = sent.filter((message) => message.type !== 'cartKeys');
+    expect(loads.slice(0, 2).map((message) => message.type)).toEqual([
       'followsDigestOpened',
       'getFollowsDigest',
     ]);
-    expect(sent[1]?.payload).toEqual({ previousVisitAt: NOW - 1000, hideHeard: false });
+    expect(loads[1]?.payload).toEqual({ previousVisitAt: NOW - 1000, hideHeard: false });
     expect(text()).toContain('New since your last visit');
     expect(text()).toContain('Earlier');
     expect(titles()).toEqual(['Album 1', 'Album 2']);

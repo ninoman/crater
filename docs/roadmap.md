@@ -13,6 +13,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 ## UI
 
+- Bug: cart icons on list rows and in the inline player show empty after a reload for items already in the cart.
 - Crater Wrapped: check the release-page callout live (D44).
 - Hooks: move the nine hooks that still load data their own way onto `useWorkerQuery`: `useWrapped`, `useStacks`, `useStack`, `useFollowsDigest`, `useScanProgress`, `useScannerStatus`, `useSyncStatus`, `useWorkerStatus`, `useSettings`.
 

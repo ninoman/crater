@@ -1,12 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   FOLLOW_ACTION,
-  type ItemKey,
   type PageAction,
-  ParserError,
   parseItemKey,
   type ReleasePageItem,
-  readPageCart,
   WISHLIST_ACTION,
 } from '../../bandcamp';
 import { useCartLines } from '../../hooks/useCartLines';
@@ -23,17 +20,6 @@ export interface ReleasePageTagsProps {
   accountName: string;
 }
 
-/** What the page's cart already holds, so the cart button starts right. */
-function pageCartKeys(): ItemKey[] {
-  try {
-    return readPageCart(document)?.items.map((line) => line.itemKey) ?? [];
-  } catch (error) {
-    if (!(error instanceof ParserError)) throw error;
-    console.warn('crater: cannot read the cart', error);
-    return [];
-  }
-}
-
 /**
  * Your tags on this release and on the account selling it, each row named for what it tags.
  * Only releases you own or wishlisted, and accounts you follow, can hold tags (decisions §14),
@@ -45,8 +31,7 @@ export function ReleasePageTags({ item, accountName }: ReleasePageTagsProps) {
   const all = useTags();
   const own = useItemTags(item.itemKey);
   const follow = useFollowTags('band', item.bandId);
-  const [inCart] = useState(pageCartKeys);
-  const cart = useCartLines('release-page', inCart);
+  const cart = useCartLines('release-page');
   const { create, assign, assignItems } = all;
   const mutations = useMemo(() => ({ create, assign, assignItems }), [create, assign, assignItems]);
 
