@@ -72,6 +72,8 @@ function ReleaseRecommendations({
 }: { item: ReleasePageItem } & Pick<SidebarShellProps, 'open' | 'setOpen'>) {
   const progress = useScanProgress(item);
   const notices = useScannerNotices(SCANNER_POLL_MS);
+  // A broken parser drops failing jobs but doesn't stop the queue; the rest hold every read.
+  const readsWait = notices.find((notice) => notice.id !== 'parser-broken') ?? null;
   const releaseSaved = progress.state !== 'loading';
   const [hideHeard, setHideHeard] = useStoredFlag('hideHeard.alsoBought', false);
   const [albumBuyers, setAlbumBuyers] = useStoredFlag('albumBuyers.alsoBought', true);
@@ -159,7 +161,7 @@ function ReleaseRecommendations({
                       <CatalogList
                         kind="artist"
                         view={artist.view}
-                        scanStopped={notices.length > 0}
+                        wait={readsWait}
                         actions={artist}
                         retry={artist.retry}
                         order={catalogOrder}
@@ -178,7 +180,7 @@ function ReleaseRecommendations({
                       <CatalogList
                         kind="label"
                         view={label.view}
-                        scanStopped={notices.length > 0}
+                        wait={readsWait}
                         actions={label}
                         retry={label.retry}
                         order={catalogOrder}
