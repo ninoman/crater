@@ -81,7 +81,14 @@ export type CatalogRecord = { source: string; readAt: number } & (
       catalog: BandCatalog;
       /** Release dates by item, from `band_details`; absent until read. */
       dates?: Record<ItemKey, number>;
+      /** Its `/music` isn't a catalogue (it can redirect to a release): stay with `band_details`. */
+      noMusic?: true;
     }
+  /**
+   * The read `via` failed with an unexpected answer (decisions §62). After `/music`, the account
+   * is read through `band_details`; after that, an account the tab can do without is skipped.
+   */
+  | { kind: 'unreadable'; via: 'music' | 'details' }
   | { kind: 'bands'; hits: BandSearchHit[] }
   | { kind: 'albums'; releases: CatalogRelease[] }
 );

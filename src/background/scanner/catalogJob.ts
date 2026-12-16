@@ -7,6 +7,7 @@ import {
   fetchBandSearch,
   isBandcampUrl,
   type ItemKey,
+  BandcampApiError,
   bandDetailsRequest,
   musicPageRequest,
   ParserError,
@@ -16,7 +17,7 @@ import {
 } from '../../bandcamp';
 import { getCatalogsReadAfter, putCatalog, setItemReleaseDates, type CatalogJob } from '../../db';
 import { sourceOf } from '../../scoring/catalogPlan';
-import type { CatalogStep } from '../../shared/catalog';
+import type { CatalogStep, CatalogWant } from '../../shared/catalog';
 import { solveCatalog } from './catalog';
 import { CATALOG_FRESH_MS } from './freshness';
 import type { StepContext, StepResult } from './context';
@@ -28,6 +29,42 @@ const datesByItem = (dates: Record<ItemKey, number>) =>
 function checkBand(expected: number, got: number): void {
   if (got !== expected)
     throw new ParserError('music page', `expected band ${expected}, got ${got}`);
+}
+
+/** An answer we can't read, as opposed to a throttle or a network error, which retry. */
+const isUnexpected = (error: unknown) =>
+  error instanceof ParserError || error instanceof BandcampApiError;
+
+/** The account the tab is: without its catalogue there's nothing to show. */
+const isEssential = (want: CatalogWant, bandId: number) =>
+  bandId === want.sellerId || (want.kind === 'label' && bandId === want.labelId);
+
+/**
+ * One account's unexpected answer doesn't sink the catalogue (decisions §62): a `/music` that
+ * isn't one falls back to `band_details`, and an account the tab can do without is skipped, its
+ * rows undated. Only the tab's own account failing both ways shows the error.
+ */
+async function readOrDegrade(ctx: StepContext, step: CatalogStep, want: CatalogWant) {
+  try {
+    await readStep(ctx, step);
+  } catch (error) {
+    if (!isUnexpected(error)) throw error;
+    const source = sourceOf(step);
+    if (step.kind === 'dates') {
+      const record = (await getCatalogsReadAfter(ctx.db, [source], 0)).get(source);
+      if (record?.kind !== 'band') throw error;
+      return putCatalog(ctx.db, { ...record, dates: {} });
+    }
+    const via = step.kind === 'band' && step.origin !== null && isBandcampUrl(step.origin);
+    if (step.kind !== 'band' || (!via && isEssential(want, step.bandId))) throw error;
+    console.warn('crater: catalogue goes on without an account', step, error);
+    return putCatalog(ctx.db, {
+      source,
+      readAt: ctx.now,
+      kind: 'unreadable',
+      via: via ? 'music' : 'details',
+    });
+  }
 }
 
 async function readStep(ctx: StepContext, step: CatalogStep): Promise<void> {
@@ -71,7 +108,16 @@ async function readStep(ctx: StepContext, step: CatalogStep): Promise<void> {
       checkBand(step.bandId, catalog.bandId);
       const dates = parseReleaseDates(json);
       await setItemReleaseDates(ctx.db, datesByItem(dates));
-      return putCatalog(ctx.db, { ...base, kind: 'band', via: 'details', catalog, dates });
+      const prior = (await getCatalogsReadAfter(ctx.db, [base.source], 0)).get(base.source);
+      const noMusic = prior?.kind === 'unreadable' || (prior?.kind === 'band' && prior.noMusic);
+      return putCatalog(ctx.db, {
+        ...base,
+        kind: 'band',
+        via: 'details',
+        catalog,
+        dates,
+        ...(noMusic && { noMusic: true as const }),
+      });
     }
     case 'dates': {
       const dates = parseReleaseDates(await ctx.fetchJson(bandDetailsRequest(step.bandId)));
@@ -85,7 +131,7 @@ async function readStep(ctx: StepContext, step: CatalogStep): Promise<void> {
 
 export async function runCatalogStep(ctx: StepContext, job: CatalogJob): Promise<StepResult> {
   const before = await solveCatalog(ctx.db, job.want, ctx.now);
-  if (before.state === 'pending') await readStep(ctx, before.step);
+  if (before.state === 'pending') await readOrDegrade(ctx, before.step, job.want);
   const after = before.state === 'ready' ? before : await solveCatalog(ctx.db, job.want, ctx.now);
   return after.state === 'ready'
     ? { next: null, event: 'finished', parsed: 'catalog' }

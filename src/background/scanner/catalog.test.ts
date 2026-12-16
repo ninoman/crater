@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureJson, fixtureText } from '../../../tests/fixtures';
 import type { BandcampRequest } from '../../bandcamp';
-import { ParserError } from '../../bandcamp';
+import { BandcampApiError } from '../../bandcamp';
 import {
   CraterDb,
   enqueue,
@@ -241,12 +241,73 @@ describe('the artist catalogue of a label release', () => {
     expect((await getItem(db, MISSING_YOU))?.releaseDate).toBe(december);
   });
 
-  it('fails as a parser error when the page is another account’s', async () => {
+  /** Runs the job until it finishes (or `cap` runs), returning how many runs it took. */
+  async function runAll(fake: ReturnType<typeof fakeBandcamp>, cap = 40) {
+    let queued = await job();
+    for (let run = 1; run <= cap; run += 1) {
+      const result = await runCatalogStep(context(fake), queued);
+      if (!result.next) return run;
+      queued = { ...queued, cursor: result.next.cursor } as CatalogJob;
+    }
+    throw new Error('never finished');
+  }
+
+  it("reads the artist's account through band_details when its /music is a release page", async () => {
+    // Bandcamp sends /music on to the release on accounts like this (decisions §62).
+    const fake = fakeBandcamp({
+      'https://neillandstrumm.bandcamp.com/music': fixtureText('album-page.html'),
+    });
+    await requestCatalog(db, 'a2474777627', WANT, NOW);
+    await runAll(fake);
+    expect(fake.urls.filter((url) => url.includes('/music'))).toHaveLength(2);
+    const plan = await requestCatalog(db, 'a2474777627', WANT, NOW);
+    expect(plan).toMatchObject({ state: 'ready', catalog: { trustedBandIds: [NEIL] } });
+    // Its search hits still list it, with URLs.
+    if (plan.state === 'ready' && plan.catalog.kind === 'artist') {
+      expect(plan.catalog.releases.some((r) => r.sellerId === NEIL && r.url)).toBe(true);
+    }
+  });
+
+  it('goes on without a label whose band_details it cannot read, its rows undated', async () => {
+    const fake = fakeBandcamp();
+    const answer = fake.fetchJson.getMockImplementation();
+    fake.fetchJson.mockImplementation(async (request: BandcampRequest) => {
+      const body = request.init.body as string;
+      if (body.includes(String(MORD))) {
+        fake.urls.push(request.url);
+        return fixtureJson('band_details-unknown.json');
+      }
+      return answer?.(request);
+    });
+    await requestCatalog(db, 'a2474777627', WANT, NOW);
+    expect(await runAll(fake)).toBe(READS);
+    const plan = await requestCatalog(db, 'a2474777627', WANT, NOW);
+    expect(plan).toMatchObject({ state: 'ready' });
+    if (plan.state === 'ready' && plan.catalog.kind === 'artist') {
+      expect(plan.catalog.releases.map((r) => r.itemKey)).toContain(MISSING_YOU);
+      expect(plan.catalog.dates[MISSING_YOU]).toBeUndefined();
+    }
+  });
+
+  it('falls back to band_details when the seller’s /music is another account’s', async () => {
     const fake = fakeBandcamp({
       'https://peacefrog.bandcamp.com/music': musicPage(1, 'Other', 'other', []),
     });
     await requestCatalog(db, 'a2474777627', WANT, NOW);
-    await expect(runCatalogStep(context(fake), await job())).rejects.toThrow(ParserError);
+    await runCatalogStep(context(fake), await job());
+    expect(await requestCatalog(db, 'a2474777627', WANT, NOW)).toMatchObject({
+      step: { kind: 'band', bandId: PEACEFROG, origin: null },
+    });
+  });
+
+  it('fails when the seller can be read neither way', async () => {
+    const fake = fakeBandcamp({
+      'https://peacefrog.bandcamp.com/music': musicPage(1, 'Other', 'other', []),
+    });
+    fake.fetchJson.mockImplementation(async () => fixtureJson('band_details-unknown.json'));
+    await requestCatalog(db, 'a2474777627', WANT, NOW);
+    await runCatalogStep(context(fake), await job());
+    await expect(runCatalogStep(context(fake), await job())).rejects.toThrow(BandcampApiError);
   });
 });
 
