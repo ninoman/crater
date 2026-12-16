@@ -228,6 +228,20 @@ it('unmutes on a track change, and mutes the next track again', async () => {
   expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
 });
 
+it('asks for a recommendation start only with skipIntro (decisions §63)', async () => {
+  await openPreview({ skipIntro: true });
+  expect(sent.find((m) => m.type === 'getPreview')?.payload).toMatchObject({
+    recommendation: true,
+  });
+  sent = [];
+  act(() => root.unmount());
+  root = createRoot(container);
+  await openPreview();
+  expect(sent.find((m) => m.type === 'getPreview')?.payload).toMatchObject({
+    recommendation: false,
+  });
+});
+
 it('plays from the start without skipIntro, whatever the setting', async () => {
   storedSettings = { previewStartPercent: 30 };
   await openPreview();

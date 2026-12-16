@@ -1,7 +1,11 @@
 import { useState } from 'react';
-import { NOTIFICATIONS, usePermission } from '../hooks/usePermission';
 import { useSettings } from '../hooks/useSettings';
-import { DEFAULT_SETTINGS, SETTING_LIMITS, type Settings } from '../shared/settings';
+import {
+  DEFAULT_SETTINGS,
+  type PreviewStartTrack,
+  SETTING_LIMITS,
+  type Settings,
+} from '../shared/settings';
 import { applySpeedPreset, type SpeedPreset, speedPresetOf } from '../shared/settingsPresets';
 import {
   Button,
@@ -11,12 +15,13 @@ import {
   Segmented,
   type SegmentedOption,
   SettingRow,
+  SettingsGroup,
   StatusDot,
   Toggle,
 } from '../ui';
 import {
   ADVANCED_KEYS,
-  ADVANCED_SECTIONS,
+  ADVANCED_ENTRIES,
   MAIN_SECTIONS,
   type SettingEntry,
   type SettingSection,
@@ -28,6 +33,10 @@ type SpeedChoice = SpeedPreset | 'custom';
 const SPEED_OPTIONS: SegmentedOption<SpeedPreset>[] = [
   { value: 'normal', label: 'Normal' },
   { value: 'fast', label: 'Fast' },
+];
+const START_TRACK_OPTIONS: SegmentedOption<PreviewStartTrack>[] = [
+  { value: 'most-bought', label: 'Most-bought track' },
+  { value: 'first', label: 'First track' },
 ];
 const CUSTOM_OPTION: SegmentedOption<SpeedChoice> = { value: 'custom', label: 'Custom' };
 
@@ -83,13 +92,13 @@ function Entry({ entry, view, setDraft }: EntryProps) {
       const options = current === 'custom' ? [...SPEED_OPTIONS, CUSTOM_OPTION] : SPEED_OPTIONS;
       return (
         <SettingRow
-          label="Scan speed"
-          description="How fast Crater reads Bandcamp in the background. Slower is kinder to Bandcamp."
+          label="Background speed"
+          description="How long Crater waits between reads of Bandcamp. Slower is kinder to Bandcamp and still finishes, just later."
           group
         >
           {({ describedBy }) => (
             <Segmented<SpeedChoice>
-              label="Scan speed"
+              label="Background speed"
               options={options}
               value={current}
               describedBy={describedBy}
@@ -101,18 +110,29 @@ function Entry({ entry, view, setDraft }: EntryProps) {
         </SettingRow>
       );
     }
-    case 'follow-notifications':
+    case 'start-track':
       return (
-        <FollowNotificationsToggle
-          checked={draft.followNotifications}
-          onChange={(checked) => set('followNotifications', checked)}
-        />
+        <SettingRow
+          label="Start previews on"
+          description="For recommendations. Most-bought starts on the track fans bought most on its own, usually why the release was recommended. Your own collection and wishlist start on the first track."
+          group
+        >
+          {({ describedBy }) => (
+            <Segmented<PreviewStartTrack>
+              label="Start previews on"
+              options={START_TRACK_OPTIONS}
+              value={draft.previewStartTrack}
+              describedBy={describedBy}
+              onChange={(choice) => set('previewStartTrack', choice)}
+            />
+          )}
+        </SettingRow>
       );
     case 'lately-rescan':
       return (
         <Toggle
           label="Keep up with your Lately crate mates"
-          description="Re-check what your closest Lately crate mates bought more often than everyone else."
+          description="Re-read the newest buys of your top Lately crate mates every week instead of every month."
           checked={draft.latelyRescanCrateMates > 0}
           onChange={(checked) =>
             set('latelyRescanCrateMates', checked ? DEFAULT_SETTINGS.latelyRescanCrateMates : 0)
@@ -122,45 +142,19 @@ function Entry({ entry, view, setDraft }: EntryProps) {
   }
 }
 
-/** Turning it on asks the browser for the notifications permission first; it stays off if that's refused. */
-function FollowNotificationsToggle({
-  checked,
-  onChange,
-}: {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  const { granted, request } = usePermission(NOTIFICATIONS);
-  const blocked = checked && granted === false;
-  return (
-    <Toggle
-      label="Notify me about new releases"
-      description={
-        blocked
-          ? 'Your browser isn’t letting Crater show notifications. Turn this off and on to ask again.'
-          : 'One notification when Crater’s weekly check finds new releases from artists and labels you follow.'
-      }
-      checked={checked}
-      onChange={(next) => {
-        if (!next) onChange(false);
-        else void request().then((ok) => ok && onChange(true));
-      }}
-    />
-  );
-}
-
 function Section({ section, ...props }: { section: SettingSection } & Omit<EntryProps, 'entry'>) {
   return (
-    <fieldset className="dh-settings__group">
-      <legend className="dh-settings__legend">{section.title}</legend>
+    <SettingsGroup title={section.title}>
       {section.entries.map((entry) => (
-        <Entry key={'key' in entry ? entry.key : entry.kind} entry={entry} {...props} />
+        <Entry key={entryKey(entry)} entry={entry} {...props} />
       ))}
-    </fieldset>
+    </SettingsGroup>
   );
 }
 
-/** Plain-language settings up front, the raw scanner and scoring numbers under Advanced. */
+const entryKey = (entry: SettingEntry) => ('key' in entry ? entry.key : entry.kind);
+
+/** Listening and display settings up front, a few tuning numbers under Advanced. */
 export function SettingsPanel() {
   const { view, setField, save, reset } = useSettings();
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -196,8 +190,8 @@ export function SettingsPanel() {
         open={advancedOpen || advancedHasError}
         onOpenChange={setAdvancedOpen}
       >
-        {ADVANCED_SECTIONS.map((section) => (
-          <Section key={section.title} section={section} view={view} setDraft={setDraft} />
+        {ADVANCED_ENTRIES.map((entry) => (
+          <Entry key={entryKey(entry)} entry={entry} view={view} setDraft={setDraft} />
         ))}
       </Disclosure>
       <div className="dh-settings__footer">

@@ -10,6 +10,7 @@ import {
 } from '../bandcamp';
 import { addSupporterOwnership, CraterDb, getItem, upsertReleasePageItem } from '../db';
 import { BlockedHostError } from './http';
+import type { PreviewStartTrack } from '../shared/settings';
 import { getReleasePreview } from './preview';
 
 const URL_ON_DOMAIN = 'https://craigieknowes.com/album/sidewinder-ep';
@@ -35,8 +36,13 @@ async function boughtTrack(index: number, fanIds: number[]) {
   await addSupporterOwnership(db, { itemKey, albumKey: matchKey }, fanIds.map(supporter));
 }
 
-function compPreview() {
-  return getReleasePreview(db, { fetchJson: vi.fn(), fetchText: async () => compPage() }, COMP_URL);
+function compPreview(startTrack?: PreviewStartTrack) {
+  return getReleasePreview(
+    db,
+    { fetchJson: vi.fn(), fetchText: async () => compPage() },
+    COMP_URL,
+    startTrack,
+  );
 }
 
 let db: CraterDb;
@@ -81,6 +87,13 @@ describe('getReleasePreview', () => {
     await boughtTrack(3, [2, 3]);
 
     expect((await compPreview()).startIndex).toBe(3);
+  });
+
+  it('starts on the first track when asked, whatever fans bought (decisions §63)', async () => {
+    await boughtTrack(3, [2, 3]);
+
+    expect((await compPreview('first')).startIndex).toBe(0);
+    expect((await compPreview('most-bought')).startIndex).toBe(3);
   });
 
   it('starts at the featured track when nobody bought one on its own', async () => {

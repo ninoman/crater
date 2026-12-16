@@ -19,14 +19,11 @@ describe('validateSettings', () => {
       validateSettings({
         ...DEFAULT_SETTINGS,
         paceMinMs: 500,
-        collectionBatchSize: 20.5,
-        minCollectionSize: 900,
-        maxCollectionSize: 800,
+        collectionCap: 200.5,
       }),
     ).toEqual({
       paceMinMs: 'Between 1000 and 60000',
-      collectionBatchSize: 'Enter a whole number',
-      maxCollectionSize: 'At least the minimum size',
+      collectionCap: 'Enter a whole number',
     });
     expect(validateSettings({ ...DEFAULT_SETTINGS, paceMinMs: 4000, paceMaxMs: 3000 })).toEqual({
       paceMaxMs: 'At least the minimum pace',
@@ -69,6 +66,23 @@ describe('sanitizeSettings', () => {
         labelClusterDownweight: false,
       }),
     ).toEqual({ ...DEFAULT_SETTINGS, labelClusterDownweight: false });
+  });
+
+  it('ignores settings that are gone, and drops them on the next save', () => {
+    const stored = {
+      ...DEFAULT_SETTINGS,
+      collectionBatchSize: 50,
+      latelyHalfLifeMonths: 3,
+      followNotifications: true,
+    };
+    expect(sanitizeSettings(stored)).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('keeps a known preview start track and resets an unknown one', () => {
+    expect(sanitizeSettings({ previewStartTrack: 'first' }).previewStartTrack).toBe('first');
+    expect(sanitizeSettings({ previewStartTrack: 'loudest' }).previewStartTrack).toBe(
+      'most-bought',
+    );
   });
 
   it('keeps values saved under their names from before the crate mates rename', () => {

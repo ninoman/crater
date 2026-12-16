@@ -10,7 +10,6 @@ import {
   LATE_UPLOAD_MS,
   MAX_DETAILS_PER_READ,
   newsAt,
-  notificationPicks,
   releasesNeedingDetails,
 } from './followsDigest';
 import type { Seller } from './exclusions';
@@ -184,20 +183,5 @@ describe('isNewSince', () => {
   it("counts a new follow's back catalogue only when it came out since the visit", () => {
     expect(isNewSince({ ...entry, baseline: true }, NOW - 2 * DAY)).toBe(true);
     expect(isNewSince({ ...entry, baseline: true }, NOW - DAY / 2)).toBe(false);
-  });
-});
-
-describe('notificationPicks', () => {
-  it('announces unmuted news found since then, not back catalogue', () => {
-    const entries = digest([
-      release('a1'),
-      release('a2', { bandId: 2, sellerId: 2 }),
-      release('a3', { bandId: 3, sellerId: 3, baseline: true }),
-      release('a4', { firstSeenAt: NOW - 10 * DAY }),
-    ]).map((entry) => (entry.itemKey === 'a2' ? { ...entry, muted: true } : entry));
-    expect(notificationPicks(entries, NOW - DAY, 3)).toEqual({
-      picks: [expect.objectContaining({ itemKey: 'a1' })],
-      total: 1,
-    });
   });
 });

@@ -26,25 +26,13 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('chromeFollowsStore', () => {
   it('starts empty', async () => {
-    expect(await chromeFollowsStore.load()).toEqual({ lastVisitAt: null, lastNotifiedAt: null });
-  });
-
-  it('keeps both fields when saves overlap', async () => {
-    await Promise.all([
-      chromeFollowsStore.save({ lastVisitAt: 5 }),
-      chromeFollowsStore.save({ lastNotifiedAt: 7 }),
-    ]);
-
-    expect(await chromeFollowsStore.load()).toEqual({ lastVisitAt: 5, lastNotifiedAt: 7 });
+    expect(await chromeFollowsStore.load()).toEqual({ lastVisitAt: null });
   });
 
   it('reads the old single-object state until a field is saved', async () => {
     data.followsDigest = { lastVisitAt: 1, lastNotifiedAt: 2 };
 
-    expect(await chromeFollowsStore.load()).toEqual({ lastVisitAt: 1, lastNotifiedAt: 2 });
-    expect(await chromeFollowsStore.save({ lastVisitAt: 9 })).toEqual({
-      lastVisitAt: 9,
-      lastNotifiedAt: 2,
-    });
+    expect(await chromeFollowsStore.load()).toEqual({ lastVisitAt: 1 });
+    expect(await chromeFollowsStore.save({ lastVisitAt: 9 })).toEqual({ lastVisitAt: 9 });
   });
 });

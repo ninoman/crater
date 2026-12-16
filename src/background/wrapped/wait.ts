@@ -11,6 +11,7 @@ import { PACE_FLOOR_MS } from '../scanner/pace';
 import { chromeScannerStore } from '../scanner/state';
 import { isStalled, type Progress, storyReady, syncingWait, trackProgress } from './waitView';
 import { markPurchasesTried, markWrappedWaiting, purchasesTried } from './waiting';
+import { COLLECTION_BATCH_SIZE } from '../scanner/readLimits';
 
 let sizeOf: { fanId: number; size: Promise<number | null> } | null = null;
 let progress: Progress = { mark: '', at: 0 };
@@ -60,7 +61,7 @@ export async function getWrappedWait(): Promise<WrappedWait> {
     activity: syncing,
     owned: status.owned,
     collectionSize: size,
-    collectionBatchSize: settings.collectionBatchSize,
+    collectionBatchSize: COLLECTION_BATCH_SIZE,
     paceMs: Math.max(PACE_FLOOR_MS, ((settings.paceMinMs + settings.paceMaxMs) / 2) * factor),
     throttled: factor > 1,
     // A back-off is a wait we know about, not a stall.

@@ -200,21 +200,6 @@ export function isNewSince(
 }
 
 /**
- * What a notification announces: releases found since `since` that aren't back catalogue or
- * muted, at most `limit` of them, in digest order, with how many there are in all.
- */
-export function notificationPicks(
-  entries: readonly DigestEntry[],
-  since: number,
-  limit: number,
-): { picks: DigestEntry[]; total: number } {
-  const found = entries.filter(
-    (entry) => !entry.baseline && !entry.muted && entry.firstSeenAt > since,
-  );
-  return { picks: found.slice(0, limit), total: found.length };
-}
-
-/**
  * The release's seller and label as hides see them: a followed account listing another account's
  * release is the label it's released on (decisions §3.3, §22).
  */

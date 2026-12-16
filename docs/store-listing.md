@@ -67,7 +67,6 @@ Optional, asked for at runtime:
 
 | Permission | Used for | Justification (for the store form) |
 | --- | --- | --- |
-| `notifications` | `chrome.notifications` in the service worker, only when the user turns on "Notify me about new releases" in the popup | Shows one desktop notification when the weekly check of the artists and labels the user follows finds new releases. Off by default; Chrome asks for the permission when the user turns it on, and it's never needed otherwise (decisions §23). |
 
 Not requested: `tabs`, `cookies`, `activeTab`, `scripting`, `webRequest`, `history`, `downloads`, `identity`. `chrome.tabs.query` and `tabs.sendMessage` are used only on Bandcamp URLs, which the host permission already covers, so the `tabs` permission isn't needed. Cookies are never read; the browser attaches them to the worker's fetches to Bandcamp (`credentials: 'include'`).
 

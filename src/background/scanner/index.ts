@@ -30,7 +30,6 @@ import { broadcastToTabs } from '../../shared/messages';
 import type { ScannerStatus, ScanProgress } from '../../shared/scan';
 import { loadSettings } from '../../shared/settings';
 import { logError } from '../errorLog';
-import { notifyWhenRoundEnds } from '../follows/notify';
 import { fetchJson, fetchText } from '../http';
 import { ownSyncSettled, type SyncResult } from '../meSync';
 import { onFanScanned, onScanStep } from '../recommend';
@@ -120,11 +119,6 @@ const deps: SchedulerDeps = {
     if (event === 'finished' && job.kind === 'fan') {
       onFanScanned().catch((error: unknown) =>
         console.warn('crater: could not check crate mates', error),
-      );
-    }
-    if (event === 'finished' && job.kind === 'followReleases') {
-      notifyWhenRoundEnds().catch((error: unknown) =>
-        console.warn('crater: could not notify about follows', error),
       );
     }
     await onStackStep(db, chromeStackLine, job, event, Date.now());

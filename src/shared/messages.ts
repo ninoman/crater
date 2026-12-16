@@ -85,7 +85,8 @@ export interface MessageMap {
     response: CatalogResult;
   };
   /** A release's streamable tracks, read fresh from its page because stream URLs expire. */
-  getPreview: { request: { url: string }; response: ReleasePreview };
+  /** A recommendation starts on the chosen start track; your own music on the first (§63). */
+  getPreview: { request: { url: string; recommendation: boolean }; response: ReleasePreview };
   // Hide from recommendations and heard it (decisions §22).
   /** Never recommend this release, artist or label again, in any list. */
   hide: { request: { target: HideTarget }; response: null };
@@ -276,7 +277,7 @@ export interface MessageMap {
   };
   /** The tab opened: records the visit, and reads your follows' releases next. */
   followsDigestOpened: { request: NoPayload; response: FollowsDigestVisit };
-  /** Hides an account's releases from the digest and notifications, or brings them back. */
+  /** Hides an account's releases from the digest, or brings them back. */
   setFollowMute: { request: { bandId: number; muted: boolean }; response: null };
   // Stacks (decisions §36). Edits answer false when the stack is gone or refuses the edit.
   /** A stack's picks in its mode. Null when the stack, or its tag, is gone. */

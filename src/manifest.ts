@@ -43,8 +43,6 @@ export const manifestFor = (browser: Browser, devKey = false) =>
     // declarativeNetRequest sets the Origin Bandcamp requires on wishlist POSTs (decisions §6).
     // The WithHostAccess variant adds no install warning beyond the Bandcamp host access.
     permissions: ['storage', 'alarms', 'declarativeNetRequestWithHostAccess'],
-    // Asked for from the popup when you turn on notifications for your follows (decisions §23).
-    optional_permissions: ['notifications'],
     host_permissions: BANDCAMP_MATCHES,
     // Cover art for Wrapped, asked for on its first open (decisions §44), and its music for a
     // slide's video (§46). Optional, so an update doesn't disable Crater for existing users.

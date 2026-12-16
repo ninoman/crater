@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureJson, fixtureText } from '../../../tests/fixtures';
 import {
   ParserError,
@@ -13,6 +13,10 @@ import { BlockedHostError } from '../http';
 import type { StepContext } from './context';
 import { BACKGROUND, FOREGROUND, SEED, SEED_FANS, TAG_READS } from './priority';
 import { runReleaseStep } from './releaseJob';
+
+// Each test picks its own supporter cap.
+const limits = vi.hoisted(() => ({ COLLECTION_BATCH_SIZE: 100, SUPPORTERS_PER_RELEASE: 500 }));
+vi.mock('./readLimits', () => limits);
 import { countMatchRows, seedOwnership } from '../../../tests/ownership';
 
 const NOW = 1_800_000_000_000;
@@ -35,10 +39,11 @@ function context(
   cap: number,
   thumbs = fixtureJson('tralbumcollectors-thumbs-p2.json'),
 ): StepContext {
+  limits.SUPPORTERS_PER_RELEASE = cap;
   return {
     db,
     now: NOW,
-    settings: { ...DEFAULT_SETTINGS, supportersPerReleaseCap: cap },
+    settings: DEFAULT_SETTINGS,
     fetchText: async () => fixtureText('album-page.html'),
     fetchJson: async ({ url, init }: BandcampRequest) => {
       const body = JSON.parse(init.body as string) as { count: number; token: string };

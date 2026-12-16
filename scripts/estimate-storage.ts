@@ -9,6 +9,7 @@ import { parseCollectionPage, parseSupportersPage } from '../src/bandcamp';
 import { fanFromSupporter, itemFromCollection } from '../src/db/mappers';
 import { storeItem } from '../src/db/storage';
 import { DEFAULT_SETTINGS } from '../src/shared/settings';
+import { SUPPORTERS_PER_RELEASE } from '../src/background/scanner/readLimits';
 import { fixtureJson } from '../tests/fixtures';
 
 /** LevelDB key prefix, sequence number and length varints, per entry. */
@@ -96,8 +97,8 @@ function estimate(s: Scenario) {
   const rows = fanRows + s.ownItems;
   const items = Math.round(s.ownItems + fanRows * s.newItemShare);
   // One supporter list per cap's worth of fans, each fan id indexed once (multiEntry).
-  const releases = Math.ceil(s.fans / DEFAULT_SETTINGS.supportersPerReleaseCap);
-  const perList = DEFAULT_SETTINGS.supportersPerReleaseCap;
+  const releases = Math.ceil(s.fans / SUPPORTERS_PER_RELEASE);
+  const perList = SUPPORTERS_PER_RELEASE;
   const supporterLists =
     releases * recordSize({ itemKey: 'a1', fanIds: Array(perList).fill(1e9), fetchedAt: now }, 'a1', [])
     + s.fans * (ENTRY_OVERHEAD + keySize(1e9) + keySize('a3149089081'));

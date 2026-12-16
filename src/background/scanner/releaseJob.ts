@@ -41,6 +41,7 @@ import { ownReleaseProgress } from './seed';
 import { promoteFirstSeedFans, rankSeedFansOnceListed } from './seedFans';
 import { profileRulesOut } from './seedScreen';
 import { seedInCommonCutoff } from '../../scoring/supporterRank';
+import { SUPPORTERS_PER_RELEASE } from './readLimits';
 
 /** The site pages supporters 100 at a time too. */
 const SUPPORTERS_PAGE_SIZE = 100;
@@ -59,7 +60,7 @@ async function firstPage(ctx: StepContext, job: ReleaseJob): Promise<ReleaseCurs
   await saveRelease(ctx, job, page);
   // A tag read wants the page alone: its supporters wait for a seed or an opened tab.
   if (job.priority === TAG_READS) return null;
-  const supporters = page.supporters.slice(0, ctx.settings.supportersPerReleaseCap);
+  const supporters = page.supporters.slice(0, SUPPORTERS_PER_RELEASE);
   await saveReleaseSupporters(
     ctx.db,
     job.target,
@@ -133,7 +134,7 @@ async function nextSupportersPage(
   // The first step saved the item; without it (or a token) there's nothing to carry on from.
   if (token === null || !release) return null;
 
-  const room = ctx.settings.supportersPerReleaseCap - cursor.collected;
+  const room = SUPPORTERS_PER_RELEASE - cursor.collected;
   const page = await fetchSupportersPage(
     ctx.fetchJson,
     kind,
@@ -168,7 +169,7 @@ async function carryOn(
   cursor: ReleaseCursor,
 ): Promise<ReleaseCursor | null> {
   const exhausted = cursor.thumbsToken === null && cursor.reviewsToken === null;
-  if (!exhausted && cursor.collected < ctx.settings.supportersPerReleaseCap) return cursor;
+  if (!exhausted && cursor.collected < SUPPORTERS_PER_RELEASE) return cursor;
   const { db, now } = ctx;
   if (job.stack !== undefined) {
     await queueStackFans(db, job.target, job.stack, job.priority, job.nextAttemptAt, now);

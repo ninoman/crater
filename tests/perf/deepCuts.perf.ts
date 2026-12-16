@@ -4,6 +4,7 @@
 // most crate mates share (highest ceilings) are mostly over the cap: the worst case for pruning.
 // fake-indexeddb is slower than Chrome's IndexedDB, so passing here leaves headroom.
 
+import { LATELY_HALF_LIFE_MONTHS } from '../../src/background/recommend/crateMateLimits';
 import 'fake-indexeddb/auto';
 import type { Table } from 'dexie';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -197,7 +198,7 @@ it(`scores For you over the top ${DEFAULT_SETTINGS.topCrateMatesK} crate mates i
   const input = {
     mode: 'all' as const,
     topCrateMatesK: DEFAULT_SETTINGS.topCrateMatesK,
-    latelyHalfLifeMonths: DEFAULT_SETTINGS.latelyHalfLifeMonths,
+    latelyHalfLifeMonths: LATELY_HALF_LIFE_MONTHS,
     followingBoost: true,
     ignoreCompilations: true,
     hideHeard: false,

@@ -2,17 +2,17 @@
 
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 
-type SpeedSettings = Pick<Settings, 'paceMinMs' | 'paceMaxMs' | 'dailyRequestBudget'>;
+// The daily budget is its own setting, so a preset only sets the pace.
+type SpeedSettings = Pick<Settings, 'paceMinMs' | 'paceMaxMs'>;
 
 export type SpeedPreset = 'normal' | 'fast';
 
 export const SPEED_PRESETS: Record<SpeedPreset, SpeedSettings> = {
-  normal: { paceMinMs: 1500, paceMaxMs: 3000, dailyRequestBudget: 15_000 },
+  normal: { paceMinMs: 1500, paceMaxMs: 3000 },
   // Fast is the defaults, so a fresh install and a reset both land on it.
   fast: {
     paceMinMs: DEFAULT_SETTINGS.paceMinMs,
     paceMaxMs: DEFAULT_SETTINGS.paceMaxMs,
-    dailyRequestBudget: DEFAULT_SETTINGS.dailyRequestBudget,
   },
 };
 

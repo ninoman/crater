@@ -21,6 +21,7 @@ import { computeCrateMates } from './crateMates';
 import { computeCrateMatesLatest } from './crateMatesLatest';
 import { chromeCrateMatesBasisStore, recomputeDue } from './crateMatesBasis';
 import { crateMatesOnOpen } from './crateMatesOnOpen';
+import { LATELY_HALF_LIFE_MONTHS } from './crateMateLimits';
 
 export { getCrateMateStanding, getCrateMateStandings } from './crateMateStanding';
 
@@ -66,7 +67,7 @@ export async function getForYou(mode: ForYouMode, hideHeard: boolean): Promise<F
   return computeForYou(db, me, {
     mode,
     topCrateMatesK: settings.topCrateMatesK,
-    latelyHalfLifeMonths: settings.latelyHalfLifeMonths,
+    latelyHalfLifeMonths: LATELY_HALF_LIFE_MONTHS,
     followingBoost: settings.followingBoost,
     ignoreCompilations: settings.ignoreCompilations,
     hideHeard,
@@ -99,7 +100,7 @@ export function getCrateMatesResult(): Promise<CrateMatesResult> {
       ]);
       return fansRead !== atLastRecompute;
     },
-    read: async () => readCrateMatesResult(db, (await loadSettings()).latelyHalfLifeMonths),
+    read: () => readCrateMatesResult(db, LATELY_HALF_LIFE_MONTHS),
     refresh: refreshCrateMates,
   });
 }

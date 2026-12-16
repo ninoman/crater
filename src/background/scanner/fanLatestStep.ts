@@ -17,6 +17,7 @@ import {
 } from '../../db';
 import type { StepContext, StepResult } from './context';
 import { fanIdOf } from './fanId';
+import { COLLECTION_BATCH_SIZE } from './readLimits';
 
 type LatestCursor = Extract<FanCursor, { stage: 'latest' }>;
 
@@ -41,7 +42,7 @@ export async function latestStep(
       'collection',
       fanId,
       { token, isGift: false },
-      settings.collectionBatchSize,
+      COLLECTION_BATCH_SIZE,
     );
   } catch (error) {
     // Unlike a first scan, there's a collection on file already: keep it rather than call the

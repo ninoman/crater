@@ -15,6 +15,9 @@ import type { Settings } from '../../shared/settings';
 import { LATELY_RESCAN } from './priority';
 import { DAY_MS } from '../../shared/time';
 
+/** Days between those re-reads (decisions §11). Everyone else waits the usual 30. */
+const LATELY_RESCAN_DAYS = 7;
+
 /**
  * A latest read goes back this far before the last read, so a purchase Bandcamp dated just
  * before it, but listed after, isn't missed.
@@ -29,22 +32,19 @@ export interface RescanCandidate {
 
 /**
  * The crate mates due a latest read, best first: the top `count` of the lately board whose collection
- * was fully read at least `days` ago, and who have nothing queued already (a queued scan reads
+ * was fully read at least `LATELY_RESCAN_DAYS` ago, and who have nothing queued already (a queued scan reads
  * their newest purchases anyway).
  */
 export function pickLatelyRescans(
   board: readonly RescanCandidate[],
   queued: ReadonlySet<number>,
   now: number,
-  {
-    latelyRescanCrateMates,
-    latelyRescanDays,
-  }: Pick<Settings, 'latelyRescanCrateMates' | 'latelyRescanDays'>,
+  { latelyRescanCrateMates }: Pick<Settings, 'latelyRescanCrateMates'>,
 ): LatestRead[] {
   return board.slice(0, latelyRescanCrateMates).flatMap(({ fanId, fan }): LatestRead[] => {
     const at = fan?.collectionFetchedAt ?? null;
     if (queued.has(fanId) || !collectionFullyRead(fan?.status) || at === null) return [];
-    if (now - at < latelyRescanDays * DAY_MS) return [];
+    if (now - at < LATELY_RESCAN_DAYS * DAY_MS) return [];
     return [{ fanId, since: at - LATEST_READ_OVERLAP_MS }];
   });
 }

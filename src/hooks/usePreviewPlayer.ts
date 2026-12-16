@@ -40,7 +40,10 @@ export interface PreviewPlayerOptions {
   onEnded?: () => void;
   /** The release's last unheard track passed the heard threshold. The mark is already saved. */
   onHeard?: (matchKey: ItemKey) => void;
-  /** Start tracks at the *Start tracks at* setting. Off for music you already own or saved. */
+  /**
+   * A recommendation: starts on the chosen start track and skips intros. Off for music you
+   * already own or saved, which plays from the first track's start.
+   */
   skipIntro?: boolean;
 }
 
@@ -103,7 +106,7 @@ export function usePreviewPlayer(
           () => DEFAULT_SETTINGS.previewStartPercent,
         )
       : 0;
-    Promise.all([sendMessage('getPreview', { url }), startPercent]).then(
+    Promise.all([sendMessage('getPreview', { url, recommendation: skipIntro }), startPercent]).then(
       ([{ tracks, startIndex, matchKey, trackCount }, startPercent]) => {
         if (cancelled) return;
         if (tracks.length === 0) {

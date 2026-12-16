@@ -1,6 +1,8 @@
 # D23. New from your follows, and notifications
 
 
+**2026-12-16:** the desktop notifications are removed ([D64](D64-remove-release-notifications.md)). The notification parts below are history.
+
 Recon 2026-10-24, logged out, with curl against live bandcamp.com. Built the same day. Code: `src/bandcamp/discography.ts` (parser), `src/db/repo/bandReleases.ts` and `followsDigest.ts`, `src/background/scanner/followReleases*.ts`, `src/scoring/followsDigest.ts` (pure), `src/background/follows/` (digest, visits, notifications, handlers), `src/content/profile/follows/`. Roadmap: *New from your follows*.
 
 ## Data source: the mobile API, not `/music` or the fan feed

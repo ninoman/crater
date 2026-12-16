@@ -18,7 +18,7 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D12](decisions/D12-smarter-supporter-scanning.md) Smarter supporter scanning: rank supporters first, then read, for releases you open.
 - [D19](decisions/D19-slimmer-database-gzipped-backups.md) Slimmer database rows (schema v12) and gzipped backups, with golden tests proving identical results.
 - [D20](decisions/D20-crate-mates.md) Rename to "crate mates": tables and settings renamed in schema v13.
-- [D23](decisions/D23-new-from-your-follows-and-notifications.md) New from your follows: mobile API as the source, schema v15, digest order, mute set, notifications.
+- [D23](decisions/D23-new-from-your-follows-and-notifications.md) New from your follows: mobile API as the source, schema v15, digest order, mute set, notifications (notifications removed 2026-12-16, D64).
 - [D27](decisions/D27-ownership-packed-one-record-per-fan.md) Ownership packed one record per fan (schema v21), with a migration and identical-results proof.
 - [D39](decisions/D39-sync-collection-on-visit.md) Sync your collection in the background whenever you open your own profile (incremental, every visit), so redeemed codes show up.
 - [D41](decisions/D41-cart-from-the-wishlist-player.md) The player over the wishlist grid has D28's heart and cart button with their filled and in-cart states (2026-12-04).
@@ -38,6 +38,8 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D60](decisions/D60-artist-and-label-tabs.md) Artist and Label tabs in the release sidebar: find the artist across accounts via Bandcamp's public search and `/music`, only releases proven to be this artist's under an ambiguous name; rank by this release's buyers, then known owners, then unscanned; one list with a Best match / Latest switch (approved and built 2026-12-15).
 - [D61](decisions/D61-keep-release-dates.md) Keep release dates on items: `releaseDate` filled only from release pages, `band_details` and `tralbum_details` we already read, never overwritten with null; no backfill (approved 2026-12-15).
 - [D62](decisions/D62-catalog-release-dates.md) Artist and Label tabs date every listed release: one `band_details` per other selling account; every fetched date is written to its item (no standalone backfill); newest first, undated last in page order (2026-12-16).
+- [D63](decisions/D63-preview-start-track.md) Previews start on the most-bought track (default) or the first track, for recommendation lists only; your own collection and wishlist always start on the first track; Wrapped keeps its own pick (2026-12-16).
+- [D64](decisions/D64-remove-release-notifications.md) Settings revision: experience settings first in four groups, Advanced cut to four (seven settings became constants, Background speed sets only the pace); new-release notifications removed with their permission; the New from your follows tab stays (2026-12-16).
 
 ## UI
 

@@ -1,6 +1,6 @@
 # Crater privacy policy
 
-**Last updated:** 2026-10-22
+**Last updated:** 2026-12-16
 
 Crater is a Chrome extension that builds a database of Bandcamp fans and their collections, then uses it to suggest music (*Also bought*, *Crate mates*, *For you*). This policy says what it reads, where that data goes, and how to delete it.
 
@@ -35,7 +35,7 @@ Everything below is stored locally on your device:
 - Releases you hid, and the scan queue.
 - Releases of the accounts you follow, when each account was last checked, and the accounts you muted there.
 - Your settings, plus the scanner's pacing state (back-off, daily request count) and small interface preferences, in `chrome.storage.local`.
-- When you last opened *New from your follows* and when Crater last notified you, in `chrome.storage.local`.
+- When you last opened *New from your follows*, in `chrome.storage.local`.
 - A short-lived list of release pages open in tabs, in `chrome.storage.session` (cleared when the browser closes).
 
 All recommendations are computed on your device from this data.
@@ -49,10 +49,6 @@ We do not sell, share or use your data for advertising or credit decisions, and 
 ## Your wishlist and cart
 
 When you click the heart or cart button on a recommendation, Crater asks Bandcamp, with your Bandcamp session, to add that release to your wishlist or cart, or take it out. Nothing happens to your wishlist or cart without that click. Crater keeps a copy of what's in your cart, from the Bandcamp pages you open, only for the browser session, to leave those releases out of your recommendations.
-
-## Notifications
-
-If you turn on *Notify me about new releases* in the popup, Chrome asks you to allow Crater's optional `notifications` permission. With it, Crater shows a desktop notification when its weekly check finds new releases from the artists and labels you follow. The notification is made on your device from the data above; nothing is sent anywhere. It's off by default, and turning it off stops it.
 
 ## Deleting your data
 

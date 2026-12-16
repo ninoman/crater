@@ -25,6 +25,15 @@ describe('speed presets', () => {
     expect(settings.topCrateMatesK).toBe(50);
   });
 
+  it('sets only the pace, leaving the daily limit alone', () => {
+    const settings = applySpeedPreset(
+      { ...DEFAULT_SETTINGS, dailyRequestBudget: 42_000 },
+      'normal',
+    );
+    expect(settings.dailyRequestBudget).toBe(42_000);
+    expect(speedPresetOf(settings)).toBe('normal');
+  });
+
   it('reads hand-edited values as custom', () => {
     expect(speedPresetOf({ ...DEFAULT_SETTINGS, paceMaxMs: 3500 })).toBe('custom');
   });
