@@ -6,7 +6,7 @@ import { isCompilation } from './compilation';
 import { rawApiReleaseResponse } from './discographySchemas';
 import { itemKey, parseItemKey } from './keys';
 import { tralbumDetailsRequest } from './requests';
-import type { ItemKey, ReleasePage, ReleasePreview } from './types';
+import type { FetchedPreview, ItemKey, ReleasePage } from './types';
 import { assertNotApiError, validate } from './validate';
 
 /** The parts of a release page the API can stand in for: supporters are fetched separately. */
@@ -46,7 +46,7 @@ export function parseApiRelease(json: unknown): ApiRelease {
   };
 }
 
-export function parseApiReleasePreview(json: unknown): ReleasePreview {
+export function parseApiReleasePreview(json: unknown): FetchedPreview {
   const data = parseResponse(json);
   const tracks = (data.tracks ?? []).flatMap((track) => {
     const streamUrl = track.streaming_url?.['mp3-128'];
@@ -70,6 +70,8 @@ export function parseApiReleasePreview(json: unknown): ReleasePreview {
       0,
       tracks.findIndex((track) => featured != null && track.itemKey === itemKey('t', featured)),
     ),
+    ownKey: itemKey(data.type, data.id),
+    releaseDate: data.release_date ? data.release_date * 1000 : null,
   };
 }
 
@@ -90,6 +92,6 @@ export async function fetchApiReleasePreview(
   fetchJson: FetchJson,
   sellerId: number,
   key: ItemKey,
-): Promise<ReleasePreview> {
+): Promise<FetchedPreview> {
   return parseApiReleasePreview(await fetchJson(detailsRequest(sellerId, key)));
 }

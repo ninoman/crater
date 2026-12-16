@@ -1,14 +1,14 @@
 import { ParserError } from './errors';
 import { readDataAttribute } from './html';
-import { itemKey } from './keys';
+import { itemKey, parseBandcampDate } from './keys';
 import type { FetchText } from './release';
 import { releasePageRequest } from './requests';
 import { rawTralbumTracks } from './schemas';
-import type { ItemKey, PreviewTrack, ReleasePreview } from './types';
+import type { FetchedPreview, ItemKey, PreviewTrack } from './types';
 import { validate } from './validate';
 
 /** Reads the streamable tracks from an album or track page's `data-tralbum`. */
-export function parseReleasePreview(html: string): ReleasePreview {
+export function parseReleasePreview(html: string): FetchedPreview {
   const json = readDataAttribute(html, 'tralbum');
   if (json === null) throw new ParserError('release page', 'no data-tralbum attribute');
   const tralbum = validate(rawTralbumTracks, json, 'data-tralbum');
@@ -31,11 +31,15 @@ export function parseReleasePreview(html: string): ReleasePreview {
   );
   const matchKey = previewMatchKey(tralbum);
   const ofAlbum = tralbum.item_type === 'track' && tralbum.current?.album_id != null;
+  const { id, item_type: type } = tralbum;
   return {
     matchKey,
     tracks,
     trackCount: ofAlbum ? null : tracks.length,
     startIndex,
+    ownKey: id == null || type == null ? null : itemKey(type === 'album' ? 'a' : 't', id),
+    // As release pages read it: a track page may only have its album's (decisions §61).
+    releaseDate: parseBandcampDate(tralbum.current?.release_date ?? tralbum.album_release_date),
   };
 }
 
@@ -57,6 +61,6 @@ function previewMatchKey({
 export async function fetchReleasePreview(
   fetchText: FetchText,
   url: string,
-): Promise<ReleasePreview> {
+): Promise<FetchedPreview> {
   return parseReleasePreview(await fetchText(releasePageRequest(url)));
 }

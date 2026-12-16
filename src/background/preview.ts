@@ -5,10 +5,11 @@ import {
   fetchReleasePreview,
   isBandcampUrl,
   type FetchJson,
+  type FetchedPreview,
   type FetchText,
   type ReleasePreview,
 } from '../bandcamp';
-import { itemsAtUrls, trackBuyerCounts, type CraterDb } from '../db';
+import { itemsAtUrls, setItemReleaseDates, trackBuyerCounts, type CraterDb } from '../db';
 import { previewStartIndex } from '../scoring/previewStart';
 import { BlockedHostError } from './http';
 
@@ -19,6 +20,10 @@ export async function getReleasePreview(
   url: string,
 ): Promise<ReleasePreview> {
   const preview = await fetchPreview(db, fetchers, url);
+  // A fetched date is kept on the item, never clearing one (decisions §62).
+  if (preview.ownKey !== null) {
+    await setItemReleaseDates(db, new Map([[preview.ownKey, preview.releaseDate]]));
+  }
   if (preview.matchKey === null || preview.tracks.length < 2) return preview;
   const buyers = await trackBuyerCounts(db, preview.matchKey);
   return { ...preview, startIndex: previewStartIndex(preview.tracks, buyers, preview.startIndex) };
@@ -28,7 +33,7 @@ async function fetchPreview(
   db: CraterDb,
   { fetchJson, fetchText }: { fetchJson: FetchJson; fetchText: FetchText },
   url: string,
-): Promise<ReleasePreview> {
+): Promise<FetchedPreview> {
   if (isBandcampUrl(url)) return fetchReleasePreview(fetchText, url);
   const item = (await itemsAtUrls(db, [url])).find((candidate) => candidate.url === url);
   if (!item) throw new BlockedHostError(url, 'its seller is unknown');

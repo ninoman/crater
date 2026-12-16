@@ -6,6 +6,10 @@ The bug: on an artist whose older releases were stored before D61, the Artist ta
 
 The maintainer (2026-12-16): "when we are like searching for the releases by this artist, we need to make sure that we populate the release dates and show the information based on that… when we open that tab, we need to make sure that the release information is up to date. The release date is correct and the sorting is right."
 
+Clarified by the maintainer (2026-12-16), relayed by the coordinator: "when previously I'd said that we don't need to backfill, I meant that we don't need to run a separate like requests and stuff like that to backfill the information in our database. But when we explicitly fetching the data, we need to make sure it's updated into the database."
+
+So D61's "no backfill" means no standalone backfill jobs. **Every response we fetch that carries a release date writes it to the item**, never a known date overwritten with null.
+
 ## Rule
 
 - When a tab's catalogue loads, every listed release takes its date from a `band_details` discography `release_date` of the account that sells it: the artist's own accounts, the page's seller, the label, and (new) **every other account an Artist-tab search hit is sold from**.
@@ -13,3 +17,16 @@ The maintainer (2026-12-16): "when we are like searching for the releases by thi
 - The dates read are written to the items we have (`setItemReleaseDates`), never a known date overwritten with null. This is the backfill D61 ruled out, for listed releases only.
 - Catalogues cached before this lack those records, so the planner reads them on the next open: no stale undated list is served.
 - **Order**: Latest is newest date first; undated rows go last, in Bandcamp page order, then search-only ones by id. Best match keeps its tiers, and inside each tier (ties in tier 2, all of tier 3) uses the same date order.
+
+## Fetch paths that see a release date (audited 2026-12-16)
+
+| Path | Writes the date |
+| --- | --- |
+| Release page, opened or read by a release job (`data-tralbum`) | Yes (`upsertReleasePageItem`, D61) |
+| Release job on a custom domain (`tralbum_details`) | Yes (`upsertReleasePageItem`, D61) |
+| Follow reads: `band_details` and `tralbum_details` | Yes (`setItemReleaseDates`, D61) |
+| Catalogue job: `band_details` reads and `dates` steps | Yes (D61; more accounts read, above) |
+| Wishlist card of an unknown item (`tralbum_details`) | Yes, on the new item (D61) |
+| **Preview playback**: release page or `tralbum_details` | **Was dropped; now written** |
+| **Wrapped's band pictures** (`band_details`) | **Was dropped; now written** |
+| `/music`, search, collection pages | Carry no date |

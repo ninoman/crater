@@ -130,7 +130,10 @@ export const rawTralbum = z.object({
 export const rawTralbumTracks = z.object({
   id: z.number().nullish(),
   item_type: z.enum(['album', 'track']).nullish(),
-  current: z.object({ album_id: z.number().nullish() }).nullish(),
+  album_release_date: z.string().nullish(),
+  current: z
+    .object({ album_id: z.number().nullish(), release_date: z.string().nullish() })
+    .nullish(),
   featured_track_id: z.number().nullish(),
   trackinfo: z.array(
     z.object({

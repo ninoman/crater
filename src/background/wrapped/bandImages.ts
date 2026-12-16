@@ -2,7 +2,7 @@
 // following the account, else the one its band_details names.
 
 import { bandImageUrl, type FetchJson, fetchDiscography } from '../../bandcamp';
-import { type CraterDb, followedBandImages } from '../../db';
+import { type CraterDb, followedBandImages, setItemReleaseDates } from '../../db';
 import { logStepError } from '../errorLog';
 
 /** At most this many accounts per ask: the slide shows five. */
@@ -24,7 +24,14 @@ export function bandImages(db: CraterDb, fetchJson: FetchJson) {
         let imageId = followed.get(bandId) ?? looked.get(bandId);
         if (imageId === undefined) {
           imageId = await fetchDiscography(fetchJson, bandId).then(
-            (band) => band.imageId,
+            async (band) => {
+              // The same response dates the band's releases: keep them (decisions §62).
+              await setItemReleaseDates(
+                db,
+                new Map(band.releases.map((r) => [r.itemKey, r.releasedAt])),
+              );
+              return band.imageId;
+            },
             (error: unknown) => {
               console.warn('crater: no picture for band', bandId, error);
               void logStepError('wrapped-band-images', error);
