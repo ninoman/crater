@@ -31,7 +31,8 @@ export const manifestFor = (browser: Browser, devKey = false) =>
   defineManifest({
     manifest_version: 3,
     name: 'Crater – Music discovery for Bandcamp',
-    description: 'Purchase-based discovery for Bandcamp. Everything stays in your browser.',
+    description:
+      'Find your next record through what real Bandcamp fans bought. Picks, crate mates and your year, wrapped. Private and free.',
     version: pkg.version,
     icons: {
       16: 'icons/icon-16.png',

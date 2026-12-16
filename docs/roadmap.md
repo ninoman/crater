@@ -18,6 +18,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 ## Release & outreach
 
+- Upload the refreshed Chrome Web Store listing (maintainer, by hand): description, screenshots, promo tile and marquee from `docs/store/`; the new summary ships with the next release. Drop the Wrapped screenshot and line in February.
 - Outreach: Instagram launch post for Crater Wrapped (personal account, small carousel)
 - Add `web-ext sign` to CI for AMO; uploads to Chrome Web Store and AMO are still manual (`docs/releasing.md`).
 - 2–4 weeks of daily use with a few friends who dig.

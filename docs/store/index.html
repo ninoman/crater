@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crater store listing refresh</title>
+<meta name="claude:search" content="The chosen Chrome Web Store listing for Crater, a Bandcamp discovery extension: summary and full description with copy buttons, five 1280×800 screenshots on a paper background with stickers, the promo tile and the marquee.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ede2,#14181b);--ink:light-dark(#0f1418,#eef1f3);--dim:light-dark(#56616a,#a3adb5);--line:light-dark(#ddd5c6,#2a3136);--card:light-dark(#fff,#1b2125);--coral:#f0674a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:0 auto;padding:0 24px}
+header{padding-top:48px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-size:30px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:56px 0 16px}
+.lead{color:var(--dim);max-width:760px;margin:0}
+.text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start}
+.box{background:var(--card);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.sum{font-size:20px;font-weight:600;line-height:1.35;margin:0}
+.count{font-size:13px;color:var(--dim)}
+pre{white-space:pre-wrap;font:14px/1.5 Archivo,sans-serif;margin:0;max-height:560px;overflow:auto}
+button{align-self:flex-start;font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:28px}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+figcaption{font-size:14px;color:var(--dim);margin-top:8px}
+figcaption b{color:var(--ink)}
+.promo{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.promo figure:first-child img{width:440px;max-width:100%}
+.promo figure:last-child{flex:1 1 560px}
+ul{padding-left:20px}li{margin-bottom:6px}
+footer{height:72px}
+@media(max-width:800px){.text{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header>
+<h1>Crater: the new store listing</h1>
+<p class="lead">Text A with the paper-and-stickers visuals. Everything here is exported to <code>~/Downloads/crater-store-listing/</code> for upload.</p>
+</header>
+<main>
+<h2>Text</h2>
+<div class="text">
+<div class="box"><span class="count">Summary · 122 / 132 characters · from <code>description</code> in <code>src/manifest.ts</code>, so it goes live with the next release</span>
+<p class="sum" id="sum">Find your next record through what real Bandcamp fans bought. Picks, crate mates and your year, wrapped. Private and free.</p><button type="button" data-copy="sum">Copy summary</button></div>
+<div class="box"><span class="count">Description · 2,400 characters · plain text, as the store shows it</span>
+<pre id="full">Find your next favourite record through what real Bandcamp fans actually bought.
+
+Crater reads the collections of people who bought the music you love and turns them into recommendations, right inside Bandcamp. No algorithm trained on streams, no sponsored picks: just purchases.
+
+WHAT YOU GET
+
+• Dig deeper on every release: a sidebar on album and track pages.
+  – Also bought: what other buyers of this release own, ranked by how strongly they&#x27;re connected, not just by popularity.
+  – Artist and Label (new): the rest of the artist&#x27;s and label&#x27;s catalogue, ranked by what this release&#x27;s buyers own, or newest first.
+  – Stack: add a few releases you love and see what their buyers have in common.
+
+• Crate mates: a tab on your profile ranks the fans whose collections overlap yours most, all time or lately. On other fans&#x27; pages you&#x27;ll see where they rank (&quot;your #4 crate mate · 37 in common&quot;).
+
+• For you: picks your crate mates own and you don&#x27;t (All time, Fresh or Deep cuts), a feed of what they just bought, and new releases from the artists and labels you follow.
+
+• Listen as you dig: preview any pick, or press Play all and work through a whole list. One player follows you across your profile tabs, and anything you&#x27;ve heard gets a mark you can hide.
+
+• Tags for follows and wishlist: tag artists, labels, fans and saved releases, then filter by tag. Tags show on each artist&#x27;s and release&#x27;s page too.
+
+• Page badges (optional): see at a glance which releases you own, have wishlisted, or how many crate mates have.
+
+• Crater Wrapped (December and January): your year on Bandcamp as a story you can save and share: your records, your sound, your deepest cut and what you put back into the music.
+
+PRIVATE BY DESIGN
+
+Everything stays in your browser. There&#x27;s no account, no server, no analytics and no tracking. Crater only talks to Bandcamp, at a slow, polite pace, with a daily request limit.
+
+YOU&#x27;RE IN CONTROL
+
+Pause or resume scanning from the popup, tune the scanner, unhide anything you&#x27;ve hidden, export lists as CSV, back up or restore your database, and clear all data at any time.
+
+HOW IT WORKS
+
+Open Bandcamp while signed in. Crater syncs your collection, wishlist and follows, then gradually reads the public collections of fans who bought the same releases. Recommendations get better the more you browse.
+
+Crater is an independent project and isn&#x27;t affiliated with Bandcamp.</pre><button type="button" data-copy="full">Copy description</button></div>
+</div>
+<h2>Screenshots</h2>
+<div class="shots">
+<figure><img src="png/01-dig-deeper.png" alt="Screenshot 1: Dig deeper on every release" loading="lazy"><figcaption><b>1. Dig deeper on every release</b> · Also bought, Artist and Label side by side</figcaption></figure>
+<figure><img src="png/02-crate-mates.png" alt="Screenshot 2: Meet the fans who dig like you" loading="lazy"><figcaption><b>2. Meet the fans who dig like you</b> · Crate mates, fan names blurred</figcaption></figure>
+<figure><img src="png/03-for-you.png" alt="Screenshot 3: Picks from your crate mates’ crates" loading="lazy"><figcaption><b>3. Picks from your crate mates’ crates</b> · For you › Picks</figcaption></figure>
+<figure><img src="png/04-tags.png" alt="Screenshot 4: Tag your collection, wishlist and follows" loading="lazy"><figcaption><b>4. Tag your collection, wishlist and follows</b> · Collection filtered by ambient or deep techno</figcaption></figure>
+<figure><img src="png/05-wrapped.png" alt="Screenshot 5: Your year on Bandcamp, wrapped" loading="lazy"><figcaption><b>5. Your year on Bandcamp, wrapped</b> · Crater Wrapped; drop it after January</figcaption></figure>
+</div>
+<h2>Promo tile and marquee</h2>
+<div class="promo">
+<figure><img src="png/promo-tile-440x280.png" alt="Promo tile"><figcaption><b>Small promo tile</b> · 440×280</figcaption></figure>
+<figure><img src="png/marquee-1400x560.png" alt="Marquee"><figcaption><b>Marquee</b> · 1400×560, used only if the store features Crater</figcaption></figure>
+</div>
+<h2>Notes</h2>
+<ul>
+<li>Screenshot 1 and the marquee use real stills of the 0.32 Dig deeper sidebar from three release pages, which is why their colours differ. Screens 2 to 4 are 2x captures of 0.32 from the test profile.</li>
+<li>Wrapped only shows in December and January: drop screenshot 5 and its line in the description in February.</li>
+<li>The privacy and permission text in <code>docs/store-listing.md</code> doesn't change. Uploads to the store stay yours.</li>
+</ul>
+<footer></footer>
+</main>
+<script>
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-copy]'); if (!b) return;
+  const t = b.textContent;
+  try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = 'Copied'; }
+  catch { b.textContent = 'Copy blocked: select the text'; }
+  setTimeout(() => { b.textContent = t; }, 1600);
+});
+</script>
+</body></html>
