@@ -58,6 +58,7 @@ export {
 export { Row, RowList, type RowProps } from './Row';
 export { SearchField, type SearchFieldProps } from './SearchField';
 export { SectionHeading } from './SectionHeading';
+export { SettingsGroup } from './SettingsGroup';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './Segmented';
 export { Select, type SelectOption, type SelectProps } from './Select';
 export { SettingRow, type SettingRowIds, type SettingRowProps } from './SettingRow';

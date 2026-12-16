@@ -19,6 +19,12 @@ import {
 } from '../../scoring/crateMates';
 import { supporters, weight } from '../../scoring/weights';
 import type { Settings } from '../../shared/settings';
+import {
+  LATELY_HALF_LIFE_MONTHS,
+  LATELY_MIN_PURCHASES,
+  MAX_COLLECTION_SIZE,
+  MIN_COLLECTION_SIZE,
+} from './crateMateLimits';
 
 /** Each leaderboard keeps this many. For you only reads the top `topCrateMatesK`. */
 export const CRATE_MATES_KEPT = 200;
@@ -44,19 +50,19 @@ export async function computeCrateMates(
   for (const [id, counts] of basis.counts) {
     weights.set(id, weight(supporters(counts.bandcampCounts, counts.knownOwners)));
   }
-  const halfLifeMs = settings.latelyHalfLifeMonths * MONTH_MS;
+  const halfLifeMs = LATELY_HALF_LIFE_MONTHS * MONTH_MS;
   const input: CrateMateInput = {
     mine: basis.mine,
     weights,
     labelOf: basis.labelOf,
     catalogSize: basis.catalogSize,
-    minCollectionSize: settings.minCollectionSize,
-    maxCollectionSize: settings.maxCollectionSize,
+    minCollectionSize: MIN_COLLECTION_SIZE,
+    maxCollectionSize: MAX_COLLECTION_SIZE,
     labelClusterDownweight: settings.labelClusterDownweight,
     compilations: settings.ignoreCompilations ? basis.compilations : new Set(),
     lately: {
       halfLifeMs,
-      minPurchases: settings.latelyMinPurchases,
+      minPurchases: LATELY_MIN_PURCHASES,
       now: moment(now, basis.mine.matchTimes, halfLifeMs),
       yearAgo: moment(now - TREND_LOOKBACK_MS, basis.mine.matchTimes, halfLifeMs),
     },

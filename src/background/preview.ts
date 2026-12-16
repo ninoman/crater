@@ -11,19 +11,22 @@ import {
 } from '../bandcamp';
 import { itemsAtUrls, setItemReleaseDates, trackBuyerCounts, type CraterDb } from '../db';
 import { previewStartIndex } from '../scoring/previewStart';
+import type { PreviewStartTrack } from '../shared/settings';
 import { BlockedHostError } from './http';
 
-/** The release's preview, starting at the track fans bought most on its own (§22). */
+/** The release's preview, starting at the track fans bought most on its own (§22) or the first (§63). */
 export async function getReleasePreview(
   db: CraterDb,
   fetchers: { fetchJson: FetchJson; fetchText: FetchText },
   url: string,
+  startTrack: PreviewStartTrack = 'most-bought',
 ): Promise<ReleasePreview> {
   const preview = await fetchPreview(db, fetchers, url);
   // A fetched date is kept on the item, never clearing one (decisions §62).
   if (preview.ownKey !== null) {
     await setItemReleaseDates(db, new Map([[preview.ownKey, preview.releaseDate]]));
   }
+  if (startTrack === 'first') return { ...preview, startIndex: 0 };
   if (preview.matchKey === null || preview.tracks.length < 2) return preview;
   const buyers = await trackBuyerCounts(db, preview.matchKey);
   return { ...preview, startIndex: previewStartIndex(preview.tracks, buyers, preview.startIndex) };

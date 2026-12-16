@@ -3,7 +3,7 @@ import { FollowsTab } from './follows/FollowsTab';
 import { ForYouTab } from './forYou/ForYouTab';
 import { LatestTab } from './latest/LatestTab';
 
-/** For you's sub-tabs. Each is a route of its own, so links and the follows notification land on it. */
+/** For you's sub-tabs. Each is a route of its own, so links land on it. */
 export type ForYouRoute = 'for-you' | 'latest' | 'follows';
 
 const SUB_TABS: readonly { value: ForYouRoute; label: string }[] = [

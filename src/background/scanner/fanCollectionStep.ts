@@ -21,6 +21,7 @@ import {
 import type { StepContext, StepResult } from './context';
 import { fanIdOf } from './fanId';
 import { BACKGROUND, FULL_SCAN_RANK } from './priority';
+import { COLLECTION_BATCH_SIZE } from './readLimits';
 
 /** One request's worth of a collection, around the purchase that made them a supporter. */
 export const QUICK_READ_ITEMS = 100;
@@ -115,10 +116,7 @@ export async function fullStep(
   const fanId = fanIdOf(job);
   const token = cursor?.token ?? firstPageToken(now);
   const scanned = cursor?.scanned ?? 0;
-  const count = Math.max(
-    1,
-    Math.min(settings.collectionBatchSize, settings.collectionCap - scanned),
-  );
+  const count = Math.max(1, Math.min(COLLECTION_BATCH_SIZE, settings.collectionCap - scanned));
 
   const page = await readPage(ctx, fanId, token, count, scanned);
   if (!page) return FINISHED;

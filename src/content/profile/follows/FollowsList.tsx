@@ -204,9 +204,7 @@ function FollowsRow({ row, accounts, now, onMute, player, actions }: FollowsRowP
       {...rowControls(row, player, actions, 'docked', stackMenu)}
       extraActions={
         primary && (
-          <Tooltip
-            content={`Mute ${primary.name}: leave its releases out of this list and notifications`}
-          >
+          <Tooltip content={`Mute ${primary.name}: leave its releases out of this list`}>
             <Button variant="ghost" onClick={() => onMute(primary.bandId, true)}>
               Mute
             </Button>

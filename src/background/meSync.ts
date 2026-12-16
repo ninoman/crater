@@ -12,6 +12,7 @@ import { logStepError } from './errorLog';
 import { syncMe } from './syncMe';
 import { retryWhenThrottled, syncFailure } from './syncRetry';
 import { wrappedWaiting } from './wrapped/waiting';
+import { COLLECTION_BATCH_SIZE } from './scanner/readLimits';
 
 /** A page view re-syncs incrementally when the last sync is older than this. */
 const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
@@ -61,7 +62,6 @@ async function runSync(requested: SyncMode): Promise<void> {
   const me = await getMe(db);
   if (!me) return;
   const mode = syncModeFor(me, requested);
-  const settings = await loadSettings();
   activity = {
     state: 'syncing',
     mode,
@@ -82,7 +82,7 @@ async function runSync(requested: SyncMode): Promise<void> {
           if (activity.state === 'syncing')
             activity = { ...activity, retryAt: retryAt ?? undefined };
         }),
-        batchSize: settings.collectionBatchSize,
+        batchSize: COLLECTION_BATCH_SIZE,
         // Re-reading settings is also an extension API call, which keeps the worker alive.
         pause: async () => {
           const [current, scanner] = await Promise.all([loadSettings(), chromeScannerStore.load()]);

@@ -15,6 +15,7 @@ import { kickScanner } from './scanner';
 import { chromeScannerStore } from './scanner/state';
 import { chromeStackLine, forgetStacks, queueStackRead, stackReadStatuses } from './scanner/stacks';
 import { createThrottle } from './throttle';
+import { LATELY_HALF_LIFE_MONTHS } from './recommend/crateMateLimits';
 
 /** A reading stack is re-scored at most this often: a few times a minute. */
 export const STACK_PUSH_MS = 20_000;
@@ -66,7 +67,7 @@ export const stackDeps: StackDeps = {
       meFanId: me?.fanId ?? null,
       followingBoost: settings.followingBoost,
       ignoreCompilations: settings.ignoreCompilations,
-      latelyHalfLifeMonths: settings.latelyHalfLifeMonths,
+      latelyHalfLifeMonths: LATELY_HALF_LIFE_MONTHS,
       inCart,
       now: Date.now(),
       readStatus: getStackReadStatus,

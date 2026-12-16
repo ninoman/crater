@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export const NOTIFICATIONS: chrome.permissions.Permissions = { permissions: ['notifications'] };
-
 /**
  * Whether Crater holds `permissions`, and a way to ask for them. Asking must happen in a click
  * handler, since browsers only prompt on a user gesture. Pass a module-level constant: a new

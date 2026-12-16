@@ -8,6 +8,10 @@ import { drainQueue } from './scheduler';
 import { INITIAL_SCANNER_STATE, type ScannerState, type ScannerStore } from './state';
 import { countFanRows, putOwnershipRows } from '../../../tests/ownership';
 
+// Each test picks its own page size.
+const limits = vi.hoisted(() => ({ COLLECTION_BATCH_SIZE: 100, SUPPORTERS_PER_RELEASE: 500 }));
+vi.mock('./readLimits', () => limits);
+
 const DAY = 24 * 60 * 60 * 1000;
 const START = new Date(2026, 9, 20, 12, 0, 0).getTime();
 const FAN = 42;
@@ -62,12 +66,13 @@ function memoryStore(): ScannerStore {
 let db: CraterDb;
 
 async function drain(collectionBatchSize: number) {
+  limits.COLLECTION_BATCH_SIZE = collectionBatchSize;
   return drainQueue({
     db,
     fetchJson,
     fetchText,
     store: memoryStore(),
-    loadSettings: async () => ({ ...DEFAULT_SETTINGS, collectionBatchSize }),
+    loadSettings: async () => DEFAULT_SETTINGS,
     now: Date.now,
     sleep: async (ms) => void vi.setSystemTime(Date.now() + ms),
     random: () => 0.5,

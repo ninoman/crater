@@ -3,6 +3,7 @@
 // is in the top 30 of the stack's picks, of the best single release's Also bought, and of For you.
 // Everything it returns is aggregate numbers.
 
+import { LATELY_HALF_LIFE_MONTHS } from '../../src/background/recommend/crateMateLimits';
 import { type ItemKey, keyFromNumber, keyToNumber } from '../../src/bandcamp';
 import { scoreAlsoBought } from '../../src/background/recommend/alsoBought';
 import { toStackBuyer } from '../../src/background/recommend/stackPicks';
@@ -14,7 +15,6 @@ import {
   STACK_RELEASE_LIMIT,
   type StackRelease,
 } from '../../src/scoring/stackPicks';
-import { DEFAULT_SETTINGS } from '../../src/shared/settings';
 import { buildMethods, FOR_YOU_CRATE_MATES } from './methods';
 import { candidatesByK, dropFanMatches, SEED, withHoldout } from './pipeline';
 import { seededRandom } from './splits';
@@ -96,7 +96,7 @@ export async function runStacksEval(
     const ground = commonGround(stack, leftOut, AT);
     sums.commonGround += hit(ground.picks);
     releasesSum += ground.releases;
-    const halfLife = DEFAULT_SETTINGS.latelyHalfLifeMonths * MONTH_MS;
+    const halfLife = LATELY_HALF_LIFE_MONTHS * MONTH_MS;
     sums.lately += hit(lately(stack, leftOut, Date.now(), halfLife, AT).picks);
 
     const singles = stack.map((r) => hit(r.scored.filter((s) => !excluded.has(s.id)).slice(0, AT)));

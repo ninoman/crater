@@ -1,6 +1,7 @@
 // Everything the recommenders and the item and ownership reads answer for the golden scenario,
 // as plain JSON. Storage changes must leave all of it exactly as it was (decisions §19).
 
+import { LATELY_HALF_LIFE_MONTHS } from '../../src/background/recommend/crateMateLimits';
 import type { ItemKey } from '../../src/bandcamp';
 import { computeAlsoBought } from '../../src/background/recommend/alsoBought';
 import { computeCrateMates } from '../../src/background/recommend/crateMates';
@@ -60,7 +61,7 @@ export async function collectOutputs(db: CraterDb): Promise<unknown> {
     { db, settings: DEFAULT_SETTINGS, now: NOW, yieldNow: async () => undefined },
     ME,
   );
-  out.crateMates = await readCrateMatesResult(db, DEFAULT_SETTINGS.latelyHalfLifeMonths);
+  out.crateMates = await readCrateMatesResult(db, LATELY_HALF_LIFE_MONTHS);
   for (const key of RELEASES) {
     out[`alsoBought ${key}`] = await computeAlsoBought(db, key, ME);
   }
@@ -68,7 +69,7 @@ export async function collectOutputs(db: CraterDb): Promise<unknown> {
     out[`forYou ${mode}`] = await computeForYou(db, me, {
       mode,
       topCrateMatesK: DEFAULT_SETTINGS.topCrateMatesK,
-      latelyHalfLifeMonths: DEFAULT_SETTINGS.latelyHalfLifeMonths,
+      latelyHalfLifeMonths: LATELY_HALF_LIFE_MONTHS,
       followingBoost: true,
       ignoreCompilations: true,
       hideHeard: false,

@@ -110,7 +110,7 @@ describe('CrateMatesBoard latest buys', () => {
     expect(cover('Title a1').getAttribute('aria-pressed')).toBe('false');
     expect(chrome.runtime.sendMessage).toHaveBeenLastCalledWith({
       type: 'getPreview',
-      payload: { url: buy('a2').url },
+      payload: { url: buy('a2').url, recommendation: true },
     });
   });
 

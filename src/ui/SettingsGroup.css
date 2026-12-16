@@ -1,0 +1,30 @@
+.dh-settings-group {
+  min-width: 0;
+  margin: 0;
+  padding: var(--dh-space-4);
+  border: 0;
+  border-top: 1px solid var(--dh-color-border);
+}
+
+.dh-settings-group:first-child {
+  border-top: 0;
+}
+
+/* Floated so the legend sits inside the padding instead of on the border line. */
+.dh-settings-group__title {
+  float: left;
+  width: 100%;
+  margin: 0 0 var(--dh-space-3);
+  padding: 0;
+  font-size: var(--dh-text-xs);
+  font-weight: var(--dh-weight-bold);
+  color: var(--dh-color-muted);
+  text-transform: uppercase;
+}
+
+.dh-settings-group__body {
+  clear: both;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-3);
+}

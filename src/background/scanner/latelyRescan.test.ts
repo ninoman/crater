@@ -12,7 +12,7 @@ import { LATELY_RESCAN } from './priority';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = 1000 * DAY;
-const WEEKLY = { latelyRescanCrateMates: 3, latelyRescanDays: 7 };
+const WEEKLY = { latelyRescanCrateMates: 3 };
 
 function read(
   fanId: number,

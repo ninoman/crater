@@ -6,7 +6,6 @@ import { listenForMessages } from '../shared/messages';
 import { broadcastCatalog } from './catalog';
 import { opfsSnapshot } from './backupHandlers';
 import { recoverInterruptedImport } from './importRecovery';
-import { listenForNotificationClicks } from './follows/notify';
 import { keepAliveWhile } from './keepAlive';
 import { chromeImportStateStore } from './importState';
 import { ensureMaintenanceAlarm, MAINTENANCE_ALARM, runMaintenance } from './maintenance';
@@ -43,8 +42,6 @@ onSynced(async (result) => {
   await seedFromSync(result);
   await queueFollowReleases();
 });
-listenForNotificationClicks();
-chrome.permissions.onAdded.addListener(listenForNotificationClicks);
 
 // Opening may run a schema upgrade that takes minutes on a big database. Every other use of `db`
 // waits for this same open.

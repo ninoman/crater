@@ -1,5 +1,9 @@
 // User-adjustable settings. Stored in chrome.storage.local; everything else lives in IndexedDB.
 
+/** Which track a release preview starts on (decisions §63). */
+export type PreviewStartTrack = 'most-bought' | 'first';
+export const PREVIEW_START_TRACKS: readonly PreviewStartTrack[] = ['most-bought', 'first'];
+
 export interface Settings {
   /** Random delay between scanner requests, in ms, before the adaptive pace scales it. */
   paceMinMs: number;
@@ -7,24 +11,12 @@ export interface Settings {
   dailyRequestBudget: number;
   /** Max collection items fetched per fan (newest first). */
   collectionCap: number;
-  collectionBatchSize: number;
-  /** Max supporters paged per release (most recent first). */
-  supportersPerReleaseCap: number;
-  /** Fans outside this collection-size range are ignored by crate mates scoring. */
-  minCollectionSize: number;
-  maxCollectionSize: number;
   topCrateMatesK: number;
   labelClusterDownweight: boolean;
   /** Leave compilations out of crate mate overlap and down-weight them as picks (decisions §17). */
   ignoreCompilations: boolean;
-  /** Lately crate mates: a purchase counts half as much after this many months (decisions §11). */
-  latelyHalfLifeMonths: number;
-  /** Fans who bought less than this lately (purchases weighed by age) get no lately score. */
-  latelyMinPurchases: number;
   /** How many of the top lately crate mates get their newest purchases re-read more often. 0 turns it off. */
   latelyRescanCrateMates: number;
-  /** Days between those re-reads (decisions §11). Everyone else waits the usual 30. */
-  latelyRescanDays: number;
   /** Queue your own releases' supporters after each sync of your collection (decisions §5). */
   seedFromCollection: boolean;
   /** "owned" / "wishlist" / "3 crate mates" next to release links on Bandcamp pages (decisions §15). */
@@ -37,10 +29,9 @@ export interface Settings {
   followingBoost: boolean;
   /** Releases with more Bandcamp owners than this are not deep cuts (decisions §18). */
   deepCutMaxSupporters: number;
-  /** A desktop notification when a read of your follows finds new releases (decisions §23). */
-  followNotifications: boolean;
   /** Preview tracks start this far in, as a percent of their length, to skip slow intros. */
   previewStartPercent: number;
+  previewStartTrack: PreviewStartTrack;
   /** Seconds of listening to a track before it counts as heard (decisions §40). */
   heardAfterSeconds: number;
 }
@@ -51,17 +42,10 @@ export const DEFAULT_SETTINGS: Settings = {
   paceMaxMs: 2000,
   dailyRequestBudget: 30_000,
   collectionCap: 2000,
-  collectionBatchSize: 100,
-  supportersPerReleaseCap: 500,
-  minCollectionSize: 10,
-  maxCollectionSize: 20000,
   topCrateMatesK: 30,
   labelClusterDownweight: true,
   ignoreCompilations: true,
-  latelyHalfLifeMonths: 6,
-  latelyMinPurchases: 5,
   latelyRescanCrateMates: 25,
-  latelyRescanDays: 7,
   seedFromCollection: true,
   pageBadges: false,
   tagging: true,
@@ -69,9 +53,8 @@ export const DEFAULT_SETTINGS: Settings = {
   followingBoost: true,
   // Underground electronic runs small; what counts as rare depends on the genre you dig in.
   deepCutMaxSupporters: 15,
-  // Needs an optional permission, asked for when it's turned on.
-  followNotifications: false,
   previewStartPercent: 0,
+  previewStartTrack: 'most-bought',
   heardAfterSeconds: 30,
 };
 
@@ -89,23 +72,15 @@ export type BooleanSetting = {
 }[keyof Settings];
 
 /**
- * Allowed range of each number. The pace floor keeps the scanner polite whatever is typed, and
- * the batch ceiling is the largest page Bandcamp was seen to serve (decisions §1).
+ * Allowed range of each number. The pace floor keeps the scanner polite whatever is typed.
  */
 export const SETTING_LIMITS: Record<NumericSetting, { min: number; max: number }> = {
   paceMinMs: { min: 1000, max: 60_000 },
   paceMaxMs: { min: 1000, max: 120_000 },
   dailyRequestBudget: { min: 0, max: 50_000 },
   collectionCap: { min: 100, max: 10_000 },
-  collectionBatchSize: { min: 20, max: 500 },
-  supportersPerReleaseCap: { min: 80, max: 5000 },
-  minCollectionSize: { min: 1, max: 1000 },
-  maxCollectionSize: { min: 100, max: 1_000_000 },
   topCrateMatesK: { min: 5, max: 200 },
-  latelyHalfLifeMonths: { min: 1, max: 36 },
-  latelyMinPurchases: { min: 1, max: 100 },
   latelyRescanCrateMates: { min: 0, max: 200 },
-  latelyRescanDays: { min: 1, max: 30 },
   deepCutMaxSupporters: { min: 5, max: 1000 },
   previewStartPercent: { min: 0, max: 90 },
   heardAfterSeconds: { min: 1, max: 60 },
@@ -126,9 +101,6 @@ export function validateSettings(settings: Settings): SettingsErrors {
   }
   if (!errors.paceMaxMs && settings.paceMaxMs < settings.paceMinMs) {
     errors.paceMaxMs = 'At least the minimum pace';
-  }
-  if (!errors.maxCollectionSize && settings.maxCollectionSize < settings.minCollectionSize) {
-    errors.maxCollectionSize = 'At least the minimum size';
   }
   return errors;
 }
@@ -156,6 +128,9 @@ export function sanitizeSettings(stored: unknown): Settings {
   for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) {
     const value = raw[key];
     if (typeof value === typeof DEFAULT_SETTINGS[key]) Object.assign(merged, { [key]: value });
+  }
+  if (!PREVIEW_START_TRACKS.includes(merged.previewStartTrack)) {
+    merged.previewStartTrack = DEFAULT_SETTINGS.previewStartTrack;
   }
   const errors = validateSettings(merged);
   for (const key of Object.keys(errors) as (keyof Settings)[]) {

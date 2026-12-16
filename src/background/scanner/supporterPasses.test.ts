@@ -167,7 +167,7 @@ beforeEach(async () => {
   db = new CraterDb(`test-${crypto.randomUUID()}`);
   await db.open();
   store = memoryStore();
-  settings = { ...DEFAULT_SETTINGS, collectionBatchSize: 100, collectionCap: 2000 };
+  settings = { ...DEFAULT_SETTINGS, collectionCap: 2000 };
 });
 
 afterEach(async () => {

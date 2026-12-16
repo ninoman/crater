@@ -57,7 +57,14 @@ export const handlers: MessageHandlers = {
   getDiagnostics: () => getDiagnostics(),
   getAlsoBought: ({ itemKey, ...prefs }) => getAlsoBought(itemKey, prefs),
   getCatalog: (request) => getCatalog(request),
-  getPreview: ({ url }) => getReleasePreview(db, { fetchJson, fetchText }, url),
+  // Read per preview, so a saved change applies from the next release played.
+  getPreview: async ({ url, recommendation }) =>
+    getReleasePreview(
+      db,
+      { fetchJson, fetchText },
+      url,
+      recommendation ? (await loadSettings()).previewStartTrack : 'first',
+    ),
   ...hideHeardHandlers(db),
   getCrateMates: () => getCrateMatesResult(),
   getCrateMateStanding: ({ fanId }) => getCrateMateStanding(db, fanId),

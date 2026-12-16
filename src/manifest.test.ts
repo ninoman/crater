@@ -12,6 +12,12 @@ describe('manifestFor', () => {
     expect(manifestFor('firefox', true)).not.toHaveProperty('key');
   });
 
+  it('asks for no notifications permission (decisions §64)', () => {
+    for (const browser of ['chrome', 'firefox'] as const) {
+      expect(JSON.stringify(manifestFor(browser))).not.toContain('notifications');
+    }
+  });
+
   it('asks for Wrapped cover art and music only as optional host permissions', () => {
     const bcbits = ['https://f4.bcbits.com/*', 'https://t4.bcbits.com/*'];
     for (const browser of ['chrome', 'firefox'] as const) {

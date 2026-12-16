@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CollectionItem, ItemKey, Supporter } from '../../bandcamp';
 import {
   CraterDb,
@@ -18,6 +18,15 @@ import { MONTH_MS } from '../../scoring/lately';
 import { LABEL_CLUSTER_FACTOR } from '../../scoring/crateMates';
 import { DEFAULT_SETTINGS, type Settings } from '../../shared/settings';
 import { computeCrateMates } from './crateMates';
+
+// Small synthetic collections, so the size limits default low; one test sets its own.
+const limits = vi.hoisted(() => ({
+  MIN_COLLECTION_SIZE: 1,
+  MAX_COLLECTION_SIZE: 20_000,
+  LATELY_HALF_LIFE_MONTHS: 6,
+  LATELY_MIN_PURCHASES: 5,
+}));
+vi.mock('./crateMateLimits', () => limits);
 
 const ME = 1;
 
@@ -89,7 +98,7 @@ async function run(settings: Partial<Settings> = {}, now = 5) {
   return computeCrateMates(
     {
       db,
-      settings: { ...DEFAULT_SETTINGS, minCollectionSize: 1, ...settings },
+      settings: { ...DEFAULT_SETTINGS, ...settings },
       now,
       yieldNow: async () => undefined,
     },
@@ -148,9 +157,12 @@ describe('computeCrateMates', () => {
     await fan(12, [item('a1'), ...filler(100, 5)]);
     await fan(13, [item('a1'), ...filler(200, 1)], 'partial');
 
-    expect((await run({ minCollectionSize: 2, maxCollectionSize: 5 })).map((t) => t.fanId)).toEqual(
-      [13],
-    );
+    limits.MIN_COLLECTION_SIZE = 2;
+    limits.MAX_COLLECTION_SIZE = 5;
+    const fanIds = (await run()).map((t) => t.fanId);
+    limits.MIN_COLLECTION_SIZE = 1;
+    limits.MAX_COLLECTION_SIZE = 20_000;
+    expect(fanIds).toEqual([13]);
   });
 
   it('leaves compilations you own out of the overlap, unless told not to', async () => {

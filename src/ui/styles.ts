@@ -34,6 +34,7 @@ import row from './Row.css?inline';
 import searchField from './SearchField.css?inline';
 import sectionHeading from './SectionHeading.css?inline';
 import segmented from './Segmented.css?inline';
+import settingsGroup from './SettingsGroup.css?inline';
 import select from './Select.css?inline';
 import skeleton from './Skeleton.css?inline';
 import sortableCardGrid from './SortableCardGrid.css?inline';
@@ -83,6 +84,7 @@ export const uiStyles = [
   checkbox,
   tagPicker,
   segmented,
+  settingsGroup,
   select,
   textField,
   miniCovers,

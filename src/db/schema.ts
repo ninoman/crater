@@ -197,7 +197,7 @@ export interface HeardTracksRecord extends HeardTracks {
 
 export interface ReleaseSupportersRecord {
   itemKey: ItemKey;
-  /** In page order: most recent first, capped by settings.supportersPerReleaseCap. */
+  /** In page order: most recent first, capped by SUPPORTERS_PER_RELEASE. */
   fanIds: number[];
   fetchedAt: number;
 }
@@ -251,7 +251,7 @@ export interface CrateMateRecord {
 export interface ReleaseCursor {
   thumbsToken: string | null;
   reviewsToken: string | null;
-  /** Supporters saved so far, checked against settings.supportersPerReleaseCap. */
+  /** Supporters saved so far, checked against SUPPORTERS_PER_RELEASE. */
   collected: number;
 }
 
@@ -416,7 +416,7 @@ export interface BandReadRecord {
   readAt: number;
 }
 
-/** A followed account whose releases you don't want in the digest or notifications. */
+/** A followed account whose releases you don't want in the digest. */
 export interface FollowMuteRecord {
   bandId: number;
   mutedAt: number;
