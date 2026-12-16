@@ -15,6 +15,8 @@ type ChipProps =
       /** Filter-bar chip: the whole chip is a toggle button. */
       pressed: boolean;
       onPressedChange: (pressed: boolean) => void;
+      /** Shows a × button beside the toggle that deletes the tag itself. */
+      onDelete?: () => void;
       onRemove?: never;
     };
 
@@ -26,17 +28,32 @@ export function Chip(props: ChipProps) {
   const style = { '--dh-chip-color': tagColor(tag.id) } as CSSProperties;
 
   if (props.onPressedChange) {
-    const { pressed, onPressedChange } = props;
-    return (
+    const { pressed, onPressedChange, onDelete } = props;
+    const toggle = (
       <button
         type="button"
-        className="dh-chip dh-chip--toggle"
+        className={onDelete ? 'dh-chip__toggle' : 'dh-chip dh-chip--toggle'}
         style={style}
         aria-pressed={pressed}
         onClick={() => onPressedChange(!pressed)}
       >
         <span className="dh-chip__name">{tag.name}</span>
       </button>
+    );
+    if (!onDelete) return toggle;
+    // Two buttons can't nest, so the pill is a span holding both.
+    return (
+      <span className="dh-chip dh-chip--toggle" style={style}>
+        {toggle}
+        <button
+          type="button"
+          className="dh-chip__remove"
+          aria-label={`Delete tag ${tag.name}`}
+          onClick={onDelete}
+        >
+          <CloseIcon />
+        </button>
+      </span>
     );
   }
 

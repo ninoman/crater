@@ -8,11 +8,13 @@ import type { ListItemsView } from '../../hooks/useListItems';
 import { isBoolean, PROFILE_SIDEBAR_KEY, useSharedValue } from '../../hooks/useSharedValue';
 import { useStacks } from '../../hooks/useStacks';
 import { useSyncReload } from '../../hooks/useSyncReload';
+import { useTagDeletion } from '../../hooks/useTagDeletion';
 import { useTags } from '../../hooks/useTags';
 import type { TagRecord } from '../../shared/following';
 import type { ListedItem } from '../../shared/itemList';
 import { Button, Dock, EmptyState, LoadMore, Notice, SortableCardGrid, Toast } from '../../ui';
 import { BulkBar } from '../shared/BulkBar';
+import { DeleteTagDialog } from '../shared/DeleteTagDialog';
 import { FilterControls } from '../shared/FilterControls';
 import { bulkStackItems } from '../shared/stackMenu';
 import { syncingStep } from '../shared/syncEmpty';
@@ -61,6 +63,7 @@ export function ItemListView({
   const mutations = useMemo(() => ({ create, assign, assignItems }), [create, assign, assignItems]);
   const loaded = view.state === 'ready' ? view.data : NO_ITEMS;
   const [error, setError] = useState<string | null>(null);
+  const deletion = useTagDeletion(setError);
   // Only the collection has an order of its own on Bandcamp; the wishlist is newest first.
   const reordering = useCollectionReorder(loaded, setError);
   const items = source === 'collection' ? reordering.items : loaded;
@@ -196,7 +199,9 @@ export function ItemListView({
               modeLabel="Show releases with"
               searchLabel="Search artists, titles and labels"
               onOpenAsStack={(tagId) => stacks.openTag(tagId).then(showStack, stackError)}
+              onDeleteTag={deletion.ask}
             />
+            <DeleteTagDialog {...deletion} />
             {stillSyncing && (
               <p className="dh-tag-bar__note" aria-live="polite">
                 Still syncing your {noun}: {items.length} releases so far. The rest show up here as

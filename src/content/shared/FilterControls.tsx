@@ -17,6 +17,8 @@ export interface FilterControlsProps {
   searchLabel: string;
   /** With one tag picked: opens that tag as a stack (decisions §36). Left out, there's no button. */
   onOpenAsStack?: (tagId: number) => void;
+  /** Gives each chip a × that deletes its tag. Left out, chips only filter. */
+  onDeleteTag?: (tag: TagOption) => void;
 }
 
 /** Tag chips to filter by, all/any, and a search. Tag filters show once you have tags. */
@@ -27,6 +29,7 @@ export function FilterControls({
   modeLabel,
   searchLabel,
   onOpenAsStack,
+  onDeleteTag,
 }: FilterControlsProps) {
   const [onlyTag] = filter.tagIds.length === 1 ? filter.tagIds : [];
   function toggleTag(id: number, pressed: boolean) {
@@ -67,6 +70,7 @@ export function FilterControls({
                 tag={tag}
                 pressed={filter.tagIds.includes(tag.id)}
                 onPressedChange={(pressed) => toggleTag(tag.id, pressed)}
+                onDelete={onDeleteTag && (() => onDeleteTag(tag))}
               />
             </li>
           ))}
