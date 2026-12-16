@@ -15,13 +15,15 @@ export type QueryView<T> =
   | { state: 'ready'; data: T; loadedAt: number }
   | { state: 'error'; error: string };
 
-export interface WorkerQueryOptions {
+export interface WorkerQueryOptions<T> {
   /** Worker events that refetch in place. */
   refetchOn?: readonly EventType[];
   /** Also refetch when tags, followings or tagged wishlist items change in this page. */
   followingChanges?: boolean;
   /** False holds the query at loading, e.g. until the worker has saved the open release. */
   enabled?: boolean;
+  /** Combines the data on screen with a new answer. Not called after loading or an error. */
+  merge?: (shown: T, next: T) => T;
 }
 
 export interface WorkerQuery<T> {
@@ -45,11 +47,13 @@ export interface WorkerQuery<T> {
 export function useWorkerQuery<T>(
   key: string,
   fetch: () => Promise<T>,
-  { refetchOn = [], followingChanges = false, enabled = true }: WorkerQueryOptions = {},
+  { refetchOn = [], followingChanges = false, enabled = true, merge }: WorkerQueryOptions<T> = {},
 ): WorkerQuery<T> {
   const [view, setView] = useState<QueryView<T>>({ state: 'loading' });
   const fetchRef = useRef(fetch);
   fetchRef.current = fetch;
+  const mergeRef = useRef(merge);
+  mergeRef.current = merge;
   const latest = useRef(0);
   const inFlight = useRef(false);
   const refreshQueued = useRef(false);
@@ -61,7 +65,11 @@ export function useWorkerQuery<T>(
     const settle = (next: QueryView<T>) => {
       if (request !== latest.current) return;
       inFlight.current = false;
-      setView(next);
+      setView((current) =>
+        next.state === 'ready' && current.state === 'ready' && mergeRef.current
+          ? { ...next, data: mergeRef.current(current.data, next.data) }
+          : next,
+      );
       if (refreshQueued.current) start();
     };
     fetchRef.current().then(

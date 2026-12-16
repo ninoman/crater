@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FollowsDigestResult, FollowsDigestVisit } from '../shared/followsDigest';
 import { sendMessage } from '../shared/messages';
+import { keepHeard } from './keptOrder';
 import { type RowActions, useRowActions } from './rowActions';
 
 export type FollowsDigestView =
@@ -39,17 +40,31 @@ export function useFollowsDigest(hideHeard: boolean): RowActions & {
 } {
   const [view, setView] = useState<FollowsDigestView>({ state: 'loading' });
 
+  // The rows on screen are a *Hide heard* answer, so heard ones among them were marked since.
+  const heardHidden = useRef(false);
+  const show = useCallback(
+    (result: FollowsDigestResult) => {
+      const keep = hideHeard && heardHidden.current;
+      heardHidden.current = hideHeard;
+      setView((current) => {
+        const rows =
+          keep && current.state === 'ready'
+            ? keepHeard(current.result.rows, result.rows)
+            : result.rows;
+        return { state: 'ready', result: { ...result, rows }, loadedAt: Date.now() };
+      });
+    },
+    [hideHeard],
+  );
+
   const load = useCallback(
     () =>
       openedOnce()
         .then(({ previousVisitAt }) =>
           sendMessage('getFollowsDigest', { previousVisitAt, hideHeard }),
         )
-        .then(
-          (result) => setView({ state: 'ready', result, loadedAt: Date.now() }),
-          (error: unknown) => setView({ state: 'error', error: String(error) }),
-        ),
-    [hideHeard],
+        .then(show, (error: unknown) => setView({ state: 'error', error: String(error) })),
+    [hideHeard, show],
   );
 
   useEffect(() => {
