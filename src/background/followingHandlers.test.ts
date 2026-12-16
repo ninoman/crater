@@ -42,6 +42,15 @@ describe('tag handlers', () => {
     expect(await h.listTags({}, sender)).toEqual([]);
   });
 
+  it('takes a deleted tag off the followings that had it', async () => {
+    const tagId = await newTag('Gone');
+    await h.assignTag({ tagId, keys: [['band', 2]], action: 'add' }, sender);
+    await h.deleteTag({ id: tagId }, sender);
+    expect(await h.listFollowing({ kind: 'band', tagIds: [tagId], mode: 'all' }, sender)).toEqual(
+      [],
+    );
+  });
+
   it('answers a bad name with a reason, not an error', async () => {
     expect(await h.createTag({ name: '  ' }, sender)).toEqual({ ok: false, reason: 'empty' });
   });

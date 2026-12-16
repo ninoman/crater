@@ -75,11 +75,30 @@
   background: var(--dh-color-bg-hover);
 }
 
-.dh-chip--toggle[aria-pressed='true'] {
+.dh-chip__toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dh-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* On an unpressed chip there's no tag fill, so the usual ring colour works. */
+.dh-root .dh-chip--toggle:has([aria-pressed='false']) .dh-chip__remove:focus-visible {
+  outline-color: currentColor;
+}
+
+.dh-chip--toggle:is([aria-pressed='true'], :has([aria-pressed='true'])) {
   background: var(--dh-chip-color);
   color: var(--dh-color-on-tag);
 }
 
-.dh-chip--toggle[aria-pressed='true']::before {
+.dh-chip--toggle:is([aria-pressed='true'], :has([aria-pressed='true']))::before {
   background: var(--dh-color-on-tag);
 }

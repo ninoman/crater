@@ -1,5 +1,5 @@
 import * as RadixPopover from '@radix-ui/react-popover';
-import { type CSSProperties, type KeyboardEvent, useId, useMemo, useState } from 'react';
+import { type CSSProperties, type KeyboardEvent, useId, useMemo, useRef, useState } from 'react';
 import { Button } from './Button';
 import { CheckIcon } from './icons';
 import { usePortalContainer } from './portal';
@@ -72,6 +72,7 @@ function PickerContent({ tags, assignedIds, onToggle, onCreate, title }: PickerC
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const listId = useId();
+  const input = useRef<HTMLInputElement>(null);
 
   const options = tagPickerOptions(tags, query);
   const activeIndex = Math.min(active, options.length - 1);
@@ -112,9 +113,16 @@ function PickerContent({ tags, assignedIds, onToggle, onCreate, title }: PickerC
       sideOffset={4}
       collisionPadding={8}
       aria-label={title}
+      // Radix checks document.activeElement, which in a shadow root is always our host, so its
+      // own autofocus thinks nothing took focus and moves it to the popover.
+      onOpenAutoFocus={(event) => {
+        event.preventDefault();
+        input.current?.focus({ preventScroll: true });
+      }}
     >
       {title && <p className="dh-tag-picker__title">{title}</p>}
       <input
+        ref={input}
         className="dh-tag-picker__input"
         type="text"
         role="combobox"
