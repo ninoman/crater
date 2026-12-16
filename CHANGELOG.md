@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.33.0](https://github.com/ninoman/crater/compare/v0.32.0...v0.33.0) (2026-12-16)
+
+
+### Features
+
+* **tags:** delete a tag from its filter chip, and focus the tag input on open ([#147](https://github.com/ninoman/crater/issues/147)) ([b09c4f0](https://github.com/ninoman/crater/commit/b09c4f0608b6771d1412331b763baff9d8da797d))
+
+
+### Bug Fixes
+
+* **catalog:** date every Artist/Label tab release, newest first, and retry held-up reads (D62) ([#145](https://github.com/ninoman/crater/issues/145)) ([949143e](https://github.com/ninoman/crater/commit/949143e00804a2644635361d358415a39e9b22ce))
+
 ## [0.32.0](https://github.com/ninoman/crater/compare/v0.31.1...v0.32.0) (2026-12-15)
 
 
