@@ -22,4 +22,4 @@ A yearly story on Crater's own extension page, on for everyone in season (D44; D
 
 ## Release & outreach
 
-release-please opens the release PR; CI (`.github/workflows/release.yml`) attaches the zip to the GitHub release. Store and AMO uploads are manual ([releasing.md](releasing.md)). `site/` is the GitHub Pages site (`pages.yml`); `docs/store-listing.md` and `docs/privacy.md` back the listings; `docs/social/` has the Instagram carousel style guide. Open: `web-ext sign` in CI, dogfooding with friends.
+release-please opens the release PR; CI (`.github/workflows/release.yml`) attaches the zip to the GitHub release. Store and AMO uploads are manual ([releasing.md](releasing.md)). `site/` is the GitHub Pages site (`pages.yml`); `docs/store-listing.md` and `docs/privacy.md` back the listings, `docs/store/` builds the store's images (refreshed 2026-12-16); `docs/social/` has the Instagram carousel style guide. Open: `web-ext sign` in CI, dogfooding with friends.

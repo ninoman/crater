@@ -1,6 +1,6 @@
 # Chrome Web Store listing: compliance text
 
-*Facts below were checked against `src/manifest.ts` and the code on 2026-10-24. Re-check them if the manifest changes.*
+*Facts below were checked against `src/manifest.ts` and the code on 2026-10-24; the descriptions were refreshed on 2026-12-16. Re-check them if the manifest changes.*
 
 ## Single purpose
 
@@ -8,37 +8,37 @@ Crater helps you discover music on Bandcamp. It builds a local database of Bandc
 
 ## Short description (manifest `description`)
 
-Purchase-based discovery for Bandcamp. Everything stays in your browser.
+Find your next record through what real Bandcamp fans bought. Picks, crate mates and your year, wrapped. Private and free.
 
-## Detailed description (draft)
+The store shows it under the name; it comes from the manifest, so a change goes live with the next release.
 
-Paste as is. The store shows plain text and doesn't render Markdown, hence the capitals and • bullets.
+## Detailed description
+
+Settled 2026-12-16 with the visuals in [store/](store/README.md). Paste as is. The store shows plain text and doesn't render Markdown, hence the capitals and • bullets.
 
 ```text
 Find your next favourite record through what real Bandcamp fans actually bought.
 
-Crater looks at the collections of people who bought the music you love, and turns them into recommendations right inside Bandcamp. No algorithms trained on streams, no sponsored picks: just purchases.
+Crater reads the collections of people who bought the music you love and turns them into recommendations, right inside Bandcamp. No algorithm trained on streams, no sponsored picks: just purchases.
 
 WHAT YOU GET
 
-• Also bought: on any album or track page, a sidebar shows what other buyers of that release also own, ranked by how strongly they're connected, not just by popularity. Small releases fall back to the same label and artist.
+• Dig deeper on every release: a sidebar on album and track pages.
+  – Also bought: what other buyers of this release own, ranked by how strongly they're connected, not just by popularity.
+  – Artist and Label (new): the rest of the artist's and label's catalogue, ranked by what this release's buyers own, or newest first.
+  – Stack: add a few releases you love and see what their buyers have in common.
 
-• Crate mates: a new tab on your profile ranks the fans whose collections overlap yours most. Switch between All time and Lately to see who shares your taste right now, with trends and "this year" counts. On other fans' pages you'll see where they rank ("your #4 crate mate · 37 in common").
+• Crate mates: a tab on your profile ranks the fans whose collections overlap yours most, all time or lately. On other fans' pages you'll see where they rank ("your #4 crate mate · 37 in common").
 
-• For you: a second tab on your profile, with three parts:
-  – Picks: releases your crate mates own that you don't, in three modes. All time gives the strongest picks from your closest crate mates, Fresh what they've been buying recently, and Deep cuts rare releases with only a handful of owners.
-  – Crate mates' latest: a feed of what your top crate mates just bought.
-  – New from follows: new releases from the artists and labels you follow, with what's new since your last visit at the top. Filter by your follow tags, mute any account, and turn on a desktop notification for new releases if you like.
+• For you: picks your crate mates own and you don't (All time, Fresh or Deep cuts), a feed of what they just bought, and new releases from the artists and labels you follow.
 
-• Listen as you dig: preview any pick from its cover, or press Play all and work through a whole list with next, previous and keyboard shortcuts. Anything you've listened to gets a "heard" mark, and you can hide heard releases from any list.
+• Listen as you dig: preview any pick, or press Play all and work through a whole list. One player follows you across your profile tabs, and anything you've heard gets a mark you can hide.
 
-• Tags for follows and wishlist: tag the artists, labels and fans you follow, and the releases on your wishlist, then filter by tag and tag many at once. Tag as you go: heart a release and the tag picker opens right next to the heart; follow an artist, label or fan and their tags are ready on their page straight away. Tags also show on each artist's and release's own page, and stay with a release after you buy it.
+• Tags for follows and wishlist: tag artists, labels, fans and saved releases, then filter by tag. Tags show on each artist's and release's page too.
 
-• Your wishlist and follows, fast: both tabs fill in while your first sync is still running, and stay quick with thousands of items, loading more as you scroll.
+• Page badges (optional): see at a glance which releases you own, have wishlisted, or how many crate mates have.
 
-• Page badges (optional): small markers next to release links show what you already own, what's on your wishlist and how many crate mates have it.
-
-• Smarter picks: artists and labels you follow get a gentle boost, compilations are down-weighted, and you can preview, wishlist or hide any suggestion in one click, or hide everything by an artist or label.
+• Crater Wrapped (December and January): your year on Bandcamp as a story you can save and share: your records, your sound, your deepest cut and what you put back into the music.
 
 PRIVATE BY DESIGN
 
@@ -46,11 +46,11 @@ Everything stays in your browser. There's no account, no server, no analytics an
 
 YOU'RE IN CONTROL
 
-The popup shows scan progress and lets you pause or resume. You can tune the scanner, turn the tag picker on or off, unhide anything you've hidden, export your wishlist, collection or For you list as CSV, back up or restore your database, export and import your tags, and clear all data at any time.
+Pause or resume scanning from the popup, tune the scanner, unhide anything you've hidden, export lists as CSV, back up or restore your database, and clear all data at any time.
 
 HOW IT WORKS
 
-Open Bandcamp while signed in. Crater syncs your collection, wishlist and follows, then gradually reads the public collections of fans who bought the same releases. Recommendations get better the more you browse: every release page you open is scanned first.
+Open Bandcamp while signed in. Crater syncs your collection, wishlist and follows, then gradually reads the public collections of fans who bought the same releases. Recommendations get better the more you browse.
 
 Crater is an independent project and isn't affiliated with Bandcamp.
 ```

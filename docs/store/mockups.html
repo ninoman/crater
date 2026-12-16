@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- Chrome Web Store visuals. Open with ?f=<id> (see FRAMES) and screenshot at the frame's size; render.sh does all. -->
+<style>
+@font-face { font-family: Archivo; src: url(fonts/Archivo.ttf); font-weight: 100 900; font-stretch: 62% 125%; }
+:root { --ink:#0f1418; --cream:#f3ede2; --coral:#f0674a; --yellow:#f2cf4a; }
+* { box-sizing: border-box; margin: 0; }
+html, body { overflow: hidden; }
+body { font-family: Archivo, sans-serif; font-stretch: 100%; -webkit-font-smoothing: antialiased; }
+.frame { position: relative; overflow: hidden; background: var(--cream); color: var(--ink); }
+.frame.alt { background: #e4eef2; }
+.logo { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 26px; letter-spacing: -.01em; }
+.logo img { width: 36px; height: 36px; border-radius: 9px; }
+h1 { font-weight: 800; letter-spacing: -.02em; line-height: .98; }
+p.body { font-weight: 500; letter-spacing: .01em; line-height: 1.32; }
+.shot { position: absolute; overflow: hidden; border-radius: 12px; box-shadow: 0 2px 0 rgba(0,0,0,.08), 0 24px 60px rgba(15,20,24,.22); border: 6px solid #fff; background: #fff; }
+.shot img { position: absolute; max-width: none; }
+
+.tab h3 { font-weight: 800; font-size: 22px; letter-spacing: -.01em; } .tab p { font-weight: 500; font-size: 16px; opacity: .75; margin-top: 2px; }
+.tab h3 i { font-style: normal; font-weight: 700; font-size: 12px; letter-spacing: .02em; vertical-align: 3px; margin-left: 8px; padding: 2px 7px; border-radius: 99px; background: var(--coral); color: #fff; }
+.tab h3 { display: inline-block; background: var(--ink); color: #fff; padding: 3px 12px; border-radius: 99px; }
+.sticker { position: absolute; border-radius: 50%; display: grid; place-items: center; text-align: center;
+  font-weight: 800; line-height: 1.02; letter-spacing: -.01em; transform: rotate(-10deg); box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+.sticker.coral { background: var(--coral); color: #fff; }
+.sticker.yellow { background: var(--yellow); color: var(--ink); }
+.tagline { position: absolute; font-weight: 600; font-size: 18px; letter-spacing: .01em; opacity: .7; }
+</style></head>
+<body><div id="root"></div>
+<script>
+// Source widths: cap-* 2560 (2x captures), live-* 1400, w-* 1080 (Wrapped slides), crate-mates.png 1280.
+function shot(src, [x, y, w, h], box, extra = '') {
+  // box: {l,t,w} on the canvas; crop scales so source width w fills box.w
+  const s = box.w / w, iw = (src.startsWith('w-') ? 1080 : src.startsWith('live-') ? 1400 : src.startsWith('cap-') ? 2560 : 1280) * s;
+  return `<div class="shot" style="left:${box.l}px;top:${box.t}px;width:${box.w}px;height:${Math.round(h * s)}px;${box.css || ''}">
+    <img src="src/${src}" style="width:${iw}px;left:${-x * s}px;top:${-y * s}px">${extra}</div>`;
+}
+
+const CROPS = {
+  // cap-*: 2x stills of 0.32 at 1280×800, scrolled to the profile tabs.
+  mates: ['cap-mates.png', [60, 24, 2440, 1102]],
+  foryou: ['cap-foryou.png', [60, 24, 2440, 1102]],
+  tags: ['cap-tags.png', [24, 262, 2512, 1130]],
+};
+const W = (n) => `w-${n}.png`;
+// The Dig deeper sidebar from the D60 live check (1400×1000 stills), cropped from its tab row (top, per still) down.
+const TABS = [
+  ['live-also.png', 'Also bought', 'What this record’s buyers also own', 262],
+  ['live-artist.png', 'Artist<i>new</i>', 'The artist’s catalogue, ranked by those buyers', 248],
+  ['live-label.png', 'Label<i>new</i>', 'The label’s catalogue, ranked by those buyers', 242],
+];
+// Three labelled columns: caption block (capH tall, or none) then the sidebar, w wide and h tall.
+const deeper = ({ l, t, w, h, gap, capH = 64, tilt = 0, short = false }) => TABS.map(([src, name, sub, top], i) => {
+  const x = l + i * (w + gap), rot = tilt ? `transform:rotate(${[-tilt, tilt / 2, tilt][i]}deg);` : '';
+  return `<div class="tab" style="position:absolute;left:${x}px;top:${t}px;width:${w}px"><h3>${name}</h3>${short ? '' : `<p>${sub}</p>`}</div>` +
+    shot(src, [1024, top, 362, Math.round(h * 362 / w)], { l: x, t: t + capH, w, css: `border-radius:10px;${rot}` });
+}).join('');
+
+// Headline and line per screenshot.
+const COPY = {
+  also:   { h: 'Dig deeper on every release', b: 'See what the buyers of a record also own. Then dig through the artist’s and label’s catalogue, ranked by those same buyers.' },
+  mates:  { h: 'Meet the fans who dig like you', b: 'Crate mates ranks the collectors whose purchases overlap yours most, all time or lately.' },
+  foryou: { h: 'Picks from your crate mates’ crates', b: 'Releases they own and you don’t. Fresh for what’s new, Deep cuts for the rare ones.' },
+  tags:   { h: 'Tag your collection, wishlist and follows', b: 'Filter thousands of records by your own tags, matching all of them or any.' },
+  wrapped:{ h: 'Your year on Bandcamp, wrapped', b: 'A story of the records you bought, the sounds you kept going back to and what you put back into the music.' },
+};
+
+function screen(id, bg, sticker) {
+  const c = COPY[id];
+  const st = sticker ? `<div class="sticker ${sticker.c}" style="${sticker.pos};width:${sticker.d}px;height:${sticker.d}px;font-size:${sticker.fs}px">${sticker.t}</div>` : '';
+  if (id === 'also') return `<div class="frame ${bg}" style="width:1280px;height:800px">
+    <div style="position:absolute;left:72px;top:64px;width:1136px">
+      <h1 style="font-size:66px;max-width:860px">${c.h}</h1><p class="body" style="font-size:23px;margin-top:18px;max-width:780px">${c.b}</p></div>
+    ${deeper({ l: 80, t: 300, w: 350, h: 420, gap: 45, capH: 70, tilt: 1.2 })}${st}</div>`;
+  if (id === 'wrapped') return `<div class="frame ${bg}" style="width:1280px;height:800px">
+    <div style="position:absolute;left:72px;top:170px;width:450px">
+      <h1 style="font-size:66px">${c.h}</h1><p class="body" style="font-size:23px;margin-top:26px">${c.b}</p></div>
+    ${[W('01-your-year-in-records'), W('08-your-sound'), W('02-you-backed-the-music')].map((s, i) =>
+      shot(s, [0, 0, 1080, 1920], { l: 560 + i * 225, t: 80 + [20, 0, 40][i], w: 230, css: `transform:rotate(${[-4, 2, -2][i]}deg)` })).join('')}${st}
+    <div class="tagline" style="left:72px;bottom:56px">Crater · for Bandcamp</div></div>`;
+  return `<div class="frame ${bg}" style="width:1280px;height:800px">
+    <div style="position:absolute;left:72px;top:64px;width:1136px">
+      <h1 style="font-size:66px;max-width:860px">${c.h}</h1><p class="body" style="font-size:23px;margin-top:18px;max-width:760px">${c.b}</p></div>
+    ${shot(...CROPS[id], { l: 120, t: 286, w: 1040, css: 'transform:rotate(-1.2deg)' })}${st}</div>`;
+}
+
+// Promo tile 440×280 and marquee 1400×560.
+const covers = (h, l, t) => shot('crate-mates.png', [631, 447, 212, 34], { l, t, w: h * 212 / 34, css: 'border-radius:4px' });
+const FRAMES = {
+  '01-dig-deeper': () => screen('also', '', { c: 'coral', d: 150, fs: 22, t: 'three<br>ways<br>to dig', pos: 'right:70px;top:60px' }),
+  '02-crate-mates': () => screen('mates', 'alt', { c: 'yellow', d: 150, fs: 22, t: '147 in<br>common', pos: 'right:70px;top:70px' }),
+  '03-for-you': () => screen('foryou', '', { c: 'coral', d: 150, fs: 21, t: 'owned by<br>20 crate<br>mates', pos: 'right:70px;top:60px' }),
+  '04-tags': () => screen('tags', 'alt', null),
+  '05-wrapped': () => screen('wrapped', '', { c: 'yellow', d: 140, fs: 21, t: 'made from<br>your buys', pos: 'left:500px;top:560px' }),
+  'promo-tile-440x280': () => `<div class="frame" style="width:440px;height:280px">
+    <h1 style="position:absolute;left:28px;top:26px;font-size:40px;width:300px">Dig deeper on Bandcamp</h1>
+    ${covers(40, 28, 200)}
+    <div class="sticker coral" style="right:26px;top:22px;width:92px;height:92px;font-size:15px;transform:rotate(-8deg)">by what<br>fans<br>bought</div>
+    <div class="logo" style="position:absolute;right:28px;bottom:26px;font-size:18px"><img src="src/icon-128.png" style="width:26px;height:26px;border-radius:7px">Crater</div></div>`,
+  'marquee-1400x560': () => `<div class="frame" style="width:1400px;height:560px">
+    <div style="position:absolute;left:72px;top:96px;width:500px">
+      <h1 style="font-size:66px">Dig deeper on Bandcamp</h1>
+      <p class="body" style="font-size:24px;margin-top:24px">Recommendations from what real fans bought. Free, no account, nothing leaves your browser.</p>
+      <div class="logo" style="margin-top:40px"><img src="src/icon-128.png">Crater</div></div>
+    ${deeper({ l: 620, t: 44, w: 236, h: 440, gap: 14, capH: 44, tilt: 1.2, short: true })}</div>`,
+};
+document.getElementById('root').innerHTML = FRAMES[new URLSearchParams(location.search).get('f')]();
+</script></body></html>
