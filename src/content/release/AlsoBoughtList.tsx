@@ -5,7 +5,7 @@ import type { AlsoBoughtView } from '../../hooks/useAlsoBought';
 import { useListPlayer } from '../../hooks/useListPlayer';
 import type { ScanProgressView } from '../../hooks/useScanProgress';
 import type { AlsoBoughtRow as RowData } from '../../shared/alsoBought';
-import { Checkbox, EmptyState, RowList, Toolbar, ToolbarGroup } from '../../ui';
+import { Checkbox, EmptyState, Toolbar, ToolbarGroup, VirtualRowList } from '../../ui';
 import { HideHeardToggle, PlayThrough, rowControls } from '../shared/RowControls';
 import { AlsoBoughtRow } from './AlsoBoughtRow';
 import { Gathering } from './Gathering';
@@ -74,15 +74,20 @@ export function AlsoBoughtList({
       </Toolbar>
       <Body view={view} progress={progress} scanStopped={scanStopped} showEarly={showEarly}>
         {shown && (
-          <RowList label={shown.label}>
-            {player.rows.map((row) => (
+          <VirtualRowList
+            label={shown.label}
+            rows={player.rows}
+            keyOf={(row) => row.matchKey}
+            activeKey={player.current}
+          >
+            {(row) => (
               <AlsoBoughtRow
                 key={row.matchKey}
                 row={row}
                 {...rowControls(row, player, actions, 'inline', stackMenu)}
               />
-            ))}
-          </RowList>
+            )}
+          </VirtualRowList>
         )}
       </Body>
     </>

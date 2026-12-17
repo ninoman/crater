@@ -11,9 +11,9 @@ import {
   Notice,
   type NoticeItem,
   ReleaseRow,
-  RowList,
   Segmented,
   Toolbar,
+  VirtualRowList,
   WorkingState,
 } from '../../ui';
 import { PlayThrough, rowControls } from '../shared/RowControls';
@@ -120,8 +120,13 @@ export function CatalogList({
         <PlayThrough player={player} />
         <Segmented label="Order" options={CATALOG_ORDERS} value={order} onChange={onOrderChange} />
       </Toolbar>
-      <RowList label={kind === 'artist' ? `Releases by ${data.name}` : `Releases on ${data.name}`}>
-        {player.rows.map((row) => (
+      <VirtualRowList
+        label={kind === 'artist' ? `Releases by ${data.name}` : `Releases on ${data.name}`}
+        rows={player.rows}
+        keyOf={(row) => row.matchKey}
+        activeKey={player.current}
+      >
+        {(row) => (
           <ReleaseRow
             key={row.matchKey}
             release={row}
@@ -129,8 +134,8 @@ export function CatalogList({
             sources={<RowBadges row={row} />}
             {...rowControls(row, player, actions, 'inline', stackMenu)}
           />
-        ))}
-      </RowList>
+        )}
+      </VirtualRowList>
     </>
   );
 }

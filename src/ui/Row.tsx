@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, type ReactNode, useContext } from 'react';
 import { TruncatedText } from './TruncatedText';
 
 export function RowList({ label, children }: { label: string; children: ReactNode }) {
@@ -8,6 +8,18 @@ export function RowList({ label, children }: { label: string; children: ReactNod
     </ul>
   );
 }
+
+/** Where a row sits when its list renders only part of itself (VirtualRowList). */
+interface RowSlot {
+  ref: (element: HTMLLIElement | null) => void;
+  index: number;
+  count: number;
+  top: number;
+  onFocus: () => void;
+}
+
+const RowSlotContext = createContext<RowSlot | null>(null);
+export const RowSlotProvider = RowSlotContext.Provider;
 
 export interface RowProps {
   media?: ReactNode;
@@ -24,8 +36,19 @@ export interface RowProps {
 
 /** One item in a RowList: artwork, text and actions. */
 export function Row({ media, title, meta = [], badges, actions, children }: RowProps) {
+  const slot = useContext(RowSlotContext);
   return (
-    <li className="dh-row">
+    <li
+      className="dh-row"
+      {...(slot && {
+        ref: slot.ref,
+        'data-index': slot.index,
+        'aria-posinset': slot.index + 1,
+        'aria-setsize': slot.count,
+        style: { top: slot.top },
+        onFocus: slot.onFocus,
+      })}
+    >
       <div className="dh-row__main">
         {media}
         <div className="dh-row__text">
