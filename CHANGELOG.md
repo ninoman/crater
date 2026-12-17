@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.1.0](https://github.com/ninoman/crater/compare/v1.0.0...v1.1.0) (2026-12-17)
+
+
+### Features
+
+* **storage:** unlimitedStorage and Free up space in the popup (D68) ([#158](https://github.com/ninoman/crater/issues/158)) ([1693838](https://github.com/ninoman/crater/commit/1693838d6ebf486027b45bda37722c64f81b1126))
+
+
+### Bug Fixes
+
+* **preview:** play even when the release date can't be saved ([#157](https://github.com/ninoman/crater/issues/157)) ([7638bfc](https://github.com/ninoman/crater/commit/7638bfcc29ef7cc5b8f608fd2301d407f5c9357a))
+
+
+### Performance Improvements
+
+* **lists:** render only the rows in view in long Dig deeper lists (D67) ([#155](https://github.com/ninoman/crater/issues/155)) ([d6d46d6](https://github.com/ninoman/crater/commit/d6d46d655b725690b7da2fa296a6d30c8e5ce9e4))
+
 ## [1.0.0](https://github.com/ninoman/crater/compare/v0.33.0...v1.0.0) (2026-12-17)
 
 
