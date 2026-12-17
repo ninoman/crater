@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.0.0](https://github.com/ninoman/crater/compare/v0.33.0...v1.0.0) (2026-12-17)
+
+
+### Features
+
+* **lists:** heard rows stay in place while digging (D65) ([#153](https://github.com/ninoman/crater/issues/153)) ([4f7dffd](https://github.com/ninoman/crater/commit/4f7dffda8e7260acc0fe5ee0c36f155e9afc82d7))
+* **settings:** raise the daily request budget maximum to 50,000 (D05) ([#149](https://github.com/ninoman/crater/issues/149)) ([0ecbfaa](https://github.com/ninoman/crater/commit/0ecbfaa770cff7b335ca7c64f2e554b9dadf24b8))
+* **settings:** reorder the panel, pick the preview start track, drop notifications (D63, D64) ([#151](https://github.com/ninoman/crater/issues/151)) ([7ed087f](https://github.com/ninoman/crater/commit/7ed087f363dfb4f98223645fdfb0dc9bb91dce3e))
+
+
+### Bug Fixes
+
+* **cart:** show what's already in the cart on list rows and the inline player after a reload ([#152](https://github.com/ninoman/crater/issues/152)) ([0732eb9](https://github.com/ninoman/crater/commit/0732eb9ea97f106ff8a9f5bd08f3f55c7985d532))
+
+
+### Miscellaneous Chores
+
+* release 1.0.0 (D66) ([#154](https://github.com/ninoman/crater/issues/154)) ([1604596](https://github.com/ninoman/crater/commit/1604596455979c203bacbbda34a15fd53bb33cc3))
+
 ## [0.33.0](https://github.com/ninoman/crater/compare/v0.32.0...v0.33.0) (2026-12-16)
 
 
