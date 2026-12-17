@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useFreeUpSpace } from '../hooks/useFreeUpSpace';
 import type { QueryView } from '../hooks/useWorkerQuery';
 import {
+  DEFAULT_KEEP_DAYS,
   formatBytes,
   KEEP_DAYS_CHOICES,
   type KeepDays,
@@ -26,7 +27,7 @@ function usageLine(usage: QueryView<StorageUsage>): string {
 export function FreeUpSpace() {
   const { usage, status, run } = useFreeUpSpace();
   const [open, setOpen] = useState(false);
-  const [keepDays, setKeepDays] = useState<KeepDays>(KEEP_DAYS_CHOICES[0]);
+  const [keepDays, setKeepDays] = useState<KeepDays>(DEFAULT_KEEP_DAYS);
 
   return (
     <section className="dh-danger" aria-label="Free up space">

@@ -9,6 +9,7 @@ export interface StorageUsage {
 /** How many days of fans *Free up space* keeps; you pick each time (decisions §68). */
 export const KEEP_DAYS_CHOICES = [7, 14, 30] as const;
 export type KeepDays = (typeof KEEP_DAYS_CHOICES)[number];
+export const DEFAULT_KEEP_DAYS: KeepDays = 14;
 
 export interface ForgotOldData {
   fans: number;
