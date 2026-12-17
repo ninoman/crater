@@ -53,6 +53,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   await db.delete();
 });
 
@@ -106,6 +107,19 @@ describe('getReleasePreview', () => {
     await upsertReleasePageItem(db, { ...item, releaseDate: null });
     await compPreview();
     expect((await getItem(db, item.itemKey))?.releaseDate).toBe(item.releaseDate);
+  });
+
+  it('still plays when the release date cannot be saved, such as on a full disk', async () => {
+    const { item } = parseReleasePage(compPage());
+    await upsertReleasePageItem(db, { ...item, releaseDate: null });
+    vi.spyOn(db.items, 'bulkPut').mockRejectedValue(new DOMException('full', 'QuotaExceededError'));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect((await compPreview()).tracks.length).toBeGreaterThan(0);
+    expect(console.warn).toHaveBeenCalledWith(
+      'crater: could not save a release date',
+      expect.anything(),
+    );
   });
 
   it("keeps the API's release date on a custom-domain item", async () => {
