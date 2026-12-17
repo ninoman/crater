@@ -6,6 +6,7 @@ import { ClearData } from './ClearData';
 import { CsvExport } from './CsvExport';
 import { DatabaseBackup } from './DatabaseBackup';
 import { DiagnosticsCopy } from './DiagnosticsCopy';
+import { FreeUpSpace } from './FreeUpSpace';
 import { HiddenList } from './HiddenList';
 import { HostAccessNotice } from './HostAccessNotice';
 import { TagBackup } from './TagBackup';
@@ -62,6 +63,7 @@ function DataTab() {
       <CsvExport />
       <DatabaseBackup />
       <DiagnosticsCopy />
+      <FreeUpSpace />
       <ClearData />
     </>
   );

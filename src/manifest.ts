@@ -42,7 +42,9 @@ export const manifestFor = (browser: Browser, devKey = false) =>
     },
     // declarativeNetRequest sets the Origin Bandcamp requires on wishlist POSTs (decisions §6).
     // The WithHostAccess variant adds no install warning beyond the Bandcamp host access.
-    permissions: ['storage', 'alarms', 'declarativeNetRequestWithHostAccess'],
+    // unlimitedStorage lifts the per-site IndexedDB cap, so a big scan isn't cut off at a quota
+    // (decisions §68). It shows no install or update prompt in Chrome or Firefox 77+.
+    permissions: ['storage', 'unlimitedStorage', 'alarms', 'declarativeNetRequestWithHostAccess'],
     host_permissions: BANDCAMP_MATCHES,
     // Cover art for Wrapped, asked for on its first open (decisions §44), and its music for a
     // slide's video (§46). Optional, so an update doesn't disable Crater for existing users.

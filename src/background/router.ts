@@ -10,7 +10,9 @@ import { followsHandlers } from './follows/handlers';
 import { fetchJson, fetchText } from './http';
 import { getSyncStatus, onPageSeen, startSync } from './meSync';
 import { getPageBadges } from './pageBadges';
+import { freeUpSpace } from './maintenance';
 import { getReleasePreview } from './preview';
+import { getStorageUsage } from './storageUsage';
 import {
   getAlsoBought,
   getForYou,
@@ -105,6 +107,8 @@ export const handlers: MessageHandlers = {
     await clearScanData();
     return null;
   },
+  getStorageUsage: () => getStorageUsage(),
+  freeUpSpace: () => freeUpSpace(),
   ...followsHandlers(db),
   ...stackHandlers(db, stackDeps),
   openWrapped: () => openWrapped(),

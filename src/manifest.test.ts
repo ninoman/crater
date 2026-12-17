@@ -12,6 +12,14 @@ describe('manifestFor', () => {
     expect(manifestFor('firefox', true)).not.toHaveProperty('key');
   });
 
+  it('asks for unlimited storage, so a big database never hits a quota (decisions §68)', () => {
+    for (const browser of ['chrome', 'firefox'] as const) {
+      expect(manifestFor(browser)).toMatchObject({
+        permissions: expect.arrayContaining(['unlimitedStorage']),
+      });
+    }
+  });
+
   it('asks for no notifications permission (decisions §64)', () => {
     for (const browser of ['chrome', 'firefox'] as const) {
       expect(JSON.stringify(manifestFor(browser))).not.toContain('notifications');
