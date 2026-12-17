@@ -108,7 +108,7 @@ export const handlers: MessageHandlers = {
     return null;
   },
   getStorageUsage: () => getStorageUsage(),
-  freeUpSpace: () => freeUpSpace(),
+  freeUpSpace: ({ keepDays }) => freeUpSpace(keepDays),
   ...followsHandlers(db),
   ...stackHandlers(db, stackDeps),
   openWrapped: () => openWrapped(),

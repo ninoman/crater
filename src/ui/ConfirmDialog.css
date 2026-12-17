@@ -34,6 +34,10 @@
   color: var(--dh-color-muted);
 }
 
+.dh-dialog__body {
+  margin: 0 0 var(--dh-space-4);
+}
+
 .dh-dialog__actions {
   display: flex;
   justify-content: flex-end;

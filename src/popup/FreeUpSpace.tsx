@@ -1,8 +1,18 @@
 import { useState } from 'react';
 import { useFreeUpSpace } from '../hooks/useFreeUpSpace';
-import { formatBytes, type StorageUsage } from '../shared/storageUsage';
 import type { QueryView } from '../hooks/useWorkerQuery';
-import { Button, ConfirmDialog, StatusDot } from '../ui';
+import {
+  formatBytes,
+  KEEP_DAYS_CHOICES,
+  type KeepDays,
+  type StorageUsage,
+} from '../shared/storageUsage';
+import { Button, ConfirmDialog, Segmented, StatusDot } from '../ui';
+
+const KEEP_OPTIONS = KEEP_DAYS_CHOICES.map((days) => ({
+  value: `${days}` as `${KeepDays}`,
+  label: `${days} days`,
+}));
 
 function usageLine(usage: QueryView<StorageUsage>): string {
   if (usage.state === 'loading') return 'Checking how much space Crater uses…';
@@ -12,10 +22,11 @@ function usageLine(usage: QueryView<StorageUsage>): string {
   return `Crater uses ${formatBytes(usage.data.usedBytes)} of disk.`;
 }
 
-/** Forgets fans not seen in a week, behind a confirm dialog (decisions §68). */
+/** Forgets fans not seen in the days you pick, behind a confirm dialog (decisions §68). */
 export function FreeUpSpace() {
   const { usage, status, run } = useFreeUpSpace();
   const [open, setOpen] = useState(false);
+  const [keepDays, setKeepDays] = useState<KeepDays>(KEEP_DAYS_CHOICES[0]);
 
   return (
     <section className="dh-danger" aria-label="Free up space">
@@ -39,12 +50,20 @@ export function FreeUpSpace() {
         open={open}
         onOpenChange={setOpen}
         title="Free up space?"
-        description="Forgets every scanned fan no release you opened has shown in the last week, instead of the usual month, and releases nobody left owns. You, your crate mates, fans waiting for a scan, your collection, wishlist, tags, stacks and what you hid or heard all stay. Forgotten fans are scanned again when a release you open lists them."
+        description={`Forgets every scanned fan no release you opened has shown in the last ${keepDays} days, and releases nobody left owns. You, your crate mates, fans waiting for a scan, your collection, wishlist, tags, stacks and what you hid or heard all stay. Forgotten fans are scanned again when a release you open lists them.`}
         confirmLabel="Free up space"
         busy={status.state === 'running'}
-        onConfirm={() => void run().finally(() => setOpen(false))}
+        onConfirm={() => void run(keepDays).finally(() => setOpen(false))}
         trigger={<Button disabled={status.state === 'running'}>Free up space…</Button>}
-      />
+      >
+        <Segmented
+          label="Keep fans seen in the last"
+          options={KEEP_OPTIONS}
+          value={`${keepDays}`}
+          onChange={(value) => setKeepDays(Number(value) as KeepDays)}
+          disabled={status.state === 'running'}
+        />
+      </ConfirmDialog>
     </section>
   );
 }

@@ -110,7 +110,7 @@ describe('forgetOldData', () => {
     expect(await db.items.toCollection().primaryKeys()).toEqual(['a1', 'a2', 'a3', 'a4']);
   });
 
-  it("with Free up space's week also forgets last month's fans, keeping crate mates and the queue (decisions §68)", async () => {
+  it("with Free up space's 7 days also forgets last month's fans, keeping crate mates and the queue (decisions §68)", async () => {
     const forgot = await forgetOldData(db, { now: NOW, fanForgetMs: WEEK, catalogForgetMs: WEEK });
 
     expect(forgot).toEqual({ fans: 2, items: 2 });
