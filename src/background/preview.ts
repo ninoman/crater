@@ -22,9 +22,12 @@ export async function getReleasePreview(
   startTrack: PreviewStartTrack = 'most-bought',
 ): Promise<ReleasePreview> {
   const preview = await fetchPreview(db, fetchers, url);
-  // A fetched date is kept on the item, never clearing one (decisions §62).
+  // A fetched date is kept on the item, never clearing one (decisions §62). Only a nicety, so
+  // a failed write, such as a full disk's QuotaExceededError, mustn't stop the music.
   if (preview.ownKey !== null) {
-    await setItemReleaseDates(db, new Map([[preview.ownKey, preview.releaseDate]]));
+    await setItemReleaseDates(db, new Map([[preview.ownKey, preview.releaseDate]])).catch(
+      (error: unknown) => console.warn('crater: could not save a release date', error),
+    );
   }
   if (startTrack === 'first') return { ...preview, startIndex: 0 };
   if (preview.matchKey === null || preview.tracks.length < 2) return preview;
