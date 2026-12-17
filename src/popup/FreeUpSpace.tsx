@@ -33,7 +33,7 @@ export function FreeUpSpace() {
     <section className="dh-danger" aria-label="Free up space">
       <div className="dh-danger__text">
         <span className="dh-danger__title">Free up space</span>
-        <span className="dh-danger__status">
+        <span className="dh-danger__status" role="status">
           {status.state === 'done' && (
             <StatusDot tone="ok">
               Forgot {status.forgot.fans.toLocaleString()} fans and{' '}

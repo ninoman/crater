@@ -24,9 +24,13 @@ export async function ensureMaintenanceAlarm(): Promise<void> {
 
 export async function runMaintenance(): Promise<void> {
   // A heavy database takes minutes, mostly in the item sweep.
-  await forget(FAN_FORGET_MS, CATALOG_FORGET_MS);
-  await rescanLatelyCrateMates();
-  await queueFollowReleases();
+  // The sweep failing must not skip the scan queueing below.
+  try {
+    await forget(FAN_FORGET_MS, CATALOG_FORGET_MS);
+  } finally {
+    await rescanLatelyCrateMates();
+    await queueFollowReleases();
+  }
 }
 
 /** The popup's *Free up space*: the daily forget now, keeping the days you picked (decisions §68). */
