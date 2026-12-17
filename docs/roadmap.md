@@ -5,6 +5,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 ## Data & scanning
 
 - Dogfood a full sync and scan in Firefox (D26).
+- *Free up space* and `unlimitedStorage`: try them live in Chrome and Firefox and check how fast usage drops after a cleanup (D68).
 
 ## Recommendations
 

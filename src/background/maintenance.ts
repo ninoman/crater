@@ -1,17 +1,12 @@
 // Once-a-day housekeeping: forget fans nobody has shown us in a long time, so the database
-// stops growing with fans that no longer matter (decisions §9), and queue the top lately crate mates'
-// re-reads that are due (§11), and the weekly reads of your follows (§23). Then items nobody owns
-// any more go too (§55).
+// stops growing with fans that no longer matter (decisions §9), and items nobody owns any more
+// (§55). Then queue the top lately crate mates' re-reads that are due (§11), and the weekly
+// reads of your follows (§23).
 
-import {
-  crateMateFanIds,
-  db,
-  forgetCatalogsReadBefore,
-  forgetFansNotSeenSince,
-  forgetOrphanedItems,
-  getMe,
-  queuedTargets,
-} from '../db';
+import { db } from '../db';
+import { DAY_MS } from '../shared/time';
+import { type ForgotOldData, KEEP_DAYS_CHOICES, type KeepDays } from '../shared/storageUsage';
+import { forgetOldData } from './forgetOldData';
 import { keepAliveWhile } from './keepAlive';
 import { refreshCrateMates } from './recommend';
 import { queueFollowReleases, rescanLatelyCrateMates } from './scanner';
@@ -28,23 +23,28 @@ export async function ensureMaintenanceAlarm(): Promise<void> {
 }
 
 export async function runMaintenance(): Promise<void> {
-  const [me, crateMates, waiting] = await Promise.all([
-    getMe(db),
-    crateMateFanIds(db),
-    queuedTargets(db, 'fan'),
-  ]);
-  // You and your crate mates feed every recommendation, however long ago a page showed them.
-  // Fans waiting for a scan hold almost nothing yet, and a long seed backlog outlasts the cutoff.
-  const keep = new Set([...crateMates, ...[...waiting].map(Number)]);
-  if (me) keep.add(me.fanId);
-  const before = Date.now() - FAN_FORGET_MS;
-  const forgotten = await forgetFansNotSeenSince(db, before, keep);
+  // A heavy database takes minutes, mostly in the item sweep.
+  // The sweep failing must not skip the scan queueing below.
+  try {
+    await forget(FAN_FORGET_MS, CATALOG_FORGET_MS);
+  } finally {
+    await rescanLatelyCrateMates();
+    await queueFollowReleases();
+  }
+}
+
+/** The popup's *Free up space*: the daily forget now, keeping the days you picked (decisions §68). */
+export async function freeUpSpace(keepDays: KeepDays): Promise<ForgotOldData> {
+  // The popup's choice arrives as a message; anything else must not become a cutoff of zero.
+  if (!KEEP_DAYS_CHOICES.includes(keepDays)) throw new Error(`Unknown cutoff: ${keepDays} days`);
+  return forget(keepDays * DAY_MS, keepDays * DAY_MS);
+}
+
+async function forget(fanForgetMs: number, catalogForgetMs: number): Promise<ForgotOldData> {
+  const forgot = await keepAliveWhile(
+    forgetOldData(db, { now: Date.now(), fanForgetMs, catalogForgetMs }),
+  );
   // Forgotten fans may have been crate mates, and the base rates behind every score moved.
-  if (forgotten > 0) refreshCrateMates();
-  await forgetCatalogsReadBefore(db, Date.now() - CATALOG_FORGET_MS);
-  await rescanLatelyCrateMates();
-  await queueFollowReleases();
-  // Last, since a heavy database takes minutes; runs even when no fan went, to clear what earlier
-  // forgets left.
-  await keepAliveWhile(forgetOrphanedItems(db));
+  if (forgot.fans > 0) refreshCrateMates();
+  return forgot;
 }

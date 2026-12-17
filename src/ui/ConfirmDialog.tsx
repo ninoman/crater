@@ -14,6 +14,8 @@ export interface ConfirmDialogProps {
   busy?: boolean;
   /** The element that opens the dialog, e.g. a Button. Left out when `open` is set from elsewhere, e.g. a menu. */
   trigger?: ReactNode;
+  /** Controls the action needs, e.g. how much to delete, shown between the text and the buttons. */
+  children?: ReactNode;
 }
 
 /** A modal (Radix) asking to confirm a destructive action, portalled into our own root. */
@@ -26,6 +28,7 @@ export function ConfirmDialog({
   onConfirm,
   busy = false,
   trigger,
+  children,
 }: ConfirmDialogProps) {
   const container = usePortalContainer();
   return (
@@ -38,6 +41,7 @@ export function ConfirmDialog({
           <RadixDialog.Description className="dh-dialog__description">
             {description}
           </RadixDialog.Description>
+          {children && <div className="dh-dialog__body">{children}</div>}
           <div className="dh-dialog__actions">
             <RadixDialog.Close asChild>
               <Button disabled={busy}>Cancel</Button>

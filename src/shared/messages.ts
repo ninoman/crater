@@ -17,6 +17,7 @@ import type { Diagnostics } from './diagnostics';
 import type { ForYouMode, ForYouResult } from './forYou';
 import type { HeardSource } from './heard';
 import type { HiddenEntry, HideTarget } from './hide';
+import type { ForgotOldData, KeepDays, StorageUsage } from './storageUsage';
 import type { ListActionSource } from './listActionSource';
 import type {
   FollowingRecord,
@@ -269,6 +270,10 @@ export interface MessageMap {
   retryBrokenParser: { request: NoPayload; response: null };
   /** Deletes everything Crater has stored except settings. Your collection re-syncs on the next Bandcamp page. */
   clearAllData: { request: NoPayload; response: null };
+  /** How much disk the database takes, for the popup's *Free up space* (decisions §68). */
+  getStorageUsage: { request: NoPayload; response: StorageUsage };
+  /** Runs the daily forget now, keeping `keepDays` of fans, and says what went (decisions §68). */
+  freeUpSpace: { request: { keepDays: KeepDays }; response: ForgotOldData };
   // New from your follows (decisions §23).
   /** The digest, with rows found after `previousVisitAt` marked new, heard ones left out if asked. */
   getFollowsDigest: {
