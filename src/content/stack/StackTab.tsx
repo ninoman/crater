@@ -14,10 +14,10 @@ import {
   NoticeStack,
   Progress,
   ReleaseRow,
-  RowList,
   Segmented,
   Toolbar,
   ToolbarGroup,
+  VirtualRowList,
 } from '../../ui';
 import { Gathering } from '../release/Gathering';
 import { AllHeard } from '../shared/AllHeard';
@@ -354,8 +354,13 @@ function StackBodyContent({
               <PlayThrough player={player} />
             </ToolbarGroup>
           </Toolbar>
-          <RowList label={body.label}>
-            {player.rows.map((row) => (
+          <VirtualRowList
+            label={body.label}
+            rows={player.rows}
+            keyOf={(row) => row.matchKey}
+            activeKey={player.current}
+          >
+            {(row) => (
               <ReleaseRow
                 key={row.matchKey}
                 release={row}
@@ -366,8 +371,8 @@ function StackBodyContent({
                   mute: stack.mute,
                 })}
               />
-            ))}
-          </RowList>
+            )}
+          </VirtualRowList>
         </>
       );
   }

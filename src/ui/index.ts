@@ -56,6 +56,7 @@ export {
   type ReleaseRowRelease,
 } from './ReleaseRow';
 export { Row, RowList, type RowProps } from './Row';
+export { VirtualRowList, type VirtualRowListProps } from './VirtualRowList';
 export { SearchField, type SearchFieldProps } from './SearchField';
 export { SectionHeading } from './SectionHeading';
 export { SettingsGroup } from './SettingsGroup';

@@ -13,6 +13,21 @@
   border-bottom: 0;
 }
 
+.dh-row-list--virtual {
+  position: relative;
+}
+
+.dh-row-list--virtual .dh-row {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+
+/* The last row rendered is rarely the list's last. */
+.dh-row-list--virtual .dh-row:last-child:not([aria-posinset='1']) {
+  border-bottom: 1px solid var(--dh-color-border);
+}
+
 .dh-row__main {
   display: flex;
   align-items: flex-start;
