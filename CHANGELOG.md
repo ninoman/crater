@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/ninoman/crater/compare/v1.1.0...v1.2.0) (2026-12-18)
+
+
+### Features
+
+* **lists:** highlight the playing row ([#159](https://github.com/ninoman/crater/issues/159)) ([5e85c11](https://github.com/ninoman/crater/commit/5e85c116dc34ea9363ee7deafec3a5327ca2defb))
+* **player:** track name opens that track's page ([#161](https://github.com/ninoman/crater/issues/161)) ([ada1343](https://github.com/ninoman/crater/commit/ada1343f9e39e2be1c2fc8f77ed638f094b6136e))
+
 ## [1.1.0](https://github.com/ninoman/crater/compare/v1.0.0...v1.1.0) (2026-12-17)
 
 
