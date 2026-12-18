@@ -26,23 +26,26 @@ async function render(count: number, activeKey: string | null = null) {
   act(() =>
     root.render(
       <VirtualRowList label="Rows" rows={rows} keyOf={(row) => row} activeKey={activeKey}>
-        {(row) => <Row key={row} title={row} />}
+        {(row) => <Row key={row} title={row} playback={row === activeKey ? 'playing' : null} />}
       </VirtualRowList>,
     ),
   );
   await act(async () => {});
   const shown = [...body.querySelectorAll('.dh-row__title')].map((el) => el.textContent);
+  const marked = [...body.querySelectorAll('.dh-row--playing .dh-row__title')].map(
+    (el) => el.textContent,
+  );
   act(() => root.unmount());
-  return shown;
+  return { shown, marked };
 }
 
 describe('VirtualRowList', () => {
   it('renders a short list whole', async () => {
-    expect(await render(59)).toHaveLength(59);
+    expect((await render(59)).shown).toHaveLength(59);
   });
 
   it('renders only part of a long list, with its first and last rows', async () => {
-    const shown = await render(500);
+    const { shown } = await render(500);
     expect(shown.length).toBeLessThan(40);
     expect(shown).toContain('row-0');
     expect(shown).toContain('row-499');
@@ -50,6 +53,10 @@ describe('VirtualRowList', () => {
   });
 
   it('keeps the playing row rendered wherever it is', async () => {
-    expect(await render(500, 'row-300')).toContain('row-300');
+    expect((await render(500, 'row-300')).shown).toContain('row-300');
+  });
+
+  it('marks the playing row in a long list', async () => {
+    expect((await render(500, 'row-300')).marked).toEqual(['row-300']);
   });
 });

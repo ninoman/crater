@@ -78,4 +78,22 @@ describe('ReleaseRow', () => {
     act(() => items[1]?.click());
     expect(onHide).toHaveBeenCalledWith('band');
   });
+
+  it('marks the row as playing, or paused, only while previewing', () => {
+    const row = () => container.querySelector('.dh-row');
+    render();
+    expect(row()?.className).not.toMatch(/dh-row--/);
+    expect(row()?.hasAttribute('aria-current')).toBe(false);
+
+    render({ previewing: true });
+    expect(row()?.classList.contains('dh-row--playing')).toBe(true);
+    expect(row()?.getAttribute('aria-current')).toBe('true');
+
+    render({ previewing: true, paused: true });
+    expect(row()?.classList.contains('dh-row--paused')).toBe(true);
+    expect(row()?.classList.contains('dh-row--playing')).toBe(false);
+
+    render({ previewing: false, paused: true });
+    expect(row()?.className).not.toMatch(/dh-row--/);
+  });
 });

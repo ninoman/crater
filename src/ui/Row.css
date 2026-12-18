@@ -9,6 +9,17 @@
   border-bottom: 1px solid var(--dh-color-border);
 }
 
+/* The release in the player. Mixed with transparent, so the tint sits on any page background. */
+.dh-row--playing,
+.dh-row--paused {
+  background: color-mix(in srgb, var(--dh-color-accent) 9%, transparent);
+  box-shadow: inset 3px 0 0 var(--dh-color-accent);
+}
+
+.dh-row--paused {
+  box-shadow: inset 3px 0 0 var(--dh-color-subtle);
+}
+
 .dh-row:last-child {
   border-bottom: 0;
 }
