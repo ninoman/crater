@@ -16,6 +16,7 @@ import { stackMenuItems } from './stackMenu';
 type RowControlProps = Pick<
   ReleaseRowProps,
   | 'previewing'
+  | 'paused'
   | 'preview'
   | 'onPreview'
   | 'heard'
@@ -43,6 +44,7 @@ export function rowControls(
   const previewing = player.current === row.matchKey;
   return {
     previewing,
+    paused: player.view.state === 'ready' && !player.view.playing,
     preview: placement === 'inline' && previewing && (
       <ListAudioPlayer player={player} row={row} actions={actions} />
     ),

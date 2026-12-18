@@ -32,6 +32,8 @@ export interface ReleaseRowProps {
   /** More action buttons, shown before Hide. */
   extraActions?: ReactNode;
   previewing: boolean;
+  /** The preview is paused; only read while previewing. */
+  paused?: boolean;
   /** The player, shown under the row while previewing. */
   preview: ReactNode;
   onPreview: (open: boolean) => void;
@@ -59,6 +61,7 @@ export function ReleaseRow({
   status,
   extraActions,
   previewing,
+  paused,
   preview,
   onPreview,
   heard,
@@ -73,6 +76,7 @@ export function ReleaseRow({
   const name = `${release.artist} – ${release.title}`;
   return (
     <Row
+      playback={previewing ? (paused ? 'paused' : 'playing') : null}
       media={
         <>
           {rank !== undefined && <span className="dh-release-row__rank">{rank}</span>}

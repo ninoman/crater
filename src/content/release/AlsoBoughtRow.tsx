@@ -6,6 +6,7 @@ import { formatReason } from './formatReason';
 export type AlsoBoughtRowProps = { row: RowData } & Pick<
   ReleaseRowProps,
   | 'previewing'
+  | 'paused'
   | 'preview'
   | 'onPreview'
   | 'heard'

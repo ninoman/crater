@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useContext } from 'react';
+import { cx } from './cx';
 import { TruncatedText } from './TruncatedText';
 
 export function RowList({ label, children }: { label: string; children: ReactNode }) {
@@ -32,14 +33,17 @@ export interface RowProps {
   actions?: ReactNode;
   /** Content under the row, e.g. an open preview player. */
   children?: ReactNode;
+  /** Marks the row as the one in the player. */
+  playback?: 'playing' | 'paused' | null;
 }
 
 /** One item in a RowList: artwork, text and actions. */
-export function Row({ media, title, meta = [], badges, actions, children }: RowProps) {
+export function Row({ media, title, meta = [], badges, actions, children, playback }: RowProps) {
   const slot = useContext(RowSlotContext);
   return (
     <li
-      className="dh-row"
+      className={cx('dh-row', playback && `dh-row--${playback}`)}
+      aria-current={playback ? true : undefined}
       {...(slot && {
         ref: slot.ref,
         'data-index': slot.index,
