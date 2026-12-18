@@ -51,6 +51,24 @@ describe('parseApiReleasePreview', () => {
     expect(preview.startIndex).toBe(2);
   });
 
+  it("links each album track to its own page, and a single track to the release's", () => {
+    expect(parseApiReleasePreview(album()).tracks.map((t) => t.url)).toEqual([
+      'https://craigieknowes.com/track/sidewinder',
+      'https://craigieknowes.com/track/viper',
+      'https://craigieknowes.com/track/afterglow',
+      'https://craigieknowes.com/track/mono-boy',
+    ]);
+    expect(parseApiReleasePreview(track()).tracks[0]?.url).toBe(
+      'https://craigieknowes.com/track/sidewinder',
+    );
+  });
+
+  it('leaves a track unlinked when the API names no page and the release is an album', () => {
+    const json = album() as { tracks: { track_url: string | null }[] };
+    json.tracks[0]!.track_url = null;
+    expect(parseApiReleasePreview(json).tracks[0]?.url).toBeUndefined();
+  });
+
   it("marks a track's album heard", () => {
     expect(parseApiReleasePreview(track()).matchKey).toBe('a450307620');
   });

@@ -129,6 +129,8 @@ export const rawTralbum = z.object({
 /** The tracks a release page can stream. `file` is null for tracks Bandcamp won't play. */
 export const rawTralbumTracks = z.object({
   id: z.number().nullish(),
+  /** The page's own URL, which a track's relative `title_link` resolves against. */
+  url: z.string().nullish(),
   item_type: z.enum(['album', 'track']).nullish(),
   album_release_date: z.string().nullish(),
   current: z
@@ -139,6 +141,8 @@ export const rawTralbumTracks = z.object({
     z.object({
       track_id: z.number().nullish(),
       title: z.string().nullish(),
+      /** Relative to the band's host: "/track/movement-1". */
+      title_link: z.string().nullish(),
       duration: z.number().nullish(),
       file: z.object({ 'mp3-128': z.string().nullish() }).nullish(),
     }),

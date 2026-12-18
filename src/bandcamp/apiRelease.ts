@@ -55,6 +55,7 @@ export function parseApiReleasePreview(json: unknown): FetchedPreview {
       {
         itemKey: itemKey('t', track.track_id),
         title: track.title,
+        url: track.track_url ?? (data.type === 't' ? data.bandcamp_url : undefined),
         duration: track.duration ?? 0,
         streamUrl,
       },

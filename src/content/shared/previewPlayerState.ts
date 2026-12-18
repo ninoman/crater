@@ -13,6 +13,7 @@ export function previewPlayerState(view: PreviewPlayerView): AudioPlayerState {
       return {
         kind: 'ready',
         title: view.track.title,
+        titleHref: view.track.url,
         trackIndex: view.trackIndex,
         trackCount: view.trackCount,
         playing: view.playing,

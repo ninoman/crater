@@ -53,6 +53,8 @@ const rawApiTrack = z.object({
   title: z.string(),
   duration: z.number().nullish(),
   band_name: z.string().nullish(),
+  /** Set on an album's tracks; null on a single track, whose own page is the release's. */
+  track_url: z.string().nullish(),
   streaming_url: z.object({ 'mp3-128': z.string().nullish() }).nullish(),
 });
 

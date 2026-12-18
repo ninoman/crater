@@ -209,6 +209,8 @@ export interface PreviewTrack {
   /** The track's own key, or null when the page doesn't name it. */
   itemKey: ItemKey | null;
   title: string;
+  /** The track's own page, when the source names it. */
+  url?: string;
   /** Seconds. */
   duration: number;
   /** A signed mp3 URL that expires, so fetch it shortly before playing. */
