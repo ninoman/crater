@@ -10,6 +10,8 @@ export type AudioPlayerState =
   | {
       kind: 'ready';
       title: string;
+      /** The track's own page; without it the title is plain text. */
+      titleHref?: string;
       /** 0-based place of the track in the release, and how many tracks it has. */
       trackIndex: number;
       trackCount: number;
@@ -98,9 +100,21 @@ export function AudioPlayer({
           <div className="dh-player__body">
             {state.kind === 'ready' ? (
               <div className="dh-player__heading">
-                <span className="dh-player__title" title={state.title}>
-                  {state.title}
-                </span>
+                {state.titleHref ? (
+                  <a
+                    className="dh-player__title"
+                    href={state.titleHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={state.title}
+                  >
+                    {state.title}
+                  </a>
+                ) : (
+                  <span className="dh-player__title" title={state.title}>
+                    {state.title}
+                  </span>
+                )}
                 {actions && <span className="dh-player__actions">{actions}</span>}
                 {state.trackCount > 1 && (
                   <span className="dh-player__track">

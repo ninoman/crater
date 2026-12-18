@@ -21,6 +21,7 @@ export function parseReleasePreview(html: string): FetchedPreview {
     tracks.push({
       itemKey: raw.track_id == null ? null : itemKey('t', raw.track_id),
       title: raw.title ?? '',
+      url: tralbum.url && raw.title_link ? new URL(raw.title_link, tralbum.url).href : undefined,
       duration: raw.duration ?? 0,
       streamUrl,
     });

@@ -13,6 +13,7 @@ describe('parseReleasePreview', () => {
     expect(preview.tracks[0]).toEqual({
       itemKey: 't3961474810',
       title: 'Movement 1',
+      url: 'https://floatingpoints.bandcamp.com/track/movement-1',
       duration: 384.152,
       streamUrl: expect.stringMatching(
         /^https:\/\/t4\.bcbits\.com\/stream\/.+\/mp3-128\/3961474810\?/,
@@ -51,6 +52,22 @@ describe('parseReleasePreview', () => {
     expect(preview.tracks.map((t) => t.title)).toEqual(['One', 'Three']);
     expect(preview.startIndex).toBe(1);
     expect(preview.matchKey).toBeNull();
+  });
+
+  it('leaves a track without a title_link unlinked', () => {
+    const tralbum = {
+      url: 'https://a.bandcamp.com/album/x',
+      trackinfo: [
+        { track_id: 1, title: 'One', title_link: '/track/one', file: { 'mp3-128': 'https://x/1' } },
+        { track_id: 2, title: 'Two', title_link: null, file: { 'mp3-128': 'https://x/2' } },
+      ],
+    };
+    const html = `<div data-tralbum="${JSON.stringify(tralbum).replace(/"/g, '&quot;')}"></div>`;
+
+    expect(parseReleasePreview(html).tracks.map((t) => t.url)).toEqual([
+      'https://a.bandcamp.com/track/one',
+      undefined,
+    ]);
   });
 
   it('throws a ParserError without data-tralbum', () => {
