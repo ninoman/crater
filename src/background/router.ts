@@ -11,7 +11,7 @@ import { fetchJson, fetchText } from './http';
 import { getSyncStatus, onPageSeen, startSync } from './meSync';
 import { getPageBadges } from './pageBadges';
 import { freeUpSpace } from './maintenance';
-import { getReleasePreview } from './preview';
+import { getCardPreview, getReleasePreview } from './preview';
 import { getStorageUsage } from './storageUsage';
 import {
   getAlsoBought,
@@ -60,13 +60,15 @@ export const handlers: MessageHandlers = {
   getAlsoBought: ({ itemKey, ...prefs }) => getAlsoBought(itemKey, prefs),
   getCatalog: (request) => getCatalog(request),
   // Read per preview, so a saved change applies from the next release played.
-  getPreview: async ({ url, recommendation }) =>
-    getReleasePreview(
-      db,
-      { fetchJson, fetchText },
-      url,
-      recommendation ? (await loadSettings()).previewStartTrack : 'first',
-    ),
+  getPreview: async ({ url, recommendation, card }) =>
+    card
+      ? getCardPreview(db, { fetchJson, fetchText }, url, card)
+      : getReleasePreview(
+          db,
+          { fetchJson, fetchText },
+          url,
+          recommendation ? (await loadSettings()).previewStartTrack : 'first',
+        ),
   ...hideHeardHandlers(db),
   getCrateMates: () => getCrateMatesResult(),
   getCrateMateStanding: ({ fanId }) => getCrateMateStanding(db, fanId),

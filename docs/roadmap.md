@@ -14,6 +14,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 ## UI
 
+- Player on other fans' profiles: still to check live are a real cart add and removal, Firefox, and a subscriber-only card (D69).
 - With *Hide heard* on, rows marked heard stay in place until reload, reopen or Re-sort (D65).
 - Crater Wrapped: check the release-page callout live (D44).
 - Hooks: move the nine hooks that still load data their own way onto `useWorkerQuery`: `useWrapped`, `useStacks`, `useStack`, `useFollowsDigest`, `useScanProgress`, `useScannerStatus`, `useSyncStatus`, `useWorkerStatus`, `useSettings`.

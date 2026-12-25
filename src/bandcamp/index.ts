@@ -59,6 +59,17 @@ export * from './urls';
 export { fetchSupportersPage, parseSupportersPage } from './supporters';
 export { FAN_PAGE_DOM } from './fanPageDom';
 export { cardWishlistChange, readFanItemCard } from './fanItemCard';
+export {
+  onFanCardPlay,
+  playOnBandcamp,
+  onFanCardHeart,
+  pressCardHeart,
+  readFanCardPlay,
+  saveCardHeartOnBandcamp,
+  showCardPlaying,
+  showCardWishlisted,
+  wishlistedCardKeys,
+} from './fanCardPlayer';
 export { isOwnFanPage, parseViewer } from './viewer';
 export {
   actionChange,

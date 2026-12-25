@@ -142,7 +142,7 @@ export function ItemListView({
           // Going through a wishlist: heart or buy from the player (D41). Nothing to do in a collection.
           shop:
             source === 'wishlist'
-              ? { source: 'profile-list', hearts: true, wishlisted: true }
+              ? { source: 'profile-list', hearts: true, wishlisted: new Set([itemKey]) }
               : null,
         },
         [{ matchKey: itemKey, url, artist, title }],

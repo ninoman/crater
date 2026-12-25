@@ -10,5 +10,6 @@ Asked 2026-12-10 by the maintainer; settled 2026-12-11 after trying it.
 
 - A page has one audio element (`PlayerHost`, state in `hooks/playerStore.ts`). A new play from any list replaces the current one.
 - On your own profile the player is docked at the bottom, stays through every tab, and is as wide as Bandcamp's profile column. The Stack sidebar and the bulk bar end above it.
+- Someone else's profile has the same docked player since 2026-12-25, playing from Bandcamp's own cards ([D69](D69-player-on-other-fans-profiles.md)).
 - On a release page the player stays inline under the row, and stops when its list goes away.
-- Opening Wrapped stops the player, and so does Bandcamp's own player starting while ours is docked.
+- Opening Wrapped stops the player, and so does Bandcamp's own player starting while ours is docked. On someone else's profile that also happens when we hand it a release we can't play (D69).

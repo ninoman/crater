@@ -30,7 +30,7 @@ loadSettings()
   .then(({ tagging }) => mountPage(tagging));
 
 function mountPage(tagging: boolean): void {
-  if (kind === 'release' || kind === 'own-fan') mountPlayer(document);
+  if (kind === 'release' || kind === 'own-fan' || kind === 'fan') mountPlayer(document);
   switch (kind) {
     case 'release':
       mountShadow(

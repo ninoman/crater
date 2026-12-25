@@ -66,6 +66,16 @@ export const FAN_PAGE_DOM = {
   itemActions: '.collection-item-actions',
   itemActionsOn: 'wishlisted',
   itemActionsOff: 'wishlist',
+  itemActionsOwned: 'purchased',
+  /** Inside the control: what Bandcamp's own handlers listen on, to add and to remove. */
+  itemHeartAdd: '.wishlist-msg',
+  itemHeartRemove: '.wishlisted-msg',
+  /** The card's cover, which plays it; missing on a subscriber-only release. */
+  itemPlay: '.track_play_auxiliary',
+  /** Class on a card with no streamable track. */
+  itemNotStreamable: 'no-streaming',
+  /** Class on the card playing, by which Bandcamp's CSS swaps its play icon for a pause. */
+  itemPlaying: 'playing',
   /** The card's second copy of its title, without the first's hidden "(gift given)" note. */
   itemTitle: '.item-link-alt .collection-item-title',
   itemArtist: '.item-link-alt .collection-item-artist',

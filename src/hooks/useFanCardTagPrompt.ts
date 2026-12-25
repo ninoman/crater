@@ -3,7 +3,9 @@ import { type FanItemCard, type ItemKey, readFanItemCard } from '../bandcamp';
 import { sendMessage } from '../shared/messages';
 import { asksForTags, loadSettings } from '../shared/settings';
 import { notifyFollowingChanged } from './followingChanges';
+import { heartPressedFrom } from './fanCardHeart';
 import { useFanCardWishlistChange } from './useFanCardWishlistChange';
+import { useHearts } from './useWishlistHearts';
 
 export type FanCardPromptView =
   | { open: false }
@@ -20,13 +22,15 @@ async function record(item: FanItemCard, change: 'on' | 'off'): Promise<boolean>
 
 /**
  * Watches the hearts on the item cards of someone's profile. A heart is saved at once and opens
- * the tag picker next to its card (decisions §21); an un-heart closes that card's picker.
+ * the tag picker next to its card (decisions §21), or next to the player's heart when that
+ * pressed it (§69); an un-heart closes that card's picker. The player's heart follows the card's.
  */
 export function useFanCardTagPrompt(doc: Document): {
   view: FanCardPromptView;
   close: () => void;
 } {
   const [view, setView] = useState<FanCardPromptView>(CLOSED);
+  const [, setHeart] = useHearts();
 
   useFanCardWishlistChange(doc, (change, actions) => {
     const found = readFanItemCard(actions);
@@ -35,6 +39,8 @@ export function useFanCardTagPrompt(doc: Document): {
       return;
     }
     const { card, item } = found;
+    const anchor = heartPressedFrom(item.itemKey) ?? card;
+    setHeart(item.itemKey, { on: change === 'on', status: 'idle' });
     if (change === 'off') {
       setView((open) => (open.open && open.itemKey === item.itemKey ? CLOSED : open));
     }
@@ -44,7 +50,7 @@ export function useFanCardTagPrompt(doc: Document): {
         if (change === 'on' && taggable && asksForTags(settings)) {
           setView({
             open: true,
-            anchor: card,
+            anchor,
             itemKey: item.itemKey,
             name: `${item.artist} – ${item.title}`,
           });

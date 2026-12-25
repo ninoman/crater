@@ -10,7 +10,7 @@ Before this, tags on a new follow or heart only showed after the next sync (§8,
 - **The heart** on album and track pages: `li#collect-item`, server-rendered as `#collect-item-placeholder` and filled in by Bandcamp's JS. Its `collectItem` / `uncollectItem` swap `wishlist` ↔ `wishlisted` **before** the request, and swap back if it fails. A revert reads as an un-heart, which undoes our mark. Neither class (owned: `purchased`) means nothing.
 - **Follow** on band, release and fan pages: `#following-actions button.follow-unfollow`. `following` is on while you follow. After a band follow, Bandcamp may re-render it as a "Subscribed!" button (mailing list, class `subscribed`, no id), which counts as following. The server-rendered placeholder has no id and is ignored, so Bandcamp's first render isn't read as a follow.
 - On release pages, Follow is the selling account (`bandId`), the same account whose tags the sidebar shows.
-- **We send no follow or wishlist requests**, as in §8: Bandcamp's handler does. We watch class changes.
+- **We send no follow or wishlist requests here**, as in §8: Bandcamp's handler does. We watch class changes. The hearts on someone else's profile are the exception since 2026-12-25 (D69).
 
 ## Watching
 
@@ -35,9 +35,9 @@ Before this, tags on a new follow or heart only showed after the next sync (§8,
 
 ## Hearts on someone else's profile
 
-Added 2026-10-31. Code: `bandcamp/fanItemCard.ts`, `hooks/useFanCardWishlistChange.ts`, `hooks/useFanCardTagPrompt.ts`, `background/releaseFromCard.ts`. Tested on the signed-in fixture `fan-page-in-common.html`; the class changes are read from Bandcamp's `Fanpage.collectItem` / `uncollectItem`, not yet tried logged in on a live page.
+Added 2026-10-31. Code: `bandcamp/fanItemCard.ts`, `hooks/useFanCardWishlistChange.ts`, `hooks/useFanCardTagPrompt.ts`, `background/releaseFromCard.ts`. Tested on the signed-in fixture `fan-page-in-common.html`; the class changes are read from Bandcamp's `Fanpage.collectItem` / `uncollectItem`. Changed 2026-12-25 by [D69](D69-player-on-other-fans-profiles.md): signed in, our worker saves these hearts instead of Bandcamp's handler, and we swap the card's classes as it did. The watching below is unchanged and tried live.
 
 - **The control:** each item card in a fan's collection and wishlist grids has its own `.collection-item-actions`, and Bandcamp swaps `wishlist` ↔ `wishlisted` on it, as on the release page's heart. Your own profile has neither class and is never watched.
 - **Watching differs from the release page:** there are many cards and they arrive as you page, so reading one element's state doesn't work. One observer reads the old class of each changed card (`attributeOldValue`), so a newly rendered card is never a change. Bandcamp's add and remove are two class writes; only a card's first old value in a batch counts.
 - **Saving differs too:** the release may not be in `items`, because no page of it was opened. `markCardWishlisted` adds a row from the card. A card doesn't carry the album of a track, and links to the album, so an unknown release gets its `albumKey` and URL from `tralbum_details`. If that fails, the heart is saved as a standalone release and the next sync corrects it.
-- **The picker anchors to the card**, not the control, which Bandcamp may hide when the pointer leaves the card. One picker is open at a time; a heart on another card replaces it.
+- **The picker anchors to the card**, not the control, which Bandcamp may hide when the pointer leaves the card; or to the player's heart when that was clicked (D69). One picker is open at a time; a heart on another card replaces it.
