@@ -73,15 +73,18 @@ async function undoAdd(target: HeartTarget, wishlisted: boolean) {
 
 const ON: WishlistHeart = { on: true, status: 'idle' };
 
-const useHearts = createSharedMap<ItemKey, WishlistHeart>();
+/** Each heart changed on this page, whoever changed it. */
+export const useHearts = createSharedMap<ItemKey, WishlistHeart>();
 
 /**
  * Hearts start off: lists leave out what's already in your wishlist. `wishlisted`: keys that
- * start filled, for the wishlist list itself. `source`: the list the hearts are on.
+ * start filled, for the wishlist list itself. `source`: the list the hearts are on. `press`: makes
+ * the change with a heart of Bandcamp's on the page, which is then watched and saved (§69).
  */
 export function useWishlistHearts(
   source: ListActionSource,
   wishlisted?: ReadonlySet<ItemKey>,
+  press?: (itemKey: ItemKey, wishlisted: boolean, anchor: HTMLElement) => boolean,
 ): WishlistHearts {
   const [hearts, setHeart] = useHearts();
   const [prompt, setPrompt] = useState<WishlistPrompt | null>(null);
@@ -97,6 +100,7 @@ export function useWishlistHearts(
       const { on, status } = heart(key);
       if (status === 'saving') return;
       const wishlisted = !on;
+      if (press?.(key, wishlisted, anchor)) return;
       setHeart(key, { on: wishlisted, status: 'saving' });
       if (!wishlisted) setPrompt(null);
       const closeOwnPrompt = () =>
@@ -126,7 +130,7 @@ export function useWishlistHearts(
         },
       );
     },
-    [heart, setHeart, source],
+    [heart, setHeart, source, press],
   );
 
   const closePrompt = useCallback(() => setPrompt(null), []);

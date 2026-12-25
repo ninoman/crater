@@ -2,7 +2,7 @@
 // release replaces the last and the player outlives the tab that started it. PlayerHost holds the
 // audio element; lists only send commands here.
 
-import type { ItemKey } from '../bandcamp';
+import type { FanCardPlay, ItemKey } from '../bandcamp';
 import { createBus } from '../shared/bus';
 import type { ListActionSource } from '../shared/listActionSource';
 import { type PlayQueueAction, playQueue, type PlayQueue } from '../shared/playQueue';
@@ -17,6 +17,8 @@ export interface PlayItem {
   detail?: string;
   /** The crate mate whose buy this is, so their cover shows as playing. */
   fanId?: number;
+  /** The card on someone's profile this plays from (decisions §69). */
+  card?: FanCardPlay;
 }
 
 export interface PlayerSource {
@@ -28,7 +30,16 @@ export interface PlayerSource {
   /** A release that ends moves on to the next row. */
   advance: boolean;
   /** The docked player's cart and heart; null for neither. */
-  shop: { source: ListActionSource; hearts: boolean; wishlisted?: boolean } | null;
+  shop: {
+    source: ListActionSource;
+    hearts: boolean;
+    /** What starts with a filled heart. */
+    wishlisted?: ReadonlySet<ItemKey>;
+    /** Makes the change with the page's own heart; false when it has none for this item. */
+    pressHeart?: (itemKey: ItemKey, wishlisted: boolean, anchor: HTMLElement) => boolean;
+  } | null;
+  /** Nothing of the release could be played. */
+  onFailed?: () => void;
 }
 
 export interface PlaySession extends PlayerSource {

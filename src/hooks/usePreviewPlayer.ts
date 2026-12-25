@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { type ItemKey, onPagePlayerStart, pausePagePlayers, type PreviewTrack } from '../bandcamp';
+import {
+  type FanCardPlay,
+  type ItemKey,
+  onPagePlayerStart,
+  pausePagePlayers,
+  type PreviewTrack,
+} from '../bandcamp';
 import {
   isHeard,
   type Listening,
@@ -38,6 +44,10 @@ export interface PreviewPlayer {
 export interface PreviewPlayerOptions {
   /** The release's last track finished. */
   onEnded?: () => void;
+  /** Nothing of the release could be played. */
+  onFailed?: () => void;
+  /** Played from a card on someone's profile: which track to play (decisions §69). */
+  card?: FanCardPlay;
   /** The release's last unheard track passed the heard threshold. The mark is already saved. */
   onHeard?: (matchKey: ItemKey) => void;
   /**
@@ -69,7 +79,7 @@ type Load =
  */
 export function usePreviewPlayer(
   url: string | null,
-  { onEnded, onHeard, skipIntro = false }: PreviewPlayerOptions = {},
+  { onEnded, onFailed, onHeard, card, skipIntro = false }: PreviewPlayerOptions = {},
 ): PreviewPlayer {
   const [audio] = useState(() => new Audio());
   const [load, setLoad] = useState<Load>({ state: 'idle' });
@@ -79,12 +89,13 @@ export function usePreviewPlayer(
   const [mediaDuration, setMediaDuration] = useState(0);
   const [failed, setFailed] = useState(false);
   // Read from media events, so they mustn't re-subscribe them on every render.
-  const callbacks = useRef({ onEnded, onHeard });
+  const callbacks = useRef({ onEnded, onFailed, onHeard });
   useEffect(() => {
-    callbacks.current = { onEnded, onHeard };
+    callbacks.current = { onEnded, onFailed, onHeard };
   });
   // Of the current track. A release is heard once every track is, maybe over several listens.
   const listening = useRef<Listening>(NOT_LISTENING);
+  const hasPlayed = useRef(false);
   const heardAfter = useHeardAfter();
   const trackHeard = useRef(false);
   // Where the current track started, so the half-a-track rule counts only what could be heard.
@@ -98,6 +109,11 @@ export function usePreviewPlayer(
       return;
     }
     let cancelled = false;
+    const fail = (error: string) => {
+      setLoad({ state: 'error', error });
+      callbacks.current.onFailed?.();
+    };
+    hasPlayed.current = false;
     setLoad({ state: 'loading' });
     // Read per release, so a saved change applies from the next preview on.
     const startPercent = skipIntro
@@ -106,24 +122,25 @@ export function usePreviewPlayer(
           () => DEFAULT_SETTINGS.previewStartPercent,
         )
       : 0;
-    Promise.all([sendMessage('getPreview', { url, recommendation: skipIntro }), startPercent]).then(
+    Promise.all([
+      sendMessage('getPreview', { url, recommendation: skipIntro, card }),
+      startPercent,
+    ]).then(
       ([{ tracks, startIndex, matchKey, trackCount }, startPercent]) => {
         if (cancelled) return;
         if (tracks.length === 0) {
-          setLoad({ state: 'error', error: 'No streamable tracks on this release.' });
+          fail('No streamable tracks on this release.');
           return;
         }
         setIndex(startIndex);
         setLoad({ state: 'ready', tracks, matchKey, trackCount, startPercent });
       },
-      (error: unknown) =>
-        !cancelled &&
-        setLoad({ state: 'error', error: `Couldn't load the preview: ${String(error)}` }),
+      (error: unknown) => !cancelled && fail(`Couldn't load the preview: ${String(error)}`),
     );
     return () => {
       cancelled = true;
     };
-  }, [audio, url, skipIntro]);
+  }, [audio, url, skipIntro, card]);
 
   const tracks = load.state === 'ready' ? load.tracks : null;
   const matchKey = load.state === 'ready' ? load.matchKey : null;
@@ -149,7 +166,10 @@ export function usePreviewPlayer(
     };
     const onTime = () => {
       setPosition(audio.currentTime);
-      if (!audio.paused) listening.current = listenedTo(listening.current, audio.currentTime);
+      if (!audio.paused) {
+        hasPlayed.current = true;
+        listening.current = listenedTo(listening.current, audio.currentTime);
+      }
       markIfHeard();
     };
     const onDuration = () => setMediaDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
@@ -165,7 +185,10 @@ export function usePreviewPlayer(
     const onSeeking = () => {
       listening.current = stoppedListening(listening.current);
     };
-    const onError = () => setFailed(true);
+    const onError = () => {
+      setFailed(true);
+      if (!hasPlayed.current) callbacks.current.onFailed?.();
+    };
     const onTrackEnded = () => {
       markIfHeard(
         Number.isFinite(audio.duration) ? audio.duration - trackStart.current : undefined,
@@ -243,10 +266,13 @@ export function usePreviewPlayer(
     [audio],
   );
 
+  const isReady = tracks !== null;
   const toggle = useCallback(() => {
+    // While a release loads, the element still holds the last one's track.
+    if (!isReady) return;
     if (audio.paused) audio.play().catch(() => undefined);
     else audio.pause();
-  }, [audio]);
+  }, [audio, isReady]);
 
   const seek = useCallback(
     (seconds: number) => {

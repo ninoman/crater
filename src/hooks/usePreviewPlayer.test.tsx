@@ -19,9 +19,13 @@ let tracks: PreviewTrack[];
 let player: PreviewPlayer;
 let storedSettings: Record<string, unknown>;
 let sent: { type: string; payload: unknown }[];
+/** What a preview waits for, to hold one back. */
+let previewReady: Promise<void>;
 
-function Player(options: PreviewPlayerOptions) {
-  player = usePreviewPlayer('https://artist.bandcamp.com/album/one', options);
+type PlayerProps = PreviewPlayerOptions & { url?: string };
+
+function Player({ url = 'https://artist.bandcamp.com/album/one', ...options }: PlayerProps) {
+  player = usePreviewPlayer(url, options);
   return null;
 }
 
@@ -43,7 +47,7 @@ function reply(type: string): unknown {
   return null;
 }
 
-async function openPreview(options: PreviewPlayerOptions = {}) {
+async function openPreview(options: PlayerProps = {}) {
   await act(async () => root.render(<Player {...options} />));
 }
 
@@ -70,10 +74,12 @@ beforeEach(() => {
   tracks = [track('One')];
   storedSettings = {};
   sent = [];
+  previewReady = Promise.resolve();
   vi.stubGlobal('chrome', {
     runtime: {
       sendMessage: async (message: { type: string; payload: unknown }) => {
         sent.push(message);
+        if (message.type === 'getPreview') await previewReady;
         return {
           ok: true,
           data: reply(message.type),
@@ -281,4 +287,31 @@ it('sends each track heard on its own, so the release waits for all of them', as
       payload: { matchKey: 'a1', trackKey: '#1', trackCount: 2, source: 'preview' },
     },
   ]);
+});
+
+it("doesn't resume the last release while the next one loads", async () => {
+  await openPreview();
+  const play = vi.spyOn(preview, 'play');
+  previewReady = new Promise(() => undefined);
+  await openPreview({ url: 'https://artist.bandcamp.com/album/two' });
+
+  act(() => player.toggle());
+  expect(player.view.state).toBe('loading');
+  expect(play).not.toHaveBeenCalled();
+});
+
+it('says so when nothing of the release can be played, but not once it has', async () => {
+  const onFailed = vi.fn();
+  await openPreview({ onFailed });
+  playThrough(0, 1);
+  act(() => void preview.dispatchEvent(new Event('error')));
+  expect(onFailed).not.toHaveBeenCalled();
+
+  await openPreview({ onFailed, url: 'https://artist.bandcamp.com/album/two' });
+  act(() => void preview.dispatchEvent(new Event('error')));
+  expect(onFailed).toHaveBeenCalledOnce();
+
+  tracks = [];
+  await openPreview({ onFailed, url: 'https://artist.bandcamp.com/album/three' });
+  expect(onFailed).toHaveBeenCalledTimes(2);
 });

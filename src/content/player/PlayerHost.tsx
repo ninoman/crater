@@ -17,6 +17,8 @@ export function PlayerHost() {
   const item = session?.items.find((candidate) => candidate.matchKey === current);
   const player = usePreviewPlayer(item?.url ?? null, {
     skipIntro: session?.skipIntro,
+    card: item?.card,
+    onFailed: () => session?.onFailed?.(),
     onEnded: () => session?.advance && playerStore.dispatch({ type: 'ended' }),
     onHeard: () => {
       if (session && current !== null) playerStore.heard(session.id, current);
@@ -48,7 +50,7 @@ function DockedPlayer({
 }) {
   const { shop } = session;
   const source = shop?.source ?? 'profile-list';
-  const hearts = useWishlistHearts(source, shop?.wishlisted ? new Set([item.matchKey]) : undefined);
+  const hearts = useWishlistHearts(source, shop?.wishlisted, shop?.pressHeart);
   const cart = useCartLines(source);
   const ref = useRef<HTMLDivElement>(null);
   // The lists' own docks (a bulk bar) sit above this one. A custom property reaches every shadow root.

@@ -11,7 +11,7 @@ import {
 import { addSupporterOwnership, CraterDb, getItem, upsertReleasePageItem } from '../db';
 import { BlockedHostError } from './http';
 import type { PreviewStartTrack } from '../shared/settings';
-import { getReleasePreview } from './preview';
+import { getCardPreview, getReleasePreview } from './preview';
 
 const URL_ON_DOMAIN = 'https://craigieknowes.com/album/sidewinder-ep';
 const response = () => fixtureJson('tralbum_details-custom-domain.json');
@@ -131,5 +131,47 @@ describe('getReleasePreview', () => {
       URL_ON_DOMAIN,
     );
     expect((await getItem(db, item.itemKey))?.releaseDate).toBe(1778198400000);
+  });
+});
+
+describe('getCardPreview', () => {
+  const { tracks, matchKey } = parseReleasePreview(compPage());
+  const album = matchKey as ItemKey;
+  const trackKey = tracks[2]?.itemKey as ItemKey;
+  const cardPreview = (itemKey: ItemKey, startTrack: ItemKey | null) =>
+    getCardPreview(db, { fetchJson: vi.fn(), fetchText: async () => compPage() }, COMP_URL, {
+      itemKey,
+      bandId: 1,
+      startTrack,
+    });
+
+  it("starts an album at the card's track, whatever fans bought", async () => {
+    await boughtTrack(3, [2, 3]);
+    const preview = await cardPreview(album, trackKey);
+    expect(preview.tracks).toHaveLength(tracks.length);
+    expect(preview.startIndex).toBe(2);
+  });
+
+  it('starts an album at its first track when the card names none of its tracks', async () => {
+    expect((await cardPreview(album, 't1')).startIndex).toBe(0);
+  });
+
+  it('plays only the track of a track card, though it links to the album', async () => {
+    const preview = await cardPreview(trackKey, trackKey);
+    expect(preview.tracks.map((track) => track.itemKey)).toEqual([trackKey]);
+    expect(preview.startIndex).toBe(0);
+  });
+
+  it('reads a custom domain we have never seen through the API', async () => {
+    const { item } = parseApiRelease(response());
+    const fetchText = vi.fn();
+    const preview = await getCardPreview(
+      db,
+      { fetchJson: async () => response(), fetchText },
+      URL_ON_DOMAIN,
+      { itemKey: item.itemKey, bandId: item.bandId, startTrack: null },
+    );
+    expect(preview.tracks).toHaveLength(4);
+    expect(fetchText).not.toHaveBeenCalled();
   });
 });

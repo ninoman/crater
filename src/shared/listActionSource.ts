@@ -6,6 +6,7 @@ export type ListActionSource =
   | 'follows'
   | 'stack'
   | 'profile-list'
+  | 'fan-page'
   | 'release-page'
   | 'artist'
   | 'label';

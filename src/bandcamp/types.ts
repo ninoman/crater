@@ -122,6 +122,14 @@ export interface FanItemCard {
   artId: number | null;
 }
 
+/** What playing an item card needs beyond its page's URL (decisions §69). */
+export interface FanCardPlay {
+  itemKey: ItemKey;
+  bandId: number;
+  /** The track the card plays: the fan's favourite or the featured one of an album. */
+  startTrack: ItemKey | null;
+}
+
 /** A fan's profile page as pass 1 reads it (decisions §12). */
 export interface FanProfile {
   fanId: number;

@@ -4,6 +4,7 @@
 
 import type {
   Cart,
+  FanCardPlay,
   FanItemCard,
   ItemKey,
   ReleasePageItem,
@@ -87,7 +88,11 @@ export interface MessageMap {
   };
   /** A release's streamable tracks, read fresh from its page because stream URLs expire. */
   /** A recommendation starts on the chosen start track; your own music on the first (§63). */
-  getPreview: { request: { url: string; recommendation: boolean }; response: ReleasePreview };
+  /** `card`: played from someone's profile, from the card's own track (decisions §69). */
+  getPreview: {
+    request: { url: string; recommendation: boolean; card?: FanCardPlay };
+    response: ReleasePreview;
+  };
   // Hide from recommendations and heard it (decisions §22).
   /** Never recommend this release, artist or label again, in any list. */
   hide: { request: { target: HideTarget }; response: null };
