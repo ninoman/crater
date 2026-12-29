@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { keyToNumber, type CollectionItem, type Supporter } from '../../bandcamp';
 import { CraterDb } from '../schema';
 import { clearAllData } from './clear';
@@ -67,6 +67,21 @@ async function seedFan(fanId: number, seenAt: number, keys: CollectionItem['item
 }
 
 describe('forgetFansNotSeenSince', () => {
+  it('lets a page read in after a few fans, not after the whole pass', async () => {
+    const total = 40;
+    for (let fanId = 1; fanId <= total; fanId++) await seedFan(fanId, 0, ['a1']);
+
+    const pass = forgetFansNotSeenSince(db, CUTOFF, new Set());
+    // Asked for while the first fans are being forgotten, as an opened release page does.
+    await vi.waitFor(async () => expect(await db.fans.count()).toBeLessThan(total), {
+      interval: 1,
+    });
+    const left = (await getOwnerCounts(db, [keyToNumber('a1')])).get(keyToNumber('a1')) ?? 0;
+
+    expect(left).toBeGreaterThan(total / 2);
+    expect(await pass).toBe(total);
+  });
+
   it('removes long-unseen fans with their rows and keeps owner counts right', async () => {
     const me = 1;
     await seedFan(me, 0, ['a1']); // you, listed as a supporter long ago
