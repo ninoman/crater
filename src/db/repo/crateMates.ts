@@ -52,7 +52,7 @@ function matchId(item: ItemFields): number {
 
 /** Your side of the comparison. Empty when you have no synced collection. */
 export async function gatherCrateMateBasis(db: CraterDb, meFanId: number): Promise<CrateMateBasis> {
-  return db.transaction(
+  const { labels, ...basis } = await db.transaction(
     'r',
     [...ownershipTables(db), db.fanMatches, db.matchOwners, db.items],
     async () => {
@@ -95,7 +95,6 @@ export async function gatherCrateMateBasis(db: CraterDb, meFanId: number): Promi
         if (item.compilation) compilations.add(keyToNumber(row.matchKey));
       }
 
-      const { labelOf, catalogSize } = await labelCatalogs(db, labels);
       const mine = {
         matchIds: lists.matchIds,
         trackIds: lists.trackIds,
@@ -103,29 +102,32 @@ export async function gatherCrateMateBasis(db: CraterDb, meFanId: number): Promi
         matchTimes: lists.matchTimes,
         albumOfTrack,
       };
-      return { mine, counts, labelOf, catalogSize, compilations };
+      return { mine, counts, labels, compilations };
     },
   );
+  return { ...basis, ...(await labelCatalogs(db, labels)) };
 }
 
-/** Each label's releases in the local DB, keyed by match id so tracks fold into albums. */
-async function labelCatalogs(db: CraterDb, labels: Set<number>) {
+/**
+ * Each label's releases in the local DB, keyed by match id so tracks fold into albums. One label
+ * at a time and outside the basis transaction: together they take seconds on a big database, and
+ * a release page opening meanwhile would wait for them all.
+ */
+async function labelCatalogs(db: CraterDb, labels: ReadonlySet<number>) {
   const labelOf = new Map<number, number>();
   const catalogSize = new Map<number, number>();
-  await Promise.all(
-    [...labels].map(async (label) => {
-      const [byLabel, byBand] = await Promise.all([
-        itemFieldsWhere(db, 'labelId', [label]),
-        itemFieldsWhere(db, 'bandId', [label]),
-      ]);
-      const catalog = new Set<number>();
-      for (const item of [...byLabel, ...byBand]) {
-        if (labelKey(item) === label) catalog.add(matchId(item));
-      }
-      for (const id of catalog) if (!labelOf.has(id)) labelOf.set(id, label);
-      catalogSize.set(label, catalog.size);
-    }),
-  );
+  for (const label of labels) {
+    const [byLabel, byBand] = await Promise.all([
+      itemFieldsWhere(db, 'labelId', [label]),
+      itemFieldsWhere(db, 'bandId', [label]),
+    ]);
+    const catalog = new Set<number>();
+    for (const item of [...byLabel, ...byBand]) {
+      if (labelKey(item) === label) catalog.add(matchId(item));
+    }
+    for (const id of catalog) if (!labelOf.has(id)) labelOf.set(id, label);
+    catalogSize.set(label, catalog.size);
+  }
   return { labelOf, catalogSize };
 }
 
