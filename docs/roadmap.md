@@ -6,6 +6,7 @@ Open work only, by area. When something ships, delete its line here (history liv
 
 - Dogfood a full sync and scan in Firefox (D26).
 - *Free up space* and `unlimitedStorage`: try them live in Chrome and Firefox and check how fast usage drops after a cleanup (D68).
+- Bug: the first release page after a browser start can take about 50 s to show its scan status and Also bought on a big database (seen 2026-12-29; cause not found yet).
 
 ## Recommendations
 

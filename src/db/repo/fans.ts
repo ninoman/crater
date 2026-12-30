@@ -156,8 +156,12 @@ export async function countScannedFans(db: CraterDb): Promise<number> {
   return all - queued;
 }
 
-/** Fans forgotten per transaction, so one cleanup never holds a huge one. */
-const FORGET_BATCH = 100;
+/**
+ * Fans forgotten per transaction. Each one locks the ownership tables, and an opened release page
+ * needs about ten turns at them, so 100 fully read fans (3 to 6 s) kept its list loading
+ * for more than 50 s.
+ */
+const FORGET_BATCH = 5;
 
 /**
  * Forgets fans last seen before `before`, with their ownership rows, match-index entries,
@@ -175,6 +179,7 @@ export async function forgetFansNotSeenSince(
   let forgotten = 0;
   for (let start = 0; start < expired.length; start += FORGET_BATCH) {
     const batch = expired.slice(start, start + FORGET_BATCH);
+    const startedAt = Date.now();
     await db.transaction(
       'rw',
       [
@@ -205,6 +210,9 @@ export async function forgetFansNotSeenSince(
         forgotten += ids.length;
       },
     );
+    // Rests as long as it worked, so an open page gets the database at least half the time.
+    const rest = Date.now() - startedAt;
+    await new Promise((resolve) => setTimeout(resolve, rest));
   }
   return forgotten;
 }
