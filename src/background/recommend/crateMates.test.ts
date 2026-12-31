@@ -4,6 +4,7 @@ import type { CollectionItem, ItemKey, Supporter } from '../../bandcamp';
 import {
   CraterDb,
   finishFanScan,
+  gatherCrateMateBasis,
   markQuickRead,
   getLatelyCrateMates,
   getCrateMates,
@@ -105,6 +106,34 @@ async function run(settings: Partial<Settings> = {}, now = 5) {
     ME,
   );
 }
+
+describe('gatherCrateMateBasis', () => {
+  it('lets a page store its release between label reads, not after them all', async () => {
+    const labels = Array.from({ length: 30 }, (_, i) => i + 1);
+    await mine(labels.map((label) => item(`a${label}`, label)));
+    const done: string[] = [];
+
+    // Asked for once the basis is being read, as an opened release page does.
+    const stored = new Promise<void>((resolve, reject) => {
+      const onRead = <T>(row: T): T => {
+        db.fanMatches.hook('reading').unsubscribe(onRead);
+        setTimeout(() => {
+          upsertCollectionItems(db, [item('a99', 99)])
+            .then(() => done.push('release'))
+            .then(() => resolve(), reject);
+        }, 0);
+        return row;
+      };
+      db.fanMatches.hook('reading', onRead);
+    });
+    const basis = await gatherCrateMateBasis(db, ME);
+    done.push('basis');
+    await stored;
+
+    expect(done).toEqual(['release', 'basis']);
+    expect(basis.catalogSize.size).toBe(labels.length);
+  });
+});
 
 describe('computeCrateMates', () => {
   it('ranks fans by rare shared releases and stores the leaderboard', async () => {
