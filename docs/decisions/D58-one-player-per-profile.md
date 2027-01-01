@@ -8,6 +8,8 @@ Asked 2026-12-10 by the maintainer; settled 2026-12-11 after trying it.
 
 ## The rule
 
+Since 2027-01-01 only one page's player sounds across all Bandcamp tabs ([D70](D70-one-player-across-tabs.md)).
+
 - A page has one audio element (`PlayerHost`, state in `hooks/playerStore.ts`). A new play from any list replaces the current one.
 - On your own profile the player is docked at the bottom, stays through every tab, and is as wide as Bandcamp's profile column. The Stack sidebar and the bulk bar end above it.
 - Someone else's profile has the same docked player since 2026-12-25, playing from Bandcamp's own cards ([D69](D69-player-on-other-fans-profiles.md)).

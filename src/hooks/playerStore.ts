@@ -6,6 +6,7 @@ import type { FanCardPlay, ItemKey } from '../bandcamp';
 import { createBus } from '../shared/bus';
 import type { ListActionSource } from '../shared/listActionSource';
 import { type PlayQueueAction, playQueue, type PlayQueue } from '../shared/playQueue';
+import { soloPlayback } from './soloPlayback';
 import type { PreviewPlayer } from './usePreviewPlayer';
 
 export interface PlayItem {
@@ -74,9 +75,14 @@ export const playerStore = {
   },
   start(source: PlayerSource, items: readonly PlayItem[], key: ItemKey): void {
     const keys = items.map((item) => item.matchKey);
-    if (keys.includes(key)) set({ ...source, items, queue: { keys, current: key } });
+    if (!keys.includes(key)) return;
+    soloPlayback.asked();
+    set({ ...source, items, queue: { keys, current: key } });
   },
-  dispatch: (action: PlayQueueAction) => dispatch(action),
+  dispatch(action: PlayQueueAction): void {
+    if (action.type === 'next' || action.type === 'previous') soloPlayback.asked();
+    dispatch(action);
+  },
   stop: () => set(null),
   /** The playing list changed. A no-op for the same rows, so a list can call it every render. */
   setItems(id: string, items: readonly PlayItem[]): void {

@@ -1,5 +1,6 @@
 import { db } from '../db';
-import type { MessageHandlers } from '../shared/messages';
+import { BANDCAMP_MATCHES } from '../shared/bandcampHosts';
+import { broadcastToTabs, type MessageHandlers } from '../shared/messages';
 import { loadSettings } from '../shared/settings';
 import { getCatalog } from './catalog';
 import { backupHandlers } from './backupHandlers';
@@ -47,6 +48,11 @@ export const handlers: MessageHandlers = {
   ping: () => ({ version: chrome.runtime.getManifest().version }),
   pageSeen: async ({ viewer, purchaseConfirmation, ownProfile }) => {
     await onPageSeen(viewer, purchaseConfirmation, ownProfile);
+    return null;
+  },
+  // The sender gets it back too, and ignores it: it isn't older than its own.
+  playStarted: async ({ at }) => {
+    await broadcastToTabs(BANDCAMP_MATCHES, 'playStarted', { at });
     return null;
   },
   getSyncStatus: () => getSyncStatus(),

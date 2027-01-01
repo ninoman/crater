@@ -57,6 +57,8 @@ type NoPayload = Record<string, never>;
 
 export interface MessageMap {
   ping: { request: NoPayload; response: { version: string } };
+  /** Sound started in this tab; `at` is when its user asked for it (decisions §70). */
+  playStarted: { request: { at: number }; response: null };
   /** Sent by the content script on every Bandcamp page. */
   pageSeen: {
     request: { viewer: Viewer | null; purchaseConfirmation: boolean; ownProfile: boolean };
@@ -368,6 +370,8 @@ export function listenForMessages(handlers: MessageHandlers): void {
 
 /** Events the worker pushes to Bandcamp tabs. */
 export interface EventMap {
+  /** A tab's `playStarted`, passed on to every tab (decisions §70). */
+  playStarted: { at: number };
   scanProgress: ScanProgress;
   /** A watched release was re-scored. */
   alsoBought: AlsoBoughtResult;
