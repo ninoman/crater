@@ -1,6 +1,6 @@
 # Chrome Web Store listing: compliance text
 
-*Facts below were checked against `src/manifest.ts` and the code on 2026-10-24, the host permissions on 2027-01-01; the descriptions were refreshed on 2026-12-16. Re-check them if the manifest changes.*
+*Facts below were checked against `src/manifest.ts` and the code on 2026-10-24, the host permissions, permission justifications and data disclosures on 2027-01-02; the descriptions were refreshed on 2026-12-16. Re-check them if the manifest changes.*
 
 ## Single purpose
 
@@ -59,15 +59,10 @@ Crater is an independent project and isn't affiliated with Bandcamp.
 
 | Permission | Used for | Justification (for the store form) |
 | --- | --- | --- |
-| `storage` | `chrome.storage.local` for settings, scanner pacing/back-off state and UI preferences; `chrome.storage.session` for the list of release pages open in tabs and the user's Bandcamp cart as last seen | Stores the user's settings and the scanner's small working state on their device. The large database lives in IndexedDB, which needs no permission. |
-| `declarativeNetRequestWithHostAccess` | One session rule from the service worker, on its own POSTs to `bandcamp.com/collect_item_cb`, `/uncollect_item_cb` and `/cart/cb` | When the user clicks the heart or cart button on a recommendation, the extension adds the release to their Bandcamp wishlist or cart. Bandcamp only accepts these from its own origin, and `fetch` can't set the Origin header, so the rule sets it to bandcamp.com. It applies only to requests the extension makes, never to pages the user browses, and uses only the Bandcamp host access the extension already has. |
-| `unlimitedStorage` | IndexedDB and the Cache, which hold the local database of fans and collections | Crater keeps a local database of scanned Bandcamp fans and collections that can grow past the browser's default per-site cap, which Chrome shrinks as the disk fills. The permission stops the browser cutting a scan off mid-write. Nothing leaves the device; the popup's *Free up space* forgets old scans on request. |
-| `alarms` | `chrome.alarms` in the service worker | Wakes the service worker to continue the background scan queue at a polite pace (a service worker can't keep timers alive between wake-ups) and to check for a due re-sync. |
-
-Optional, asked for at runtime:
-
-| Permission | Used for | Justification (for the store form) |
-| --- | --- | --- |
+| `storage` | `chrome.storage.local` for settings, scanner pacing/back-off state, UI preferences and recent errors; `chrome.storage.session` for the list of release pages open in tabs and the user's Bandcamp cart as last seen | Stores the user's settings and the scanner's small working state on their device. The large database lives in IndexedDB, which needs no permission. |
+| `declarativeNetRequestWithHostAccess` | One session rule from the service worker, on its own POSTs to `bandcamp.com/collect_item_cb`, `/uncollect_item_cb`, `/cart/cb`, `/collection_reorder_cb` and `/api/collectionowner/1/…` | When the user clicks the heart or cart button, drags their collection into a new order, hides or unhides a release or saves a note on it, the extension makes that change on their Bandcamp account. Bandcamp only accepts these from its own origin, and `fetch` can't set the Origin header, so the rule sets Origin and Referer to bandcamp.com. It applies only to requests the extension makes, never to pages the user browses, and uses only the Bandcamp host access the extension already has. |
+| `unlimitedStorage` | IndexedDB, which holds the local database of fans and collections | Crater keeps a local database of scanned Bandcamp fans and collections that can grow past the browser's default per-site cap, which Chrome shrinks as the disk fills. The permission stops the browser cutting a scan off mid-write. Nothing leaves the device; the popup's *Free up space* forgets old scans on request. |
+| `alarms` | `chrome.alarms` in the service worker | Wakes the service worker to continue the background scan queue at a polite pace (a service worker can't keep timers alive between wake-ups) and to run daily clean-up. |
 
 Not requested: `tabs`, `cookies`, `activeTab`, `scripting`, `webRequest`, `history`, `downloads`, `identity`. `chrome.tabs.query` and `tabs.sendMessage` are used only on Bandcamp URLs, which the host permission already covers, so the `tabs` permission isn't needed. Cookies are never read; the browser attaches them to the worker's fetches to Bandcamp (`credentials: 'include'`).
 
@@ -77,17 +72,17 @@ Declared as `https://bandcamp.com/*` and `https://*.bandcamp.com/*`. The same pa
 
 | Host | Justification |
 | --- | --- |
-| `https://bandcamp.com/*` | The service worker calls Bandcamp's collection, wishlist and supporters endpoints, reads the public release lists of the artists and labels the user follows (`/api/mobile/24/band_details` and `tralbum_details`), and loads fan pages. Without this permission those cross-origin requests fail. It also lets the worker send the user's own Bandcamp session cookies, so their private wishlist can be synced. The content script runs here to show the profile tabs and fan-page rank. |
-| `https://*.bandcamp.com/*` | Artists and labels host their release pages on subdomains. The content script runs here to show the *Also bought* sidebar, and the worker fetches release pages from these hosts to read tags, label and supporter tokens. |
+| `https://bandcamp.com/*` | The service worker calls Bandcamp's collection, wishlist, follows, purchase history, supporters and search endpoints, reads the public release lists of the artists and labels the user follows (`/api/mobile/24/band_details` and `tralbum_details`), and loads fan pages. It also makes the changes the user asks for: wishlist, cart, collection order, hide/unhide and notes. Without this permission those cross-origin requests fail. It also lets the worker send the user's own Bandcamp session cookies, so their private wishlist and purchases can be synced. The content script runs here to show the profile tabs and fan-page rank. |
+| `https://*.bandcamp.com/*` | Artists and labels host their release and catalogue pages on subdomains. The content script runs here to show the *Also bought* sidebar, and the worker fetches release and `/music` pages from these hosts to read tags, label, catalogue and supporter tokens, and signed in when the user changes their wishlist or cart. |
 
 Optional, asked for at runtime and never needed for the rest of Crater:
 
 | Host | Justification |
 | --- | --- |
 | `https://t4.bcbits.com/*` | Bandcamp's music server. When the user presses *BPM?* on the player, or turns on BPM detection for every track they play, the extension downloads two or three 15-second parts of the playing track and works out its BPM on the device. It is also used to put a track's music into a video the user exports from Crater Wrapped. Only Bandcamp's own preview streams are read, and no audio is kept or sent anywhere. |
-| `https://f4.bcbits.com/*` | Bandcamp's image server. Lets the extension draw cover art into the images and videos the user exports from Crater Wrapped. |
+| `https://f4.bcbits.com/*` | Bandcamp's image server. Lets the extension draw cover art into the images and videos the user exports from Crater Wrapped, and tint its slides with the covers' colours. Asked for when the user starts Wrapped. |
 
-No other host is contacted by script. Otherwise, images from `f4.bcbits.com` and Bandcamp's embedded player are loaded by the page like any other image or frame, which needs no host permission. Custom-domain Bandcamp sites are out of scope.
+No other host is contacted by script. Without these two optional permissions, cover art and avatars from `f4.bcbits.com` are loaded by the page as ordinary images, and Crater's own player plays Bandcamp's streams (`t4.bcbits.com`, sometimes by way of `bandcamp.com`) as ordinary media, which needs no host permission. The permissions are only for reading those files' contents by script. Custom-domain Bandcamp sites are out of scope.
 
 ## Remote code
 
@@ -95,7 +90,21 @@ None. All code ships in the package.
 
 ## Data usage disclosures (for the Privacy tab)
 
-- **Data collected:** website content (Bandcamp release and public fan/collection data); personally identifiable information in the form of Bandcamp fan ids and usernames; web history in the sense of the user's Bandcamp purchases. All of it is stored locally only.
-- **Not collected:** health, financial or payment info, authentication information (cookies are not read or stored), personal communications, location, user activity beyond the pages above.
+Everything below is stored on the device only and never sent to us or anyone else. Chrome asks for it to be disclosed all the same ([User Data FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), question 3).
+
+| Category | Tick | What it covers |
+| --- | --- | --- |
+| Personally identifiable information | Yes | Bandcamp fan ids, usernames, display names and picture ids: the user's and other fans' |
+| Financial and payment information | Yes | The user's Bandcamp purchase history with the amount paid, used for Wrapped. No card or bank details |
+| Web history | Yes | Which Bandcamp releases the user opened or played. Bandcamp only |
+| User activity | Yes | Heard tracks, and the wishlist and cart clicks made through Crater |
+| Website content | Yes | Releases, collections, wishlist, notes, cover art ids and other Bandcamp page data |
+| Location | No | Followed artists', labels' and fans' profile location is stored; the user's own location is not |
+| Health information | No | |
+| Authentication information | No | Cookies are never read or stored |
+| Personal communications | No | |
+
+Do not select *I do not collect any user data*. *Other user data* (announced for January 2027) is for data sent off the device, so it doesn't apply.
+
 - **Certifications:** data is not sold; not used for anything unrelated to the single purpose; not used for creditworthiness or lending.
 - **Privacy policy URL:** https://ninoman.github.io/crater/privacy.html, published from `site/privacy.html` by the [Pages workflow](../.github/workflows/pages.yml). Keep it in step with `docs/privacy.md`.
