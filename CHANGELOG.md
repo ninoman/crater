@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/ninoman/crater/compare/v1.3.0...v1.3.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **wrapped:** tell and name last year's story in January (D44, D73) ([#168](https://github.com/ninoman/crater/issues/168)) ([6ad92c8](https://github.com/ninoman/crater/commit/6ad92c87e42f7160b303e91c6059b19fd7471e24))
+
 ## [1.3.0](https://github.com/ninoman/crater/compare/v1.2.0...v1.3.0) (2027-01-01)
 
 
