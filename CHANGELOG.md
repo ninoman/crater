@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.0](https://github.com/ninoman/crater/compare/v1.2.0...v1.3.0) (2027-01-01)
+
+
+### Features
+
+* **player:** only one Bandcamp tab plays at a time (D70) ([#166](https://github.com/ninoman/crater/issues/166)) ([be47c74](https://github.com/ninoman/crater/commit/be47c744655430ab34ade5df4fa6e6370c588c68))
+* **player:** tempo control and track BPM on every player (D71, D72) ([#167](https://github.com/ninoman/crater/issues/167)) ([6b43bd5](https://github.com/ninoman/crater/commit/6b43bd57605ae23a5ebecd7ff96442cfa8a0fdbd))
+
+
+### Bug Fixes
+
+* **crate-mates:** keep release pages loading while crate mates are rebuilt ([#165](https://github.com/ninoman/crater/issues/165)) ([15c0047](https://github.com/ninoman/crater/commit/15c0047cd5c5d1c2a3c9ff38a1f05f6a6282a5b9))
+* **storage:** keep release pages loading while old fans are forgotten ([#163](https://github.com/ninoman/crater/issues/163)) ([17b2ca9](https://github.com/ninoman/crater/commit/17b2ca9b4aa84e16e66c047b32fffaffd6510716))
+
 ## [1.2.0](https://github.com/ninoman/crater/compare/v1.1.0...v1.2.0) (2026-12-25)
 
 
