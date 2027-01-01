@@ -11,6 +11,7 @@ import { hideScopeNames, hideTargetFor } from './hideTargets';
 import { previewPlayerState } from './previewPlayerState';
 import { HeartTagPrompt } from './TagPrompt';
 import { PlayerActions } from './PlayerActions';
+import { PlayerTempoButton } from './PlayerTempo';
 import { stackMenuItems } from './stackMenu';
 
 type RowControlProps = Pick<
@@ -18,6 +19,7 @@ type RowControlProps = Pick<
   | 'previewing'
   | 'paused'
   | 'preview'
+  | 'previewControls'
   | 'onPreview'
   | 'heard'
   | 'onHeardChange'
@@ -48,6 +50,7 @@ export function rowControls(
     preview: placement === 'inline' && previewing && (
       <ListAudioPlayer player={player} row={row} actions={actions} />
     ),
+    previewControls: placement === 'inline' && previewing && <PlayerTempoButton />,
     onPreview: (open) => (open ? player.play(row.matchKey) : player.stop()),
     heard: row.heard,
     onHeardChange: (heard) => actions.setHeard(row.matchKey, heard, true),

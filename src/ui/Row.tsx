@@ -31,6 +31,8 @@ export interface RowProps {
   badges?: ReactNode;
   /** Buttons shown at the right. */
   actions?: ReactNode;
+  /** Shown right above `children`, at the right, e.g. the open player's tempo. */
+  controls?: ReactNode;
   /** Content under the row, e.g. an open preview player. */
   children?: ReactNode;
   /** Marks the row as the one in the player. */
@@ -38,7 +40,16 @@ export interface RowProps {
 }
 
 /** One item in a RowList: artwork, text and actions. */
-export function Row({ media, title, meta = [], badges, actions, children, playback }: RowProps) {
+export function Row({
+  media,
+  title,
+  meta = [],
+  badges,
+  actions,
+  controls,
+  children,
+  playback,
+}: RowProps) {
   const slot = useContext(RowSlotContext);
   return (
     <li
@@ -65,7 +76,12 @@ export function Row({ media, title, meta = [], badges, actions, children, playba
           ))}
           {badges && <span className="dh-row__badges">{badges}</span>}
         </div>
-        {actions && <div className="dh-row__actions">{actions}</div>}
+        {(actions || controls) && (
+          <div className="dh-row__side">
+            {actions && <div className="dh-row__actions">{actions}</div>}
+            {controls && <div className="dh-row__controls">{controls}</div>}
+          </div>
+        )}
       </div>
       {children}
     </li>

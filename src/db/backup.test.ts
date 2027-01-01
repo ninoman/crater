@@ -5,7 +5,7 @@ import { exportDatabase, importDatabase } from './backup';
 import { readBackup } from './gzip';
 import { clearAllData } from './repo';
 import type { CatalogRecord } from '../shared/catalog';
-import { CraterDb } from './schema';
+import { CraterDb, TABLES_NOT_BACKED_UP } from './schema';
 
 const noPhase = async () => {};
 
@@ -91,7 +91,7 @@ describe('backup round trip', () => {
     const before = { ...(await snapshot(db)), catalogs: [] };
     const { file, summary } = await exportDatabase(db);
     // The catalogues cache is left out: it refills itself.
-    expect(summary).toEqual({ tables: db.tables.length - 1, rows: 7 });
+    expect(summary).toEqual({ tables: db.tables.length - TABLES_NOT_BACKED_UP.length, rows: 7 });
 
     await clearAllData(db);
     const restored = await importDatabase(db, file, memorySnapshot().store, noPhase);

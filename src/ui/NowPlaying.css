@@ -6,6 +6,22 @@
   box-shadow: var(--dh-shadow-panel);
   /* Spans the Dock's width. */
   align-self: stretch;
+  container: dh-now-playing / inline-size;
+}
+
+/* A wide player has the tempo on its top line; a narrow one keeps the button in its timeline. */
+.dh-now-playing__tempo {
+  display: none;
+}
+
+@container dh-now-playing (min-width: 860px) {
+  .dh-now-playing__tempo {
+    display: block;
+  }
+
+  .dh-player__tempo {
+    display: none;
+  }
 }
 
 .dh-now-playing__head {

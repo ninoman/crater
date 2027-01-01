@@ -1,0 +1,90 @@
+.dh-tempo-strip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--dh-space-2);
+}
+
+.dh-tempo-strip .dh-tempo-fader {
+  width: var(--dh-tempo-fader-width);
+}
+
+.dh-tempo-label {
+  font-size: var(--dh-text-xs);
+  color: var(--dh-color-muted);
+}
+
+/* One width for every value, so nothing beside it moves. */
+.dh-tempo-value {
+  flex: none;
+  width: var(--dh-tempo-value-width);
+  height: var(--dh-chip-height);
+  padding: 0;
+  font-size: var(--dh-text-xs);
+  font-weight: var(--dh-weight-regular);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dh-tempo-value--changed,
+.dh-tempo-value--changed:hover:not(:disabled) {
+  font-weight: var(--dh-weight-bold);
+  color: var(--dh-color-accent);
+}
+
+/* Without making the timeline taller. */
+.dh-player__tempo .dh-tempo-button {
+  margin-block: calc(-1 * var(--dh-space-1));
+}
+
+.dh-tempo-button:not(.dh-tempo-value--changed) {
+  color: var(--dh-color-muted);
+}
+
+.dh-tempo-button.dh-tempo-value--changed {
+  border-color: var(--dh-color-accent);
+  background: color-mix(in srgb, var(--dh-color-accent) 12%, var(--dh-color-bg));
+}
+
+.dh-tempo-small {
+  height: calc(var(--dh-chip-height) + 2px);
+  padding: 0 var(--dh-space-2);
+  font-size: var(--dh-text-xs);
+  font-weight: var(--dh-weight-regular);
+}
+
+.dh-tempo-panel {
+  z-index: var(--dh-z-popover);
+  display: flex;
+  flex-direction: column;
+  gap: var(--dh-space-2);
+  width: var(--dh-picker-width);
+  padding: var(--dh-space-2) var(--dh-space-3) var(--dh-space-3);
+  border: 1px solid var(--dh-color-border);
+  border-radius: var(--dh-radius-md);
+  background: var(--dh-color-bg);
+  box-shadow: var(--dh-shadow-panel);
+  font-family: var(--dh-font);
+  font-size: var(--dh-text-sm);
+  line-height: var(--dh-leading);
+  color: var(--dh-color-text);
+}
+
+.dh-tempo-panel__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dh-tempo-panel__title {
+  font-weight: var(--dh-weight-bold);
+}
+
+.dh-tempo-panel .dh-segmented__option {
+  flex: 1;
+}
+
+.dh-tempo-panel .dh-segmented__label {
+  flex: 1;
+  justify-content: center;
+}

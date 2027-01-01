@@ -27,6 +27,7 @@ export * from './stackBuyers';
 export * from './stacks';
 export * from './supporterRank';
 export * from './tags';
+export * from './trackBpms';
 export * from './wrappedRecords';
 export * from './crateMates';
 export * from './crateMatesLatest';

@@ -73,10 +73,41 @@
   margin-top: 2px;
 }
 
-.dh-row__actions {
+/* As tall as the text, so the controls sit at the bottom, right above the player. */
+.dh-row__side {
   display: flex;
   flex: none;
+  flex-direction: column;
+  align-self: stretch;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.dh-row__actions {
+  display: flex;
   gap: 2px;
+}
+
+.dh-row__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--dh-space-2);
+}
+
+/* Beside controls, covers and long badges end before them instead of running underneath. */
+.dh-row__main:has(.dh-row__controls) .dh-mini-covers {
+  flex-wrap: wrap;
+  max-width: 100%;
+  height: var(--dh-mini-cover);
+  overflow: hidden;
+}
+
+.dh-row__main:has(.dh-row__controls) .dh-badge:not(.dh-heard-badge) {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
 }
 
 /* Actions stay reachable by keyboard, but only draw the eye on hover or focus. */

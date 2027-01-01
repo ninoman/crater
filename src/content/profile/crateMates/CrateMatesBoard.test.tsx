@@ -60,6 +60,7 @@ beforeEach(() => {
       sendMessage: vi.fn(() => new Promise(() => {})),
       onMessage: { addListener: () => {}, removeListener: () => {} },
     },
+    storage: { local: { get: async () => ({}) } },
   });
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
   vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});

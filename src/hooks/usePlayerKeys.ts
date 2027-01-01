@@ -1,17 +1,23 @@
 import { useEffect, useRef } from 'react';
 
-type PlayerKeyAction = 'toggle' | 'next' | 'previous' | 'stop';
+type PlayerKeyAction = 'toggle' | 'next' | 'previous' | 'stop' | 'slower' | 'faster' | 'resetTempo';
 
 const KEYS: Record<string, PlayerKeyAction> = {
   k: 'toggle',
   n: 'next',
   p: 'previous',
   Escape: 'stop',
+  '-': 'slower',
+  '+': 'faster',
+  // The + key without Shift on many layouts.
+  '=': 'faster',
+  '0': 'resetTempo',
 };
 
 /**
- * K play / pause, N next, P previous, Escape stop, while something is playing. Left alone while
- * typing or with a modifier held, so Bandcamp's search box and browser shortcuts keep working.
+ * K play / pause, N next, P previous, Escape stop, - and + tempo, 0 resets it, while something is
+ * playing. Left alone while typing or with a modifier held, so Bandcamp's search box and browser
+ * shortcuts keep working.
  */
 export function usePlayerKeys(active: boolean, actions: Record<PlayerKeyAction, () => void>): void {
   const ref = useRef(actions);

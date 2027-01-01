@@ -19,6 +19,7 @@ import {
   StatusDot,
   Toggle,
 } from '../ui';
+import { AutoBpmToggle } from './AutoBpmToggle';
 import {
   ADVANCED_KEYS,
   ADVANCED_ENTRIES,
@@ -87,6 +88,8 @@ function Entry({ entry, view, setDraft }: EntryProps) {
           onChange={(checked) => set(entry.key, checked)}
         />
       );
+    case 'auto-bpm':
+      return <AutoBpmToggle />;
     case 'speed': {
       const current = speedPresetOf(draft);
       const options = current === 'custom' ? [...SPEED_OPTIONS, CUSTOM_OPTION] : SPEED_OPTIONS;

@@ -47,7 +47,7 @@ export const manifestFor = (browser: Browser, devKey = false) =>
     permissions: ['storage', 'unlimitedStorage', 'alarms', 'declarativeNetRequestWithHostAccess'],
     host_permissions: BANDCAMP_MATCHES,
     // Cover art for Wrapped, asked for on its first open (decisions §44), and its music for a
-    // slide's video (§46). Optional, so an update doesn't disable Crater for existing users.
+    // slide's video (§46) or a track's BPM (§72). Optional, so an update doesn't disable Crater for existing users.
     optional_host_permissions: ['https://f4.bcbits.com/*', 'https://t4.bcbits.com/*'],
     content_scripts: [
       {

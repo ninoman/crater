@@ -1,0 +1,18 @@
+.dh-track-bpm {
+  flex: none;
+  font-size: var(--dh-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--dh-color-muted);
+}
+
+/* In a line of controls the longest value fits, so nothing after it moves. */
+.dh-tempo-strip .dh-track-bpm {
+  width: var(--dh-track-bpm-width);
+}
+
+.dh-track-bpm__ask {
+  text-decoration: underline;
+  text-decoration-color: var(--dh-color-subtle);
+  text-underline-offset: 2px;
+}

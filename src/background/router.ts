@@ -2,6 +2,7 @@ import { db } from '../db';
 import { BANDCAMP_MATCHES } from '../shared/bandcampHosts';
 import { broadcastToTabs, type MessageHandlers } from '../shared/messages';
 import { loadSettings } from '../shared/settings';
+import { bpmHandlers } from './bpm';
 import { getCatalog } from './catalog';
 import { backupHandlers } from './backupHandlers';
 import { getDiagnostics } from './diagnostics';
@@ -75,6 +76,7 @@ export const handlers: MessageHandlers = {
           url,
           recommendation ? (await loadSettings()).previewStartTrack : 'first',
         ),
+  ...bpmHandlers(db),
   ...hideHeardHandlers(db),
   getCrateMates: () => getCrateMatesResult(),
   getCrateMateStanding: ({ fanId }) => getCrateMateStanding(db, fanId),

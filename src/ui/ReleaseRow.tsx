@@ -36,6 +36,8 @@ export interface ReleaseRowProps {
   paused?: boolean;
   /** The player, shown under the row while previewing. */
   preview: ReactNode;
+  /** The player's tempo, right above it. */
+  previewControls?: ReactNode;
   onPreview: (open: boolean) => void;
   /** You've heard it: a badge and a dimmed cover. */
   heard: boolean;
@@ -63,6 +65,7 @@ export function ReleaseRow({
   previewing,
   paused,
   preview,
+  previewControls,
   onPreview,
   heard,
   onHeardChange,
@@ -151,6 +154,7 @@ export function ReleaseRow({
           />
         </>
       }
+      controls={previewing && previewControls}
     >
       {previewing && preview}
     </Row>

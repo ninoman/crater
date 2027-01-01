@@ -16,6 +16,7 @@ import {
 import { sendMessage } from '../shared/messages';
 import { DEFAULT_SETTINGS, loadSettings } from '../shared/settings';
 import { soloPlayback } from './soloPlayback';
+import { DEFAULT_TEMPO, playbackRate, type Tempo } from '../shared/tempo';
 import { useHeardAfter } from './useHeardAfter';
 
 export type PreviewPlayerView =
@@ -56,6 +57,10 @@ export interface PreviewPlayerOptions {
    * already own or saved, which plays from the first track's start.
    */
   skipIntro?: boolean;
+  /** The track is about to change, or go. Runs before the next one can be heard. */
+  onTrackChange?: () => void;
+  /** How fast it plays, and whether the key stays (decisions §71). */
+  tempo?: Tempo;
 }
 
 type Load =
@@ -80,7 +85,15 @@ type Load =
  */
 export function usePreviewPlayer(
   url: string | null,
-  { onEnded, onFailed, onHeard, card, skipIntro = false }: PreviewPlayerOptions = {},
+  {
+    onEnded,
+    onFailed,
+    onHeard,
+    onTrackChange,
+    card,
+    skipIntro = false,
+    tempo = DEFAULT_TEMPO,
+  }: PreviewPlayerOptions = {},
 ): PreviewPlayer {
   const [audio] = useState(() => new Audio());
   const [load, setLoad] = useState<Load>({ state: 'idle' });
@@ -90,9 +103,9 @@ export function usePreviewPlayer(
   const [mediaDuration, setMediaDuration] = useState(0);
   const [failed, setFailed] = useState(false);
   // Read from media events, so they mustn't re-subscribe them on every render.
-  const callbacks = useRef({ onEnded, onFailed, onHeard });
+  const callbacks = useRef({ onEnded, onFailed, onHeard, onTrackChange });
   useEffect(() => {
-    callbacks.current = { onEnded, onFailed, onHeard };
+    callbacks.current = { onEnded, onFailed, onHeard, onTrackChange };
   });
   // Of the current track. A release is heard once every track is, maybe over several listens.
   const listening = useRef<Listening>(NOT_LISTENING);
@@ -103,6 +116,14 @@ export function usePreviewPlayer(
   const trackStart = useRef(0);
   // A track we start ourselves isn't the user asking for sound.
   const autoplaying = useRef(false);
+
+  useEffect(() => {
+    // On by default in browsers, so vinyl behaviour has to be asked for.
+    audio.preservesPitch = tempo.keyLock;
+    // Loading a track goes back to the default rate, so both are set.
+    audio.defaultPlaybackRate = playbackRate(tempo.percent);
+    audio.playbackRate = playbackRate(tempo.percent);
+  }, [audio, tempo]);
 
   useEffect(() => {
     // A new release starts from silence, whatever the last one was doing.
@@ -222,6 +243,7 @@ export function usePreviewPlayer(
   }, [audio, tracks, index, matchKey, releaseTrackCount, heardAfter]);
 
   useEffect(() => {
+    callbacks.current.onTrackChange?.();
     if (!track) return;
     listening.current = NOT_LISTENING;
     trackHeard.current = false;

@@ -73,6 +73,7 @@
         "src/content/**",
         "src/popup/**",
         "src/wrapped/**",
+        "src/streamAccess/**",
         "src/hooks/**",
         "!**/*.test.ts",
         "!**/*.test.tsx"

@@ -1,0 +1,61 @@
+.dh-tempo-fader {
+  position: relative;
+  display: flex;
+}
+
+/* Marks normal speed. */
+.dh-tempo-fader::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--dh-color-subtle);
+}
+
+.dh-tempo-fader__input {
+  --dh-tempo-track: linear-gradient(
+    to right,
+    var(--dh-color-bg-hover) var(--dh-tempo-from),
+    var(--dh-color-accent) var(--dh-tempo-from) var(--dh-tempo-to),
+    var(--dh-color-bg-hover) var(--dh-tempo-to)
+  );
+  position: relative;
+  width: 100%;
+  height: var(--dh-tempo-thumb-height);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.dh-tempo-fader__input::-webkit-slider-runnable-track {
+  height: var(--dh-progress-height);
+  border-radius: var(--dh-radius-pill);
+  background: var(--dh-tempo-track);
+}
+
+.dh-tempo-fader__input::-moz-range-track {
+  height: var(--dh-progress-height);
+  border-radius: var(--dh-radius-pill);
+  background: var(--dh-tempo-track);
+}
+
+.dh-tempo-fader__input::-webkit-slider-thumb {
+  width: var(--dh-tempo-thumb-width);
+  height: var(--dh-tempo-thumb-height);
+  margin-top: calc((var(--dh-progress-height) - var(--dh-tempo-thumb-height)) / 2);
+  border: 0;
+  border-radius: var(--dh-radius-sm);
+  background: var(--dh-color-accent);
+  appearance: none;
+}
+
+.dh-tempo-fader__input::-moz-range-thumb {
+  width: var(--dh-tempo-thumb-width);
+  height: var(--dh-tempo-thumb-height);
+  border: 0;
+  border-radius: var(--dh-radius-sm);
+  background: var(--dh-color-accent);
+}

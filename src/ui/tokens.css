@@ -73,6 +73,13 @@
   --dh-avatar-sm: 32px;
   --dh-progress-height: 4px;
   --dh-seek-thumb: 12px;
+  --dh-tempo-thumb-width: 8px;
+  --dh-tempo-thumb-height: 14px;
+  /* Fits "−100.0%" in bold. */
+  --dh-tempo-value-width: 56px;
+  --dh-tempo-fader-width: 180px;
+  /* "360.0 BPM": the fastest result at double speed. */
+  --dh-track-bpm-width: 55px;
   --dh-dialog-width: 300px;
   --dh-toggle-width: 28px;
   --dh-toggle-height: 16px;

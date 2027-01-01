@@ -11,6 +11,7 @@ import type {
   ReleasePreview,
   Viewer,
 } from '../bandcamp';
+import type { Bpm, StreamAccessAnswer, TrackAudio } from './bpm';
 import type { AlsoBoughtPrefs, AlsoBoughtResult } from './alsoBought';
 import type { CatalogResult, CatalogWant } from './catalog';
 import type { BackupSummary, ImportNotice, ImportRun } from './backupFile';
@@ -95,6 +96,18 @@ export interface MessageMap {
     request: { url: string; recommendation: boolean; card?: FanCardPlay };
     response: ReleasePreview;
   };
+  // The player's BPM (decisions §72).
+  /** A track's saved result, or null if it was never analysed. */
+  getTrackBpm: { request: { trackKey: ItemKey }; response: { bpm: Bpm } | null };
+  saveTrackBpm: { request: { trackKey: ItemKey; bpm: Bpm }; response: null };
+  /** One of three short parts of a track. A tab's next request cancels its last. */
+  getTrackAudio: {
+    request: { streamUrl: string; duration: number; part: 0 | 1 | 2 };
+    response: TrackAudio;
+  };
+  stopTrackAudio: { request: NoPayload; response: null };
+  /** Send it straight from a click, which the browser's question needs. */
+  askForStreamAccess: { request: NoPayload; response: StreamAccessAnswer };
   // Hide from recommendations and heard it (decisions §22).
   /** Never recommend this release, artist or label again, in any list. */
   hide: { request: { target: HideTarget }; response: null };
@@ -358,12 +371,12 @@ export function listenForMessages(handlers: MessageHandlers): void {
       | ((payload: unknown, sender: chrome.runtime.MessageSender) => unknown)
       | undefined;
     if (!handler) return false;
-    Promise.resolve()
-      .then(() => handler(message.payload, sender))
-      .then(
-        (data) => sendResponse({ ok: true, data }),
-        (error: unknown) => sendResponse({ ok: false, error: String(error) }),
-      );
+    // Called right away: a click carries over to the worker only until the first await (§72).
+    const answer = async () => handler(message.payload, sender);
+    answer().then(
+      (data) => sendResponse({ ok: true, data }),
+      (error: unknown) => sendResponse({ ok: false, error: String(error) }),
+    );
     return true; // keep the channel open for the async response
   });
 }
@@ -372,6 +385,8 @@ export function listenForMessages(handlers: MessageHandlers): void {
 export interface EventMap {
   /** A tab's `playStarted`, passed on to every tab (decisions §70). */
   playStarted: { at: number };
+  /** Track streams can be read from now on (decisions §72). */
+  streamAccessAllowed: NoPayload;
   scanProgress: ScanProgress;
   /** A watched release was re-scored. */
   alsoBought: AlsoBoughtResult;

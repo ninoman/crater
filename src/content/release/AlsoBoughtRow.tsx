@@ -8,6 +8,7 @@ export type AlsoBoughtRowProps = { row: RowData } & Pick<
   | 'previewing'
   | 'paused'
   | 'preview'
+  | 'previewControls'
   | 'onPreview'
   | 'heard'
   | 'onHeardChange'

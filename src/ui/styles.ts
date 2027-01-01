@@ -46,6 +46,9 @@ import tabs from './Tabs.css?inline';
 import toast from './Toast.css?inline';
 import tokens from './tokens.css?inline';
 import toolbar from './Toolbar.css?inline';
+import tempoControl from './TempoControl.css?inline';
+import trackBpm from './TrackBpm.css?inline';
+import tempoFader from './TempoFader.css?inline';
 import tooltip from './Tooltip.css?inline';
 import working from './WorkingState.css?inline';
 import wrappedTokens from './wrappedTokens.css?inline';
@@ -84,6 +87,9 @@ export const uiStyles = [
   checkbox,
   tagPicker,
   segmented,
+  tempoFader,
+  tempoControl,
+  trackBpm,
   settingsGroup,
   select,
   textField,

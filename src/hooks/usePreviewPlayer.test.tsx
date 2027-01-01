@@ -395,3 +395,48 @@ it('announces a track it moved on to as the old request, not a new one', async (
   act(() => void preview.dispatchEvent(new Event('play')));
   expect(announced().at(-1)).toEqual(first);
 });
+
+it('says when the track changes, before the next one loads, but not on pause or seek', async () => {
+  tracks = [track('One'), track('Two')];
+  const loaded: string[] = [];
+  const onTrackChange = vi.fn(() => void loaded.push(preview.src));
+  await openPreview({ onTrackChange });
+  loadMetadata();
+  onTrackChange.mockClear();
+  loaded.length = 0;
+
+  act(() => {
+    preview.dispatchEvent(new Event('pause'));
+    player.toggle();
+    player.seek(30);
+    preview.dispatchEvent(new Event('seeking'));
+  });
+  expect(onTrackChange).not.toHaveBeenCalled();
+
+  act(() => player.nextTrack());
+  act(() => player.previousTrack());
+  // The queue moving on by itself.
+  act(() => {
+    preview.dispatchEvent(new Event('ended'));
+  });
+  expect(loaded).toEqual([
+    'https://bcbits.test/One',
+    'https://bcbits.test/Two',
+    'https://bcbits.test/One',
+  ]);
+
+  onTrackChange.mockClear();
+  await openPreview({ onTrackChange, url: 'https://artist.bandcamp.com/album/two' });
+  expect(onTrackChange).toHaveBeenCalled();
+});
+
+it('plays at the tempo, with or without the key', async () => {
+  const at = (percent: number, keyLock: boolean) =>
+    openPreview({ tempo: { percent, range: 100, keyLock } });
+  await at(-3, false);
+  expect(preview).toMatchObject({ playbackRate: 0.97, defaultPlaybackRate: 0.97 });
+  expect(preview.preservesPitch).toBe(false);
+  await at(8, true);
+  expect(preview.playbackRate).toBe(1.08);
+  expect(preview.preservesPitch).toBe(true);
+});
