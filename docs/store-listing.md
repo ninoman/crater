@@ -57,12 +57,12 @@ Crater is an independent project and isn't affiliated with Bandcamp.
 
 ## Manifest permissions
 
-| Permission | Used for | Justification (for the store form) |
-| --- | --- | --- |
-| `storage` | `chrome.storage.local` for settings, scanner pacing/back-off state, UI preferences and recent errors; `chrome.storage.session` for the list of release pages open in tabs and the user's Bandcamp cart as last seen | Stores the user's settings and the scanner's small working state on their device. The large database lives in IndexedDB, which needs no permission. |
-| `declarativeNetRequestWithHostAccess` | One session rule from the service worker, on its own POSTs to `bandcamp.com/collect_item_cb`, `/uncollect_item_cb`, `/cart/cb`, `/collection_reorder_cb` and `/api/collectionowner/1/…` | When the user clicks the heart or cart button, drags their collection into a new order, hides or unhides a release or saves a note on it, the extension makes that change on their Bandcamp account. Bandcamp only accepts these from its own origin, and `fetch` can't set the Origin header, so the rule sets Origin and Referer to bandcamp.com. It applies only to requests the extension makes, never to pages the user browses, and uses only the Bandcamp host access the extension already has. |
-| `unlimitedStorage` | IndexedDB, which holds the local database of fans and collections | Crater keeps a local database of scanned Bandcamp fans and collections that can grow past the browser's default per-site cap, which Chrome shrinks as the disk fills. The permission stops the browser cutting a scan off mid-write. Nothing leaves the device; the popup's *Free up space* forgets old scans on request. |
-| `alarms` | `chrome.alarms` in the service worker | Wakes the service worker to continue the background scan queue at a polite pace (a service worker can't keep timers alive between wake-ups) and to run daily clean-up. |
+| Permission | Used for |
+| --- | --- |
+| `storage` | `chrome.storage.local` for settings, scanner pacing/back-off state, UI preferences and recent errors; `chrome.storage.session` for the list of release pages open in tabs and the user's Bandcamp cart as last seen |
+| `declarativeNetRequestWithHostAccess` | One session rule from the service worker, on its own POSTs to `bandcamp.com/collect_item_cb`, `/uncollect_item_cb`, `/cart/cb`, `/collection_reorder_cb` and `/api/collectionowner/1/…` (hide and notes). Sets Origin and Referer to bandcamp.com on those requests only, because Bandcamp accepts them from its own origin only |
+| `unlimitedStorage` | IndexedDB, which holds the local database of fans and collections |
+| `alarms` | `chrome.alarms` in the service worker: a slow, polite background scan and a daily clean-up, since a service worker can't keep timers alive between wake-ups |
 
 Not requested: `tabs`, `cookies`, `activeTab`, `scripting`, `webRequest`, `history`, `downloads`, `identity`. `chrome.tabs.query` and `tabs.sendMessage` are used only on Bandcamp URLs, which the host permission already covers, so the `tabs` permission isn't needed. Cookies are never read; the browser attaches them to the worker's fetches to Bandcamp (`credentials: 'include'`).
 
@@ -70,19 +70,57 @@ Not requested: `tabs`, `cookies`, `activeTab`, `scripting`, `webRequest`, `histo
 
 Declared as `https://bandcamp.com/*` and `https://*.bandcamp.com/*`. The same patterns are the content-script matches.
 
-| Host | Justification |
+| Host | Used for |
 | --- | --- |
-| `https://bandcamp.com/*` | The service worker calls Bandcamp's collection, wishlist, follows, purchase history, supporters and search endpoints, reads the public release lists of the artists and labels the user follows (`/api/mobile/24/band_details` and `tralbum_details`), and loads fan pages. It also makes the changes the user asks for: wishlist, cart, collection order, hide/unhide and notes. Without this permission those cross-origin requests fail. It also lets the worker send the user's own Bandcamp session cookies, so their private wishlist and purchases can be synced. The content script runs here to show the profile tabs and fan-page rank. |
-| `https://*.bandcamp.com/*` | Artists and labels host their release and catalogue pages on subdomains. The content script runs here to show the *Also bought* sidebar, and the worker fetches release and `/music` pages from these hosts to read tags, label, catalogue and supporter tokens, and signed in when the user changes their wishlist or cart. |
+| `https://bandcamp.com/*` | Collection, wishlist, follows, purchase history, supporters and search endpoints; public release lists of followed artists and labels (`/api/mobile/24/band_details`, `tralbum_details`); fan pages; the changes the user asks for (wishlist, cart, collection order, hide/unhide, notes). Sends the user's own Bandcamp session cookies so private wishlist and purchases sync. Hosts the profile-tab and fan-page rank content script |
+| `https://*.bandcamp.com/*` | Artist and label subdomains: release and `/music` pages read for tags, label, catalogue and supporter tokens. Hosts the *Also bought* content script, and the worker signs in here when the user changes their wishlist or cart |
 
 Optional, asked for at runtime and never needed for the rest of Crater:
 
-| Host | Justification |
+| Host | Used for |
 | --- | --- |
-| `https://t4.bcbits.com/*` | Bandcamp's music server. When the user presses *BPM?* on the player, or turns on BPM detection for every track they play, the extension downloads two or three 15-second parts of the playing track and works out its BPM on the device. It is also used to put a track's music into a video the user exports from Crater Wrapped. Only Bandcamp's own preview streams are read, and no audio is kept or sent anywhere. |
-| `https://f4.bcbits.com/*` | Bandcamp's image server. Lets the extension draw cover art into the images and videos the user exports from Crater Wrapped, and tint its slides with the covers' colours. Asked for when the user starts Wrapped. |
+| `https://t4.bcbits.com/*` | Bandcamp's music server: *BPM?* and BPM detection download two or three 15-second parts of a playing track to work out its BPM on the device; also music for videos exported from Crater Wrapped. Only Bandcamp's preview streams are read; no audio is kept or sent |
+| `https://f4.bcbits.com/*` | Bandcamp's image server: cover art and colours for images and videos exported from Crater Wrapped. Asked for when the user starts Wrapped |
 
 No other host is contacted by script. Without these two optional permissions, cover art and avatars from `f4.bcbits.com` are loaded by the page as ordinary images, and Crater's own player plays Bandcamp's streams (`t4.bcbits.com`, sometimes by way of `bandcamp.com`) as ordinary media, which needs no host permission. The permissions are only for reading those files' contents by script. Custom-domain Bandcamp sites are out of scope.
+
+## Permission justifications (paste into the store form)
+
+Each field holds at most 1,000 characters. This file is the source: change a text here first, then paste it into the form.
+
+### storage
+
+```text
+Stores the user's settings, UI preferences, recent errors and the scanner's small working state (pacing and back-off) on their device with chrome.storage.local, and the list of open Bandcamp release tabs and the user's Bandcamp cart with chrome.storage.session. The large music database lives in IndexedDB, which needs no permission. Nothing is sent anywhere.
+```
+
+### unlimitedStorage
+
+```text
+Crater keeps a local database of scanned Bandcamp fans and collections that can grow past the browser's default per-site cap, which Chrome shrinks as the disk fills. The permission stops the browser cutting a scan off mid-write. Nothing leaves the device; the popup's Free up space forgets old scans on request.
+```
+
+### alarms
+
+```text
+Wakes the service worker to continue the background scan of public Bandcamp collections at a slow, polite pace, and once a day to delete old data and queue the weekly check of the artists and labels the user follows. An MV3 service worker can't keep timers alive between wake-ups, so chrome.alarms is the only reliable way to schedule this.
+```
+
+### declarativeNetRequestWithHostAccess
+
+```text
+When the user clicks the heart or cart button, reorders their collection, hides or unhides a release, or saves a note on it, the extension's service worker makes that change on the user's own Bandcamp account, using their existing Bandcamp session. Bandcamp only accepts these requests from its own origin, and fetch() cannot set the Origin header, so the extension adds one session rule that sets Origin and Referer to https://bandcamp.com. The rule applies only to POST requests the extension itself sends (tabIds: TAB_ID_NONE) to these Bandcamp endpoints: /collect_item_cb, /uncollect_item_cb, /cart/cb, /collection_reorder_cb and /api/collectionowner/1/ (hide and notes). It never touches pages the user browses, blocks or redirects nothing, reads no request or response content, and works only within the bandcamp.com host access the extension already declares.
+```
+
+### Host permissions
+
+```text
+bandcamp.com and *.bandcamp.com: Crater works only on Bandcamp. Its content script shows recommendations on release, artist and fan pages. Its service worker reads supporters, public collections, release pages and catalogues, and syncs the user's own collection, wishlist, follows and purchases with their existing session. It also makes the wishlist, cart and collection changes the user asks for. Without this access those requests fail. Data stays on the device.
+
+t4.bcbits.com (optional, asked for at runtime): Bandcamp's music server. Reads short parts of a playing track to work out its BPM on the device, when the user asks for it, and adds music to videos exported from Crater Wrapped. Crater stores no audio.
+
+f4.bcbits.com (optional, asked for at runtime): Bandcamp's image server. Draws cover art into images and videos exported from Crater Wrapped, and colours its slides.
+```
 
 ## Remote code
 
