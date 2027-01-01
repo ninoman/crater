@@ -1,3 +1,4 @@
+import { yearWords } from './yearWords';
 import type { SyncFailure } from '../shared/sync';
 import type { Reading, WaitPart, WrappedWait } from '../shared/wrappedWait';
 import { Button, cx } from '../ui';
@@ -76,7 +77,7 @@ export function WaitScreen({
   const expected = reading?.expected ?? null;
 
   return (
-    <StateScreen year={year} busy title="Digging through your year…">
+    <StateScreen year={year} busy title={`Digging through your ${yearWords(year).name}…`}>
       <div className={cx('wr-wait', !syncing && 'wr-wait--quiet')}>
         <ol className="wr-wait__steps">
           {(syncing?.steps ?? []).map(({ part, status }) => (

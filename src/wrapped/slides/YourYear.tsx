@@ -1,3 +1,4 @@
+import { yearWords } from '../yearWords';
 import type { CSSProperties } from 'react';
 import type { SeasonCard, YourYearSlide } from '../../shared/wrapped';
 import { genreName, monthName, plural } from '../format';
@@ -9,16 +10,17 @@ const seasonLabel = (season: SeasonCard) =>
     : `${monthName(season.months[0], 'short')}–${monthName(season.months[1], 'short')}`;
 
 export function YourYear({ slide, year }: { slide: YourYearSlide; year: number }) {
+  const { name } = yearWords(year);
   const most = Math.max(1, ...slide.months.map((m) => m.buys));
   return (
     <SlideFrame
       look="glow"
       tone="paper"
-      label="Your year, month by month"
+      label={`Your ${name}, month by month`}
       year={year}
       covers={slide.covers}
     >
-      <Kicker>Your year</Kicker>
+      <Kicker>Your {name}</Kicker>
       <Headline>
         {monthName(slide.busiestMonth)} was your busiest month:{' '}
         {plural(slide.months[slide.busiestMonth]?.buys ?? 0, 'buy', 'buys')}

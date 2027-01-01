@@ -1,3 +1,4 @@
+import { yearWords } from '../yearWords';
 import type { FollowsSlide } from '../../shared/wrapped';
 import { flag, plural } from '../format';
 import { BigNumber, Headline, Kicker, Line, RankList, SlideFrame } from '../ui';
@@ -7,7 +8,7 @@ export function Follows({ slide, year }: { slide: FollowsSlide; year: number }) 
     <SlideFrame look="glow" tone="kraft" label="Your new follows" year={year} covers={slide.covers}>
       <Kicker>Your new follows</Kicker>
       <BigNumber size="lg" value={slide.newFollows} />
-      <Headline at={400}>fans, artists and labels followed this year</Headline>
+      <Headline at={400}>fans, artists and labels followed {yearWords(year).inYear}</Headline>
       {slide.topCountries.length > 0 && (
         <Line at={600}>
           The new artists and labels make music in {plural(slide.countries, 'country', 'countries')}

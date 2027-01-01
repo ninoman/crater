@@ -1,3 +1,4 @@
+import { yearWords } from '../yearWords';
 import type { WishlistSlide, WrappedRelease } from '../../shared/wrapped';
 import { backdropCovers } from '../backdropCovers';
 import { formatCount, formatMonthYear } from '../format';
@@ -23,7 +24,7 @@ export function Wishlist({
       <Headline at={400}>
         {slide.fromFollows > 0
           ? `wishes added, ${formatCount(slide.fromFollows)} of them from your follows`
-          : 'wishes added this year'}
+          : `wishes added ${yearWords(year).inYear}`}
       </Headline>
       {waiting && (
         <div className="wr-waiting wr-rise" style={delay(800)}>

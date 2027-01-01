@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { WrappedWait } from '../shared/wrappedWait';
 import { WaitScreen } from './WaitScreen';
 
@@ -22,6 +22,14 @@ const syncing = (overrides: Partial<Syncing> = {}): Syncing => ({
 });
 
 describe('WaitScreen', () => {
+  // The title names the year from January (D73).
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 6) });
+  });
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
   it('keeps the same title and rows while loading and while waiting, so nothing jumps', () => {
     const loading = render(null);
     const waiting = render(syncing());

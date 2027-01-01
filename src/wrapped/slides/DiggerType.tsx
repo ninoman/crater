@@ -1,10 +1,14 @@
+import { yearWords } from '../yearWords';
 import type { CSSProperties } from 'react';
 import type { DiggerType as Type, DiggerTypeSlide, WrappedRelease } from '../../shared/wrapped';
 import { formatShare } from '../format';
 import { Headline, Kicker, Line, Sleeve, SlideFrame, Title } from '../ui';
 
 /** Each archetype's name and the sentence that explains it, around the share that decided it. */
-export const DIGGER_TYPES: Record<Type, { name: string; why: (share: string) => string }> = {
+export const DIGGER_TYPES: Record<
+  Type,
+  { name: string; why: (share: string, year: string) => string }
+> = {
   'deep-digger': {
     name: 'Deep digger',
     why: (share) => `${share} of your buys had fewer than 50 owners.`,
@@ -23,7 +27,7 @@ export const DIGGER_TYPES: Record<Type, { name: string; why: (share: string) => 
   },
   omnivore: {
     name: 'Omnivore',
-    why: (share) => `No genre took more than ${share} of your year.`,
+    why: (share, year) => `No genre took more than ${share} of your ${year}.`,
   },
   collector: {
     name: 'Collector',
@@ -48,6 +52,7 @@ export function DiggerType({
   yearCovers: WrappedRelease[];
 }) {
   const type = DIGGER_TYPES[slide.type];
+  const words = yearWords(year);
   const ring = yearCovers.length > 0 ? yearCovers : slide.covers;
   return (
     <SlideFrame
@@ -58,9 +63,9 @@ export function DiggerType({
       covers={slide.covers}
     >
       <Kicker>Your digger type</Kicker>
-      <Headline at={200}>This year you were a</Headline>
+      <Headline at={200}>{words.over ? `In ${year}` : 'This year'} you were a</Headline>
       <Title at={600}>{type.name}</Title>
-      <Line at={1000}>{type.why(formatShare(slide.share))}</Line>
+      <Line at={1000}>{type.why(formatShare(slide.share), words.name)}</Line>
       {/* The year's covers open out into a ring, all year round. */}
       <div className="wr-ring" aria-hidden="true">
         {ring.map((release, i) => (
