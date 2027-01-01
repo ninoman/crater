@@ -13,6 +13,7 @@ import sidebarCss from './release/ReleaseSidebar.css?inline';
 import stackCss from './stack/Stack.css?inline';
 import { reportCart } from './reportCart';
 import { reportPage } from './reportPage';
+import { watchPagePlayer } from './watchPagePlayer';
 import { pageTagsStyles } from './shared/tagStyles';
 import { mountShadow } from './shared/mountShadow';
 import { pageTheme } from './shared/pageTheme';
@@ -22,6 +23,7 @@ import { loadSettings } from '../shared/settings';
 const kind = detectPageKind(document);
 reportPage(kind);
 reportCart();
+watchPagePlayer(document);
 loadSettings()
   .catch((error: unknown) => {
     console.warn('crater: could not read settings; tags stay on', error);

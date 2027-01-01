@@ -15,6 +15,7 @@ import {
 } from '../shared/heard';
 import { sendMessage } from '../shared/messages';
 import { DEFAULT_SETTINGS, loadSettings } from '../shared/settings';
+import { soloPlayback } from './soloPlayback';
 import { useHeardAfter } from './useHeardAfter';
 
 export type PreviewPlayerView =
@@ -75,7 +76,7 @@ type Load =
  * and can be seeked. Starts at the featured track and moves on to the next when one ends. A
  * null `url` is stopped; a new one switches release in the same element. Each track listened to
  * past the heard threshold counts towards the release, heard once all are (decisions §22). Playing pauses Bandcamp's own player,
- * and it starting pauses this one. Stops and lets go of the stream when the component unmounts.
+ * and it starting pauses this one. Playing in another tab pauses it too (decisions §70). Stops and lets go of the stream when the component unmounts.
  */
 export function usePreviewPlayer(
   url: string | null,
@@ -100,6 +101,8 @@ export function usePreviewPlayer(
   const trackHeard = useRef(false);
   // Where the current track started, so the half-a-track rule counts only what could be heard.
   const trackStart = useRef(0);
+  // A track we start ourselves isn't the user asking for sound.
+  const autoplaying = useRef(false);
 
   useEffect(() => {
     // A new release starts from silence, whatever the last one was doing.
@@ -177,6 +180,9 @@ export function usePreviewPlayer(
       setPlaying(true);
       // On every play, not just on opening: resuming a preview mustn't talk over Bandcamp either.
       pausePagePlayers();
+      if (!autoplaying.current) soloPlayback.asked();
+      autoplaying.current = false;
+      soloPlayback.started();
     };
     const onPause = () => {
       setPlaying(false);
@@ -239,8 +245,16 @@ export function usePreviewPlayer(
       audio.currentTime = start;
       // The click that opened the preview counts as a user gesture, so this plays with sound,
       // and so does moving on through a list after it. A rejection (autoplay blocked, or a newer
-      // src) just leaves it paused for the Play button.
-      audio.play().catch(unmute);
+      // src) just leaves it paused for the Play button, as does another tab having taken over.
+      if (!soloPlayback.mayPlay()) {
+        unmute();
+        return;
+      }
+      autoplaying.current = true;
+      audio.play().catch(() => {
+        autoplaying.current = false;
+        unmute();
+      });
     };
     // Pause first so the previous track's buffer can't play on while src changes.
     audio.pause();
@@ -256,6 +270,7 @@ export function usePreviewPlayer(
   }, [audio, track, startPercent]);
 
   useEffect(() => onPagePlayerStart(() => audio.pause()), [audio]);
+  useEffect(() => soloPlayback.onTakenOver(() => audio.pause()), [audio]);
 
   useEffect(
     () => () => {
@@ -288,6 +303,7 @@ export function usePreviewPlayer(
       if (target < 0 || target >= trackCount) return;
       // Changing src doesn't fire `pause`, so close the listening step here.
       listening.current = stoppedListening(listening.current);
+      soloPlayback.asked();
       setIndex(target);
     },
     [trackCount],

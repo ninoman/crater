@@ -77,8 +77,9 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D52](decisions/D52-wrapped-wait-screen.md) Reverses D51: Wrapped's ways in show at once; before the first full sync (Purchases included) finishes, the Wrapped page shows a waiting screen ("Crate dig") with an estimate, reads purchases first while it waits, and backs off when Bandcamp throttles; settled 2026-12-07. Also waits for purchases a finished sync never read, as after an import (2026-12-08).
 - [D53](decisions/D53-log-sync-and-wrapped-errors.md) Profile-sync steps (Purchases included), Wrapped (build, images, image and video save) and database import write their failures to the error log that Copy diagnostics exports; same 50-entry cap, no secrets (2026-12-07).
 - [D54](decisions/D54-wrapped-on-for-everyone.md) Turn Wrapped on for everyone: the next release drops the `?wrapped=1` gate (reverses D49's last point); ways in show in season to every user (2026-12-08).
-- [D58](decisions/D58-one-player-per-profile.md) One player per page: on your profile it's docked and keeps playing across tabs, and a new play replaces it (2026-12-11).
+- [D58](decisions/D58-one-player-per-profile.md) One player per page (across tabs only one sounds, D70): on your profile it's docked and keeps playing across tabs, and a new play replaces it (2026-12-11).
 - [D69](decisions/D69-player-on-other-fans-profiles.md) Our docked player on other fans' profiles, from Bandcamp's own cards; hearts there save through our worker, since Bandcamp's show a false "Network Error" on a page left open (2026-12-25).
+- [D70](decisions/D70-one-player-across-tabs.md) Only one Bandcamp tab sounds: the newest play pauses the rest, which keep their place and can be resumed (2027-01-01).
 - [D59](decisions/D59-stack-ready-only-after-your-read.md) The stack-ready callout shows once per read you started, not after budget waits or background re-reads (2026-12-11).
 
 ## Release & outreach

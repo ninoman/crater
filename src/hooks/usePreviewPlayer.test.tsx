@@ -21,6 +21,10 @@ let storedSettings: Record<string, unknown>;
 let sent: { type: string; payload: unknown }[];
 /** What a preview waits for, to hold one back. */
 let previewReady: Promise<void>;
+/** The worker's events, as this tab's listeners get them. */
+let listeners: Set<(message: unknown) => void>;
+// Only ever forward, so one test's other tab is older than the next test's own play.
+let clock = 0;
 
 type PlayerProps = PreviewPlayerOptions & { url?: string };
 
@@ -75,8 +79,14 @@ beforeEach(() => {
   storedSettings = {};
   sent = [];
   previewReady = Promise.resolve();
+  listeners = new Set();
+  vi.spyOn(Date, 'now').mockImplementation(() => ++clock);
   vi.stubGlobal('chrome', {
     runtime: {
+      onMessage: {
+        addListener: (listener: (message: unknown) => void) => listeners.add(listener),
+        removeListener: (listener: (message: unknown) => void) => listeners.delete(listener),
+      },
       sendMessage: async (message: { type: string; payload: unknown }) => {
         sent.push(message);
         if (message.type === 'getPreview') await previewReady;
@@ -314,4 +324,74 @@ it('says so when nothing of the release can be played, but not once it has', asy
   tracks = [];
   await openPreview({ onFailed, url: 'https://artist.bandcamp.com/album/three' });
   expect(onFailed).toHaveBeenCalledTimes(2);
+});
+
+/** Sound started in another tab, asked for at `at`. */
+function playElsewhere(at = Date.now()) {
+  act(() => {
+    for (const listener of listeners) listener({ event: 'playStarted', payload: { at } });
+  });
+}
+
+const announced = () => sent.filter((message) => message.type === 'playStarted');
+
+it('tells the other tabs when it plays, and pauses for a later play there', async () => {
+  await openPreview();
+  act(() => void preview.dispatchEvent(new Event('play')));
+  expect(announced()).toEqual([{ type: 'playStarted', payload: { at: clock } }]);
+  pausePreview.mockClear();
+  pauseBandcamp.mockClear();
+
+  playElsewhere();
+  expect(pausePreview).toHaveBeenCalledOnce();
+});
+
+it("keeps playing through its own echo and another tab's older play", async () => {
+  await openPreview();
+  const before = Date.now();
+  act(() => void preview.dispatchEvent(new Event('play')));
+  pausePreview.mockClear();
+
+  playElsewhere(clock);
+  playElsewhere(before);
+  expect(pausePreview).not.toHaveBeenCalled();
+});
+
+it('keeps its track and position once another tab takes over', async () => {
+  tracks = [track('One'), track('Two')];
+  await openPreview();
+  act(() => player.nextTrack());
+  loadMetadata();
+  playThrough(0, 5);
+  preview.pause = () => void preview.dispatchEvent(new Event('pause'));
+
+  playElsewhere();
+  expect(player.view).toMatchObject({ playing: false, position: 5, trackIndex: 1 });
+});
+
+it('loads the next track paused once another tab took over', async () => {
+  tracks = [track('One'), track('Two')];
+  await openPreview({ skipIntro: true });
+  loadMetadata();
+  playElsewhere();
+  vi.mocked(HTMLMediaElement.prototype.play).mockClear();
+
+  act(() => void preview.dispatchEvent(new Event('ended')));
+  loadMetadata();
+  expect(preview.src).toBe('https://bcbits.test/Two');
+  expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+  expect(preview.muted).toBe(false);
+});
+
+it('announces a track it moved on to as the old request, not a new one', async () => {
+  tracks = [track('One'), track('Two')];
+  await openPreview();
+  loadMetadata();
+  act(() => void preview.dispatchEvent(new Event('play')));
+  const [first] = announced();
+
+  act(() => void preview.dispatchEvent(new Event('ended')));
+  loadMetadata();
+  act(() => void preview.dispatchEvent(new Event('play')));
+  expect(announced().at(-1)).toEqual(first);
 });

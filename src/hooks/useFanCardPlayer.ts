@@ -10,6 +10,7 @@ import {
 } from '../bandcamp';
 import { pressFanCardHeart } from './fanCardHeart';
 import { playerStore } from './playerStore';
+import { soloPlayback } from './soloPlayback';
 
 /**
  * Plays the item cards of someone's collection and wishlist in the page's docked player instead
@@ -67,7 +68,7 @@ export function useFanCardPlayer(doc: Document): void {
             // Bandcamp marks the card itself from here.
             playing = null;
             failed = card;
-            playOnBandcamp(card);
+            if (soloPlayback.mayPlay()) playOnBandcamp(card);
           },
         },
         [{ matchKey, url, artist, title, card: play }],

@@ -55,7 +55,12 @@ let root: Root;
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   // The preview never loads here; only which release is asked for matters.
-  vi.stubGlobal('chrome', { runtime: { sendMessage: vi.fn(() => new Promise(() => {})) } });
+  vi.stubGlobal('chrome', {
+    runtime: {
+      sendMessage: vi.fn(() => new Promise(() => {})),
+      onMessage: { addListener: () => {}, removeListener: () => {} },
+    },
+  });
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
   vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
   container = document.createElement('div');

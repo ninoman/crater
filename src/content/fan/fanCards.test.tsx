@@ -130,6 +130,7 @@ beforeEach(async () => {
   );
   vi.stubGlobal('chrome', {
     runtime: {
+      onMessage: { addListener: () => {}, removeListener: () => {} },
       sendMessage: async (message: Message) => {
         sent.push(message);
         try {
