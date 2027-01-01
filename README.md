@@ -106,4 +106,4 @@ Dev builds carry a fixed extension ID; see [docs/releasing.md](docs/releasing.md
 
 ## License
 
-[MIT](LICENSE). Crater is an independent project and isn't affiliated with Bandcamp.
+[MIT](LICENSE). Crater is an independent project and isn't affiliated with Bandcamp. BPM detection uses [realtime-bpm-analyzer](https://github.com/dlepaux/realtime-bpm-analyzer) under the [Apache License 2.0](public/licenses/realtime-bpm-analyzer.txt).

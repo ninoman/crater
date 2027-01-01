@@ -14,8 +14,10 @@ export default defineConfig({
   build: {
     target: ['chrome120', 'firefox142'],
     outDir: browser === 'firefox' ? 'dist-firefox' : 'dist',
-    // Pages the manifest doesn't name: the worker opens Wrapped with chrome.tabs.create (D44).
-    rollupOptions: { input: { wrapped: 'src/wrapped/index.html' } },
+    // Pages the manifest doesn't name: the worker opens them with chrome.tabs.create (D44, D72).
+    rollupOptions: {
+      input: { wrapped: 'src/wrapped/index.html', streamAccess: 'src/streamAccess/index.html' },
+    },
     // Our targets support modulepreload; a second page would otherwise add the polyfill to the popup.
     modulePreload: { polyfill: false },
   },

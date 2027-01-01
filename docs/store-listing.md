@@ -1,6 +1,6 @@
 # Chrome Web Store listing: compliance text
 
-*Facts below were checked against `src/manifest.ts` and the code on 2026-10-24; the descriptions were refreshed on 2026-12-16. Re-check them if the manifest changes.*
+*Facts below were checked against `src/manifest.ts` and the code on 2026-10-24, the host permissions on 2027-01-01; the descriptions were refreshed on 2026-12-16. Re-check them if the manifest changes.*
 
 ## Single purpose
 
@@ -80,7 +80,14 @@ Declared as `https://bandcamp.com/*` and `https://*.bandcamp.com/*`. The same pa
 | `https://bandcamp.com/*` | The service worker calls Bandcamp's collection, wishlist and supporters endpoints, reads the public release lists of the artists and labels the user follows (`/api/mobile/24/band_details` and `tralbum_details`), and loads fan pages. Without this permission those cross-origin requests fail. It also lets the worker send the user's own Bandcamp session cookies, so their private wishlist can be synced. The content script runs here to show the profile tabs and fan-page rank. |
 | `https://*.bandcamp.com/*` | Artists and labels host their release pages on subdomains. The content script runs here to show the *Also bought* sidebar, and the worker fetches release pages from these hosts to read tags, label and supporter tokens. |
 
-No other host is contacted by script. Images from `f4.bcbits.com` and Bandcamp's embedded player are loaded by the page like any other image or frame, which needs no host permission. Custom-domain Bandcamp sites are out of scope.
+Optional, asked for at runtime and never needed for the rest of Crater:
+
+| Host | Justification |
+| --- | --- |
+| `https://t4.bcbits.com/*` | Bandcamp's music server. When the user presses *BPM?* on the player, or turns on BPM detection for every track they play, the extension downloads two or three 15-second parts of the playing track and works out its BPM on the device. It is also used to put a track's music into a video the user exports from Crater Wrapped. Only Bandcamp's own preview streams are read, and no audio is kept or sent anywhere. |
+| `https://f4.bcbits.com/*` | Bandcamp's image server. Lets the extension draw cover art into the images and videos the user exports from Crater Wrapped. |
+
+No other host is contacted by script. Otherwise, images from `f4.bcbits.com` and Bandcamp's embedded player are loaded by the page like any other image or frame, which needs no host permission. Custom-domain Bandcamp sites are out of scope.
 
 ## Remote code
 

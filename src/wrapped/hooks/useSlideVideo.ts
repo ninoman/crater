@@ -7,12 +7,8 @@ import { reportWrappedError } from '../../hooks/reportWrappedError';
 import { saveFile } from '../../hooks/saveFile';
 import { useArtPermission } from '../../hooks/useArtPermission';
 import { usePermission } from '../../hooks/usePermission';
+import { STREAM_ACCESS } from '../../shared/bandcampHosts';
 import type { ReadyAudio } from './useWrappedAudio';
-
-/** Bandcamp's stream host, to bake a slide's music into its video (D46). */
-export const WRAPPED_AUDIO: chrome.permissions.Permissions = {
-  origins: ['https://t4.bcbits.com/*'],
-};
 
 export type SlideVideoStatus =
   | { state: 'idle' }
@@ -34,7 +30,7 @@ export interface SlideVideoRequest {
 
 /** Saves one Wrapped slide as an MP4 with its music (D46). Call `save` from a click: it may ask for permissions. */
 export function useSlideVideo(year: number) {
-  const audioAccess = usePermission(WRAPPED_AUDIO);
+  const audioAccess = usePermission(STREAM_ACCESS);
   const { askOnce } = useArtPermission();
   const [status, setStatus] = useState<SlideVideoStatus>({ state: 'idle' });
   const running = useRef<AbortController | null>(null);

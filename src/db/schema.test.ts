@@ -331,6 +331,20 @@ describe('CraterDb', () => {
     await upgraded.delete();
   });
 
+  it('keeps v27 data when adding the BPM table in v28', async () => {
+    const name = `test-${crypto.randomUUID()}`;
+    const old = new Dexie(name);
+    old.version(27).stores({ me: 'id' });
+    await old.table('me').put({ id: 'self', fanId: 7, username: 'me', syncedAt: 5 });
+    old.close();
+
+    const upgraded = new CraterDb(name);
+    await upgraded.open();
+    expect((await upgraded.me.get('self'))?.syncedAt).toBe(5);
+    expect(await upgraded.trackBpms.count()).toBe(0);
+    await upgraded.delete();
+  });
+
   describe('v26 drops the old ownership table', () => {
     /** A v25 database with one fan's rows packed, and the old table and its move as given. */
     async function upgradeFromV25(unmoved: object[], state: object | null): Promise<CraterDb> {

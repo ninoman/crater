@@ -14,6 +14,8 @@ export type SettingEntry =
     }
   /** The pace as one Normal / Fast choice. */
   | { kind: 'speed' }
+  /** BPM of every track played, which needs access to the stream host (decisions §72). */
+  | { kind: 'auto-bpm' }
   /** Lately re-reads on or off. */
   | { kind: 'lately-rescan' }
   /** Which track previews start on: most-bought or first (decisions §63). */
@@ -44,6 +46,7 @@ export const MAIN_SECTIONS: SettingSection[] = [
         description:
           'Seconds of listening, in Crater and in Bandcamp’s player. A short track counts once half of it has played. A release is heard once all its tracks are.',
       },
+      { kind: 'auto-bpm' },
     ],
   },
   {

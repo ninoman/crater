@@ -80,6 +80,8 @@ Phase 0 recon was done 2026-10-19, logged out, with curl against live bandcamp.c
 - [D58](decisions/D58-one-player-per-profile.md) One player per page (across tabs only one sounds, D70): on your profile it's docked and keeps playing across tabs, and a new play replaces it (2026-12-11).
 - [D69](decisions/D69-player-on-other-fans-profiles.md) Our docked player on other fans' profiles, from Bandcamp's own cards; hearts there save through our worker, since Bandcamp's show a false "Network Error" on a page left open (2026-12-25).
 - [D70](decisions/D70-one-player-across-tabs.md) Only one Bandcamp tab sounds: the newest play pauses the rest, which keep their place and can be resumed (2027-01-01).
+- [D71](decisions/D71-tempo-control.md) Tempo control on every player: a button with a panel above the sidebar's player, everything in the docked player's top line; ±6 to Wide (±100), back to ±0% on each new track, key lock by the browser (2026-12-31).
+- [D72](decisions/D72-track-bpm.md) A track's BPM in our players, at the tempo heard: from two or three 15-second parts of its stream, on a click or for every track played (off at first), with an optional permission (2027-01-01).
 - [D59](decisions/D59-stack-ready-only-after-your-read.md) The stack-ready callout shows once per read you started, not after budget waits or background re-reads (2026-12-11).
 
 ## Release & outreach

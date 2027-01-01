@@ -32,6 +32,8 @@ export interface AudioPlayerProps {
   album?: boolean;
   /** Buttons beside the track title, such as a heart and a cart. */
   actions?: ReactNode;
+  /** The tempo control, at the end of the timeline. */
+  tempo?: ReactNode;
 }
 
 /**
@@ -47,6 +49,7 @@ export function AudioPlayer({
   onNextTrack,
   album = false,
   actions,
+  tempo,
 }: AudioPlayerProps) {
   const ready = state.kind === 'ready';
   // Until the tracks are known, an album is taken to have several.
@@ -152,6 +155,7 @@ export function AudioPlayer({
               <span className="dh-player__time">
                 {formatTime(position)} / {formatTime(duration)}
               </span>
+              {tempo && <span className="dh-player__tempo">{tempo}</span>}
             </div>
           </div>
         </div>

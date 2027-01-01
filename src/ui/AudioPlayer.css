@@ -75,6 +75,13 @@
   gap: var(--dh-space-2);
 }
 
+.dh-player__tempo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--dh-space-2);
+}
+
 /* Right after the title, without making its line taller. */
 .dh-player__actions {
   flex: none;

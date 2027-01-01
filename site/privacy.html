@@ -13,7 +13,7 @@
 </head>
 <body>
 <h1>Crater privacy policy</h1>
-<p><strong>Last updated:</strong> 2026-10-22</p>
+<p><strong>Last updated:</strong> 2027-01-01</p>
 <p>Crater is a Chrome extension that builds a database of Bandcamp fans and their collections, then uses it to suggest music (<em>Also bought</em>, <em>Crate mates</em>, <em>For you</em>). This policy says what it reads, where that data goes, and how to delete it.</p>
 
 <h2>The short version</h2>
@@ -43,6 +43,7 @@
   <li>Your own synced collection and wishlist, your Bandcamp fan id and username, and the time of your last sync.</li>
   <li>Your tags. They never leave the device; exporting them or a CSV is a file you save yourself.</li>
   <li>Releases you hid, and the scan queue.</li>
+  <li>The BPM of tracks you had it detected for.</li>
   <li>Releases of the accounts you follow, when each account was last checked, and the accounts you muted there.</li>
   <li>Your settings, plus the scanner's pacing state (back-off, daily request count) and small interface preferences, in <code>chrome.storage.local</code>.</li>
   <li>When you last opened <em>New from your follows</em> and when Crater last notified you, in <code>chrome.storage.local</code>.</li>
@@ -52,6 +53,7 @@
 
 <h2>What is sent to third parties</h2>
 <p>Nothing. Crater does not transmit stored data anywhere. Cover art and avatars are loaded from Bandcamp's image servers (<code>bcbits.com</code>), and the optional preview player is Bandcamp's own embedded player. Both are loaded by your browser from Bandcamp, as on Bandcamp itself.</p>
+<p>When you use the player's <em>BPM?</em> button, turn on automatic BPM detection or export a Wrapped video, your browser asks you to allow Crater to read Bandcamp's music server (<code>t4.bcbits.com</code>), and saving Wrapped images asks for its image server (<code>f4.bcbits.com</code>). Crater then downloads what it needs from Bandcamp, such as short parts of the track you're playing, and works on it on your device. It sends no cookies or stored data with those requests and keeps only the result, such as the track's BPM.</p>
 <p>We do not sell, share or use your data for advertising or credit decisions, and we do not use it for anything other than the extension's single purpose.</p>
 
 <h2>Notifications</h2>

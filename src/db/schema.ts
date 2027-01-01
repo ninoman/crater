@@ -2,6 +2,7 @@
 
 import Dexie, { type EntityTable, type Table, type Transaction } from 'dexie';
 import { type CollectionOrderEntry, isCompilation, type ItemKey, type Purchase } from '../bandcamp';
+import type { Bpm } from '../shared/bpm';
 import type { CatalogRecord, CatalogWant } from '../shared/catalog';
 import type { HeardSource, HeardTracks } from '../shared/heard';
 import type { ListActionSource } from '../shared/listActionSource';
@@ -410,6 +411,14 @@ export interface BandReleaseRecord {
   preorder: boolean;
 }
 
+/** A track analysed in the player (decisions §72). A null BPM means it has no clear beat. */
+export interface TrackBpmRecord {
+  trackKey: ItemKey;
+  bpm: Bpm;
+  /** The way of detecting it, by `BPM_METHOD`. */
+  method: number;
+}
+
 /** When a followed band's releases were last read. */
 export interface BandReadRecord {
   bandId: number;
@@ -536,7 +545,7 @@ export const TABLES_ADDED: Readonly<Record<string, number>> = {
 };
 
 /** Tables left out of backups: caches that refill themselves. */
-export const TABLES_NOT_BACKED_UP: readonly string[] = ['catalogs'];
+export const TABLES_NOT_BACKED_UP: readonly string[] = ['catalogs', 'trackBpms'];
 
 /**
  * Tables a later version dropped, by that version. A backup made before it still has them; their
@@ -586,6 +595,7 @@ export class CraterDb extends Dexie {
   wishlistMarks!: Table<WishlistMarkRecord, [number, ItemKey]>;
   scanYears!: EntityTable<ScanYearRecord, 'year'>;
   listActions!: EntityTable<ListActionRecord, 'id'>;
+  trackBpms!: EntityTable<TrackBpmRecord, 'trackKey'>;
   catalogs!: Table<CatalogRecord, string>; // not EntityTable: InsertType breaks on unions
 
   // Stays 'dighead', the working name: renaming the IndexedDB would orphan every existing local database.
@@ -754,6 +764,8 @@ export class CraterDb extends Dexie {
       .upgrade(dropUnmovedOwnership);
     // v27: reads of artists' and labels' catalogues (decisions §60). A new table.
     this.version(27).stores({ catalogs: 'source, readAt' });
+    // v28: the BPM of tracks analysed in the player (decisions §72). A new table.
+    this.version(28).stores({ trackBpms: 'trackKey' });
   }
 }
 

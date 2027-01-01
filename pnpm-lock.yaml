@@ -44,6 +44,9 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      realtime-bpm-analyzer:
+        specifier: 6.3.1
+        version: 6.3.1
       zod:
         specifier: 4.6.5
         version: 4.6.5
@@ -2129,6 +2132,9 @@ packages:
 
   real-require@1.0.0:
     resolution: {integrity: sha512-P4nbQYQfePJxRSmY+v/KINxVucm4NF3p3s7pJveMTtom52FR4YGltUQLB8idDXwDDWW+eYrWDFbuzUnjoWHF7g==}
+
+  realtime-bpm-analyzer@6.3.1:
+    resolution: {integrity: sha512-615BkXrCOriIqzsKes4XpZ2xq40vKt1wwU2oiDXgPSgkbX1Hqv1zBcyqU44ukjbPEaggqRybMyoY1vJUdyqjFg==}
 
   registry-auth-token@5.1.1:
     resolution: {integrity: sha512-P7B4+jq8DeD2nMsAcdfaqHbssgHtZ7Z5+++a5ask90fvmJ8p5je4mOa+wzu+DB4vQ5tdJV/xywY+UnVFeQLV5Q==}
@@ -4486,6 +4492,8 @@ snapshots:
   real-require@0.2.0: {}
 
   real-require@1.0.0: {}
+
+  realtime-bpm-analyzer@6.3.1: {}
 
   registry-auth-token@5.1.1:
     dependencies:

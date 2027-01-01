@@ -3,6 +3,7 @@
 
 import { db } from '../db';
 import { listenForMessages } from '../shared/messages';
+import { announceStreamAccess } from './bpm';
 import { broadcastCatalog } from './catalog';
 import { opfsSnapshot } from './backupHandlers';
 import { recoverInterruptedImport } from './importRecovery';
@@ -57,6 +58,8 @@ chrome.runtime.onStartup.addListener(() => {
 chrome.runtime.onInstalled.addListener(() => {
   refreshCrateMates();
 });
+
+chrome.permissions.onAdded.addListener(announceStreamAccess);
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   closeReleaseTab(tabId).catch((error: unknown) =>

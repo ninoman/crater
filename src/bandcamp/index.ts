@@ -53,6 +53,7 @@ export {
   parseApiReleasePreview,
   type ApiRelease,
 } from './apiRelease';
+export { streamPartRequest } from './stream';
 export { fetchReleasePage, parseReleasePage, type FetchText } from './release';
 export * from './requests';
 export * from './urls';

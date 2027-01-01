@@ -1,6 +1,6 @@
 # Crater privacy policy
 
-**Last updated:** 2026-12-16
+**Last updated:** 2027-01-01
 
 Crater is a Chrome extension that builds a database of Bandcamp fans and their collections, then uses it to suggest music (*Also bought*, *Crate mates*, *For you*). This policy says what it reads, where that data goes, and how to delete it.
 
@@ -33,6 +33,7 @@ Everything below is stored locally on your device:
 - Your own synced collection and wishlist, your Bandcamp fan id and username, and the time of your last sync.
 - Your tags. They never leave the device; exporting them or a CSV is a file you save yourself.
 - Releases you hid, and the scan queue.
+- The BPM of tracks you had it detected for.
 - Releases of the accounts you follow, when each account was last checked, and the accounts you muted there.
 - Your settings, plus the scanner's pacing state (back-off, daily request count) and small interface preferences, in `chrome.storage.local`.
 - When you last opened *New from your follows*, in `chrome.storage.local`.
@@ -43,6 +44,8 @@ All recommendations are computed on your device from this data.
 ## What is sent to third parties
 
 Nothing. Crater does not transmit stored data anywhere. Cover art and avatars are loaded from Bandcamp's image servers (`bcbits.com`), and the optional preview player is Bandcamp's own embedded player. Both are loaded by your browser from Bandcamp, as on Bandcamp itself.
+
+When you use the player's `BPM?` button, turn on automatic BPM detection or export a Wrapped video, your browser asks you to allow Crater to read Bandcamp's music server (`t4.bcbits.com`), and saving Wrapped images asks for its image server (`f4.bcbits.com`). Crater then downloads what it needs from Bandcamp, such as short parts of the track you're playing, and works on it on your device. It sends no cookies or stored data with those requests and keeps only the result, such as the track's BPM.
 
 We do not sell, share or use your data for advertising or credit decisions, and we do not use it for anything other than the extension's single purpose.
 
