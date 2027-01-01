@@ -28,6 +28,11 @@ export function wrappedSeason(now: Date): WrappedSeason | null {
   return null;
 }
 
+/** The year Wrapped is about: the season's, or outside it the calendar one. */
+export function wrappedYear(now: Date): number {
+  return wrappedSeason(now)?.year ?? now.getFullYear();
+}
+
 /** What Crater remembers about one season's promotion. */
 export interface WrappedPromo {
   year: number;

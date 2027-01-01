@@ -5,6 +5,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useWrapped } from '../hooks/useWrapped';
 import { useWrappedWait } from '../hooks/useWrappedWait';
 import { sendMessage } from '../shared/messages';
+import { wrappedYear } from '../shared/wrappedEntry';
 import { Button } from '../ui';
 import { formatCount, plural } from './format';
 import { FramePage } from './FramePage';
@@ -16,9 +17,9 @@ import { WrappedStory } from './WrappedStory';
 /** The loading crate's sleeves stand up from face down (story.css), then Start fades in. */
 const DIG_PASS_MS = 1000;
 
-/** The Wrapped page for this year: loading, not enough data and error, then Start, then the story. */
+/** The Wrapped page for its year: loading, not enough data and error, then Start, then the story. */
 export function WrappedApp() {
-  const year = new Date().getFullYear();
+  const year = wrappedYear(new Date());
   const { view, reload } = useWrapped(year);
   const reducedMotion = useReducedMotion();
   const [started, setStarted] = useState(false);

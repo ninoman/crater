@@ -5,7 +5,16 @@ import {
   promoFor,
   shouldShowCallout,
   wrappedSeason,
+  wrappedYear,
 } from './wrappedEntry';
+
+describe('wrappedYear', () => {
+  it('is the season year, so January still tells the year just ended', () => {
+    expect(wrappedYear(new Date(2026, 11, 6))).toBe(2026);
+    expect(wrappedYear(new Date(2027, 0, 2))).toBe(2026);
+    expect(wrappedYear(new Date(2027, 1, 1))).toBe(2027);
+  });
+});
 
 describe('wrappedSeason', () => {
   it('runs through December for that year, live', () => {
