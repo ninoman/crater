@@ -13,7 +13,7 @@
 </head>
 <body>
 <h1>Crater privacy policy</h1>
-<p><strong>Last updated:</strong> 2027-01-01</p>
+<p><strong>Last updated:</strong> 2027-01-02</p>
 <p>Crater is a Chrome extension that builds a database of Bandcamp fans and their collections, then uses it to suggest music (<em>Also bought</em>, <em>Crate mates</em>, <em>For you</em>). This policy says what it reads, where that data goes, and how to delete it.</p>
 
 <h2>The short version</h2>
@@ -46,7 +46,7 @@
   <li>The BPM of tracks you had it detected for.</li>
   <li>Releases of the accounts you follow, when each account was last checked, and the accounts you muted there.</li>
   <li>Your settings, plus the scanner's pacing state (back-off, daily request count) and small interface preferences, in <code>chrome.storage.local</code>.</li>
-  <li>When you last opened <em>New from your follows</em> and when Crater last notified you, in <code>chrome.storage.local</code>.</li>
+  <li>When you last opened <em>New from your follows</em>, in <code>chrome.storage.local</code>.</li>
   <li>A short-lived list of release pages open in tabs, in <code>chrome.storage.session</code> (cleared when the browser closes).</li>
 </ul>
 <p>All recommendations are computed on your device from this data.</p>
@@ -55,9 +55,6 @@
 <p>Nothing. Crater does not transmit stored data anywhere. Cover art and avatars are loaded from Bandcamp's image servers (<code>bcbits.com</code>), and the optional preview player is Bandcamp's own embedded player. Both are loaded by your browser from Bandcamp, as on Bandcamp itself.</p>
 <p>When you use the player's <em>BPM?</em> button, turn on automatic BPM detection or export a Wrapped video, your browser asks you to allow Crater to read Bandcamp's music server (<code>t4.bcbits.com</code>), and saving Wrapped images asks for its image server (<code>f4.bcbits.com</code>). Crater then downloads what it needs from Bandcamp, such as short parts of the track you're playing, and works on it on your device. It sends no cookies or stored data with those requests and keeps only the result, such as the track's BPM.</p>
 <p>We do not sell, share or use your data for advertising or credit decisions, and we do not use it for anything other than the extension's single purpose.</p>
-
-<h2>Notifications</h2>
-<p>If you turn on <em>Notify me about new releases</em> in the popup, Chrome asks you to allow Crater's optional <code>notifications</code> permission. With it, Crater shows a desktop notification when its weekly check finds new releases from the artists and labels you follow. The notification is made on your device from the data above; nothing is sent anywhere. It's off by default, and turning it off stops it.</p>
 
 <h2>Deleting your data</h2>
 <ul>
