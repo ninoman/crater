@@ -112,12 +112,15 @@ function toFollowReleases(rows: WrappedRows): WrappedFollowRelease[] {
 
 export function toWrappedInput(rows: WrappedRows, clock: WrappedClock): WrappedInput {
   const names = sellerNames(rows);
+  // In January the year is over: what you added or a follow released since isn't part of it.
+  const yearEnd = new Date(clock.year + 1, 0, 1).getTime();
   const buys: WrappedItem[] = [];
   const wishlist: WrappedItem[] = [];
   for (const row of rows.own) {
     const item = rows.items.get(row.itemKey);
     if (!item || isHidden(rows.hidden, row.matchKey, [item.bandId, item.labelId])) continue;
     const wrapped = toItem(row, item, rows.labelSellers.has(item.bandId), names);
+    if (wrapped.addedAt >= yearEnd) continue;
     (row.source === 'collection' ? buys : wishlist).push(wrapped);
   }
   return {
@@ -148,7 +151,7 @@ export function toWrappedInput(rows: WrappedRows, clock: WrappedClock): WrappedI
       location,
       followedAt,
     })),
-    followReleases: toFollowReleases(rows),
+    followReleases: toFollowReleases(rows).filter((release) => release.releasedAt < yearEnd),
     ownTags: rows.ownTags,
   };
 }

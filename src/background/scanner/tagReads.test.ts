@@ -49,6 +49,10 @@ it("queues a page read for this year's buys whose tags were never read, newest f
   ]);
 });
 
+it("still reads last year's buys in January", async () => {
+  expect(await queueTagReads(db, ME, on(0, 2, YEAR + 1))).toBe(2);
+});
+
 it('leaves a release the seed already queued at its place', async () => {
   await enqueueAt(
     db,

@@ -1,3 +1,4 @@
+import { yearWords } from '../yearWords';
 import { type CSSProperties, useState } from 'react';
 import type { TopArtistsSlide } from '../../shared/wrapped';
 import { backedCounts } from '../format';
@@ -27,7 +28,9 @@ export function TopArtists({ slide, year }: { slide: TopArtistsSlide; year: numb
     <SlideFrame look="glow" label="Your most-bought artists" year={year} covers={slide.covers}>
       <Kicker>Your most-bought artist</Kicker>
       <Title at={200}>{top.name}</Title>
-      <Line at={400}>{backedCounts(top)} this year</Line>
+      <Line at={400}>
+        {backedCounts(top)} {yearWords(year).inYear}
+      </Line>
       {rest.length > 0 && (
         <RankList
           at={700}

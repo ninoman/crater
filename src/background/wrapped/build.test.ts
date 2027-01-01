@@ -1,7 +1,18 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ME, NOW, on, purchase, seedYear, YEAR } from '../../../tests/wrappedDb';
+import {
+  item,
+  ME,
+  NOW,
+  on,
+  own,
+  purchase,
+  putOwned,
+  seedYear,
+  YEAR,
+} from '../../../tests/wrappedDb';
 import { CraterDb, markSynced, putPurchases } from '../../db';
+import { fanRows } from '../../db/repo/ownershipStore';
 import type { ShownSlide } from '../../shared/wrapped';
 import { wrappedBuilder } from './build';
 
@@ -92,6 +103,50 @@ it('names a fan by username when they set no display name', async () => {
   await db.fans.update(2, { name: ' ' });
   const { slides } = await summary();
   expect(slide(slides, 'crate-mate').fan.name).toBe('fan2');
+});
+
+it('tells the same year in January, leaving out what came after it', async () => {
+  const january = on(0, 2, YEAR + 1);
+  const build = async () => {
+    const result = await wrappedBuilder(
+      db,
+      () => january,
+      () => 'Europe/Berlin',
+    ).get(YEAR);
+    if (result.status !== 'ready') throw new Error('not ready');
+    return result.summary;
+  };
+  const before = await build();
+  expect(before).toMatchObject({ year: YEAR, final: true });
+
+  const later = on(0, 1, YEAR + 1);
+  await putOwned(
+    db,
+    [item(70, { supporterCount: 1 }), item(71)],
+    [
+      // putOwned replaces a fan's rows, so every fan's go back in with the new ones.
+      ...(await Promise.all([ME, 2, 3].map((id) => fanRows(db, id)))).flat(),
+      own(ME, 'a70', later),
+      own(ME, 'a71', later, 'wishlist'),
+    ],
+  );
+  await putPurchases(db, ME, [purchase(70, { itemKey: 'a70', paid: 99, paidAt: later })], january);
+  await db.bandReleases.put({
+    bandId: 500,
+    itemKey: 'a72',
+    sellerId: 500,
+    title: 'Next Year',
+    artist: 'Artist A',
+    artId: 72,
+    releasedAt: later,
+    firstSeenAt: later,
+    baseline: false,
+    url: 'https://artista.bandcamp.com/album/next-year',
+    albumKey: null,
+    preorder: false,
+  });
+
+  expect((await build()).slides).toEqual(before.slides);
 });
 
 describe('not enough data', () => {

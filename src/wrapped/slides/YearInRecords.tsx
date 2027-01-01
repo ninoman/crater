@@ -1,3 +1,4 @@
+import { yearWords } from '../yearWords';
 import type { WrappedRelease, YearInRecordsSlide } from '../../shared/wrapped';
 import { formatCount, plural, totalBuys } from '../format';
 import {
@@ -25,6 +26,7 @@ export function YearInRecords({
   year: number;
   yearCovers: WrappedRelease[];
 }) {
+  const words = yearWords(year);
   const total = totalBuys(slide.buys);
   const last = slide.lastYear && totalBuys(slide.lastYear);
   // The slide has a few covers of its own; the rest of the year's fill the crate up.
@@ -33,14 +35,21 @@ export function YearInRecords({
       r.itemKey !== slide.firstBuy.itemKey && all.findIndex((o) => o.itemKey === r.itemKey) === i,
   );
   return (
-    <SlideFrame look="midnight" label="Your year in records" year={year} covers={slide.covers}>
+    <SlideFrame
+      look="midnight"
+      label={`Your ${words.name} in records`}
+      year={year}
+      covers={slide.covers}
+    >
       <Kicker>Crater Wrapped {year}</Kicker>
       <Headline>A good year for digging</Headline>
       <BigNumber at={300} value={total} delayMs={900} />
       <Line>
         {plural(slide.buys.albums, 'release', 'releases')} and{' '}
         {plural(slide.buys.tracks, 'track', 'tracks')} into the crate
-        {last !== null && `, ${total >= last ? 'up' : 'down'} from ${formatCount(last)} last year`}.
+        {last !== null &&
+          `, ${total >= last ? 'up' : 'down'} from ${formatCount(last)} ${words.lastYear}`}
+        .
       </Line>
       <Sticker className="wr-year__sticker">
         {plural(slide.newArtists, 'new artist', 'new artists')}

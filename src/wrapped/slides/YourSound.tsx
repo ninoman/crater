@@ -1,3 +1,4 @@
+import { yearWords } from '../yearWords';
 import type { GenreCount, YourSoundSlide } from '../../shared/wrapped';
 import { formatCount, formatShare, genreName } from '../format';
 import { delay, Headline, Kicker, Line, SlideFrame } from '../ui';
@@ -26,7 +27,8 @@ export function YourSound({ slide, year }: { slide: YourSoundSlide; year: number
       </Headline>
       {genre && bars !== slide.genres && (
         <Line at={250}>
-          Mostly {genreName(genre.name)}, {formatShare(genre.share)} of the year.
+          Mostly {genreName(genre.name)}, {formatShare(genre.share)} of{' '}
+          {yearWords(year).over ? year : 'the year'}.
         </Line>
       )}
       <ul className="wr-genres">

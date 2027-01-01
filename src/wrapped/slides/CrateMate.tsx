@@ -1,3 +1,4 @@
+import { yearWords } from '../yearWords';
 import type { CSSProperties } from 'react';
 import { fanImageUrl } from '../../bandcamp';
 import type { CrateMateSlide, WrappedRelease } from '../../shared/wrapped';
@@ -68,7 +69,7 @@ export function CrateMate({
         <Crate stamp={`You & ${fan.name}`} className="wr-mates__crate" />
       </div>
       <BigNumber size="lg" at={600} value={slide.shared} delayMs={1200} />
-      <Line at={900}>releases you both bought this year.</Line>
+      <Line at={900}>releases you both bought {yearWords(year).inYear}.</Line>
     </SlideFrame>
   );
 }
