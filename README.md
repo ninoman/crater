@@ -38,7 +38,7 @@ A second profile tab with three parts:
 
 - **Picks:** releases your crate mates own and you don't. *All time* gives the strongest picks from your closest crate mates, *Fresh* what they've bought recently, and *Deep cuts* rare releases with only a handful of owners.
 - **Crate mates' latest:** a feed of what your top crate mates just bought.
-- **New from follows:** new releases from the artists and labels you follow, newest since your last visit first. Filter by tag, mute accounts, and turn on a desktop notification if you like.
+- **New from follows:** new releases from the artists and labels you follow, newest since your last visit first. Filter by tag and mute accounts.
 
 <img src="docs/media/for-you.png" alt="For you tab showing All time picks from your closest crate mates" width="800">
 
